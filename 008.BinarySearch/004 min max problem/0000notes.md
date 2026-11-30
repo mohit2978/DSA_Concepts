@@ -507,9 +507,7 @@ The space complexity is O(1) as it uses a constant amount of extra space.
  ![alt text](<005bs min max problems_231231_215058(42).jpg>) 
  ![alt text](<005bs min max problems_231231_215058(43).jpg>) 
  ![alt text](<005bs min max problems_231231_215058(44).jpg>) 
- ![alt text](<005bs min max problems_231231_215058(45).jpg>) 
- ![alt text](<005bs min max problems_231231_215058(46).jpg>) 
- ![alt text](<005bs min max problems_231231_215058(47).jpg>) 
+
  ![alt text](<005bs min max problems_231231_215058(48).jpg>) 
  ![alt text](<005bs min max problems_231231_215058(49).jpg>) 
  ![alt text](<005bs min max problems_231231_215058(50).jpg>) 
@@ -708,6 +706,251 @@ public:
     }
 };
 ```
+
+### Why do we always place the first cow at `arr[0]`? Why not `arr[1]` or `arr[2]`?
+
+Because if **any** placement works for distance `d`, then a placement starting at `arr[0]` also works. So checking `arr[0]` alone is enough.
+
+**Proof (exchange argument), on the sorted array:**
+
+1. Suppose a valid placement starts at `arr[i]` with `i > 0`, so the cows are at `p1 = arr[i] < p2 < ... < pc` and every gap is `>= d`.
+2. Move **only** the first cow from `arr[i]` to `arr[0]`. That stall is free, because `arr[i]` was the leftmost cow.
+3. The first gap changes from `p2 - arr[i]` to `p2 - arr[0]`. Since `arr[0] <= arr[i]`, this gap **grows or stays the same**.
+4. All other gaps are untouched, and there is no cow on the left that could get too close.
+5. So the new placement is also valid, and it starts at `arr[0]`.
+
+Read in reverse: **if `arr[0]` fails, every other start fails too.** Starting at `arr[1]` or `arr[2]` may work for some `d`, but it can never succeed where `arr[0]` fails, and it can fail where `arr[0]` succeeds.
+
+Example: `stalls = [1, 2, 4, 8, 9]`, `cows = 3`, `d = 3`
+
+| First cow at | Cows placed greedily | Count | Can we place 3? |
+|---|---|---|---|
+| `arr[0] = 1` | `1, 4, 8` | 3 | Yes |
+| `arr[1] = 2` | `2, 8` | 2 | No |
+| `arr[2] = 4` | `4, 8` | 2 | No |
+
+![Why the first cow is placed at arr[0]](./svg_09a_aggressive_cows_why_arr0.svg)
+
+## Follow-up: What if the stalls are in a circle?
+
+The barn is now a circle of circumference `L`. Stalls are at distinct positions `0 <= arr[i] < L`, and the distance between two stalls is the **shorter** way around:
+
+$$dist(a, b) = \min(|a-b|,\ L-|a-b|)$$
+
+Place `c` cows (`2 <= c <= n`) so that the minimum distance between any two cows is as large as possible.
+
+**Example:** `arr = [0, 1, 5, 9]`, `L = 12`, `c = 3` → **Output:** `4` (cows at `1, 5, 9`, gaps `4, 4, 4`)
+
+> We need `L`. The stall positions alone do not tell us how far the last stall is from the first one.
+
+### What breaks?
+
+There is one extra gap, the **wrap gap** from the last cow back to the first:
+
+$$wrap = first + L - last$$
+
+In the linear proof, sliding the first cow left was free. In a circle, it **shrinks the wrap gap**, so the proof breaks and `arr[0]` is no longer always safe.
+
+For `d = 4` in the example:
+
+- Start at `0`: cows `0, 5, 9`, wrap gap `0 + 12 - 9 = 3 < 4` → fails
+- Start at `1`: cows `1, 5, 9`, wrap gap `1 + 12 - 9 = 4 >= 4` → works
+
+![Circular stalls and the wrap gap](./svg_09b_aggressive_cows_circular_wrap.svg)
+
+### Approach
+
+1. Sort the stalls and **binary search on `d`**. If `d` is possible, every smaller `d` is too.
+2. The `c` gaps around the circle add up to `L`, so the smallest is at most `L / c`. Search from `lo = 1` to `hi = L / c`.
+3. For each `d`, **try every stall as the first cow**.
+4. From a fixed start `s`, be greedy: always take the nearest next stall at distance `>= d`. The last cow then lands as early as possible, which leaves the **largest wrap gap** for that start.
+5. The start works if all `c` cows are placed and `wrap >= d`.
+
+Checking only neighbouring cows (including the wrap pair) is enough: both ways around between any two cows contain at least one full gap of `>= d`.
+
+### Solution 1: Try every start (Java)
+
+Treat `s` as the cow with the **smallest position**. Every placement has one, so scanning only to the right of `s` misses nothing.
+
+```java
+import java.util.*;
+
+public class Main {
+
+    static int circularCows(int[] arr, int L, int c) {
+        Arrays.sort(arr);
+        int lo = 1, hi = L / c;
+        while (lo <= hi) {
+            int mid = lo + (hi - lo) / 2;
+            if (canPlace(arr, L, c, mid)) lo = mid + 1;
+            else hi = mid - 1;
+        }
+        return hi;
+    }
+
+    static boolean canPlace(int[] arr, int L, int c, int d) {
+        int n = arr.length;
+        for (int s = 0; s < n; s++) {                // s = cow with the smallest position
+            int first = arr[s], last = arr[s], placed = 1;
+            for (int i = s + 1; i < n && placed < c; i++) {
+                if (arr[i] - last >= d) {
+                    placed++;
+                    last = arr[i];
+                }
+            }
+            if (placed < c) return false;            // later starts have even fewer stalls
+            if ((long) first + L - last >= d) return true;   // wrap gap is fine
+        }
+        return false;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(circularCows(new int[]{0, 1, 5, 9}, 12, 3));      // 4
+        System.out.println(circularCows(new int[]{1, 2, 4, 8, 9}, 10, 3));   // 3
+    }
+}
+```
+
+**Complexity:**
+
+- **Time:** $O(n \log n + n^2 \log(L/c))$. Each `d` tries up to `n` starts, and each start scans up to `n` stalls.
+- **Space:** $O(1)$ extra, apart from sorting.
+
+### Line by line: `if ((long) first + L - last >= d) return true;`
+
+When this line runs, all `c` cows are placed (otherwise `placed < c` would already have returned). The `for` loop guarantees these `c - 1` gaps are `>= d`:
+
+```text
+first -> second -> third -> ... -> last
+```
+
+Only **one gap is still unchecked**: from the last cow around the circle to the first cow. This line checks it.
+
+**Where does `first + L - last` come from?** Walk clockwise from `last` to `first`. Position `L` is the same point as position `0`, so the walk has two parts:
+
+| Part | Formula | Value (`first = 1`, `last = 9`, `L = 12`) |
+|---|---|---|
+| From `last` to the end of the circle | `L - last` | `12 - 9 = 3` |
+| From `0` to `first` | `first - 0` | `1` |
+| **Total wrap gap** | `(L - last) + first` = `first + L - last` | `3 + 1 = 4` |
+
+Another way to see it: after one full round, the first cow appears again at `first + L`. The wrap gap is then a normal subtraction, `(first + L) - last = 13 - 9 = 4`.
+
+![Meaning of first + L - last](./svg_09d_aggressive_cows_wrap_formula.svg)
+
+**Why `>= d`?** The cows need a distance of **at least** `d`, so exactly `d` is allowed too. In the example, `4 >= 4` passes.
+
+**Why `return true` immediately?** `canPlace` only asks whether **some** placement works. One valid start is enough.
+
+**Why not `return false` when it fails?** A later `s` moves `first` right, which can make the wrap gap bigger. Here `s = 0` gives `3` (fails), but `s = 1` gives `4` (works).
+
+![How the wrap gap check decides](./svg_09e_aggressive_cows_wrap_check.svg)
+
+**Why `(long)`?** `first + L` is calculated first and can go past the `int` limit (`2,147,483,647`). Casting `first` makes the whole expression use `long`:
+
+```text
+first = 1,500,000,000   L = 2,100,000,000   last = 2,000,000,000
+
+first + L as int   = -694,967,296      (overflow)
+first + L as long  = 3,600,000,000     (correct)
+minus last         = 1,600,000,000     (the real wrap gap)
+```
+
+Strictly, Java would still reach the right final answer with `int` here: the overflow cancels out when `last` is subtracted, because the real wrap gap fits in an `int`. The cast keeps the intermediate value correct, so we do not depend on that. `L - last + first >= d` also works without a cast, since it never goes above `L`.
+
+### Solution 2: Optimal, with unrolling and binary lifting (Java)
+
+For large `n`, rescanning from every start is too slow. Jump instead of scanning:
+
+1. **Unroll the circle:** `ext = arr` followed by `arr + L`. Walking around the circle becomes walking right in `ext`.
+2. Use two pointers to build `next[i]` (called `jump` in the code), the first index `j` with `ext[j] - ext[i] >= d`. If there is none, use the sentinel `2n`.
+3. From each start `s` we need exactly `c - 1` jumps. **Binary lifting** does them in $O(\log c)$ by doubling the jump table.
+4. Start `s` works if the last cow satisfies `ext[last] - ext[s] <= L - d`. This is the same as `wrap >= d`.
+
+```java
+import java.util.*;
+
+public class Main {
+
+    static int circularCows(int[] arr, int L, int c) {
+        Arrays.sort(arr);
+        int n = arr.length;
+        long[] ext = new long[2 * n];
+        for (int i = 0; i < n; i++) {
+            ext[i] = arr[i];
+            ext[i + n] = (long) arr[i] + L;
+        }
+        int lo = 1, hi = L / c;
+        while (lo <= hi) {
+            int mid = lo + (hi - lo) / 2;
+            if (canPlace(ext, n, L, c, mid)) lo = mid + 1;
+            else hi = mid - 1;
+        }
+        return hi;
+    }
+
+    static boolean canPlace(long[] ext, int n, int L, int c, int d) {
+        int m = 2 * n;                               // index m = "no stall" sentinel
+        int[] jump = new int[m + 1];
+        int j = 0;
+        for (int i = 0; i < m; i++) {
+            while (j < m && ext[j] - ext[i] < d) j++;
+            jump[i] = j;
+        }
+        jump[m] = m;
+
+        int[] pos = new int[n];                      // pos[s] = current cow for start s
+        for (int s = 0; s < n; s++) pos[s] = s;
+
+        int k = c - 1;                               // jumps still needed
+        while (k > 0) {
+            if ((k & 1) == 1) {
+                for (int s = 0; s < n; s++) pos[s] = jump[pos[s]];
+            }
+            k >>= 1;
+            if (k > 0) {                             // double the jump length
+                int[] twice = new int[m + 1];
+                for (int i = 0; i <= m; i++) twice[i] = jump[jump[i]];
+                jump = twice;
+            }
+        }
+
+        for (int s = 0; s < n; s++) {
+            if (pos[s] < m && ext[pos[s]] - ext[s] <= L - d) return true;
+        }
+        return false;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(circularCows(new int[]{0, 1, 5, 9}, 12, 3));      // 4
+        System.out.println(circularCows(new int[]{1, 2, 4, 8, 9}, 10, 3));   // 3
+    }
+}
+```
+
+### Dry Run
+
+`arr = [0, 1, 5, 9]`, `L = 12`, `c = 3`, so `lo = 1`, `hi = 12 / 3 = 4`
+
+`lo = 5 > hi = 4`, so the loop stops and the answer is `hi = 4`.
+
+**Solution 2 at `d = 4`:** `c - 1 = 2` jumps are needed from each start.
+
+![Circular aggressive cows dry run](./svg_09c_aggressive_cows_circular_dryrun.svg)
+
+### Complexity Analysis (Solution 2)
+
+- **Time:** $O(n \log n + n \log c \cdot \log(L/c))$
+- **Space:** $O(n)$
+
+### Linear vs Circular
+
+| | Linear | Circular |
+|---|---|---|
+| Upper bound `hi` | `arr[n-1] - arr[0]` | `L / c` |
+| Number of gaps | `c - 1` | `c` (one extra wrap gap) |
+| Which start? | Only `arr[0]` | Every stall |
+| Final check | `placed == c` | `placed == c` **and** `wrap >= d` |
 
 # Q10 2485. Find the Pivot Integer
 

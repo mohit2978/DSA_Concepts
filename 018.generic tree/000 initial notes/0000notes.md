@@ -114,19 +114,7 @@ void levelOrder(Node* root) {
 
 ### Dry Run
 
-Tree: `10 → [20, 30, 40]`
-
-| Queue State | sz | Action | Output |
-|---|---|---|---|
-| `[10]` | 1 | remove 10, add 20,30,40 | `10` + newline |
-| `[20, 30, 40]` | 3 | remove 20,30,40 (no children) | `20 30 40` + newline |
-| `[]` | 0 | done | — |
-
-**Output:**
-```
-10
-20 30 40
-```
+![Level order linewise animated dry run](svgs/03b_level_order_linewise_dryrun_animated.svg)
 
 ### Java Code
 
@@ -193,35 +181,10 @@ Given an integer array where each group of values represents a node and its chil
   - If stack is not empty: connect popped node as a child of the new top (peek).
   - If stack is empty: popped node is the **root**.
 
-**Dry Run (first segment: `10, 20, 50, -1, 60, -1, -1`):**
+### Dry Run
 
-| Val | Stack (top → bottom) | Action |
-|---|---|---|
-| 10 | [10] | push node(10) |
-| 20 | [20, 10] | push node(20) |
-| 50 | [50, 20, 10] | push node(50) |
-| -1 | [20, 10] | pop 50; peek=20 → `20.children.add(50)` |
-| 60 | [60, 20, 10] | push node(60) |
-| -1 | [20, 10] | pop 60; peek=20 → `20.children.add(60)` |
-| -1 | [10] | pop 20; peek=10 → `10.children.add(20)` |
+![Construct from array animated dry run](svgs/04b_construct_dryrun_animated.svg)
 
-*...continues similarly for 30 and 40 subtrees...*
-
-Final tree:
-```
-10
-├── 20
-│   ├── 50
-│   └── 60
-├── 30
-│   ├── 70
-│   ├── 80
-│   │   ├── 110
-│   │   └── 120
-│   └── 90
-└── 40
-    └── 100
-```
 
 ### Java Code
 
@@ -525,22 +488,7 @@ void serialize(Node* node, vector<int>& list) {
 
 ### Dry Run
 
-Tree: `10 → [20 → [50, 60], 30]`
-
-| Step | Action | List so far |
-|---|---|---|
-| visit 10 | add 10 | `[10]` |
-| visit 20 | add 20 | `[10, 20]` |
-| visit 50 | add 50 | `[10, 20, 50]` |
-| end of 50's children | add -1 | `[10, 20, 50, -1]` |
-| visit 60 | add 60 | `[10, 20, 50, -1, 60]` |
-| end of 60's children | add -1 | `[10, 20, 50, -1, 60, -1]` |
-| end of 20's children | add -1 | `[10, 20, 50, -1, 60, -1, -1]` |
-| visit 30 | add 30 | `[10, 20, 50, -1, 60, -1, -1, 30]` |
-| end of 30's children | add -1 | `[10, 20, 50, -1, 60, -1, -1, 30, -1]` |
-| end of 10's children | add -1 | `[10, 20, 50, -1, 60, -1, -1, 30, -1, -1]` |
-
-**Result:** `[10, 20, 50, -1, 60, -1, -1, 30, -1, -1]`
+![Serialize animated dry run](svgs/07b_serialize_dryrun_animated.svg)
 
 > This array can be passed back to `construct()` to rebuild the exact same tree!
 
