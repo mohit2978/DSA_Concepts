@@ -1,4 +1,40 @@
-# LRU Cache — Complete Guide
+# Q1. LRU Cache (LeetCode 146) [Medium]
+
+Link--> https://leetcode.com/problems/lru-cache/
+
+## Question
+
+Design a data structure that follows the rules of a **Least Recently Used (LRU) cache**. Implement the `LRUCache` class:
+
+- `LRUCache(int capacity)`: make the cache with a positive size `capacity`.
+- `int get(int key)`: return the value of `key` if it exists, otherwise return `-1`.
+- `void put(int key, int value)`: update the value if `key` exists. Otherwise add the pair. If the number of keys becomes more than `capacity`, remove (evict) the **least recently used** key.
+
+`get` and `put` must each run in `O(1)` average time.
+
+### Example
+
+```text
+LRUCache(2)
+put(1, 10)
+put(2, 20)
+get(1)       ->  10
+put(3, 30)   ->  removes key 2
+get(2)       ->  -1
+put(4, 40)   ->  removes key 1
+get(1)       ->  -1
+get(3)       ->  30
+get(4)       ->  40
+```
+
+### Constraints
+
+- `1 <= capacity <= 3000`
+- `0 <= key <= 10^4`
+- `0 <= value <= 10^5`
+- At most `2 * 10^5` calls will be made to `get` and `put`.
+
+## Explanation
 
 ### What is LRU Cache?
 
@@ -7,6 +43,8 @@
 When cache is full and you need to add something new, evict the item that was **used least recently** — the one sitting idle the longest.
 
 > Think of it like your browser tabs. When RAM is full, the browser kills the tab you haven't touched in the longest time.
+
+![LRU cache, the idea](svgs/01_lru_idea.svg)
 
 ---
 
@@ -33,147 +71,84 @@ We need **two things simultaneously**:
                                   (tail = least recently used)
 ```
 
-Neither alone works. Together they do.Here is the internal structure first — how HashMap and Doubly Linked List work together:---
+Neither alone works. Together they do:
 
-![alt text](image.png)
+![Why HashMap and doubly linked list](svgs/02_lru_structure.svg)
 
 
-
----
-
-### What Operations LRU Cache Needs
-
-```
-get(key)  → find value by key         must be O(1)
-            mark as recently used      must be O(1)
-
-put(key)  → insert or update           must be O(1)
-            evict LRU if full          must be O(1)
-```
-
-ALL four operations must be **O(1)**. This constraint drives everything.
 
 ---
 
-### Try Each Structure Alone — See Why It Fails
+### What must the cache do in O(1)?
+
+| Job | Needed in | Simple meaning |
+|---|---|---|
+| **Find** a key | `get`, `put` | Is this key present? What is its value? |
+| **Mark** it as recently used | `get`, `put` | Move it to the front |
+| **Add** a new key | `put` | Place it at the front |
+| **Evict** the LRU key | `put`, when full | Remove the key at the back |
+
+All four jobs must be `O(1)`. This one rule decides which data structures we use.
 
 ---
 
-#### Only HashMap
+### Why is one data structure not enough?
 
-```
-get(key) → O(1) ✅  perfect for lookup
+| Structure | Find a key | Mark as recent | Evict LRU | What goes wrong? |
+|---|---|---|---|---|
+| **HashMap** only | `O(1)` ✅ | `O(n)` ❌ | `O(n)` ❌ | It does not remember the order of use. With a "last used" time for each key, marking becomes `O(1)`, but finding the oldest is still `O(n)` |
+| **Array** (recent first) | `O(n)` ❌ | `O(n)` ❌ | `O(1)` ✅ | Finding needs a scan, and moving to the front shifts elements |
+| **Doubly linked list** only | `O(n)` ❌ | `O(n)` ❌ | `O(1)` ✅ | Moving a node is `O(1)`, but we must walk to **find** it first |
+| **Queue** | `O(n)` ❌ | `O(n)` ❌ | `O(1)` ✅ | It remembers the order, but cannot remove from the middle in `O(1)` |
+| **Stack** | `O(n)` ❌ | `O(n)` ❌ | `O(n)` ❌ | The oldest element is at the bottom |
+| **HashMap + doubly linked list** | `O(1)` ✅ | `O(1)` ✅ | `O(1)` ✅ | Nothing, all jobs are `O(1)` |
 
-but...
+The problem needs **two things together**:
 
-"mark as recently used" — how?
-"find least recently used" — how?
-
-HashMap has NO concept of order
-it's just key→value pairs
-no way to know which was used least recently ❌
-```
-
----
-
-#### Only Array
-
-```
-idea: keep array sorted by usage
-most recent at front, LRU at back
-
-get(key):
-  scan array to find key → O(n) ❌ too slow
-
-evict LRU:
-  remove last element → O(1) ✅
-
-"mark recently used":
-  find element → O(n) ❌
-  move to front → O(n) shift ❌
-```
+1. **Find a key fast.** The HashMap does this.
+2. **Keep the order of use, and change it fast.** The doubly linked list does this.
 
 ---
 
-#### Only Linked List
+### What does the HashMap store?
 
+It stores `key -> address of its node`, **not** `key -> value`.
+
+```text
+HashMap                  Doubly linked list
+
+key 1  ----------------> Node(key = 1, value = 10)
+key 2  ----------------> Node(key = 2, value = 20)
 ```
-get(key):
-  scan from head to find key → O(n) ❌
 
-evict LRU:
-  remove tail → O(1) ✅
-
-"mark recently used":
-  move node to head → O(1) IF you have the pointer ✅
-  but FINDING the node is O(n) ❌
-```
+**Why the address?** If it stored only the value, we could answer `get(1)`, but to move node `1` to the front we would have to search for it in the list, which is `O(n)`. With the address, we reach the node **directly**, read its value and move it.
 
 ---
 
-#### Only Queue / Stack
+### Why a linked list, and why doubly?
 
-```
-Queue naturally tracks order
-but no O(1) lookup by key ❌
-no O(1) removal from middle ❌
-```
+**Why a linked list?** It keeps the order of use, and moving a node changes only a few pointers. Nothing is shifted.
 
----
+- Just after `head`: the **most** recently used node.
+- Just before `tail`: the **least** recently used node. Evict from here.
 
-### The Problem is Always Two Things
+**Why doubly?** Suppose the list is `A <-> B <-> C`, and we want to take out `B`. We must join `A` and `C`:
 
-```
-Every structure fails because the problem needs TWO things:
-
-1. FAST LOOKUP by key        → need key→value mapping
-2. FAST ORDER TRACKING       → need to know who was used least recently
-                               AND be able to move things around quickly
+```java
+B.prev.next = B.next;   // A.next = C
+B.next.prev = B.prev;   // C.prev = A
 ```
 
-No single structure does both. So combine two.
+For this we need **both neighbours** of `B`:
 
----
+| List | Next node `C` | Previous node `A` | Remove `B` |
+|---|---|---|---|
+| **Singly** | `B.next` | not stored, so walk from `head` | `O(n)` ❌ |
+| **Doubly** | `B.next` | `B.prev` | `O(1)` ✅ |
 
-### Why HashMap Specifically
+Evicting needs it too: to remove the last node, we need the node **before** it.
 
-```
-HashMap gives:
-  key → node pointer         O(1) lookup ✅
-  key → node pointer         O(1) insert ✅
-  key → node pointer         O(1) delete ✅
-
-The VALUE stored is not just the cache value
-it's a POINTER to the node in the linked list
-
-so HashMap answers: "where is this key in the list?"
-in O(1) time
-```
-
----
-
-### Why Doubly Linked List Specifically
-
-```
-Need to track ORDER of usage:
-  most recently used → head
-  least recently used → tail (evict from here)
-
-Need to MOVE a node to head when accessed:
-  this requires removing it from current position
-  and inserting at head
-
-Removing from middle of list needs:
-  pointer to prev node   ← why DOUBLY linked
-  pointer to next node   ← why DOUBLY linked
-
-  node.prev.next = node.next   // bypass node
-  node.next.prev = node.prev   // bypass node
-  → O(1) removal ✅
-
-Singly linked list CANNOT remove from middle in O(1)
-because you don't know the prev node ❌
-```
+![How a node moves to the front](svgs/03_lru_move_to_front_pointers.svg)
 
 ---
 
@@ -220,59 +195,12 @@ PUT operation (new key):
 Every single step = O(1) ✅
 ```
 
----
 
-### The Perfect Analogy
 
-Think of a **library with a special shelf:**
-
-```
-HashMap  =  card catalog
-            "which shelf position is this book?"
-            instant lookup by title
-
-Doubly Linked List  =  the shelf itself
-            books arranged by recently used
-            most recent at left end
-            least recent at right end
-            any book can be pulled out and
-            moved to left end instantly
-            (because each book knows its
-             left AND right neighbour)
-
-Together:
-  "get book X"  → catalog tells you exact position O(1)
-                → pull it out and put at left end  O(1)
-
-  "no space"    → throw out rightmost book         O(1)
-                → remove from catalog              O(1)
-```
-
----
-
-### Summary
-
-| Need | Why | Structure |
-|---|---|---|
-| Find key instantly | scan would be O(n) | HashMap |
-| Track usage order | know who's LRU | Doubly Linked List |
-| Remove from middle | need prev AND next pointer | **Doubly** (not singly) linked |
-| Move to front | reorder after access | Linked List head insert |
-| Evict LRU | always remove oldest | Linked List tail remove |
-
-```
-HashMap alone     → fast lookup, no order      ❌
-LinkedList alone  → has order, slow lookup     ❌
-HashMap + DLL     → fast lookup + fast order   ✅ O(1) everything
-```
 
 The combination is not arbitrary — each structure covers **exactly the weakness** of the other.
 
-![alt text](image-7.png)
-
-![alt text](image-8.png)
-
-![alt text](image-9.png)
+## Code
 
 ```java
 class LRUCache {
@@ -359,9 +287,57 @@ class LRUCache {
 
 ```
 
-# LFU cache
+## Dry Run: how the map and the linked list work together
 
-![alt text](image-10.png)
+![LRU cache dry run](svgs/04_lru_dry_run.svg)
+
+## Complexity
+
+- **Time:** `get` and `put` are `O(1)` on average. The map finds the node, and the list changes only a few pointers.
+- **Space:** `O(capacity)`. The map and the list hold at most `capacity + 1` nodes (one extra for a moment, just before removing).
+
+---
+
+# Q2. LFU Cache (LeetCode 460) [Hard]
+
+Link--> https://leetcode.com/problems/lfu-cache/
+
+## Question
+
+Design a data structure for a **Least Frequently Used (LFU) cache**. Implement the `LFUCache` class:
+
+- `LFUCache(int capacity)`: make the cache with the given capacity.
+- `int get(int key)`: return the value of `key` if it exists, otherwise return `-1`.
+- `void put(int key, int value)`: update the value if `key` exists. Otherwise add the pair. If the cache is already full, first remove the **least frequently used** key. If two or more keys have the same frequency, remove the **least recently used** one among them.
+
+The frequency of a new key is `1`. Every `get` or `put` on an existing key increases its frequency by `1`. `get` and `put` must each run in `O(1)` average time.
+
+### Example
+
+```text
+LFUCache(2)
+put(1, 10)
+put(2, 20)
+get(1)       ->  10
+put(3, 30)   ->  removes key 2 (frequency 1 is the smallest)
+get(2)       ->  -1
+get(3)       ->  30
+put(4, 40)   ->  keys 1 and 3 both have frequency 2, so removes key 1 (LRU)
+get(1)       ->  -1
+get(3)       ->  30
+get(4)       ->  40
+```
+
+### Constraints
+
+- `1 <= capacity <= 10^4`
+- `0 <= key <= 10^5`
+- `0 <= value <= 10^9`
+- At most `2 * 10^5` calls will be made to `get` and `put`.
+
+## Explanation
+
+![LFU cache, the idea](svgs/05_lfu_idea.svg)
 
 ### LRU vs LFU — The Core Difference
 
@@ -373,25 +349,9 @@ LFU  →  evict the item used the FEWEST TIMES overall
          "who was accessed the least?"
 ```
 
-**Concrete example — cache capacity 2:**
+**Concrete example, cache capacity 2:**
 
-```
-put(1,10)   → cache: {1(freq=1), ...}
-put(2,20)   → cache: {1(freq=1), 2(freq=1)}
-get(1)      → cache: {1(freq=2), 2(freq=1)}   key=1 used twice now
-put(3,30)   → cache full, must evict
-
-LRU evicts: key=2  (least recently used)
-LFU evicts: key=2  (lowest frequency = 1, key=1 has freq=2)
-
-Same here — but watch this:
-
-get(2)      → if key=2 still in LRU cache, freq becomes 2
-put(4,40)   → 
-
-LRU evicts: key=1  (key=2 was just used more recently)
-LFU evicts: key=1  (both have freq=2, tie → evict least recently used among them)
-```
+![LRU vs LFU](svgs/06_lru_vs_lfu.svg)
 
 The difference shows up when **old but frequently used** items compete with **new but rarely used** ones.
 
@@ -409,10 +369,9 @@ LFU tracks **two dimensions** — frequency AND time (for tie-breaking). You nee
 3. minFreq tracker                   single integer
 ```
 
-![alt text](image-6.png)
+![LFU structure](svgs/07_lfu_structure_put.svg)
 
-
-## LFU Cache — Complete Java Guide
+---
 
 ### Quick Recap — LFU vs LRU
 
@@ -465,7 +424,9 @@ Rule 3: put(key) — new key, cache full
 
 ---
 
-### The Code
+## Code
+
+### Java
 
 ```java
 import java.util.*;
@@ -603,6 +564,66 @@ class LFUCache {
 }
 ```
 
+### C++
+
+```cpp
+class LFUCache {
+    struct Node {
+        int key, val, freq;
+        Node(int k, int v) : key(k), val(v), freq(1) {}
+    };
+
+    int capacity, minFreq;
+    unordered_map<int, list<Node>::iterator> keyMap;  // key → iterator
+    unordered_map<int, list<Node>> freqMap;           // freq → DLL
+
+    void touch(int key) {
+        auto it = keyMap[key];
+        int f = it->freq;
+        Node node = *it;                             // copy BEFORE erase, erase makes it invalid
+        freqMap[f].erase(it);                        // remove from old freq bucket
+        if (freqMap[f].empty()) {
+            freqMap.erase(f);
+            if (minFreq == f) minFreq++;             // update minFreq only if bucket gone
+        }
+        freqMap[f+1].push_front(node);               // add to front of new freq bucket
+        freqMap[f+1].front().freq = f + 1;
+        keyMap[key] = freqMap[f+1].begin();          // update iterator in keyMap
+    }
+
+public:
+    LFUCache(int cap) : capacity(cap), minFreq(0) {}
+
+    int get(int key) {
+        if (!keyMap.count(key)) return -1;
+        touch(key);                                  // increment frequency
+        return keyMap[key]->val;
+    }
+
+    void put(int key, int val) {
+        if (capacity <= 0) return;
+        if (keyMap.count(key)) {
+            keyMap[key]->val = val;
+            touch(key);                              // update existing key
+            return;
+        }
+        if ((int)keyMap.size() == capacity) {        // evict LFU
+            auto& lruList = freqMap[minFreq];
+            keyMap.erase(lruList.back().key);        // back = LRU within min freq
+            lruList.pop_back();
+            if (lruList.empty()) freqMap.erase(minFreq);
+        }
+        freqMap[1].push_front({key, val});           // new node always freq=1
+        keyMap[key] = freqMap[1].begin();
+        minFreq = 1;                                 // new node resets minFreq to 1
+    }
+};
+```
+
+## Dry Run: how keyMap, freqMap and the lists work together
+
+![LFU cache dry run](svgs/08_lfu_dry_run.svg)
+
 ---
 
 ### How Every Piece Works
@@ -645,77 +666,6 @@ why minFreq is always correct:
   only decreases when new node inserted (resets to 1)
   only increases by 1 when minFreq bucket becomes empty
   never jumps or skips
-```
-
----
-
-### Full Dry Run
-
-```
-capacity = 2
-Operations: put(1,10), put(2,20), get(1), put(3,30), get(2)
-```
-
-**`put(1, 10)`**
-
-```
-new node → freq=1
-keyMap  = {1→Node(1,10,freq=1)}
-freqMap = {1→[HEAD↔Node1↔TAIL]}
-minFreq = 1
-```
-
-**`put(2, 20)`**
-
-```
-new node → freq=1
-keyMap  = {1→Node1, 2→Node2}
-freqMap = {1→[HEAD↔Node2↔Node1↔TAIL]}
-                    ↑MRU    ↑LRU
-minFreq = 1
-```
-
-**`get(1)`**
-
-```
-found Node1 in keyMap
-updateFreq(Node1):
-  remove Node1 from freqMap[1]
-  freqMap[1] = [HEAD↔Node2↔TAIL]  ← not empty, minFreq stays 1
-  Node1.freq = 2
-  add Node1 to freqMap[2]
-
-keyMap  = {1→Node1(freq=2), 2→Node2(freq=1)}
-freqMap = {1→[HEAD↔Node2↔TAIL],
-           2→[HEAD↔Node1↔TAIL]}
-minFreq = 1
-return 10 ✅
-```
-
-**`put(3, 30)` — cache FULL**
-
-```
-size=2 == capacity=2 → must evict
-
-evict from freqMap[minFreq=1]:
-  removeLast() → Node2 (tail.prev)
-  keyMap.remove(2)
-
-insert Node3(key=3,val=30,freq=1):
-  freqMap[1].addFirst(Node3)
-  minFreq = 1   ← always reset on new insert
-
-keyMap  = {1→Node1(freq=2), 3→Node3(freq=1)}
-freqMap = {1→[HEAD↔Node3↔TAIL],
-           2→[HEAD↔Node1↔TAIL]}
-minFreq = 1
-```
-
-**`get(2)` — evicted key**
-
-```
-keyMap.containsKey(2) = false
-return -1 ✅
 ```
 
 ---
@@ -792,79 +742,6 @@ LFU failure case:
 Use LRU when: recent access = relevant (browser cache)
 Use LFU when: frequency = relevant (CDN, music streaming)
 ```
-
-
-### The Code
-
-```cpp
-class LFUCache {
-    struct Node {
-        int key, val, freq;
-        Node(int k, int v) : key(k), val(v), freq(1) {}
-    };
-
-    int capacity, minFreq;
-    unordered_map<int, list<Node>::iterator> keyMap;  // key → iterator
-    unordered_map<int, list<Node>> freqMap;           // freq → DLL
-
-    void touch(int key) {
-        auto it = keyMap[key];
-        int f = it->freq;
-        freqMap[f].erase(it);                        // remove from old freq bucket
-        if (freqMap[f].empty()) {
-            freqMap.erase(f);
-            if (minFreq == f) minFreq++;             // update minFreq only if bucket gone
-        }
-        freqMap[f+1].push_front(*it);                // add to front of new freq bucket
-        freqMap[f+1].front().freq = f + 1;
-        keyMap[key] = freqMap[f+1].begin();          // update iterator in keyMap
-    }
-
-public:
-    LFUCache(int cap) : capacity(cap), minFreq(0) {}
-
-    int get(int key) {
-        if (!keyMap.count(key)) return -1;
-        touch(key);                                  // increment frequency
-        return keyMap[key]->val;
-    }
-
-    void put(int key, int val) {
-        if (capacity <= 0) return;
-        if (keyMap.count(key)) {
-            keyMap[key]->val = val;
-            touch(key);                              // update existing key
-            return;
-        }
-        if ((int)keyMap.size() == capacity) {        // evict LFU
-            auto& lruList = freqMap[minFreq];
-            keyMap.erase(lruList.back().key);        // back = LRU within min freq
-            lruList.pop_back();
-            if (lruList.empty()) freqMap.erase(minFreq);
-        }
-        freqMap[1].push_front({key, val});           // new node always freq=1
-        keyMap[key] = freqMap[1].begin();
-        minFreq = 1;                                 // new node resets minFreq to 1
-    }
-};
-```
-
----
-
-Now let's step through a dry run. Capacity = 2, operations: `put(1,10)`, `put(2,20)`, `get(1)`, `put(3,30)`, `get(2)`.---
-
-![alt text](image-1.png)
-
-
-![alt text](image-2.png)
-
-![alt text](image-3.png)
-
-
-![alt text](image-4.png)
-
-![alt text](image-5.png)
-
 
 ### LRU vs LFU — Complete Comparison
 
@@ -984,391 +861,13 @@ put(k,v)          → always insert/overwrite
 putIfAbsent(k,v)  → insert ONLY if key missing, skip if exists
 ```
 
-
-
 ---
 
-### Where They're Asked
+# Q3. Design Linked List (LeetCode 707) [Medium]
 
-```
-LRU → extremely common
-LFU → less common but asked at top companies
-```
+Link--> https://leetcode.com/problems/design-linked-list/
 
----
-
-### Company-wise Reality
-
-| Company | LRU | LFU |
-|---|---|---|
-| Google | ✅ very common | ✅ asked |
-| Amazon | ✅ very common | rarely |
-| Microsoft | ✅ common | rarely |
-| Meta | ✅ common | ✅ asked |
-| Uber | ✅ common | rarely |
-| Startups | ✅ sometimes | almost never |
-
----
-
-### How They're Asked
-
-```
-Level 1 — concept only (most common)
-  "explain how LRU cache works"
-  "what data structures would you use?"
-  "why HashMap + DLL?"
-
-Level 2 — code it (very common)
-  "implement get() and put() in O(1)"
-  usually LRU, sometimes LFU
-
-Level 3 — extend it (senior roles)
-  "how would you make it thread safe?"
-  "how would you distribute it across servers?"
-  "design a cache for 1 million users"
-```
-
----
-
-### What Interviewers Actually Want to See
-
-```
-For LRU:
-  ✅ why HashMap + DLL (not just HashMap)
-  ✅ why DOUBLY linked (not singly)
-  ✅ why dummy nodes
-  ✅ O(1) for both get and put
-  ✅ clean working code
-
-For LFU:
-  ✅ understanding of 3 data structures
-  ✅ why minFreq is needed
-  ✅ why minFreq resets to 1 on new insert
-  ✅ tie-breaking within same frequency
-```
-
----
-
-### Frequency of Being Asked
-
-```
-LRU — must know ⭐⭐⭐⭐⭐
-  asked in almost every company
-  one of the most classic DS design problems
-  if you can't do LRU → red flag for interviewers
-
-LFU — good to know ⭐⭐⭐
-  asked at FAANG and product companies
-  shows deeper understanding
-  often asked as follow-up to LRU
-  "now what if we use frequency instead of recency?"
-```
-
----
-
-### The Typical Interview Flow
-
-```
-Interviewer: "Design a cache"
-You: clarify → "LRU or LFU?"
-Interviewer: "LRU first, then we'll see"
-
-You: explain HashMap + DLL concept
-You: code it up
-Interviewer: "what if two items have same frequency?"
-             → now leading into LFU discussion
-
-This is very common progression
-knowing LFU gives you an edge
-```
-
----
-
-### Preparation Advice
-
-```
-Priority 1 — LRU (must):
-  understand WHY each structure is used
-  code it without looking
-  handle edge cases (capacity=1, same key put twice)
-
-Priority 2 — LFU (good to have):
-  understand the 3 data structures
-  understand minFreq logic
-  dry run at least once on paper
-
-Priority 3 — extensions (senior roles):
-  thread safety (ReentrantLock, ConcurrentHashMap)
-  distributed cache (Redis, consistent hashing)
-  TTL (time to live) on cache entries
-```
-
----
-
-### One Honest Take
-
-```
-If you can:
-  explain LRU concept clearly     → clears most interviews
-  code LRU cleanly in O(1)        → clears FAANG interviews
-  explain LFU on top of that      → stands out from other candidates
-  discuss distributed caching     → senior/staff level conversations
-```
-
-LRU is **non-negotiable** for any SDE role at a product company. LFU is a differentiator.
-
-
-
-## Distributed Caching — Interview Guide
-
-### First — What Changes When Cache Goes Distributed?
-
-```
-Single machine LRU/LFU:
-  one box, one cache, one process
-  everything in memory
-  simple ✅
-
-Distributed cache:
-  millions of users
-  one machine = not enough memory
-  one machine = single point of failure
-  need multiple machines working together
-```
-
----
-
-### The Core Problem — Where Does Key Go?
-
-```
-cache cluster = 5 machines (nodes)
-
-user requests key="user:123"
-which machine holds this key?
-
-you need a rule that:
-  always sends same key to same machine   → consistency
-  spreads keys evenly across machines     → load balance
-  works when machines are added/removed   → flexibility
-```
-
----
-
-### Naive Solution — Simple Modulo Hashing
-
-```java
-int machineIndex = hash(key) % numberOfMachines;
-```
-
-```
-5 machines:
-  key="user:1"  → hash=101 → 101%5 = 1 → machine 1
-  key="user:2"  → hash=202 → 202%5 = 2 → machine 2
-  key="user:3"  → hash=303 → 303%5 = 3 → machine 3
-```
-
-**Works fine UNTIL a machine is added or removed:**
-
-```
-Machine crashes → now 4 machines
-  101 % 4 = 1  ✅ same
-  202 % 4 = 2  ✅ same
-  303 % 4 = 3  ✅ same
-  404 % 5 = 4 → 404 % 4 = 0  ❌ different machine!
-
-Almost EVERY key maps to a different machine
-→ massive cache miss
-→ all requests hit the database
-→ database crashes under load
-→ system goes down ❌
-```
-
----
-
-### Real Solution — Consistent Hashing
-
-```
-Instead of hashing to a machine index
-hash to a point on a RING (0 to 2^32)
-
-Both keys AND machines are placed on this ring
-Each key is served by the NEAREST machine
-clockwise on the ring
-```
-
----
-
-### Why Consistent Hashing Solves the Problem
-
-```
-Machine removed:
-  only keys that were on THAT machine
-  move to the next machine clockwise
-  all other keys unaffected
-
-5 machines, 1 removed:
-  Naive hashing:     ~80% keys remapped  ❌
-  Consistent hashing: ~20% keys remapped ✅
-```
-
----
-
-### The Problems Consistent Hashing Solves
-
-```
-Problem 1 → Hot spots (one machine gets too many keys)
-Solution  → Virtual nodes
-
-Instead of placing each machine once on ring
-place it 100-200 times (virtual nodes)
-spreads load more evenly
-
-  M1 → M1_v1, M1_v2, M1_v3 ... M1_v100
-  M2 → M2_v1, M2_v2, M2_v3 ... M2_v100
-  M3 → M3_v1, M3_v2, M3_v3 ... M3_v100
-
-keys spread evenly across all virtual nodes
-which spread evenly across real machines
-```
-
-
-```
-Problem 2 → Machine goes down (cache miss flood)
-Solution  → Replication
-
-each key stored on N machines (N=3 typically)
-primary + 2 replicas
-
-if primary dies:
-  replica takes over immediately
-  no cache miss flood
-  database not hammered
-```
-
-```
-Problem 3 → Cache stampede
-           (cached item expires → 1000 requests
-            hit database simultaneously)
-Solution  → Mutex lock on first request
-           other requests wait
-           first request fetches from DB
-           populates cache
-           others read from cache
-```
-
----
-
-### How LRU/LFU Fits Into This
-
-```
-Each machine in the cluster runs its OWN LRU/LFU cache
-
-Request comes in:
-  Step 1: consistent hashing → which machine?
-  Step 2: go to that machine
-  Step 3: machine runs LRU/LFU locally
-          hit  → return value
-          miss → fetch from DB, populate cache
-
-So LRU/LFU is the LOCAL eviction policy
-Consistent hashing is the ROUTING policy
-They work at different levels
-```
-
----
-
-### Real World Systems
-
-```
-Redis:
-  most widely used distributed cache
-  uses consistent hashing for clustering
-  each node runs its own eviction (LRU/LFU/etc)
-  supports replication (primary + replicas)
-
-Memcached:
-  simpler than Redis
-  pure cache, no persistence
-  client-side consistent hashing
-  each node = LRU cache
-
-CDN (Cloudflare, Akamai):
-  geographic consistent hashing
-  route to nearest edge server
-  each edge = LRU cache for static assets
-```
-
-
----
-
-### How to Answer in Interview
-
-**Interviewer:** "How would you scale this LRU cache to millions of users?"
-
-**You say:**
-
-```
-"Single machine won't work at scale for two reasons —
- memory limit and single point of failure.
-
- I'd distribute across a cluster using consistent hashing
- so each key always routes to the same machine.
- This avoids the massive remapping problem of modulo hashing
- when machines are added or removed.
-
- Each machine runs its own LRU cache locally.
- For fault tolerance I'd replicate each key
- across 3 machines — one primary, two replicas.
-
- To handle hot keys I'd use virtual nodes
- so load spreads evenly even if key distribution is skewed.
-
- For cache stampede protection I'd add a mutex
- so only one request fetches from DB on a miss
- while others wait and read from the freshly populated cache.
-
- In practice this is exactly what Redis cluster does."
-```
-
-
-### The Full Picture
-
-```
-                    Client Request
-                         ↓
-              Consistent Hashing Router
-              (which machine handles key?)
-                         ↓
-         ┌───────────────┼───────────────┐
-         ↓               ↓               ↓
-      Machine 1       Machine 2       Machine 3
-      LRU Cache       LRU Cache       LRU Cache
-         ↓               ↓               ↓
-      Replica         Replica         Replica
-         ↓               ↓               ↓
-                    Database
-                  (only on miss)
-```
-
----
-
-### Interview Complexity Levels
-
-| Level | What they ask | What to say |
-|---|---|---|
-| Junior | implement LRU | HashMap + DLL, O(1) |
-| Mid | scale LRU | consistent hashing, replication |
-| Senior | design cache system | all above + stampede, TTL, monitoring |
-| Staff | trade-offs | Redis vs Memcached, CAP theorem, consistency models |
-
-The progression is natural — start with data structure, then scaling, then full system design.
-
-
----
-
-# Question: Design Linked List (LeetCode 707) [Medium]
-
-### Problem Statement
+## Question
 Design your implementation of the linked list. You can choose to use a singly or doubly linked list.
 A node in a singly linked list should have two attributes: `val` and `next`. `val` is the value of the current node, and `next` is a pointer/reference to the next node.
 If you want to use the doubly linked list, you will need one more attribute `prev` to indicate the previous node in the linked list. Assume all nodes in the linked list are **0-indexed**.
@@ -1383,6 +882,18 @@ Implement the `MyLinkedList` class:
 
 ---
 
+### Example
+
+```text
+MyLinkedList()
+addAtHead(1)        ->  1
+addAtTail(3)        ->  1 -> 3
+addAtIndex(1, 2)    ->  1 -> 2 -> 3
+get(1)              ->  2
+deleteAtIndex(1)    ->  1 -> 3
+get(1)              ->  3
+```
+
 ### Constraints
 - $0 \le index, val \le 1000$
 - Please do not use the built-in `LinkedList` library.
@@ -1390,19 +901,11 @@ Implement the `MyLinkedList` class:
 
 ---
 
-### Visual Dry Run & Operation Flow (Singly Linked List)
+## Explanation
 
-![Design Singly Linked List Operations & Dry Run](./svg_01_design_singly_linked_list.svg)
+![Design linked list, the idea](svgs/09_design_linked_list_idea.svg)
 
----
-
-### Visual Architecture: Doubly Linked List with Sentinel/Dummy Nodes
-
-![Design Doubly Linked List with Dummy Nodes](./svg_02_design_doubly_linked_list.svg)
-
----
-
-### Handwritten Notes Analysis & Key Takeaways
+### Key Takeaways
 
 1. **The Core Invariant — `llSize` tracking**:
    - Tracking `llSize` explicitly prevents infinite loops or out-of-bounds pointer dereferencing.
@@ -1417,19 +920,12 @@ Implement the `MyLinkedList` class:
    - **Case `index == llSize - 1` (Delete Tail)**: In a Singly Linked List, you cannot step backward from `tail`. You must traverse from `head` to `llSize - 2` to update `tail = curr` and `tail.next = null`.
    - **Intermediate Deletion**: Walk to node at `index - 1`, link `node.next = node.next.next`, decrement `llSize`.
 
-3. **Step-by-Step Trace of Example (from Notes)**:
-   - Command sequence: `["MyLinkedList", "addAtHead(1)", "addAtTail(3)", "addAtIndex(1, 2)", "get(1)", "deleteAtIndex(0)", "get(0)"]`
-   - **Step 1 (`addAtHead(1)`)**: `head = tail = [1]`, `llSize = 1`. List: `1 -> null`.
-   - **Step 2 (`addAtTail(3)`)**: `tail.next = [3]`, `tail = [3]`, `llSize = 2`. List: `1 -> 3 -> null`.
-   - **Step 3 (`addAtIndex(1, 2)`)**: Node `[2]` inserted between `[1]` and `[3]`, `llSize = 3`. List: `1 -> 2 -> 3 -> null`.
-   - **Step 4 (`get(1)`)**: Traverse 1 step from `head`, returns `2` ✅.
-   - **Step 5 (`deleteAtIndex(0)`)**: Head `[1]` removed, `head` becomes `[2]`, `llSize = 2`. List: `2 -> 3 -> null`.
-   - **Step 6 (`get(0)`)**: Node at index 0 is `[2]`, returns `2` ✅.
-
-4. **Code Quality & Best Practices**:
+3. **Code Quality & Best Practices**:
    - Using `this.val = val;` in constructor prevents variable shadowing and eliminates ambiguity.
 
 ---
+
+## Code
 
 ### Implementation 1: Singly Linked List (Direct Pointers)
 
@@ -1658,6 +1154,10 @@ class MyLinkedList {
 }
 ```
 
+#### Dry Run (singly linked list)
+
+![Singly linked list dry run](svgs/10_singly_linked_list_dry_run.svg)
+
 ---
 
 ### Implementation 2: Doubly Linked List with Sentinel / Dummy Nodes (Optimal Pattern)
@@ -1862,6 +1362,10 @@ class MyLinkedList {
     }
 }
 ```
+
+#### Dry Run (doubly linked list with dummy nodes)
+
+![Doubly linked list dry run](svgs/11_doubly_linked_list_dry_run.svg)
 
 ---
 
