@@ -1,6 +1,47 @@
-# Notes
+# Path Sum and DP on Trees
 
-![alt text](<005path sum _240401_000608.jpg>)
+| # | Question | Path | Time | Space |
+|---|---|---|---|---|
+| Q1 | Count Complete Tree Nodes (LeetCode 222) | - | `O(log^2 n)` | `O(log n)` |
+| Q2 | House Robber III (LeetCode 337) | - | `O(n)` | `O(h)` |
+| Q3 | Maximum Sum Leaf to Root Path (GFG) | root to leaf | `O(n)` | `O(h)` |
+| Q4 | Maximum Sum Root to Any Node | root to any node | `O(n)` | `O(h)` |
+| Q5 | Binary Tree Maximum Path Sum (LeetCode 124) | any node to any node | `O(n)` | `O(h)` |
+| Q6 | Path Sum III (LeetCode 437) | any node, downwards | `O(n * h)` | `O(h)` |
+| Q7 | Path Sum (LeetCode 112) | root to leaf | `O(n)` | `O(h)` |
+| Q8 | Maximum Path Sum, leaf to leaf (GFG) | leaf to leaf | `O(n)` | `O(h)` |
+
+Here `n` = number of nodes and `h` = height of the tree (`O(log n)` if balanced, `O(n)` if skewed).
+
+---
+
+# Q1. Count Complete Tree Nodes (LeetCode 222) [Medium]
+
+Link--> https://leetcode.com/problems/count-complete-tree-nodes/
+
+## Question
+
+Given the `root` of a **complete** binary tree, return the number of nodes. In a complete tree every level, except possibly the last, is completely filled, and the last level is filled from the left. Design an algorithm that runs in **less than `O(n)`** time.
+
+```text
+Input:  root = [1,2,3,4,5,6]     Output: 6
+Input:  root = []                Output: 0
+Input:  root = [1]               Output: 1
+```
+
+**Constraints:** `0 <= nodes <= 5 * 10^4`, the tree is complete.
+
+## Idea
+
+- Walk only left to get `lh`, and only right to get `rh`.
+- If `lh == rh`, the subtree is **perfect**, so the count is `2^(lh + 1) - 1`. It is `lh + 1` because the counting starts from the **children**.
+- Otherwise: `countNodes(left) + countNodes(right) + 1`.
+
+`2^n` is the same as `1 << n`.
+
+> **Brackets matter:** `-` runs before `<<`. So `1 << (lh+1) - 1` means `1 << lh`, which is wrong. Write `(1 << (lh+1)) - 1`.
+
+## Code
 
 ```cpp
 /**
@@ -37,7 +78,24 @@ public:
 };
 ```
 
-![alt text](<005path sum _240401_000608(1).jpg>) ![alt text](<005path sum _240401_000608(2).jpg>) ![alt text](<005path sum _240401_000608(3).jpg>) ![alt text](<005path sum _240401_000608(4).jpg>)
+## Dry Run 1: 6 nodes
+
+![Count nodes, 6](svgs/01a_count_nodes_6.svg)
+
+## Dry Run 2: 17 nodes
+
+![Count nodes, 17](svgs/01b_count_nodes_17.svg)
+
+## Complexity
+
+- **Time: `O(log^2 n)`.** One child is always perfect, so only one side goes deeper: `O(log n)` levels, and `O(log n)` for the heights at each level.
+- **Space: `O(log n)`** for the recursion stack.
+
+![alt text](<005path sum _240401_000608.jpg>) ![alt text](<005path sum _240401_000608(1).jpg>) ![alt text](<005path sum _240401_000608(2).jpg>)
+
+---
+
+# DP on Trees (theory)
 
 ### Dynamic Programming (DP) on Trees
 
@@ -73,34 +131,10 @@ For every node `u`, you calculate the best path passing through it.
 * **Result at Node:** `left_path + right_path + node.val` (This updates a global maximum).
 * **Return to Parent:** `max(left_path, right_path) + node.val` (You can only extend one branch up to the parent).
 
+> House Robber III is solved completely in **Q2**, and the path pattern in **Q5**.
+
 ---
 
-### Example Code: House Robber III (Select/Ignore)
-Here is a clean template for the "Select or Ignore" pattern.
-
-```cpp
-struct Result {
-    int includeNode;
-    int excludeNode;
-};
-
-Result solve(TreeNode* root) {
-    if (!root) return {0, 0};
-
-    // Post-order traversal
-    Result left = solve(root->left);
-    Result right = solve(root->right);
-
-    // If we include this node, we MUST exclude its children
-    int include = root->val + left.excludeNode + right.excludeNode;
-
-    // If we exclude this node, we can take the max of including or excluding children
-    int exclude = max(left.includeNode, left.excludeNode) + 
-                  max(right.includeNode, right.excludeNode);
-
-    return {include, exclude};
-}
-```
 ### Why Tree DP is Distinct from Standard DP
 
 * **No Explicit DP Table:** Unlike standard DP on arrays or grids (where you use `dp[i]` or `dp[i][j]`), we rarely store the state in a separate table or hash map. Because we visit each node exactly once in a bottom-up fashion, the **"DP table"** is essentially the values returned through the recursion call stack.
@@ -231,25 +265,335 @@ If you master **Post-order Traversal**, you have effectively mastered 90% of **D
 
 ---
 
+# Q2. House Robber III (LeetCode 337) [Medium]
 
+Link--> https://leetcode.com/problems/house-robber-iii/
 
+## Question
 
+Houses form a binary tree, and each node has some money. If two **directly connected** houses (parent and child) are robbed, the police are called. Return the maximum money that can be robbed.
 
+```text
+Input:  root = [3,2,3,null,3,null,1]     Output: 7     (3 + 3 + 1)
+Input:  root = [3,4,5,1,3,null,1]        Output: 9     (4 + 5)
+```
 
+**Constraints:** `1 <= nodes <= 10^4`, `0 <= Node.val <= 10^4`.
 
+## Idea
 
+This is the **select or ignore** pattern. Each node returns two values:
 
+- `include = node.val + left.exclude + right.exclude` (children cannot be robbed)
+- `exclude = max(left) + max(right)` (each child is free to choose)
 
+The answer is the bigger of the two at the root.
 
+## Code
 
+**C++**
 
+```cpp
+struct Result {
+    int includeNode;
+    int excludeNode;
+};
 
+Result solve(TreeNode* root) {
+    if (!root) return {0, 0};
 
+    // Post-order traversal
+    Result left = solve(root->left);
+    Result right = solve(root->right);
 
+    // If we include this node, we MUST exclude its children
+    int include = root->val + left.excludeNode + right.excludeNode;
 
+    // If we exclude this node, we can take the max of including or excluding children
+    int exclude = max(left.includeNode, left.excludeNode) + 
+                  max(right.includeNode, right.excludeNode);
 
+    return {include, exclude};
+}
+```
 
- ![alt text](<005path sum _240401_000608(5).jpg>) ![alt text](<005path sum _240401_000608(6).jpg>) ![alt text](<005path sum _240401_000608(7).jpg>) ![alt text](<005path sum _240401_000608(8).jpg>) ![alt text](<005path sum _240401_000608(9).jpg>) ![alt text](<005path sum _240401_000608(10).jpg>) ![alt text](<005path sum _240401_000608(11).jpg>) ![alt text](<005path sum _240401_000608(12).jpg>) 
+The answer is `max(includeNode, excludeNode)` of `solve(root)`.
+
+**Java**
+
+```java
+class Solution {
+    // returns {include, exclude}
+    private int[] solve(TreeNode root) {
+        if (root == null) return new int[]{0, 0};
+
+        int[] left = solve(root.left);
+        int[] right = solve(root.right);
+
+        int include = root.val + left[1] + right[1];
+        int exclude = Math.max(left[0], left[1]) + Math.max(right[0], right[1]);
+
+        return new int[]{include, exclude};
+    }
+    public int rob(TreeNode root) {
+        int[] ans = solve(root);
+        return Math.max(ans[0], ans[1]);
+    }
+}
+```
+
+## Dry Run 1
+
+![House robber, 7](svgs/02a_house_robber_7.svg)
+
+## Dry Run 2
+
+![House robber, 9](svgs/02b_house_robber_9.svg)
+
+## Complexity
+
+- **Time: `O(n)`.** Each node is visited once.
+- **Space: `O(h)`** for the recursion stack.
+
+---
+
+# The family of Max Path Sum questions
+
+| Type | Where does the path start and end? | Question |
+|---|---|---|
+| Root to leaf | root, and must end at a leaf | Q3 |
+| Root to node | root, and can end anywhere | Q4 |
+| Node to node | anywhere to anywhere | Q5 |
+| Leaf to leaf | both ends are leaves | Q8 |
+
+The first two are easy, because the start is known. In node to node even the start is not known, so **Q4 becomes a part of Q5**.
+
+![alt text](<005path sum _240401_000608(3).jpg>) ![alt text](<005path sum _240401_000608(4).jpg>)
+
+---
+
+# Q3. Maximum Sum Leaf to Root Path (GFG) [Medium]
+
+## Question
+
+Given a binary tree, find the maximum sum of a path from a **leaf to the root**.
+
+```text
+      1                10
+     / \              /  \
+    2   3           -2    7
+                    / \
+                   8  -4
+
+Output: 4           Output: 17
+```
+
+**Constraints:** `1 <= nodes <= 10^5`, `-10^6 <= max sum path <= 10^6`.
+
+## Idea
+
+Go to every leaf with any DFS, carrying the sum. Update the answer **only at a leaf**.
+
+- `mxsum` starts from `Integer.MIN_VALUE`, because the answer can be negative.
+- Why not the base case `root == null`? A node with **one** child would then update the answer from its missing side, as if it were a leaf. So check `left == null && right == null`.
+- `root.left.data` is read before the call, so `if (root.left != null)` is needed to avoid a `NullPointerException`.
+
+## Code
+
+```java
+class Solution
+{
+    private static void solve(Node root, int[] mxsum, int sum) {
+        if (root.left == null && root.right == null) {
+            mxsum[0] = Math.max(mxsum[0], sum);
+            return;
+        }
+        if (root.left != null) solve(root.left, mxsum, sum + root.left.data);
+        if (root.right != null) solve(root.right, mxsum, sum + root.right.data);
+    }
+    public static int maxPathSum(Node root)
+    {
+        if (root == null) return 0;
+        int[] mxsum = new int[1];
+        mxsum[0] = Integer.MIN_VALUE;
+        solve(root, mxsum, root.data);
+        return mxsum[0];
+    }
+}
+```
+
+## Dry Run 1
+
+![Leaf to root](svgs/03a_max_leaf_to_root.svg)
+
+## Dry Run 2: negative answer
+
+![Leaf to root, negative](svgs/03b_max_leaf_to_root_negative.svg)
+
+## Complexity
+
+- **Time: `O(n)`.**
+- **Space: `O(h)`** for the recursion stack. It cannot be `O(1)` with recursion.
+
+![alt text](<005path sum _240401_000608(5).jpg>) ![alt text](<005path sum _240401_000608(6).jpg>)
+
+---
+
+# Q4. Maximum Sum Root to Any Node
+
+## Question
+
+Same as Q3, but the path starts from the root and can end at **any** node. With negative values, stopping early can be better than going to a leaf.
+
+```text
+          10
+         /  \
+       -2   -7
+       / \   /
+      8  -4 -1
+     /
+   -9
+
+Output: 16     (10 -> -2 -> 8)
+```
+
+## Idea
+
+Only one change: update the answer at **every** node, not only at a leaf.
+
+## Code
+
+```java
+class Solution
+{
+    private static void solve(Node root, int[] mxsum, int sum) {
+        if (root == null) return;
+        sum += root.data;
+        mxsum[0] = Math.max(mxsum[0], sum); // every node can be the end
+        solve(root.left, mxsum, sum);
+        solve(root.right, mxsum, sum);
+    }
+    public static int maxRootToNodeSum(Node root)
+    {
+        int[] mxsum = new int[1];
+        mxsum[0] = Integer.MIN_VALUE;
+        solve(root, mxsum, 0);
+        return mxsum[0];
+    }
+}
+```
+
+## Dry Run
+
+![Root to any node](svgs/04_max_root_to_any_node.svg)
+
+## Complexity
+
+- **Time: `O(n)`.**
+- **Space: `O(h)`.**
+
+![alt text](<005path sum _240401_000608(7).jpg>)
+
+---
+
+# Q5. Binary Tree Maximum Path Sum (LeetCode 124) [Hard]
+
+Link--> https://leetcode.com/problems/binary-tree-maximum-path-sum/
+
+## Question
+
+A **path** is a sequence of nodes where each adjacent pair is connected by an edge. A node can appear **at most once**. The path does not need to pass through the root. Return the maximum path sum of any **non-empty** path.
+
+```text
+Input:  root = [1,2,3]                      Output: 6      (2 -> 1 -> 3)
+Input:  root = [-10,9,20,null,null,15,7]    Output: 42     (15 -> 20 -> 7)
+```
+
+**Constraints:** `1 <= nodes <= 3 * 10^4`, `-1000 <= Node.val <= 1000`.
+
+## Idea
+
+At every node there are **two different values**:
+
+| Value | Formula | Used for |
+|---|---|---|
+| **`val`** (returned) | `max(lsum, rsum) + root.val` | the parent can extend only **one** side |
+| **`mxsum`** (global) | `lsum + rsum + root.val` | the path **bends** here, it cannot go to the parent |
+
+`lsum = max(solve(left), 0)`: take a side **only if its sum is greater than 0**. With `0`, one formula covers all four choices: only the node, node + left, node + right, and left + node + right.
+
+`mxsum` starts from `Integer.MIN_VALUE`, because all values can be negative.
+
+## First attempt (wrong)
+
+```java
+class Solution {
+    private int solve(TreeNode root, int[] mxsum) {
+        if (root == null) return 0;
+        if (root.left == null && root.right == null) return root.val;
+        int lsum = solve(root.left, mxsum);
+        int rsum = solve(root.right, mxsum);
+        mxsum[1] = Math.max(mxsum[1], Math.max(lsum, rsum) + root.val);
+        mxsum[0] = Math.max(lsum + rsum + root.val, mxsum[0]);
+        return mxsum[1];
+    }
+    public int maxPathSum(TreeNode root) {
+        if (root == null) return 0;
+        if (root.left == null && root.right == null) return root.val;
+        int[] mxsum = new int[2];
+        mxsum[0] = Integer.MIN_VALUE;
+        mxsum[1] = Integer.MIN_VALUE;
+        solve(root, mxsum);
+        return mxsum[0];
+    }
+}
+```
+
+**Mistake 1: a negative side is forced into the path.** It also never updates the answer at a leaf.
+
+![Wrong code 1](svgs/05e_max_path_sum_wrong_code.svg)
+
+**Mistake 2: it returns `mxsum[1]`, a global value.** One subtree can then get the value of another subtree.
+
+![Wrong code 2](svgs/05f_max_path_sum_wrong_return.svg)
+
+## Correct code, version 1 (two values)
+
+`mxsum[0]` = node to node, `mxsum[1]` = best sum going down from any node. The **local** `val` is returned.
+
+```java
+class Solution {
+    private int solve(TreeNode root, int[] mxsum) {
+        if (root == null) return 0;
+        int lsum = Math.max(solve(root.left, mxsum), 0);
+        int rsum = Math.max(solve(root.right, mxsum), 0);
+        int val = Math.max(lsum, rsum) + root.val;
+        mxsum[1] = Math.max(mxsum[1], val);
+        mxsum[0] = Math.max(lsum + rsum + root.val, mxsum[0]);
+        return val;
+    }
+    public int maxPathSum(TreeNode root) {
+        int[] mxsum = new int[2];
+        mxsum[0] = Integer.MIN_VALUE;
+        mxsum[1] = Integer.MIN_VALUE;
+        solve(root, mxsum);
+        return mxsum[0];
+    }
+}
+```
+
+### Dry Run
+
+![Max path sum, two values](svgs/05c_max_path_sum_two_slots.svg)
+
+### Complexity
+
+- **Time: `O(n)`.**
+- **Space: `O(h)`.**
+
+## Correct code, version 2 (precise)
+
+`mxsum[1]` is never used in the answer, so remove it.
 
 ```java
 
@@ -285,7 +629,27 @@ class Solution {
     }
 }
 ```
-Q--> Is it dp on treees
+
+### Dry Run 1
+
+![Max path sum, 42](svgs/05a_max_path_sum_42.svg)
+
+### Dry Run 2
+
+![Max path sum, 49](svgs/05b_max_path_sum_49.svg)
+
+### Dry Run 3: all values negative
+
+![Max path sum, all negative](svgs/05d_max_path_sum_all_negative.svg)
+
+### Complexity
+
+- **Time: `O(n)`.** Each node is visited once.
+- **Space: `O(h)`** for the recursion stack.
+
+![alt text](<005path sum _240401_000608(8).jpg>) ![alt text](<005path sum _240401_000608(9).jpg>) ![alt text](<005path sum _240401_000608(10).jpg>) ![alt text](<005path sum _240401_000608(11).jpg>) ![alt text](<005path sum _240401_000608(12).jpg>) ![alt text](<005path sum _240401_000608(13).jpg>) ![alt text](<005path sum _240401_000608(14).jpg>) ![alt text](<005path sum _240401_000608(15).jpg>)
+
+## Is it DP on trees?
 
 ### Yes, This is Textbook "DP on Trees"
 
@@ -318,19 +682,156 @@ In many DP problems, the "answer" isn't necessarily the final state—it's the m
 
 ---
 
-**Next Challenge:**
-If you want to test this "DP on Trees" theory further, try **House Robber III (LeetCode 337)**. It uses the exact same logic but returns a pair `{rob_root, skip_root}` instead of a single integer. 
+# Q6. Path Sum III (LeetCode 437) [Medium]
 
-**Would you like me to provide the "DP State" breakdown for that problem to get you started?**
+Link--> https://leetcode.com/problems/path-sum-iii/
 
+## Question
 
-![alt text](<005path sum _240401_000608(13).jpg>) ![alt text](<005path sum _240401_000608(14).jpg>) ![alt text](<005path sum _240401_000608(15).jpg>) ![alt text](<005path sum _240401_000608(16).jpg>) ![alt text](<005path sum _240401_000608(17).jpg>) ![alt text](<005path sum _240401_000608(18).jpg>) ![alt text](<005path sum _240401_000608(19).jpg>) 
+Given the `root` of a binary tree and `targetSum`, return the **number of paths** whose sum equals `targetSum`. The path can start and end anywhere, but it must go **downwards** (parent to child).
 
+```text
+Input:  root = [10,5,-3,3,2,null,11,3,-2,null,1], targetSum = 8         Output: 3
+Input:  root = [5,4,8,11,null,13,4,7,2,null,null,5,1], targetSum = 22   Output: 3
+```
 
+**Constraints:** `0 <= nodes <= 1000`, `-10^9 <= Node.val <= 10^9`, `-1000 <= targetSum <= 1000`.
 
-# Q max path sum leaf to leaf path
+## Idea
 
-return max path from leaf to leaf ,if no leaf either right or left then height if maximum path straight line root to leaf can be answer
+- `travel1` goes to every node and makes it the **start**.
+- `travel2` goes down from that start, with the sum starting from `0`.
+- After a match, keep going down: later values can cancel out and match again.
+- `sum` is `long`, because `1000 * 10^9` does not fit in an `int`.
+
+## Code
+
+```java
+class Solution {
+    int cnt = 0;
+    private void travel2(TreeNode root, int tar, long sum) {
+        if (root == null) return;
+        if (sum + root.val == tar) cnt++;
+        travel2(root.left, tar, sum + root.val);
+        travel2(root.right, tar, sum + root.val);
+    }
+    private void travel1(TreeNode root, int tar) {
+        if (root == null) return;
+        travel2(root, tar, 0);
+        travel1(root.left, tar);
+        travel1(root.right, tar);
+    }
+    public int pathSum(TreeNode root, int targetSum) {
+        travel1(root, targetSum);
+        return cnt;
+    }
+}
+```
+
+## Dry Run
+
+![Path sum 3](svgs/06_path_sum_3.svg)
+
+## Complexity
+
+- **Time: `O(n * h)`**, because a node is visited once for each of its ancestors (and itself). It is `O(n^2)` for a skewed tree and `O(n log n)` for a balanced tree.
+- **Space: `O(h)`** for the recursion stack.
+
+![alt text](<005path sum _240401_000608(16).jpg>) ![alt text](<005path sum _240401_000608(17).jpg>)
+
+---
+
+# Q7. Path Sum (LeetCode 112) [Easy]
+
+Link--> https://leetcode.com/problems/path-sum/
+
+## Question
+
+Given the `root` of a binary tree and `targetSum`, return `true` if there is a **root to leaf** path whose sum equals `targetSum`.
+
+```text
+Input:  root = [5,4,8,11,null,13,4,7,2,null,null,null,1], targetSum = 22     Output: true
+Input:  root = [1,2,3], targetSum = 5                                        Output: false
+Input:  root = [], targetSum = 0                                             Output: false
+```
+
+**Constraints:** `0 <= nodes <= 5000`, `-1000 <= Node.val, targetSum <= 1000`.
+
+## Idea
+
+- Reached `null`: nothing found here, return `false`.
+- At a **leaf**: check whether what is left of `tar` equals its value.
+- Otherwise subtract the value, and ask both children.
+- **Corner case:** an empty tree with `targetSum = 0` is `false`, because there is no path.
+
+## Code
+
+```java
+class Solution {
+    private boolean travel(TreeNode root, int tar) {
+        if (root == null) return false;
+        if (root.left == null && root.right == null)
+            return tar - root.val == 0 ? true : false;
+        tar -= root.val;
+        boolean v1 = travel(root.left, tar);
+        boolean v2 = travel(root.right, tar);
+        return v1 | v2;
+    }
+    public boolean hasPathSum(TreeNode root, int targetSum) {
+        if (root == null) return false;
+        return travel(root, targetSum);
+    }
+}
+```
+
+`v1 | v2` checks both sides always. `travel(left) || travel(right)` can stop early.
+
+## Dry Run 1
+
+![Path sum, true](svgs/07a_path_sum_true.svg)
+
+## Dry Run 2
+
+![Path sum, false](svgs/07b_path_sum_false.svg)
+
+## Complexity
+
+- **Time: `O(n)`.**
+- **Space: `O(h)`.**
+
+![alt text](<005path sum _240401_000608(18).jpg>) ![alt text](<005path sum _240401_000608(19).jpg>)
+
+---
+
+# Q8. Maximum Path Sum, leaf to leaf (GFG) [Hard]
+
+## Question
+
+Return the maximum sum of a path from a **leaf to another leaf**. If the root has only one child, the root is also counted as an end, so a straight path from the root to a leaf can be the answer.
+
+```text
+            -15
+           /    \
+          5      6
+         / \    / \
+       -8   1  3   9
+       / \          \
+      2   6          0
+                    / \
+                   4  -1
+                      /
+                    10
+
+Output: 27     (3 -> 6 -> 9 -> 0 -> -1 -> 10)
+```
+
+## Idea
+
+- `solve` returns the best sum from a node down to a **leaf**.
+- If **both** children exist, the path can turn here: `res = max(res, ls + rs + root.data)`.
+- If only one child exists, the path must come from that child. `max(ls, rs)` is **not** used: the missing side gives `0`, which would wrongly win over a negative side.
+
+## Code
 
 ```java
 /* class Node
@@ -380,19 +881,26 @@ class Solution {
 }
 ```
 
+## Why the extra check in `maxPathSum`?
 
-### The Logic Breakdown
+`solve` updates `res` only at nodes with **both** children. If the root has one child, two things can happen:
 
-1.  **The `solve` Function:**
-    * This correctly handles the standard "V-shape" logic (Leaf -> Node -> Leaf).
-    * It calculates maximum path sums recursively.
-    * Crucially, it updates the global result `res` **only** at turning points (nodes that have **both** left and right children).
+- **Straight line:** no node has both children, so `res` is never updated. The root to leaf sum `h` is the answer.
+- **A turning node below the root:** `res` is already updated, so take the bigger of `res` and `h`.
 
-2.  **The `maxPathSum` Extra Check:**
-    * This handles the **Linear Tree / Single Branch** edge case.
-    * If the `root` itself prevents a "V-shape" from forming (because it has only 1 child), the strict `solve` logic would never update `res` (leaving it as `INT_MIN`).
-    * The extra check `if (root.left == null || root.right == null)` forces the straight-line path (Root-to-Leaf) to be the answer in these degenerate cases.
+## Dry Run 1
 
+![Leaf to leaf, 27](svgs/08a_leaf_to_leaf_27.svg)
 
+## Dry Run 2: straight line
 
+![Leaf to leaf, straight](svgs/08b_leaf_to_leaf_straight.svg)
 
+## Dry Run 3: the turning node is below the root
+
+![Leaf to leaf, turn below root](svgs/08c_leaf_to_leaf_v_below_root.svg)
+
+## Complexity
+
+- **Time: `O(n)`.** Each node is visited once.
+- **Space: `O(h)`** for the recursion stack.

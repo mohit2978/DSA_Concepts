@@ -1,12 +1,5 @@
 
 
-
-Now we move to a different flavor of tree question: given two of a tree's traversals, reconstruct the tree itself (and, along the way, derive the third traversal). Concretely:
-- Given **Preorder** and **Inorder**, build the tree (Q1).
-- Given **Inorder** and **Postorder**, build the tree (Q2).
-
-
-
 ## Q1. Construct Binary Tree from Preorder and Inorder Traversal (LeetCode 105)
 
 **Problem:** Given two integer arrays `preorder` and `inorder` where `preorder` is the preorder traversal of a binary tree and `inorder` is the inorder traversal of the same tree, construct and return *the binary tree*.
@@ -48,21 +41,21 @@ Walking through the index math used by the existing `construct` function below:
 - `preLeftEd = preSt + noleftsideel` — since the left subtree's preorder elements are the `noleftsideel` elements immediately after the root in the preorder array, this marks where that block ends.
 - The right subtree then starts right after that, at `preLeftEd + 1`, and runs to `preEd`; in Inorder its range is `inrootelidx + 1` to `inEd`.
 
-**Why the base case must check `preSt > preEd` (not just `preSt == preEd`):** Consider `preorder = [1,2]`, `inorder = [2,1]` — a valid tree (`1` is root, `2` is its **left** child, so inorder correctly lists `2` before `1`). Tracing through: root `1` is at inorder index `1`, so `noleftsideel = 1 - 0 = 1`, `preLeftEd = 0 + 1 = 1`. The left recursive call is `construct(pre, 1, 1, in, 0, 0)` (fine — single node `2`). But the right recursive call is `construct(pre, preLeftEd+1=2, preEd=1, in, inrootelidx+1=2, inEd=0)` — here `preSt(2) > preEd(1)` and `inSt(2) > inEd(0)`, meaning **this range is empty and should immediately return `null`**. Without an explicit check for that, the code falls through to `int prerootel = pre[preSt]`, i.e. `pre[2]` — which is out of bounds for a 2-element array, crashing with `ArrayIndexOutOfBoundsException`. This is exactly why the very first line of `construct` must be `if (preSt > preEd || inSt > inEd) return null;`, handled *before* the `preSt == preEd` single-node case.
+**Why the base case must check `preSt > preEd` (not just `preSt == preEd`):** Consider `preorder = [1,2]`, `inorder = [2,1]` — a valid tree (`1` is root, `2` is its **left** child, so inorder correctly lists `2` before `1`). The right subtree of `1` is an **empty range**. If it is not checked first, the code reads `pre[2]`, which does not exist. So `if (preSt > preEd || inSt > inEd) return null;` must come **before** the `preSt == preEd` single-node case.
 
-**Dry run** on `preorder = [a,b,d,e,f,g,c,h,j,k,i]`, `inorder = [d,b,f,e,g,a,j,h,k,c,i]` (11 distinct nodes):
+**Without the check:**
 
-1. Root = `pre[0] = a`. `a` is at inorder index `5`. Left range = inorder `[0,4]` = `[d,b,f,e,g]` (5 nodes), right range = inorder `[6,10]` = `[j,h,k,c,i]` (5 nodes). So preorder splits into left = next 5 elements = `[b,d,e,f,g]`, right = remaining 5 = `[c,h,j,k,i]`.
-2. **Left subtree** — pre=`[b,d,e,f,g]`, in=`[d,b,f,e,g]`: root = `b`, at inorder index `1` (within this range). Left = `[d]` (1 node), right = `[f,e,g]` (3 nodes). So `b.left = d` (a leaf, since its range is a single element).
-   - **Right of b** — pre=`[e,f,g]`, in=`[f,e,g]`: root = `e`, at index `1`. Left = `[f]`, right = `[g]`. So `e.left = f` (leaf), `e.right = g` (leaf).
-3. **Right subtree of a** — pre=`[c,h,j,k,i]`, in=`[j,h,k,c,i]`: root = `c`, at inorder index `3` (within this range). Left = `[j,h,k]` (3 nodes), right = `[i]` (1 node). So `c.right = i` (leaf).
-   - **Left of c** — pre=`[h,j,k]`, in=`[j,h,k]`: root = `h`, at index `1`. Left = `[j]`, right = `[k]`. So `h.left = j` (leaf), `h.right = k` (leaf).
+![Base case missing](svgs/02a_base_case_missing.svg)
 
-**Resulting tree:** `a( b( d, e(f, g) ), c( h(j, k), i ) )`
+**With the check:**
 
-![Construct tree from Preorder and Inorder — dry run](img-construct-preorder-inorder-dryrun.svg)
+![Base case correct](svgs/02b_base_case_correct.svg)
 
-Verify: Preorder of this tree = `a,b,d,e,f,g,c,h,j,k,i` ✓. Inorder = `d,b,f,e,g,a,j,h,k,c,i` ✓ — matches both given arrays exactly.
+### Dry run: the index math
+
+`preorder = [a,b,d,e,f,g,c,h,j,k,i]`, `inorder = [d,b,f,e,g,a,j,h,k,c,i]`
+
+![Preorder and Inorder, HashMap](svgs/01_pre_in_hashmap.svg)
 
 ### Approach 1: Using a HashMap for O(1) lookups
 
@@ -102,36 +95,7 @@ class Solution {
 
 ```
 
-**C++** (same logic, added since only Java existed):
-```cpp
-class Solution {
-    TreeNode* construct(vector<int>& pre, int preSt, int preEd, vector<int>& in, int inSt, int inEd, unordered_map<int,int>& map) {
-        if (preSt > preEd || inSt > inEd) return nullptr;
-        if (preSt == preEd) {
-            return new TreeNode(pre[preSt]);
-        }
-        int prerootel = pre[preSt];
-        TreeNode* root = new TreeNode(prerootel);
-        int inrootelidx = map[prerootel];
-        int noleftsideel = inrootelidx - inSt;
-        int preLeftEd = preSt + noleftsideel;
-        TreeNode* leftNode = construct(pre, preSt + 1, preLeftEd, in, inSt, inrootelidx - 1, map);
-        TreeNode* rightNode = construct(pre, preLeftEd + 1, preEd, in, inrootelidx + 1, inEd, map);
-        root->left = leftNode;
-        root->right = rightNode;
-        return root;
-    }
 
-public:
-    TreeNode* buildTree(vector<int>& preorder, vector<int>& inorder) {
-        unordered_map<int, int> map;
-        for (int i = 0; i < (int)inorder.size(); i++) {
-            map[inorder[i]] = i;
-        }
-        return construct(preorder, 0, preorder.size() - 1, inorder, 0, inorder.size() - 1, map);
-    }
-};
-```
 
 **Time Complexity: `O(n)`** — the `HashMap`/`unordered_map` is built in `O(n)`, and each of the `n` recursive calls does `O(1)` work (a single `O(1)` map lookup plus constant arithmetic) before splitting into two smaller ranges.
 **Space Complexity: `O(n)`** — `O(n)` for the map, plus `O(h)` for the recursion stack (worst case `O(n)` for a skewed tree, `O(log n)` for a balanced one).
@@ -187,43 +151,15 @@ class Solution {
 
 ```
 
-**C++** (same logic, added since only Java existed):
-```cpp
-class Solution {
-    int find(vector<int>& arr, int val, int st, int ed) {
-        for (int i = st; i <= ed; i++) {
-            if (arr[i] == val) return i;
-        }
-        return -1;
-    }
 
-    TreeNode* construct(vector<int>& pre, int preSt, int preEd, vector<int>& in, int inSt, int inEd, unordered_map<int, int>& map) {
-        if (preSt > preEd || inSt > inEd) return nullptr;
-        if (preSt == preEd) {
-            return new TreeNode(pre[preSt]);
-        }
-        int prerootel = pre[preSt];
-        TreeNode* root = new TreeNode(prerootel);
-        int inrootelidx = find(in, prerootel, inSt, inEd); // map[prerootel];
-        int noleftsideel = inrootelidx - inSt;
-        int preLeftEd = preSt + noleftsideel;
-        TreeNode* leftNode = construct(pre, preSt + 1, preLeftEd, in, inSt, inrootelidx - 1, map);
-        TreeNode* rightNode = construct(pre, preLeftEd + 1, preEd, in, inrootelidx + 1, inEd, map);
-        root->left = leftNode;
-        root->right = rightNode;
-        return root;
-    }
 
-public:
-    TreeNode* buildTree(vector<int>& preorder, vector<int>& inorder) {
-        unordered_map<int, int> map;
-        for (int i = 0; i < (int)inorder.size(); i++) {
-            map[inorder[i]] = i;
-        }
-        return construct(preorder, 0, preorder.size() - 1, inorder, 0, inorder.size() - 1, map);
-    }
-};
-```
+### Dry run: using `find()`
+
+![Preorder and Inorder, find](svgs/03a_pre_in_find.svg)
+
+**Worst case, a left skewed tree:**
+
+![find worst case](svgs/03b_find_worst_case.svg)
 
 See the Complexity Analysis section right below for why this version is `O(N^2)` while Approach 1 is `O(N)` — the only difference between the two approaches is this one line (`find(...)` vs `map.get(...)`/`map[...]`).
 
@@ -367,13 +303,15 @@ public:
 };
 ```
 
-**Dry run** on `inorder = [9,3,15,20,7]`, `postorder = [9,15,7,20,3]`:
-- Root = `post[postEd] = post[4] = 3`. Index of `3` in inorder = `1`. `noleftsideel = 1 - 0 = 1`. `postLeftEd = 0 + 1 - 1 = 0`.
-- Left: `construct(post, 0, 0, in, 0, 0)` → single element `9` → leaf `9`.
-- Right: `construct(post, 1, 3, in, 2, 4)` → post range `[15,7,20]`, in range `[15,20,7]`. Root = `post[3] = 20`. Index of `20` in inorder = `3`. `noleftsideel = 3 - 2 = 1`. `postLeftEd = 1 + 1 - 1 = 1`.
-  - Left: `construct(post, 1, 1, in, 2, 2)` → leaf `15`.
-  - Right: `construct(post, 2, 2, in, 4, 4)` → leaf `7`.
-- Final tree: `3(9, 20(15, 7))` — matches the expected output `[3,9,20,null,null,15,7]` exactly.
+### Dry run 1
+
+`inorder = [9,3,15,20,7]`, `postorder = [9,15,7,20,3]`
+
+![Inorder and Postorder](svgs/04a_post_in.svg)
+
+### Dry run 2: a bigger tree
+
+![Inorder and Postorder, bigger tree](svgs/04b_post_in_big.svg)
 
 # Binary Tree Reconstruction: Inorder & Postorder
 
@@ -506,6 +444,10 @@ public:
 };
 ```
 
+### Dry run
+
+![N-ary preorder](svgs/05_nary_preorder.svg)
+
 **Time Complexity: `O(n)`** — every node visited exactly once. **Space Complexity: `O(h)`** for the recursion stack (`h` = height of the tree), plus `O(n)` for the output list.
 
 ## Q4. N-ary Tree Postorder Traversal (LeetCode 590)
@@ -552,6 +494,10 @@ public:
     }
 };
 ```
+
+### Dry run
+
+![N-ary postorder](svgs/06_nary_postorder.svg)
 
 **Time Complexity: `O(n)`. Space Complexity: `O(h)`** for the recursion stack, plus `O(n)` for the output — same reasoning as Q3.
 
@@ -613,6 +559,10 @@ public:
 };
 ```
 
+### Dry run
+
+![N-ary level order](svgs/07_nary_level_order.svg)
+
 **Time Complexity: `O(n)`** — every node enqueued/dequeued once. **Space Complexity: `O(w)`**, where `w` is the maximum number of nodes at any single level (worst case `O(n)`).
 
 ## Q6. Count Complete Tree Nodes (LeetCode 222)
@@ -659,16 +609,13 @@ Output: 1
 
 If the left height and right height of the current node **differ**, the subtree is *not* perfect, so we fall back to recursing normally: `1 (for the current node) + countNodes(left) + countNodes(right)`. Because the tree is guaranteed complete, at every node at least one of its two child subtrees *is* perfect (this is a property of complete trees) — so this recursion only ever needs to go "the expensive way" down one side, while the other side gets resolved instantly by the formula. That's what keeps the total work down to `O(log n)` levels of recursion, each doing `O(log n)` work to compute the two heights, for a total of `O(log^2 n)`.
 
-**Dry run** on `root = [1,2,3,4,5,6]`:
+### Dry run 1: `root = [1,2,3,4,5,6]`
 
-![Count Complete Tree Nodes dry run](img-count-complete-tree-nodes-dryrun.svg)
+![Count complete tree nodes, 6](svgs/08a_count_nodes_6.svg)
 
-- `countNodes(1)`: `leftHeight = 3` (1→2→4), `rightHeight = 2` (1→3). Not equal → `1 + countNodes(2) + countNodes(3)`.
-- `countNodes(2)`: `leftHeight = 2` (2→4), `rightHeight = 2` (2→5). **Equal!** → `2^2 - 1 = 3` (no further recursion needed — its subtree, `2(4,5)`, is perfect).
-- `countNodes(3)`: `leftHeight = 2` (3→6), `rightHeight = 1` (3 has no right child). Not equal → `1 + countNodes(6) + countNodes(null)`.
-- `countNodes(6)`: `leftHeight = 1`, `rightHeight = 1`. Equal! → `2^1 - 1 = 1`.
-- `countNodes(3) = 1 + 1 + 0 = 2`.
-- `countNodes(1) = 1 + 3 + 2 = 6` — matches the expected output.
+### Dry run 2: 12 nodes
+
+![Count complete tree nodes, 12](svgs/08b_count_nodes_12.svg)
 
 **Java:**
 ```java
