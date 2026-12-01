@@ -1,6 +1,8 @@
+# Q1. Reverse Pairs (LeetCode 493)
 
+Link--> https://leetcode.com/problems/reverse-pairs/
 
-# Q1  Reverse Pairs (LeetCode 493)
+## Question
 
 Given an integer array `nums`, return *the number of **reverse pairs** in the array*.
 
@@ -38,10 +40,72 @@ Explanation: The reverse pairs are:
 - `1 <= nums.length <= 5 * 10^4`
 - `-2^31 <= nums[i] <= 2^31 - 1`
 
-> **Note on Overflow:** Since `nums[i]` can be as large as $2^{31} - 1$ or as small as $-2^{31}$, evaluating `2 * nums[j]` can overflow a standard 32-bit signed integer. Always cast `nums[j]` to a 64-bit integer (`long long` in C++ / `long` in Java) before multiplying by 2 (i.e., `nums[i] > 2LL * nums[j]`).
+---
 
+## Explanation
 
-![alt text](Scanned_20261025-1132-01.jpg) ![alt text](Scanned_20261025-1132-02.jpg) ![alt text](Scanned_20261025-1132-03.jpg) ![alt text](Scanned_20261025-1132-04.jpg) ![alt text](Scanned_20261025-1132-05.jpg) ![alt text](Scanned_20261025-1132-06.jpg)
+### What is a reverse pair?
+
+![01a what is reverse pair](svgs/01a_what_is_reverse_pair.svg)
+
+### Brute force: O(n^2)
+
+![01b brute force](svgs/01b_brute_force.svg)
+
+## Why can't we use the same code as Count Inversion?
+
+### 1. Recap: count inversion counts inside the merge
+
+![02a recap count inversion](svgs/02a_recap_count_inversion.svg)
+
+### 2. The real reason: there is a gap
+
+![02b the gap](svgs/02b_the_gap.svg)
+
+### 3. Wrong idea 1, small example: `[6, 13, 3, 5]` gives 0 instead of 2
+
+![02c wrong idea1 small](svgs/02c_wrong_idea1_small.svg)
+
+### 4. Wrong idea 1, bigger example: gives 8 instead of 23
+
+![02d wrong idea1 big](svgs/02d_wrong_idea1_big.svg)
+
+### 5. Wrong idea 1, negative numbers: `[-3, -2]` gives 0 instead of 1
+
+![02e wrong negative](svgs/02e_wrong_negative.svg)
+
+### 6. Wrong idea 2, change the merge condition: `[5, 3, 2]` gives 2 instead of 1
+
+![02f wrong idea2](svgs/02f_wrong_idea2.svg)
+
+## Correct approach: first count, then merge
+
+### The fix: two separate jobs
+
+![03a the fix](svgs/03a_the_fix.svg)
+
+### Why count before merge?
+
+![03b count before merge](svgs/03b_count_before_merge.svg)
+
+### Why does right never go back?
+
+![03c right never goes back](svgs/03c_right_never_goes_back.svg)
+
+### Why `right - (mid + 1)`, without `+ 1`?
+
+![03d range formula](svgs/03d_range_formula.svg)
+
+### Why long long?
+
+![03e why long long](svgs/03e_why_long_long.svg)
+
+### Count Inversion and Reverse Pairs, side by side
+
+![03f comparison](svgs/03f_comparison.svg)
+
+## Code
+
 ```cpp
 class Solution {
 public:
@@ -103,6 +167,119 @@ private:
 
 ```
 
+## Detailed Dry Runs
+
+### Dry Run 1: `[1, 3, 2, 3, 1]`, answer 2
+
+![04 dry1](svgs/04_dry1.svg)
+
+### Dry Run 2: `[2, 4, 3, 5, 1]`, answer 3
+
+![04 dry2](svgs/04_dry2.svg)
+
+### Dry Run 3: one complete merge, `[6, 13, 21, 25]` and `[1, 2, 3, 4, 4, 5, 9, 11, 13]`, answer 23
+
+![04 dry3 page example](svgs/04_dry3_page_example.svg)
+
+### Dry Run 4: `[12, 3, 25, 6, 1, 9, 2, 4]`, answer 14
+
+![04 dry4](svgs/04_dry4.svg)
+
+### Dry Run 5: `[6, 13, 3, 5]`, where the wrong idea failed, answer 2
+
+![04 dry5 where wrong idea fails](svgs/04_dry5_where_wrong_idea_fails.svg)
+
+## Edge Cases
+
+### 1. Only one element
+
+`[7]`, answer 0
+
+![05 edge single](svgs/05_edge_single.svg)
+
+### 2. Two elements, one pair
+
+`[5, 2]`, answer 1
+
+![05 edge two](svgs/05_edge_two.svg)
+
+### 3. Exactly double is NOT a pair
+
+`[6, 3]`, answer 0
+
+![05 edge double](svgs/05_edge_double.svg)
+
+### 4. Sorted positive numbers: 0 pairs
+
+`[1, 2, 3, 4]`, answer 0
+
+![05 edge sorted](svgs/05_edge_sorted.svg)
+
+### 5. Reverse sorted, but not all are pairs
+
+`[8, 6, 4, 2]`, answer 2
+
+![05 edge reverse](svgs/05_edge_reverse.svg)
+
+### 6. Every pair is a reverse pair
+
+`[27, 9, 3, 1]`, answer 6
+
+![05 edge max](svgs/05_edge_max.svg)
+
+### 7. All equal and positive: 0 pairs
+
+`[4, 4, 4]`, answer 0
+
+![05 edge equal pos](svgs/05_edge_equal_pos.svg)
+
+### 8. Zeros: 0 > 0 is false
+
+`[0, 0, 0]`, answer 0
+
+![05 edge zero](svgs/05_edge_zero.svg)
+
+### 9. Equal NEGATIVE numbers: every pair counts
+
+`[-5, -5, -5]`, answer 3
+
+![05 edge neg equal](svgs/05_edge_neg_equal.svg)
+
+### 10. Sorted, but still a pair (negatives)
+
+`[-3, -2]`, answer 1
+
+![05 edge neg sorted](svgs/05_edge_neg_sorted.svg)
+
+### 11. Positive and negative together
+
+`[4, -1, 0, -6]`, answer 5
+
+![05 edge mixed](svgs/05_edge_mixed.svg)
+
+### 12. Int maximum: 2 x overflows int
+
+`[2147483647, 1073741823, 2147483647]`, answer 1
+
+![05 edge int max](svgs/05_edge_int_max.svg)
+
+### 13. Int minimum: 2 x overflows int
+
+`[-5, -2147483648, -2147483648]`, answer 3
+
+![05 edge int min](svgs/05_edge_int_min.svg)
+
+## Time Complexity: `O(n log n)`
+
+![06 time](svgs/06_time.svg)
+
+## Space Complexity: `O(n)`
+
+![07 space](svgs/07_space.svg)
+
+![alt text](Scanned_20261025-1132-01.jpg) ![alt text](Scanned_20261025-1132-02.jpg) ![alt text](Scanned_20261025-1132-03.jpg) ![alt text](Scanned_20261025-1132-04.jpg) ![alt text](Scanned_20261025-1132-05.jpg) ![alt text](Scanned_20261025-1132-06.jpg)
+
+---
 
 # Q2. Maximize Area of Square Hole in Grid (LeetCode 2943)
 
