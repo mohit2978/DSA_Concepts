@@ -1,0 +1,232 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 491" width="960" height="491" font-family="Excalifont, Virgil, 'Segoe Print', 'Comic Sans MS', cursive" role="img"><title>Edge case: only one row: simple Kadane</title>
+<rect width="960" height="491" fill="#fffdf7"/>
+<style>.a{animation-duration:10s;animation-timing-function:ease-in-out;animation-iteration-count:infinite}@media (prefers-reduced-motion:reduce){.a{animation:none!important}}@keyframes k1{0.000%,20.000%{transform:translate(0px,0px);opacity:0}20.100%,40.000%{transform:translate(0px,0px);opacity:0}40.200%,60.000%{transform:translate(0px,0px);opacity:1}60.100%,100.000%{transform:translate(0px,0px);opacity:1}}#e1{transform:translate(0px,0px);opacity:1;animation-name:k1}@keyframes k2{0.000%,20.000%{transform:translate(0px,0px);opacity:0}20.100%,40.000%{transform:translate(0px,0px);opacity:0}40.200%,60.000%{transform:translate(0px,0px);opacity:1}60.100%,100.000%{transform:translate(0px,0px);opacity:1}}#e2{transform:translate(0px,0px);opacity:1;animation-name:k2}@keyframes k3{0.000%,20.000%{transform:translate(0px,0px);opacity:0}20.100%,40.000%{transform:translate(0px,0px);opacity:0}40.200%,60.000%{transform:translate(0px,0px);opacity:1}60.100%,100.000%{transform:translate(0px,0px);opacity:1}}#e3{transform:translate(0px,0px);opacity:1;animation-name:k3}@keyframes k4{0.000%,20.000%{transform:translate(0px,0px);opacity:0}20.200%,40.000%{transform:translate(0px,0px);opacity:1}40.100%,60.000%{transform:translate(0px,0px);opacity:1}60.200%,100.000%{transform:translate(0px,0px);opacity:0}}#e4{transform:translate(0px,0px);opacity:0;animation-name:k4}@keyframes k5{0.000%,20.000%{transform:translate(0px,0px);opacity:0}20.100%,40.000%{transform:translate(0px,0px);opacity:0}40.200%,60.000%{transform:translate(0px,0px);opacity:1}60.200%,100.000%{transform:translate(0px,0px);opacity:0}}#e5{transform:translate(0px,0px);opacity:0;animation-name:k5}@keyframes k6{0.000%,20.000%{transform:translate(0px,0px);opacity:0}20.100%,40.000%{transform:translate(0px,0px);opacity:0}40.200%,60.000%{transform:translate(0px,0px);opacity:1}60.200%,100.000%{transform:translate(0px,0px);opacity:0}}#e6{transform:translate(0px,0px);opacity:0;animation-name:k6}@keyframes k7{0.000%,20.000%{transform:translate(0px,0px);opacity:0}20.100%,40.000%{transform:translate(0px,0px);opacity:0}40.200%,60.000%{transform:translate(0px,0px);opacity:1}60.200%,100.000%{transform:translate(0px,0px);opacity:0}}#e7{transform:translate(0px,0px);opacity:0;animation-name:k7}@keyframes k8{0.000%,20.000%{transform:translate(0px,0px);opacity:0}20.200%,40.000%{transform:translate(0px,0px);opacity:1}40.100%,60.000%{transform:translate(0px,0px);opacity:1}60.200%,100.000%{transform:translate(0px,0px);opacity:0}}#e8{transform:translate(0px,0px);opacity:0;animation-name:k8}@keyframes k9{0.000%,20.000%{transform:translate(0px,0px);opacity:0}20.200%,40.000%{transform:translate(0px,0px);opacity:1}40.100%,60.000%{transform:translate(0px,0px);opacity:1}60.200%,100.000%{transform:translate(0px,0px);opacity:0}}#e9{transform:translate(0px,0px);opacity:0;animation-name:k9}@keyframes k10{0.000%,20.000%{transform:translate(0px,0px);opacity:0}20.200%,40.000%{transform:translate(0px,0px);opacity:1}40.100%,60.000%{transform:translate(0px,0px);opacity:1}60.200%,100.000%{transform:translate(0px,0px);opacity:0}}#e10{transform:translate(0px,0px);opacity:0;animation-name:k10}@keyframes k11{0.000%,20.000%{transform:translate(0px,0px);opacity:0}20.100%,40.000%{transform:translate(0px,0px);opacity:0}40.200%,60.000%{transform:translate(0px,0px);opacity:1}60.200%,100.000%{transform:translate(0px,0px);opacity:0}}#e11{transform:translate(0px,0px);opacity:0;animation-name:k11}@keyframes k12{0.000%,20.000%{transform:translate(0px,0px);opacity:0}20.100%,40.000%{transform:translate(0px,0px);opacity:0}40.200%,60.000%{transform:translate(0px,0px);opacity:1}60.200%,100.000%{transform:translate(0px,0px);opacity:0}}#e12{transform:translate(0px,0px);opacity:0;animation-name:k12}@keyframes k13{0.000%,20.000%{transform:translate(0px,0px);opacity:0}20.100%,40.000%{transform:translate(0px,0px);opacity:0}40.200%,60.000%{transform:translate(0px,0px);opacity:1}60.200%,100.000%{transform:translate(0px,0px);opacity:0}}#e13{transform:translate(0px,0px);opacity:0;animation-name:k13}@keyframes k14{0.000%,20.000%{transform:translate(0px,0px);opacity:0}20.200%,40.000%{transform:translate(0px,0px);opacity:1}40.100%,60.000%{transform:translate(0px,0px);opacity:1}60.200%,100.000%{transform:translate(0px,0px);opacity:0}}#e14{transform:translate(0px,0px);opacity:0;animation-name:k14}@keyframes k15{0.000%,20.000%{transform:translate(0px,0px);opacity:0}20.200%,40.000%{transform:translate(0px,0px);opacity:1}40.100%,60.000%{transform:translate(0px,0px);opacity:1}60.200%,100.000%{transform:translate(0px,0px);opacity:0}}#e15{transform:translate(0px,0px);opacity:0;animation-name:k15}@keyframes k16{0.000%,20.000%{transform:translate(0px,0px);opacity:1}20.100%,40.000%{transform:translate(0px,0px);opacity:1}40.200%,60.000%{transform:translate(0px,0px);opacity:0}60.100%,100.000%{transform:translate(0px,0px);opacity:0}}#e16{transform:translate(0px,0px);opacity:0;animation-name:k16}@keyframes k17{0.000%,20.000%{transform:translate(0px,0px);opacity:0}20.100%,40.000%{transform:translate(0px,0px);opacity:0}40.200%,60.000%{transform:translate(0px,0px);opacity:1}60.100%,100.000%{transform:translate(0px,0px);opacity:1}}#e17{transform:translate(0px,0px);opacity:1;animation-name:k17}@keyframes k18{0.000%,20.000%{transform:translate(0px,0px);opacity:0}20.100%,40.000%{transform:translate(0px,0px);opacity:0}40.100%,60.000%{transform:translate(0px,0px);opacity:0}60.100%,100.000%{transform:translate(0px,0px);opacity:0}}#e18{transform:translate(0px,0px);opacity:0;animation-name:k18}@keyframes k19{0.000%,20.000%{transform:translate(0px,0px);opacity:0}20.100%,40.000%{transform:translate(0px,0px);opacity:0}40.200%,60.000%{transform:translate(0px,0px);opacity:1}60.100%,100.000%{transform:translate(0px,0px);opacity:1}}#e19{transform:translate(0px,0px);opacity:1;animation-name:k19}@keyframes k20{0.000%,20.000%{transform:translate(0px,0px);opacity:1}20.200%,40.000%{transform:translate(0px,0px);opacity:0}40.100%,60.000%{transform:translate(0px,0px);opacity:0}60.100%,100.000%{transform:translate(0px,0px);opacity:0}}#e20{transform:translate(0px,0px);opacity:0;animation-name:k20}@keyframes k21{0.000%,20.000%{transform:translate(0px,0px);opacity:0}20.200%,40.000%{transform:translate(0px,0px);opacity:1}40.200%,60.000%{transform:translate(0px,0px);opacity:0}60.100%,100.000%{transform:translate(0px,0px);opacity:0}}#e21{transform:translate(0px,0px);opacity:0;animation-name:k21}@keyframes k22{0.000%,20.000%{transform:translate(0px,0px);opacity:0}20.100%,40.000%{transform:translate(0px,0px);opacity:0}40.200%,60.000%{transform:translate(0px,0px);opacity:1}60.200%,100.000%{transform:translate(0px,0px);opacity:0}}#e22{transform:translate(0px,0px);opacity:0;animation-name:k22}@keyframes k23{0.000%,20.000%{transform:translate(0px,0px);opacity:0}20.100%,40.000%{transform:translate(0px,0px);opacity:0}40.100%,60.000%{transform:translate(0px,0px);opacity:0}60.200%,100.000%{transform:translate(0px,0px);opacity:1}}#e23{transform:translate(0px,0px);opacity:1;animation-name:k23}@keyframes k24{0.000%,20.000%{transform:translate(0px,0px);opacity:1}20.200%,40.000%{transform:translate(0px,0px);opacity:0}40.100%,60.000%{transform:translate(0px,0px);opacity:0}60.100%,100.000%{transform:translate(0px,0px);opacity:0}}#e24{transform:translate(0px,0px);opacity:0;animation-name:k24}@keyframes k25{0.000%,20.000%{transform:translate(0px,0px);opacity:0}20.200%,40.000%{transform:translate(0px,0px);opacity:1}40.200%,60.000%{transform:translate(0px,0px);opacity:0}60.100%,100.000%{transform:translate(0px,0px);opacity:0}}#e25{transform:translate(0px,0px);opacity:0;animation-name:k25}@keyframes k26{0.000%,20.000%{transform:translate(0px,0px);opacity:0}20.100%,40.000%{transform:translate(0px,0px);opacity:0}40.200%,60.000%{transform:translate(0px,0px);opacity:1}60.200%,100.000%{transform:translate(0px,0px);opacity:0}}#e26{transform:translate(0px,0px);opacity:0;animation-name:k26}@keyframes k27{0.000%,20.000%{transform:translate(0px,0px);opacity:0}20.100%,40.000%{transform:translate(0px,0px);opacity:0}40.100%,60.000%{transform:translate(0px,0px);opacity:0}60.200%,100.000%{transform:translate(0px,0px);opacity:1}}#e27{transform:translate(0px,0px);opacity:1;animation-name:k27}@keyframes k28{0.000%,20.000%{transform:translate(450px,475px);opacity:1}22.000%,40.000%{transform:translate(470px,475px);opacity:1}42.000%,60.000%{transform:translate(490px,475px);opacity:1}62.000%,100.000%{transform:translate(510px,475px);opacity:1}}#e28{transform:translate(510px,475px);opacity:1;animation-name:k28}</style>
+<text x="480.0" y="42.0" font-size="27" fill="#1e1e1e" text-anchor="middle">Edge case: only one row: simple Kadane</text>
+<text x="480.0" y="74.0" font-size="16" fill="#868e96" text-anchor="middle">red box = rows fixRow to row     green = best rectangle / best columns</text>
+<rect x="25" y="90" width="910" height="166" rx="8" fill="#f8fbff"/>
+<path d="M23.9 90.1 Q479.9 92.0 935.7 91.2" fill="none" stroke="#1971c2" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M24.0 90.8 Q480.4 91.2 935.4 89.6" fill="none" stroke="#1971c2" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M934.8 89.6 Q936.3 173.9 935.9 256.7" fill="none" stroke="#1971c2" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M934.1 89.2 Q934.2 173.3 935.5 256.8" fill="none" stroke="#1971c2" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M934.6 256.4 Q479.6 255.6 24.0 256.7" fill="none" stroke="#1971c2" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M934.6 255.6 Q478.6 255.9 25.4 256.8" fill="none" stroke="#1971c2" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M24.8 256.6 Q24.4 172.1 24.6 90.4" fill="none" stroke="#1971c2" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M26.1 256.5 Q26.2 174.4 25.4 90.8" fill="none" stroke="#1971c2" stroke-width="1.8" stroke-linecap="round"/>
+<text x="352.0" y="142.0" font-size="12" fill="#868e96" text-anchor="middle">0</text>
+<rect x="376.0" y="120" width="80" height="34" rx="8" fill="#ffffff"/>
+<path d="M376.4 120.5 Q416.6 121.0 456.0 120.6" fill="none" stroke="#adb5bd" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M376.3 119.2 Q417.0 118.8 455.5 118.9" fill="none" stroke="#adb5bd" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M456.4 120.4 Q455.1 136.6 455.3 154.3" fill="none" stroke="#adb5bd" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M457.1 120.7 Q455.9 137.1 456.4 153.6" fill="none" stroke="#adb5bd" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M455.7 154.7 Q416.4 153.7 376.3 154.6" fill="none" stroke="#adb5bd" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M456.8 154.6 Q417.6 153.8 376.0 153.9" fill="none" stroke="#adb5bd" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M375.0 153.7 Q374.7 136.6 375.2 120.3" fill="none" stroke="#adb5bd" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M375.8 154.7 Q375.5 136.7 376.8 120.2" fill="none" stroke="#adb5bd" stroke-width="1.8" stroke-linecap="round"/>
+<rect x="460.0" y="120" width="80" height="34" rx="8" fill="#ffffff"/>
+<path d="M459.3 118.8 Q500.1 118.8 539.3 119.3" fill="none" stroke="#adb5bd" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M460.3 119.3 Q501.2 121.4 539.4 121.1" fill="none" stroke="#adb5bd" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M539.7 120.8 Q539.2 137.1 540.3 155.0" fill="none" stroke="#adb5bd" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M540.5 120.8 Q540.8 137.6 538.9 153.4" fill="none" stroke="#adb5bd" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M541.2 154.2 Q500.0 154.6 459.6 153.5" fill="none" stroke="#adb5bd" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M540.4 153.5 Q499.2 154.2 460.4 153.0" fill="none" stroke="#adb5bd" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M459.3 153.9 Q460.1 136.3 460.2 119.8" fill="none" stroke="#adb5bd" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M460.5 154.2 Q460.9 137.4 459.4 119.8" fill="none" stroke="#adb5bd" stroke-width="1.8" stroke-linecap="round"/>
+<rect x="544.0" y="120" width="80" height="34" rx="8" fill="#ffffff"/>
+<path d="M545.2 121.0 Q586.1 121.6 624.7 119.8" fill="none" stroke="#adb5bd" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M543.6 119.2 Q584.1 118.5 624.9 120.1" fill="none" stroke="#adb5bd" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M625.0 121.1 Q624.2 139.4 625.1 154.9" fill="none" stroke="#adb5bd" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M623.8 120.0 Q624.2 137.3 624.5 154.6" fill="none" stroke="#adb5bd" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M624.1 153.3 Q583.9 153.9 543.9 153.3" fill="none" stroke="#adb5bd" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M624.1 153.1 Q583.8 153.4 543.7 155.0" fill="none" stroke="#adb5bd" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M543.0 155.0 Q542.7 137.5 544.3 119.5" fill="none" stroke="#adb5bd" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M544.6 154.3 Q544.8 138.2 543.2 119.7" fill="none" stroke="#adb5bd" stroke-width="1.8" stroke-linecap="round"/>
+<text x="416.0" y="112.0" font-size="12" fill="#868e96" text-anchor="middle">0</text>
+<text x="500.0" y="112.0" font-size="12" fill="#868e96" text-anchor="middle">1</text>
+<text x="584.0" y="112.0" font-size="12" fill="#868e96" text-anchor="middle">2</text>
+<g class="a" id="e1">
+<rect x="376.0" y="120" width="80" height="34" rx="8" fill="#b2f2bb"/>
+<path d="M376.4 120.3 Q416.9 119.3 455.5 119.7" fill="none" stroke="#2f9e44" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M376.3 119.9 Q416.6 119.3 456.5 120.2" fill="none" stroke="#2f9e44" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M455.1 121.0 Q455.0 137.6 456.3 152.9" fill="none" stroke="#2f9e44" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M456.0 120.4 Q456.3 136.0 455.8 153.8" fill="none" stroke="#2f9e44" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M455.5 152.9 Q415.4 153.5 374.8 154.5" fill="none" stroke="#2f9e44" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M456.5 155.1 Q417.0 154.7 375.2 153.0" fill="none" stroke="#2f9e44" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M375.2 153.4 Q375.0 134.9 375.2 119.2" fill="none" stroke="#2f9e44" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M376.4 153.9 Q375.4 136.6 375.9 119.1" fill="none" stroke="#2f9e44" stroke-width="1.8" stroke-linecap="round"/>
+</g>
+<g class="a" id="e2">
+<rect x="460.0" y="120" width="80" height="34" rx="8" fill="#b2f2bb"/>
+<path d="M460.8 119.9 Q499.7 119.2 539.1 119.4" fill="none" stroke="#2f9e44" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M458.9 119.2 Q498.8 120.2 539.1 120.8" fill="none" stroke="#2f9e44" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M541.1 119.4 Q540.9 136.9 540.9 154.2" fill="none" stroke="#2f9e44" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M540.0 119.6 Q541.7 136.3 540.7 154.3" fill="none" stroke="#2f9e44" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M539.3 154.4 Q499.5 153.6 459.8 154.5" fill="none" stroke="#2f9e44" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M540.0 154.7 Q498.8 155.3 459.9 153.1" fill="none" stroke="#2f9e44" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M459.7 153.5 Q459.5 136.5 459.1 119.5" fill="none" stroke="#2f9e44" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M459.9 155.1 Q460.5 136.0 459.8 119.6" fill="none" stroke="#2f9e44" stroke-width="1.8" stroke-linecap="round"/>
+</g>
+<g class="a" id="e3">
+<rect x="544.0" y="120" width="80" height="34" rx="8" fill="#b2f2bb"/>
+<path d="M543.6 119.1 Q582.3 121.1 623.8 121.1" fill="none" stroke="#2f9e44" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M544.4 119.7 Q583.1 120.0 623.0 120.0" fill="none" stroke="#2f9e44" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M624.9 119.8 Q624.9 136.0 622.9 153.9" fill="none" stroke="#2f9e44" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M623.9 121.1 Q623.6 137.7 624.0 154.9" fill="none" stroke="#2f9e44" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M623.4 154.2 Q584.9 153.4 544.4 155.1" fill="none" stroke="#2f9e44" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M624.5 153.3 Q582.7 152.0 543.1 153.6" fill="none" stroke="#2f9e44" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M544.5 153.3 Q544.9 138.1 543.3 120.6" fill="none" stroke="#2f9e44" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M545.1 153.1 Q544.8 136.4 543.1 119.6" fill="none" stroke="#2f9e44" stroke-width="1.8" stroke-linecap="round"/>
+</g>
+<g class="a" id="e4">
+<rect x="366.0" y="117" width="268" height="40" rx="8" fill="none"/>
+<path d="M365.5 117.6 Q498.4 115.8 633.8 115.8" fill="none" stroke="#e03131" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M366.3 117.2 Q498.5 118.1 632.8 118.2" fill="none" stroke="#e03131" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M635.1 117.0 Q634.7 135.2 633.2 156.5" fill="none" stroke="#e03131" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M634.7 118.1 Q633.4 136.8 633.8 157.3" fill="none" stroke="#e03131" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M635.1 157.5 Q499.8 158.2 364.9 157.3" fill="none" stroke="#e03131" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M633.8 157.5 Q498.4 158.1 364.9 157.3" fill="none" stroke="#e03131" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M365.5 156.6 Q366.1 138.2 366.1 116.9" fill="none" stroke="#e03131" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M365.7 157.9 Q365.3 138.3 365.6 116.8" fill="none" stroke="#e03131" stroke-width="1.8" stroke-linecap="round"/>
+</g>
+<g class="a" id="e5">
+<rect x="380.0" y="167" width="72" height="26" rx="8" fill="#b2f2bb"/>
+<path d="M380.5 166.5 Q416.5 166.8 452.4 167.2" fill="none" stroke="#2f9e44" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M380.8 166.8 Q415.6 166.7 452.3 167.9" fill="none" stroke="#2f9e44" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M452.8 168.1 Q453.7 180.9 452.3 193.0" fill="none" stroke="#2f9e44" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M451.1 166.6 Q451.7 178.9 452.2 193.1" fill="none" stroke="#2f9e44" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M451.6 193.6 Q417.2 193.2 381.1 192.3" fill="none" stroke="#2f9e44" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M451.8 194.0 Q416.4 192.8 380.0 193.1" fill="none" stroke="#2f9e44" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M379.8 192.1 Q378.7 178.3 379.0 166.6" fill="none" stroke="#2f9e44" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M380.7 193.5 Q381.0 179.7 380.8 166.7" fill="none" stroke="#2f9e44" stroke-width="1.8" stroke-linecap="round"/>
+</g>
+<g class="a" id="e6">
+<rect x="464.0" y="167" width="72" height="26" rx="8" fill="#b2f2bb"/>
+<path d="M463.9 166.1 Q499.9 167.7 537.1 167.8" fill="none" stroke="#2f9e44" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M463.7 166.7 Q499.3 167.9 535.0 166.8" fill="none" stroke="#2f9e44" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M534.9 167.3 Q533.8 181.1 535.3 193.2" fill="none" stroke="#2f9e44" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M534.8 166.5 Q535.9 178.5 536.4 192.5" fill="none" stroke="#2f9e44" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M537.2 193.7 Q500.1 193.9 463.0 193.0" fill="none" stroke="#2f9e44" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M536.6 194.0 Q499.9 193.6 464.0 194.1" fill="none" stroke="#2f9e44" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M464.3 193.7 Q462.4 180.7 462.8 166.1" fill="none" stroke="#2f9e44" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M464.3 193.4 Q465.0 181.4 463.1 167.2" fill="none" stroke="#2f9e44" stroke-width="1.8" stroke-linecap="round"/>
+</g>
+<g class="a" id="e7">
+<rect x="548.0" y="167" width="72" height="26" rx="8" fill="#b2f2bb"/>
+<path d="M548.9 167.9 Q583.9 166.1 619.5 167.2" fill="none" stroke="#2f9e44" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M549.1 167.6 Q583.4 168.3 619.1 166.6" fill="none" stroke="#2f9e44" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M620.9 166.2 Q619.9 180.2 618.8 192.5" fill="none" stroke="#2f9e44" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M620.8 167.4 Q620.2 178.6 619.0 192.4" fill="none" stroke="#2f9e44" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M620.3 192.8 Q582.6 191.8 547.5 193.1" fill="none" stroke="#2f9e44" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M620.8 193.6 Q584.2 193.4 547.2 193.2" fill="none" stroke="#2f9e44" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M549.2 192.3 Q548.1 179.7 548.4 166.4" fill="none" stroke="#2f9e44" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M547.7 192.4 Q548.4 180.1 547.5 165.9" fill="none" stroke="#2f9e44" stroke-width="1.8" stroke-linecap="round"/>
+</g>
+<text x="416.0" y="143.0" font-size="17" fill="#1e1e1e" text-anchor="middle">2</text>
+<text x="500.0" y="143.0" font-size="17" fill="#1e1e1e" text-anchor="middle">-1</text>
+<text x="584.0" y="143.0" font-size="17" fill="#1e1e1e" text-anchor="middle">3</text>
+<text x="38.0" y="186.0" font-size="15" fill="#862e9c" text-anchor="start">col sum</text>
+<text x="38.0" y="214.0" font-size="15" fill="#1971c2" text-anchor="start">cSum</text>
+<g class="a" id="e8">
+<text x="416.0" y="186.0" font-size="16" fill="#862e9c" text-anchor="middle">2</text>
+</g>
+<g class="a" id="e9">
+<text x="500.0" y="186.0" font-size="16" fill="#862e9c" text-anchor="middle">-1</text>
+</g>
+<g class="a" id="e10">
+<text x="584.0" y="186.0" font-size="16" fill="#862e9c" text-anchor="middle">3</text>
+</g>
+<g class="a" id="e11">
+<text x="416.0" y="214.0" font-size="16" fill="#1971c2" text-anchor="middle">2</text>
+</g>
+<g class="a" id="e12">
+<text x="500.0" y="214.0" font-size="16" fill="#1971c2" text-anchor="middle">1</text>
+</g>
+<g class="a" id="e13">
+<text x="584.0" y="214.0" font-size="16" fill="#1971c2" text-anchor="middle">4</text>
+</g>
+<rect x="25" y="271" width="910" height="65" rx="8" fill="#fff9f0"/>
+<path d="M26.1 270.2 Q480.4 270.8 934.7 269.8" fill="none" stroke="#e8590c" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M25.7 270.7 Q480.8 272.9 934.1 272.1" fill="none" stroke="#e8590c" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M934.1 270.2 Q935.5 304.9 936.2 337.1" fill="none" stroke="#e8590c" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M934.7 270.4 Q935.8 304.8 934.2 336.7" fill="none" stroke="#e8590c" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M935.1 336.6 Q479.6 335.3 24.0 336.6" fill="none" stroke="#e8590c" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M935.5 336.5 Q481.1 335.6 25.5 336.8" fill="none" stroke="#e8590c" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M25.1 336.8 Q23.9 304.6 24.3 271.6" fill="none" stroke="#e8590c" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M25.5 336.7 Q23.5 302.4 24.2 270.0" fill="none" stroke="#e8590c" stroke-width="1.8" stroke-linecap="round"/>
+<text x="186.7" y="295.0" font-size="15" fill="#e8590c" text-anchor="middle">fixRow</text>
+<g class="a" id="e14">
+<text x="186.7" y="325.0" font-size="20" fill="#1e1e1e" text-anchor="middle">0</text>
+</g>
+<text x="480.0" y="295.0" font-size="15" fill="#e8590c" text-anchor="middle">row</text>
+<g class="a" id="e15">
+<text x="480.0" y="325.0" font-size="20" fill="#1e1e1e" text-anchor="middle">0</text>
+</g>
+<text x="773.3" y="295.0" font-size="15" fill="#e8590c" text-anchor="middle">maxSum</text>
+<g class="a" id="e16">
+<text x="773.3" y="325.0" font-size="20" fill="#1e1e1e" text-anchor="middle">-1e9</text>
+</g>
+<g class="a" id="e17">
+<text x="773.3" y="325.0" font-size="20" fill="#1e1e1e" text-anchor="middle">4</text>
+</g>
+<rect x="25" y="351" width="910" height="95" rx="8" fill="#ffffff"/>
+<path d="M24.7 350.7 Q478.8 352.4 933.8 352.1" fill="none" stroke="#1e1e1e" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M24.8 351.0 Q480.6 351.1 936.1 350.4" fill="none" stroke="#1e1e1e" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M934.5 350.1 Q933.7 398.4 934.4 446.2" fill="none" stroke="#1e1e1e" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M934.0 350.7 Q933.0 397.0 934.6 445.8" fill="none" stroke="#1e1e1e" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M934.4 445.2 Q477.9 446.2 23.9 446.2" fill="none" stroke="#1e1e1e" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M935.6 446.4 Q479.8 446.6 26.1 445.3" fill="none" stroke="#1e1e1e" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M25.9 445.4 Q24.2 398.5 24.2 352.1" fill="none" stroke="#1e1e1e" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M25.8 446.5 Q26.2 398.1 24.5 350.2" fill="none" stroke="#1e1e1e" stroke-width="1.8" stroke-linecap="round"/>
+<g class="a" id="e18">
+<rect x="25" y="351" width="910" height="95" rx="8" fill="#fff5f5"/>
+<path d="M25.6 350.0 Q480.2 348.6 934.9 350.0" fill="none" stroke="#e03131" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M25.3 351.7 Q479.7 351.0 936.1 351.5" fill="none" stroke="#e03131" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M935.2 351.1 Q935.0 397.2 934.6 445.7" fill="none" stroke="#e03131" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M936.1 350.1 Q934.3 399.2 935.4 447.0" fill="none" stroke="#e03131" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M935.1 446.9 Q480.2 444.4 26.2 444.8" fill="none" stroke="#e03131" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M936.2 445.4 Q481.0 444.9 25.9 447.0" fill="none" stroke="#e03131" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M24.4 445.6 Q25.1 399.0 25.3 350.6" fill="none" stroke="#e03131" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M24.9 445.5 Q25.2 398.9 25.8 350.0" fill="none" stroke="#e03131" stroke-width="1.8" stroke-linecap="round"/>
+</g>
+<g class="a" id="e19">
+<rect x="25" y="351" width="910" height="95" rx="8" fill="#f4fcf5"/>
+<path d="M24.8 352.0 Q478.7 352.1 935.0 350.2" fill="none" stroke="#2f9e44" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M25.7 350.9 Q480.3 350.9 935.0 349.8" fill="none" stroke="#2f9e44" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M935.4 350.2 Q935.3 396.8 935.4 445.8" fill="none" stroke="#2f9e44" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M935.0 350.8 Q934.5 397.0 935.7 445.8" fill="none" stroke="#2f9e44" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M935.2 445.4 Q480.9 445.1 26.1 447.0" fill="none" stroke="#2f9e44" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M935.5 445.5 Q480.9 444.8 24.2 445.7" fill="none" stroke="#2f9e44" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M24.8 445.5 Q25.5 397.8 24.0 350.3" fill="none" stroke="#2f9e44" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M24.4 446.3 Q25.0 397.6 25.4 351.9" fill="none" stroke="#2f9e44" stroke-width="1.8" stroke-linecap="round"/>
+</g>
+<g class="a" id="e20">
+<text x="45.0" y="388.0" font-size="19" fill="#1e1e1e" text-anchor="start">fixRow = top row of the rectangle,   row = bottom row</text>
+</g>
+<g class="a" id="e21">
+<text x="45.0" y="388.0" font-size="19" fill="#1e1e1e" text-anchor="start">rows 0 to 0:   add row 0 to colPrefixSum</text>
+</g>
+<g class="a" id="e22">
+<text x="45.0" y="388.0" font-size="19" fill="#1e1e1e" text-anchor="start">rows 0 to 0:   Kadane gives 4   (columns 0 to 2)</text>
+</g>
+<g class="a" id="e23">
+<text x="45.0" y="388.0" font-size="19" fill="#1e1e1e" text-anchor="start">return maxSum = 4</text>
+</g>
+<g class="a" id="e24">
+<text x="45.0" y="426.0" font-size="18" fill="#1971c2" text-anchor="start">colPrefixSum starts with 0</text>
+</g>
+<g class="a" id="e25">
+<text x="45.0" y="426.0" font-size="18" fill="#1971c2" text-anchor="start">every column becomes one number</text>
+</g>
+<g class="a" id="e26">
+<text x="45.0" y="426.0" font-size="18" fill="#1971c2" text-anchor="start">maxSum = max(-1e9, 4) = 4</text>
+</g>
+<g class="a" id="e27">
+<text x="45.0" y="426.0" font-size="18" fill="#1971c2" text-anchor="start">r1 = 0, c1 = 0, r2 = 0, c2 = 2</text>
+</g>
+<circle cx="450" cy="475" r="4.0" fill="#dee2e6"/>
+<circle cx="470" cy="475" r="4.0" fill="#dee2e6"/>
+<circle cx="490" cy="475" r="4.0" fill="#dee2e6"/>
+<circle cx="510" cy="475" r="4.0" fill="#dee2e6"/>
+<g class="a" id="e28">
+<circle r="6" fill="#e8590c"/>
+</g>
+</svg>

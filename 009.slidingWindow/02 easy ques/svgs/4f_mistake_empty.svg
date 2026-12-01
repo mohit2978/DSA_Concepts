@@ -1,0 +1,181 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 515" width="960" height="515" font-family="Excalifont, Virgil, 'Segoe Print', 'Comic Sans MS', cursive" role="img"><title>Mistake 3: remove() without checking the heap</title>
+<rect width="960" height="515" fill="#fffdf7"/>
+<style>.a{animation-duration:12.0s;animation-timing-function:ease-in-out;animation-iteration-count:infinite}@media (prefers-reduced-motion:reduce){.a{animation:none!important}}@keyframes k1{0.000%,20.000%{transform:translate(0px,0px);opacity:1}20.083%,40.000%{transform:translate(0px,0px);opacity:1}40.167%,60.000%{transform:translate(0px,0px);opacity:0}60.083%,100.000%{transform:translate(0px,0px);opacity:0}}#e1{transform:translate(0px,0px);opacity:0;animation-name:k1}@keyframes k2{0.000%,20.000%{transform:translate(0px,0px);opacity:0}20.083%,40.000%{transform:translate(0px,0px);opacity:0}40.167%,60.000%{transform:translate(0px,0px);opacity:1}60.083%,100.000%{transform:translate(0px,0px);opacity:1}}#e2{transform:translate(0px,0px);opacity:1;animation-name:k2}@keyframes k3{0.000%,20.000%{transform:translate(0px,0px);opacity:0}20.167%,40.000%{transform:translate(0px,0px);opacity:1}40.167%,60.000%{transform:translate(0px,0px);opacity:0}60.083%,100.000%{transform:translate(0px,0px);opacity:0}}#e3{transform:translate(0px,0px);opacity:0;animation-name:k3}@keyframes k4{0.000%,20.000%{transform:translate(0px,0px);opacity:0}20.083%,40.000%{transform:translate(0px,0px);opacity:0}40.167%,60.000%{transform:translate(0px,0px);opacity:1}60.083%,100.000%{transform:translate(0px,0px);opacity:1}}#e4{transform:translate(0px,0px);opacity:1;animation-name:k4}@keyframes k5{0.000%,20.000%{transform:translate(0px,0px);opacity:1}20.167%,40.000%{transform:translate(0px,0px);opacity:0}40.083%,60.000%{transform:translate(0px,0px);opacity:0}60.083%,100.000%{transform:translate(0px,0px);opacity:0}}#e5{transform:translate(0px,0px);opacity:0;animation-name:k5}@keyframes k6{0.000%,20.000%{transform:translate(0px,0px);opacity:0}20.167%,40.000%{transform:translate(0px,0px);opacity:1}40.167%,60.000%{transform:translate(0px,0px);opacity:0}60.083%,100.000%{transform:translate(0px,0px);opacity:0}}#e6{transform:translate(0px,0px);opacity:0;animation-name:k6}@keyframes k7{0.000%,20.000%{transform:translate(0px,0px);opacity:0}20.083%,40.000%{transform:translate(0px,0px);opacity:0}40.167%,60.000%{transform:translate(0px,0px);opacity:1}60.083%,100.000%{transform:translate(0px,0px);opacity:1}}#e7{transform:translate(0px,0px);opacity:1;animation-name:k7}@keyframes k8{0.000%,20.000%{transform:translate(0px,0px);opacity:1}20.083%,40.000%{transform:translate(0px,0px);opacity:1}40.167%,60.000%{transform:translate(0px,0px);opacity:0}60.083%,100.000%{transform:translate(0px,0px);opacity:0}}#e8{transform:translate(0px,0px);opacity:0;animation-name:k8}@keyframes k9{0.000%,20.000%{transform:translate(0px,0px);opacity:0}20.083%,40.000%{transform:translate(0px,0px);opacity:0}40.167%,60.000%{transform:translate(0px,0px);opacity:1}60.083%,100.000%{transform:translate(0px,0px);opacity:1}}#e9{transform:translate(0px,0px);opacity:1;animation-name:k9}@keyframes k10{0.000%,20.000%{transform:translate(0px,0px);opacity:1}20.083%,40.000%{transform:translate(0px,0px);opacity:1}40.167%,60.000%{transform:translate(0px,0px);opacity:0}60.083%,100.000%{transform:translate(0px,0px);opacity:0}}#e10{transform:translate(0px,0px);opacity:0;animation-name:k10}@keyframes k11{0.000%,20.000%{transform:translate(0px,0px);opacity:0}20.083%,40.000%{transform:translate(0px,0px);opacity:0}40.167%,60.000%{transform:translate(0px,0px);opacity:1}60.083%,100.000%{transform:translate(0px,0px);opacity:1}}#e11{transform:translate(0px,0px);opacity:1;animation-name:k11}@keyframes k12{0.000%,20.000%{transform:translate(0px,0px);opacity:1}20.083%,40.000%{transform:translate(0px,0px);opacity:1}40.167%,60.000%{transform:translate(0px,0px);opacity:0}60.083%,100.000%{transform:translate(0px,0px);opacity:0}}#e12{transform:translate(0px,0px);opacity:0;animation-name:k12}@keyframes k13{0.000%,20.000%{transform:translate(0px,0px);opacity:0}20.083%,40.000%{transform:translate(0px,0px);opacity:0}40.167%,60.000%{transform:translate(0px,0px);opacity:1}60.083%,100.000%{transform:translate(0px,0px);opacity:1}}#e13{transform:translate(0px,0px);opacity:1;animation-name:k13}@keyframes k14{0.000%,20.000%{transform:translate(0px,0px);opacity:0}20.083%,40.000%{transform:translate(0px,0px);opacity:0}40.083%,60.000%{transform:translate(0px,0px);opacity:0}60.167%,100.000%{transform:translate(0px,0px);opacity:1}}#e14{transform:translate(0px,0px);opacity:1;animation-name:k14}@keyframes k15{0.000%,20.000%{transform:translate(0px,0px);opacity:0}20.083%,40.000%{transform:translate(0px,0px);opacity:0}40.083%,60.000%{transform:translate(0px,0px);opacity:0}60.083%,100.000%{transform:translate(0px,0px);opacity:0}}#e15{transform:translate(0px,0px);opacity:0;animation-name:k15}@keyframes k16{0.000%,20.000%{transform:translate(0px,0px);opacity:1}20.167%,40.000%{transform:translate(0px,0px);opacity:0}40.083%,60.000%{transform:translate(0px,0px);opacity:0}60.083%,100.000%{transform:translate(0px,0px);opacity:0}}#e16{transform:translate(0px,0px);opacity:0;animation-name:k16}@keyframes k17{0.000%,20.000%{transform:translate(0px,0px);opacity:0}20.167%,40.000%{transform:translate(0px,0px);opacity:1}40.167%,60.000%{transform:translate(0px,0px);opacity:0}60.083%,100.000%{transform:translate(0px,0px);opacity:0}}#e17{transform:translate(0px,0px);opacity:0;animation-name:k17}@keyframes k18{0.000%,20.000%{transform:translate(0px,0px);opacity:0}20.083%,40.000%{transform:translate(0px,0px);opacity:0}40.167%,60.000%{transform:translate(0px,0px);opacity:1}60.167%,100.000%{transform:translate(0px,0px);opacity:0}}#e18{transform:translate(0px,0px);opacity:0;animation-name:k18}@keyframes k19{0.000%,20.000%{transform:translate(0px,0px);opacity:0}20.083%,40.000%{transform:translate(0px,0px);opacity:0}40.083%,60.000%{transform:translate(0px,0px);opacity:0}60.167%,100.000%{transform:translate(0px,0px);opacity:1}}#e19{transform:translate(0px,0px);opacity:1;animation-name:k19}@keyframes k20{0.000%,20.000%{transform:translate(0px,0px);opacity:1}20.167%,40.000%{transform:translate(0px,0px);opacity:0}40.083%,60.000%{transform:translate(0px,0px);opacity:0}60.083%,100.000%{transform:translate(0px,0px);opacity:0}}#e20{transform:translate(0px,0px);opacity:0;animation-name:k20}@keyframes k21{0.000%,20.000%{transform:translate(0px,0px);opacity:0}20.167%,40.000%{transform:translate(0px,0px);opacity:1}40.167%,60.000%{transform:translate(0px,0px);opacity:0}60.083%,100.000%{transform:translate(0px,0px);opacity:0}}#e21{transform:translate(0px,0px);opacity:0;animation-name:k21}@keyframes k22{0.000%,20.000%{transform:translate(0px,0px);opacity:0}20.083%,40.000%{transform:translate(0px,0px);opacity:0}40.167%,60.000%{transform:translate(0px,0px);opacity:1}60.167%,100.000%{transform:translate(0px,0px);opacity:0}}#e22{transform:translate(0px,0px);opacity:0;animation-name:k22}@keyframes k23{0.000%,20.000%{transform:translate(0px,0px);opacity:0}20.083%,40.000%{transform:translate(0px,0px);opacity:0}40.083%,60.000%{transform:translate(0px,0px);opacity:0}60.167%,100.000%{transform:translate(0px,0px);opacity:1}}#e23{transform:translate(0px,0px);opacity:1;animation-name:k23}@keyframes k24{0.000%,20.000%{transform:translate(450px,499px);opacity:1}21.667%,40.000%{transform:translate(470px,499px);opacity:1}41.667%,60.000%{transform:translate(490px,499px);opacity:1}61.667%,100.000%{transform:translate(510px,499px);opacity:1}}#e24{transform:translate(510px,499px);opacity:1;animation-name:k24}</style>
+<text x="480.0" y="42.0" font-size="27" fill="#1e1e1e" text-anchor="middle">Mistake 3: remove() without checking the heap</text>
+<text x="480.0" y="74.0" font-size="16" fill="#868e96" text-anchor="middle">orange = station in the heap     green = used     grey = not reachable yet</text>
+<rect x="25" y="90" width="910" height="190" rx="8" fill="#f8fbff"/>
+<path d="M24.4 89.5 Q478.8 88.3 935.3 89.3" fill="none" stroke="#1971c2" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M24.1 89.0 Q479.6 87.7 935.2 89.4" fill="none" stroke="#1971c2" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M934.4 90.3 Q933.6 185.2 934.3 279.8" fill="none" stroke="#1971c2" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M935.0 90.6 Q936.7 185.1 936.0 280.4" fill="none" stroke="#1971c2" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M935.3 279.7 Q479.9 281.3 25.9 281.1" fill="none" stroke="#1971c2" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M935.0 279.1 Q480.3 279.9 24.5 279.5" fill="none" stroke="#1971c2" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M25.8 281.1 Q24.4 186.4 25.9 90.6" fill="none" stroke="#1971c2" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M24.7 279.6 Q24.1 184.7 24.0 90.8" fill="none" stroke="#1971c2" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M69.7 185.4 Q479.1 185.0 889.2 184.0" fill="none" stroke="#868e96" stroke-width="2.5" stroke-linecap="round"/>
+<path d="M70.0 185.3 Q479.1 183.9 890.6 184.4" fill="none" stroke="#868e96" stroke-width="2.5" stroke-linecap="round"/>
+<g class="a" id="e1">
+<rect x="70" y="178" width="82.0" height="14" rx="8" fill="#d0ebff"/>
+<path d="M68.8 176.8 Q110.4 176.7 153.1 178.4" fill="none" stroke="#1971c2" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M69.2 178.3 Q111.4 179.0 153.0 178.6" fill="none" stroke="#1971c2" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M152.3 178.2 Q152.7 185.3 153.1 192.0" fill="none" stroke="#1971c2" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M152.0 178.1 Q150.4 185.7 151.0 192.1" fill="none" stroke="#1971c2" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M151.9 191.8 Q111.7 192.4 69.8 191.6" fill="none" stroke="#1971c2" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M152.6 191.8 Q109.5 190.3 69.5 191.2" fill="none" stroke="#1971c2" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M69.4 191.6 Q70.4 185.2 70.9 179.1" fill="none" stroke="#1971c2" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M69.7 191.1 Q69.3 183.2 71.1 177.3" fill="none" stroke="#1971c2" stroke-width="1.8" stroke-linecap="round"/>
+</g>
+<g class="a" id="e2">
+<rect x="70" y="178" width="410.0" height="14" rx="8" fill="#d0ebff"/>
+<path d="M69.4 177.0 Q274.6 178.2 478.9 177.0" fill="none" stroke="#1971c2" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M70.8 176.9 Q277.4 176.1 481.0 178.0" fill="none" stroke="#1971c2" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M480.6 176.9 Q479.9 184.7 480.0 192.2" fill="none" stroke="#1971c2" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M479.0 177.0 Q478.9 183.9 479.2 193.1" fill="none" stroke="#1971c2" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M481.1 192.1 Q274.1 192.4 69.0 191.1" fill="none" stroke="#1971c2" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M481.1 192.0 Q275.1 193.4 69.2 192.6" fill="none" stroke="#1971c2" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M70.5 192.3 Q70.3 184.3 70.0 178.5" fill="none" stroke="#1971c2" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M70.7 192.0 Q69.9 183.5 71.0 177.4" fill="none" stroke="#1971c2" stroke-width="1.8" stroke-linecap="round"/>
+</g>
+<path d="M70.1 172.2 Q69.3 186.3 70.6 198.3" fill="none" stroke="#1e1e1e" stroke-width="2.5" stroke-linecap="round"/>
+<path d="M69.0 170.9 Q67.9 183.6 69.0 197.7" fill="none" stroke="#1e1e1e" stroke-width="2.5" stroke-linecap="round"/>
+<text x="70.0" y="222.0" font-size="15" fill="#1e1e1e" text-anchor="middle">0</text>
+<path d="M890.1 172.7 Q891.0 186.7 890.2 198.2" fill="none" stroke="#1e1e1e" stroke-width="2.5" stroke-linecap="round"/>
+<path d="M890.1 172.6 Q890.8 184.4 890.5 197.9" fill="none" stroke="#1e1e1e" stroke-width="2.5" stroke-linecap="round"/>
+<text x="862.0" y="222.0" font-size="15" fill="#1e1e1e" text-anchor="middle">target 100</text>
+<text x="152.0" y="216.0" font-size="13" fill="#868e96" text-anchor="middle">10</text>
+<rect x="133.0" y="118" width="38" height="28" rx="8" fill="#f1f3f5"/>
+<path d="M133.9 116.8 Q153.6 117.7 170.6 117.5" fill="none" stroke="#adb5bd" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M132.5 118.5 Q152.8 117.6 170.7 117.1" fill="none" stroke="#adb5bd" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M170.2 119.1 Q169.0 131.8 170.6 146.5" fill="none" stroke="#adb5bd" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M172.1 118.7 Q173.0 131.9 171.9 146.0" fill="none" stroke="#adb5bd" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M171.2 145.3 Q152.7 144.8 132.0 146.3" fill="none" stroke="#adb5bd" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M170.7 147.1 Q152.0 147.4 133.3 144.8" fill="none" stroke="#adb5bd" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M133.3 146.4 Q133.9 132.3 132.8 117.2" fill="none" stroke="#adb5bd" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M132.1 146.9 Q133.1 132.2 132.2 118.6" fill="none" stroke="#adb5bd" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M151.8 147.4 Q151.6 160.6 152.3 176.7" fill="none" stroke="#868e96" stroke-width="1.6" stroke-linecap="round"/>
+<path d="M152.7 149.1 Q151.7 162.9 151.0 174.8" fill="none" stroke="#868e96" stroke-width="1.6" stroke-linecap="round"/>
+<g class="a" id="e3">
+<rect x="133.0" y="118" width="38" height="28" rx="8" fill="#ffe8cc"/>
+<path d="M134.0 118.2 Q153.4 117.2 171.0 118.1" fill="none" stroke="#e8590c" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M132.3 117.0 Q151.4 117.4 170.8 118.4" fill="none" stroke="#e8590c" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M172.0 117.8 Q171.5 130.4 172.2 145.2" fill="none" stroke="#e8590c" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M172.0 118.4 Q172.8 133.1 171.0 146.6" fill="none" stroke="#e8590c" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M170.9 146.3 Q152.9 145.5 132.1 145.4" fill="none" stroke="#e8590c" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M172.1 144.9 Q152.9 147.1 132.4 146.9" fill="none" stroke="#e8590c" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M132.5 144.9 Q133.9 132.2 132.9 118.7" fill="none" stroke="#e8590c" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M134.2 145.6 Q134.2 132.0 132.6 118.2" fill="none" stroke="#e8590c" stroke-width="1.8" stroke-linecap="round"/>
+</g>
+<g class="a" id="e4">
+<rect x="133.0" y="118" width="38" height="28" rx="8" fill="#b2f2bb"/>
+<path d="M132.0 117.1 Q152.2 116.1 171.3 117.8" fill="none" stroke="#2f9e44" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M133.4 118.4 Q151.4 117.9 171.9 117.9" fill="none" stroke="#2f9e44" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M170.7 117.5 Q169.4 132.2 170.2 145.2" fill="none" stroke="#2f9e44" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M170.6 117.7 Q170.9 130.5 172.1 145.3" fill="none" stroke="#2f9e44" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M170.6 147.0 Q151.9 145.6 133.8 146.6" fill="none" stroke="#2f9e44" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M171.8 144.9 Q151.6 146.6 132.2 145.3" fill="none" stroke="#2f9e44" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M132.7 147.0 Q132.3 133.0 133.4 119.2" fill="none" stroke="#2f9e44" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M133.6 146.6 Q133.1 131.3 133.9 118.3" fill="none" stroke="#2f9e44" stroke-width="1.8" stroke-linecap="round"/>
+</g>
+<text x="152.0" y="138.0" font-size="15" fill="#1e1e1e" text-anchor="middle">40</text>
+<g class="a" id="e5">
+<text x="60.0" y="262.0" font-size="17" fill="#e8590c" text-anchor="start">max heap    empty</text>
+</g>
+<g class="a" id="e6">
+<text x="60.0" y="262.0" font-size="17" fill="#e8590c" text-anchor="start">max heap    40</text>
+</g>
+<g class="a" id="e7">
+<text x="60.0" y="262.0" font-size="17" fill="#e8590c" text-anchor="start">max heap    empty</text>
+</g>
+<rect x="25" y="295" width="910" height="65" rx="8" fill="#fff9f0"/>
+<path d="M24.9 294.8 Q479.1 296.2 936.0 296.0" fill="none" stroke="#e8590c" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M25.4 295.8 Q480.2 295.2 933.8 294.9" fill="none" stroke="#e8590c" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M934.5 295.4 Q935.2 327.4 934.2 358.9" fill="none" stroke="#e8590c" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M934.0 295.8 Q935.9 328.9 935.1 359.5" fill="none" stroke="#e8590c" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M934.2 361.2 Q478.1 360.4 24.0 359.4" fill="none" stroke="#e8590c" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M934.3 359.3 Q480.1 360.8 24.8 359.8" fill="none" stroke="#e8590c" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M24.6 361.2 Q24.3 328.4 25.4 295.5" fill="none" stroke="#e8590c" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M24.3 360.3 Q23.5 328.3 25.0 296.0" fill="none" stroke="#e8590c" stroke-width="1.8" stroke-linecap="round"/>
+<text x="186.7" y="319.0" font-size="15" fill="#e8590c" text-anchor="middle">range</text>
+<g class="a" id="e8">
+<text x="186.7" y="349.0" font-size="20" fill="#1e1e1e" text-anchor="middle">10</text>
+</g>
+<g class="a" id="e9">
+<text x="186.7" y="349.0" font-size="20" fill="#1e1e1e" text-anchor="middle">50</text>
+</g>
+<text x="480.0" y="319.0" font-size="15" fill="#e8590c" text-anchor="middle">station</text>
+<g class="a" id="e10">
+<text x="480.0" y="349.0" font-size="20" fill="#1e1e1e" text-anchor="middle">0</text>
+</g>
+<g class="a" id="e11">
+<text x="480.0" y="349.0" font-size="20" fill="#1e1e1e" text-anchor="middle">1</text>
+</g>
+<text x="773.3" y="319.0" font-size="15" fill="#e8590c" text-anchor="middle">i</text>
+<g class="a" id="e12">
+<text x="773.3" y="349.0" font-size="20" fill="#1e1e1e" text-anchor="middle">0</text>
+</g>
+<g class="a" id="e13">
+<text x="773.3" y="349.0" font-size="20" fill="#1e1e1e" text-anchor="middle">1</text>
+</g>
+<rect x="25" y="375" width="910" height="95" rx="8" fill="#ffffff"/>
+<path d="M25.3 373.9 Q479.9 374.5 933.9 374.0" fill="none" stroke="#1e1e1e" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M25.2 375.7 Q480.6 376.0 936.0 376.2" fill="none" stroke="#1e1e1e" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M935.8 374.8 Q936.2 423.9 933.9 471.1" fill="none" stroke="#1e1e1e" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M933.9 374.7 Q935.9 422.7 935.0 470.1" fill="none" stroke="#1e1e1e" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M934.7 470.8 Q478.2 469.1 23.9 469.7" fill="none" stroke="#1e1e1e" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M935.0 469.4 Q480.3 469.6 26.1 469.1" fill="none" stroke="#1e1e1e" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M24.2 469.2 Q23.0 424.1 24.3 376.1" fill="none" stroke="#1e1e1e" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M23.9 470.3 Q23.8 421.7 25.9 374.7" fill="none" stroke="#1e1e1e" stroke-width="1.8" stroke-linecap="round"/>
+<g class="a" id="e14">
+<rect x="25" y="375" width="910" height="95" rx="8" fill="#fff5f5"/>
+<path d="M24.8 375.3 Q480.0 376.5 934.9 374.7" fill="none" stroke="#e03131" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M25.2 375.2 Q480.8 374.2 936.2 375.3" fill="none" stroke="#e03131" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M935.3 376.2 Q934.0 422.9 935.3 469.1" fill="none" stroke="#e03131" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M935.9 374.4 Q936.1 422.9 933.9 470.3" fill="none" stroke="#e03131" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M936.2 469.2 Q480.1 469.2 24.6 469.8" fill="none" stroke="#e03131" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M934.3 469.1 Q478.4 469.2 25.2 468.9" fill="none" stroke="#e03131" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M24.0 470.9 Q24.6 422.5 25.0 375.7" fill="none" stroke="#e03131" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M25.3 470.4 Q25.7 421.8 24.6 375.1" fill="none" stroke="#e03131" stroke-width="1.8" stroke-linecap="round"/>
+</g>
+<g class="a" id="e15">
+<rect x="25" y="375" width="910" height="95" rx="8" fill="#f4fcf5"/>
+<path d="M26.0 375.8 Q479.9 375.4 933.9 374.7" fill="none" stroke="#2f9e44" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M24.0 374.5 Q477.9 374.2 934.0 375.3" fill="none" stroke="#2f9e44" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M934.5 376.1 Q934.3 422.6 935.6 469.9" fill="none" stroke="#2f9e44" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M935.4 374.5 Q935.9 422.7 933.8 469.9" fill="none" stroke="#2f9e44" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M935.7 470.8 Q479.5 470.3 25.7 469.0" fill="none" stroke="#2f9e44" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M936.0 468.9 Q481.2 470.6 24.8 469.4" fill="none" stroke="#2f9e44" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M25.0 470.2 Q24.0 423.2 25.2 374.0" fill="none" stroke="#2f9e44" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M26.1 469.8 Q25.9 423.0 24.3 374.0" fill="none" stroke="#2f9e44" stroke-width="1.8" stroke-linecap="round"/>
+</g>
+<g class="a" id="e16">
+<text x="45.0" y="412.0" font-size="19" fill="#1e1e1e" text-anchor="start">range = startFuel = 10,   target = 100</text>
+</g>
+<g class="a" id="e17">
+<text x="45.0" y="412.0" font-size="19" fill="#1e1e1e" text-anchor="start">station 0 at 10 &lt;= range 10:   add fuel 40 to the heap</text>
+</g>
+<g class="a" id="e18">
+<text x="45.0" y="412.0" font-size="19" fill="#1e1e1e" text-anchor="start">range 10 &lt; 100:   take the BIGGEST fuel 40</text>
+</g>
+<g class="a" id="e19">
+<text x="45.0" y="412.0" font-size="19" fill="#1e1e1e" text-anchor="start">pq.remove() on an EMPTY heap</text>
+</g>
+<g class="a" id="e20">
+<text x="45.0" y="450.0" font-size="18" fill="#1971c2" text-anchor="start">range = how far the car can go</text>
+</g>
+<g class="a" id="e21">
+<text x="45.0" y="450.0" font-size="18" fill="#1971c2" text-anchor="start">we do not stop yet, we only remember it</text>
+</g>
+<g class="a" id="e22">
+<text x="45.0" y="450.0" font-size="18" fill="#1971c2" text-anchor="start">range = 10 + 40 = 50,   station = 1</text>
+</g>
+<g class="a" id="e23">
+<text x="45.0" y="450.0" font-size="18" fill="#1971c2" text-anchor="start">NoSuchElementException</text>
+</g>
+<circle cx="450" cy="499" r="4.0" fill="#dee2e6"/>
+<circle cx="470" cy="499" r="4.0" fill="#dee2e6"/>
+<circle cx="490" cy="499" r="4.0" fill="#dee2e6"/>
+<circle cx="510" cy="499" r="4.0" fill="#dee2e6"/>
+<g class="a" id="e24">
+<circle r="6" fill="#e8590c"/>
+</g>
+</svg>
