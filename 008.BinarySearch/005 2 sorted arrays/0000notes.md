@@ -1,10 +1,88 @@
-## Q1 median of two sorted arrays
+# Q1. Median of Two Sorted Arrays (LeetCode 4) [Hard]
 
-![alt text](<006 youtube median of sorted arrays_231231_184214.jpg>)
+Link--> https://leetcode.com/problems/median-of-two-sorted-arrays/
 
-![alt text](<006 youtube median of sorted arrays_231231_184214(1).jpg>) ![alt text](<006 youtube median of sorted arrays_231231_184214(2).jpg>) ![alt text](<006 youtube median of sorted arrays_231231_184214(3).jpg>) ![alt text](<006 youtube median of sorted arrays_231231_184214(4).jpg>) ![alt text](<006 youtube median of sorted arrays_231231_184214(5).jpg>) ![alt text](<006 youtube median of sorted arrays_231231_184214(6).jpg>) ![alt text](<006 youtube median of sorted arrays_231231_184214(7).jpg>) ![alt text](<006 youtube median of sorted arrays_231231_184214(8).jpg>) ![alt text](<006 youtube median of sorted arrays_231231_184214(9).jpg>) ![alt text](<006 youtube median of sorted arrays_231231_184214(10).jpg>) ![alt text](<006 youtube median of sorted arrays_231231_184214(11).jpg>) ![alt text](<006 youtube median of sorted arrays_231231_184214(12).jpg>)
+## Question
 
-```cpp
+Given two **sorted** arrays `nums1` and `nums2` of size `m` and `n`, return the **median** of the two sorted arrays. The overall run time should be `O(log(m + n))`.
+
+```text
+Input:  nums1 = [1,3], nums2 = [2]       Output: 2.00000     (merged = [1,2,3])
+Input:  nums1 = [1,2], nums2 = [3,4]     Output: 2.50000     (merged = [1,2,3,4], (2 + 3) / 2)
+```
+
+## Constraints
+
+- `nums1.length == m`, `nums2.length == n`
+- `0 <= m <= 1000`
+- `0 <= n <= 1000`
+- `1 <= m + n <= 2000`
+- `-10^6 <= nums1[i], nums2[i] <= 10^6`
+
+## What is the median?
+
+![01a what is median](svgs/01a_what_is_median.svg)
+
+## Approach 1: Merge both arrays
+
+```java
+class Solution {
+    public double findMedianSortedArrays(int[] nums1, int[] nums2) {
+        int n = nums1.length, m = nums2.length, i = 0, j = 0, idx = 0;
+        int[] merged = new int[n + m];
+        while (i < n && j < m)
+            merged[idx++] = nums1[i] <= nums2[j] ? nums1[i++] : nums2[j++];
+        while (i < n) merged[idx++] = nums1[i++];
+        while (j < m) merged[idx++] = nums2[j++];
+
+        int mid = (n + m) / 2;
+        if ((n + m) % 2 == 0) return (merged[mid - 1] + merged[mid]) / 2.0;
+        return merged[mid];
+    }
+}
+```
+
+### Dry Run
+
+![01b merge approach](svgs/01b_merge_approach.svg)
+
+## Approach 2: Binary search on the cut (optimal)
+
+### The idea
+
+![01c cut idea](svgs/01c_cut_idea.svg)
+
+### When is a cut valid?
+
+![01d valid cut](svgs/01d_valid_cut.svg)
+
+### Not valid: move left
+
+![01e move left](svgs/01e_move_left.svg)
+
+### Not valid: move right
+
+![01f move right](svgs/01f_move_right.svg)
+
+### Why seg = (sz + 1) / 2?
+
+![01j why sz plus 1](svgs/01j_why_sz_plus_1.svg)
+
+### Why hi = n and not n - 1?
+
+![01g why hi n](svgs/01g_why_hi_n.svg)
+
+### Nothing on one side: the infinity trick
+
+![01h infinity trick](svgs/01h_infinity_trick.svg)
+
+### Why must a be the smaller array?
+
+![01i why smaller array](svgs/01i_why_smaller_array.svg)
+
+## Code
+
+```java
 class Solution {
     public double findMedianSortedArrays(int[] nums1, int[] nums2) {
         if(nums2.length<nums1.length) return findMedianSortedArrays(nums2,nums1);
@@ -36,69 +114,169 @@ class Solution {
     }
 }
 ```
-This code is **100% Correct** and is the standard **Optimal Solution** ($O(\log(\min(M, N)))$) for the "Median of Two Sorted Arrays" problem. It perfectly applies the **Aggressive Template** (`lo <= hi`) we discussed.
 
-Here is the breakdown of why this code works so well using the concepts you just learned.
+## Detailed Dry Runs
+
+### Dry Run 1: even total, 6 + 8
+
+![01k dry1](svgs/01k_dry1.svg)
+
+### Dry Run 2: odd total, 4 + 5
+
+![01k dry2](svgs/01k_dry2.svg)
+
+### Dry Run 3: moves in both directions, 7 + 8
+
+![01k dry3](svgs/01k_dry3.svg)
+
+### Dry Run 4: the arrays are swapped, 9 + 4
+
+![01k dry4](svgs/01k_dry4.svg)
+
+### Dry Run 5: LeetCode example 1
+
+![01k dry5](svgs/01k_dry5.svg)
+
+### Dry Run 6: LeetCode example 2
+
+![01k dry6](svgs/01k_dry6.svg)
+
+## Edge Cases
+
+### 1. One array is empty
+
+`a = []`, `b = [1]`
+
+![01l edge empty](svgs/01l_edge_empty.svg)
+
+### 2. One array is empty, even total
+
+`a = []`, `b = [2, 3, 5, 8]`
+
+![01l edge empty2](svgs/01l_edge_empty2.svg)
+
+### 3. One element each
+
+`a = [5]`, `b = [2]`
+
+![01l edge one one](svgs/01l_edge_one_one.svg)
+
+### 4. All of a is smaller
+
+`a = [1, 2, 3]`, `b = [10, 11, 12, 13]`
+
+![01l edge all left](svgs/01l_edge_all_left.svg)
+
+### 5. All of a is bigger
+
+`a = [10, 11, 12]`, `b = [1, 2, 3, 4]`
+
+![01l edge all right](svgs/01l_edge_all_right.svg)
+
+### 6. All elements are equal
+
+`a = [2, 2, 2]`, `b = [2, 2, 2, 2]`
+
+![01l edge dup](svgs/01l_edge_dup.svg)
+
+### 7. Duplicates across both arrays
+
+`a = [1, 3, 3, 5]`, `b = [3, 3, 4, 6]`
+
+![01l edge some dup](svgs/01l_edge_some_dup.svg)
+
+### 8. Negative numbers
+
+`a = [-9, -4, -1]`, `b = [-7, -3, 0, 2]`
+
+![01l edge negative](svgs/01l_edge_negative.svg)
+
+### 9. Very different sizes
+
+`a = [7]`, `b = [1, 2, 3, 4, 5, 6, 8, 9, 10, 11]`
+
+![01l edge sizes](svgs/01l_edge_sizes.svg)
+
+> Both arrays empty cannot happen, because `m + n >= 1`.
+
+## Time Complexity
+
+![03a time halving](svgs/03a_time_halving.svg)
+
+![03b time compare](svgs/03b_time_compare.svg)
+
+## Space Complexity
+
+![03c space](svgs/03c_space.svg)
+
+| Approach | Time | Space |
+|---|---|---|
+| Merge | `O(n + m)` | `O(n + m)` |
+| Binary search on the cut | `O(log(min(n, m)))` | `O(1)` |
+
+![alt text](<006 youtube median of sorted arrays_231231_184214.jpg>) ![alt text](<006 youtube median of sorted arrays_231231_184214(1).jpg>) ![alt text](<006 youtube median of sorted arrays_231231_184214(2).jpg>) ![alt text](<006 youtube median of sorted arrays_231231_184214(3).jpg>) ![alt text](<006 youtube median of sorted arrays_231231_184214(4).jpg>) ![alt text](<006 youtube median of sorted arrays_231231_184214(5).jpg>) ![alt text](<006 youtube median of sorted arrays_231231_184214(6).jpg>) ![alt text](<006 youtube median of sorted arrays_231231_184214(7).jpg>) ![alt text](<006 youtube median of sorted arrays_231231_184214(8).jpg>) ![alt text](<006 youtube median of sorted arrays_231231_184214(9).jpg>) ![alt text](<006 youtube median of sorted arrays_231231_184214(10).jpg>) ![alt text](<006 youtube median of sorted arrays_231231_184214(11).jpg>) ![alt text](<006 youtube median of sorted arrays_231231_184214(12).jpg>) ![alt text](<006 youtube median of sorted arrays_231231_184214(13).jpg>)
 
 ---
 
-### 1. The "Search Space" is NOT Indices, but "Cuts"
-This is the one detail that confuses most people. Usually, `hi = length - 1`, but here, **`hi = length`**.
+# Q2. K-th Element of Two Sorted Arrays (GFG) [Hard]
 
-**Why?**
-We are not searching for the index of a specific number; we are searching for a **Cut Position** (the gap between numbers). An array of size $N$ has $N + 1$ possible cuts (including the space before the first element and the space after the last). That is why `lo = 0` and `hi = nums1.length` is technically correct.
+## Question
 
----
+Given two **sorted** arrays `arr1` and `arr2` of size `N` and `M`, and an element `K`, find the element that would be at the `K`-th position of the final sorted array.
 
-### 2. How the "Aggressive Logic" works here
-You are using `while(lo <= hi)` with `hi = mid - 1` and `lo = mid + 1`. This works because you are **Checking a Condition** and returning immediately if it is true.
+```text
+Input:  arr1 = [2,3,6,7,9], arr2 = [1,4,8,10], k = 5
+Output: 6
+        final sorted array = 1 2 3 4 6 7 8 9 10, the 5th element is 6
 
-* **The Check:** "Is this a valid partition?" (i.e., Are all elements on the Left smaller than all elements on the Right?)
-* **If Yes:** Return the median immediately.
-* **If No:** The Aggressive logic discards the wrong half of the "Cuts" because we know the cut must be further left or right.
+Input:  arr1 = [100,112,256,349,770], arr2 = [72,86,113,119,265,445,892], k = 7
+Output: 256
+        final sorted array = 72 86 100 112 113 119 256 265 349 445 770 892, the 7th element is 256
+```
 
----
+## Constraints
 
-### 3. The "Virtual Infinity" Trick
-This part of your code is brilliant for interviews. It handles the **Edge Cases** where the cut is at the very beginning or very end of the array.
+- `1 <= N, M <= 10^6`
+- `1 <= arr1[i], arr2[i] < INT_MAX`
+- `1 <= K <= N + M`
 
-* If we have no elements on the Left (`amid == 0`), we treat the "Left Max" as $-\infty$ (so it is never larger than the Right side).
-* If we have no elements on the Right (`amid == length`), we treat the "Right Min" as $+\infty$.
+## Approach 1: Merge both arrays
 
----
+```java
+class Solution {
+    public long kthElement(int nums1[], int nums2[], int n, int m, int k) {
+        int i = 0, j = 0, idx = 0;
+        int[] merged = new int[n + m];
+        while (i < n && j < m)
+            merged[idx++] = nums1[i] <= nums2[j] ? nums1[i++] : nums2[j++];
+        while (i < n) merged[idx++] = nums1[i++];
+        while (j < m) merged[idx++] = nums2[j++];
+        return merged[k - 1];
+    }
+}
+```
 
-### 4. Logic Validation
-Let's trace your `else if` logic to ensure it's correct:
+### Dry Run
 
-> `else if (aMidm1 > bmid1) hi = amid - 1;`
+![02a merge approach](svgs/02a_merge_approach.svg)
 
-* **Scenario:** $A\_Left\_Max > B\_Right\_Min$.
-* **Meaning:** The number we picked from Array A for the Left side is too big. It belongs on the Right side.
-* **Action:** We need to take fewer elements from A.
-* **Move:** Shift the cut to the Left (`hi = amid - 1`).
-* **Verdict:** This is exactly correct.
+## Approach 2: Binary search on the cut (optimal)
 
----
+### The idea
 
-### Summary
-You have mastered the template:
-* **Template:** Aggressive (`lo <= hi`).
-* **Strategy:** "Find Target" (The target is the **Valid Partition**).
-* **Safety:** You handle out-of-bounds using the MIN/MAX trick.
-* **Efficiency:** You search the smaller array ($\min(n, m)$), making it extremely fast.
+![02b kth idea](svgs/02b_kth_idea.svg)
 
-This code is **Interview Gold**. It shows you understand Binary Search beyond just "finding a number in an array."
+### Why lo = max(0, k - m) and hi = min(k, n)?
 
+![02c lo hi bucket](svgs/02c_lo_hi_bucket.svg)
 
- ![alt text](<006 youtube median of sorted arrays_231231_184214(13).jpg>) 
-![alt text](<006 youtube median of sorted arrays_231231_184214(14).jpg>) 
-![alt text](<006 youtube median of sorted arrays_231231_184214(15).jpg>) 
-![alt text](<006 youtube median of sorted arrays_231231_184214(16).jpg>)
- ![alt text](<006 youtube median of sorted arrays_231231_184214(17).jpg>) 
+### What happens without these limits?
 
+![02d lo hi needed](svgs/02d_lo_hi_needed.svg)
 
- ```java
+## Code
 
+```java
  
 
 //User function Template for Java
@@ -131,54 +309,97 @@ class Solution {
 }
 ```
 
-### Let's explain this with a simple "Filling a Bucket" analogy.
+## Detailed Dry Runs
 
-**The Goal:** You need to fill a bucket with exactly $K$ liters of water.  
-**The Source:** You have two tanks:  
-* **Tank 1 (nums1):** Has capacity $N$.  
-* **Tank 2 (nums2):** Has capacity $M$.
+### Dry Run 1: k = 5
 
-You are deciding how much to take from **Tank 1** (let's call this amount $x$).
+![02e dry1](svgs/02e_dry1.svg)
 
----
+### Dry Run 2: k = 7
 
-### 1. Why `hi = Math.min(k, n)`?
-This sets the **Maximum limit** for Tank 1.
+![02e dry2](svgs/02e_dry2.svg)
 
-* **Reason 1:** Tank 1 only has $N$ liters. You cannot take more than it holds.
-* **Reason 2:** You only need $K$ liters total. Even if Tank 1 is huge, taking more than $K$ is pointless because you'd overflow the bucket immediately.
+### Dry Run 3: k = 3, k is smaller than n
 
-**The Rule:** You can't take more than the tank has ($N$) **AND** you can't take more than the bucket needs ($K$).
-> **Formula:** `hi = min(n, k)`
+![02e dry3](svgs/02e_dry3.svg)
 
----
+### Dry Run 4: k = 7, k is bigger than m
 
-### 2. Why `lo = Math.max(0, k - m)`?
-This sets the **Minimum requirement** for Tank 1.
+![02e dry4](svgs/02e_dry4.svg)
 
-Usually, the minimum is 0 (you could choose to take nothing from Tank 1 and get everything from Tank 2). **BUT... what if Tank 2 is too small?**
+### Dry Run 5: k = 9, 7 + 8
 
-**Imagine this scenario:**
-* **Need ($K$):** 10 Liters.
-* **Tank 2 ($M$):** Only holds 3 Liters.
+![02e dry5](svgs/02e_dry5.svg)
 
-Even if you drain Tank 2 completely, you only have 3 liters. You are still missing 7 liters. Where **MUST** those 7 liters come from? They must come from Tank 1. You have no choice.
+## Edge Cases
 
-**The Math:**
-Total Need ($K$) $-$ Max possible from Tank 2 ($M$) $=$ The **Forced Amount** from Tank 1.
-$10 - 3 = 7$.
+### 1. K = 1 (the smallest)
 
-**The Rule:** `lo` is usually 0, unless Tank 2 is too small to cover the difference ($K - M$).
-> **Formula:** `lo = max(0, k - m)`
+`a = [4, 8, 9]`, `b = [2, 6, 7, 10]`, `k = 1`
 
----
+![02f edge k1](svgs/02f_edge_k1.svg)
 
-### Summary Table
+### 2. K = n + m (the biggest)
 
-| Boundary | Purpose | Logic |
-| :--- | :--- | :--- |
-| **`hi`** | Ceiling | Don't take more than you have or more than you need. |
-| **`lo`** | Floor | If the other tank is tiny, you are forced to take the shortage from this tank. |
+`a = [4, 8, 9]`, `b = [2, 6, 7, 10]`, `k = 7`
 
----
+![02f edge kmax](svgs/02f_edge_kmax.svg)
 
+### 3. One element each, k = 2
+
+`a = [5]`, `b = [2]`, `k = 2`
+
+![02f edge one](svgs/02f_edge_one.svg)
+
+### 4. One array is empty
+
+`a = []`, `b = [3, 6, 9, 12]`, `k = 3`
+
+![02f edge empty](svgs/02f_edge_empty.svg)
+
+### 5. All k come from a
+
+`a = [1, 2, 3]`, `b = [10, 11, 12, 13]`, `k = 3`
+
+![02f edge all a](svgs/02f_edge_all_a.svg)
+
+### 6. All k come from b
+
+`a = [10, 11, 12]`, `b = [1, 2, 3, 4]`, `k = 3`
+
+![02f edge all b](svgs/02f_edge_all_b.svg)
+
+### 7. Duplicates
+
+`a = [2, 2, 5]`, `b = [2, 2, 2, 7]`, `k = 4`
+
+![02f edge dup](svgs/02f_edge_dup.svg)
+
+### 8. A is forced: k > m
+
+`a = [5, 6, 7, 8]`, `b = [1, 2, 3, 4, 9]`, `k = 8`
+
+![02f edge forced](svgs/02f_edge_forced.svg)
+
+### 9. K is bigger than n + m
+
+`a = [1, 2]`, `b = [3, 4, 5]`, `k = 6`
+
+![02f edge big k](svgs/02f_edge_big_k.svg)
+
+## Time Complexity
+
+![04a time halving](svgs/04a_time_halving.svg)
+
+![04b time compare](svgs/04b_time_compare.svg)
+
+## Space Complexity
+
+![04c space](svgs/04c_space.svg)
+
+| Approach | Time | Space |
+|---|---|---|
+| Merge | `O(n + m)`, or `O(k)` if we stop early | `O(n + m)` |
+| Binary search on the cut | `O(log(min(n, m)))` | `O(1)` |
+
+![alt text](<006 youtube median of sorted arrays_231231_184214(14).jpg>) ![alt text](<006 youtube median of sorted arrays_231231_184214(15).jpg>) ![alt text](<006 youtube median of sorted arrays_231231_184214(16).jpg>) ![alt text](<006 youtube median of sorted arrays_231231_184214(17).jpg>)

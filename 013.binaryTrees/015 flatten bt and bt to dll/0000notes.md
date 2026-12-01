@@ -1,5 +1,4 @@
-
-## Q1. Number of Good Pairs (LeetCode 1512)
+# Q1. Number of Good Pairs (LeetCode 1512)
 
 Not a tree question — this one was solved separately as a LeetCode daily challenge, but kept here in the same notes file.
 
@@ -31,12 +30,11 @@ Output: 0
 - `1 <= nums.length <= 100`
 - `1 <= nums[i] <= 100`
 
-Three approaches, from simplest to most efficient:
-1. **Brute force** — check every pair `(i, j)` directly for `nums[i] == nums[j]`. `TC -> O(n^2)`, `SC -> O(1)`.
-2. **Better** — sort the array, then every run of `k` equal values contributes `nC2 = k*(k-1)/2` good pairs (since sorting groups equal values together, and every pair inside one such run automatically satisfies `i < j` once you count it once). `TC -> O(n log n)` (dominated by the sort), `SC -> O(1)` (extra).
-3. **One more approach** — put values into a map counting how many times each value has been seen *so far*; for every new element, add the current count of that value (the number of good pairs it forms with everything identical before it) to the running total, then increment the count. `TC -> O(n)`, `SC -> O(n)`.
+## Approach 1: Brute force
 
-**Approach 1 — brute force (added, since only the idea was noted):**
+### Code
+
+**Java**
 
 ```java
 class Solution {
@@ -52,22 +50,23 @@ class Solution {
 }
 ```
 
-```cpp
-class Solution {
-public:
-    int numIdenticalPairs(vector<int>& nums) {
-        int res = 0;
-        for (int i = 0; i < (int)nums.size(); i++) {
-            for (int j = i + 1; j < (int)nums.size(); j++) {
-                if (nums[i] == nums[j]) res++;
-            }
-        }
-        return res;
-    }
-};
-```
 
-**Approach 2 — sort + combinatorics (`nC2`):**
+
+### Dry Run
+
+![Good pairs, brute force](svgs/01a_good_pairs_brute.svg)
+
+**Time: `O(n^2)`. Space: `O(1)`.**
+
+## Approach 2: Sort and nC2
+
+### Explanation
+
+![Why nC2](svgs/01b_good_pairs_why_nc2.svg)
+
+### Code
+
+**Java**
 
 ```java
 class Solution {
@@ -87,6 +86,8 @@ class Solution {
     }
 }
 ```
+
+**C++**
 
 ```cpp
 class Solution {
@@ -108,7 +109,17 @@ public:
 };
 ```
 
-**Approach 3 — HashMap of counts seen so far (added, since only the idea was noted):**
+### Dry Run
+
+![Good pairs, sort](svgs/01c_good_pairs_sort.svg)
+
+**Time: `O(n log n)`** for sorting. **Space: `O(1)` extra**, apart from what the sort itself uses.
+
+## Approach 3: HashMap
+
+### Code
+
+**Java**
 
 ```java
 class Solution {
@@ -123,6 +134,8 @@ class Solution {
     }
 }
 ```
+
+**C++**
 
 ```cpp
 class Solution {
@@ -139,16 +152,15 @@ public:
 };
 ```
 
+### Dry Run
 
+![Good pairs, map](svgs/01d_good_pairs_map.svg)
 
-**Complexities recap:**
-- Approach 1: **Time `O(n^2)`, Space `O(1)`** — every pair is checked directly.
-- Approach 2: **Time `O(n log n)`, Space `O(1)` extra** — dominated by the sort; the counting pass itself is `O(n)`.
-- Approach 3: **Time `O(n)`, Space `O(n)`** — a single pass, trading the map's space for dropping the sort.
+**Time: `O(n)`. Space: `O(n)`** for the map.
 
+---
 
-
-## Q2. Flatten Binary Tree to Linked List (LeetCode 114)
+# Q2. Flatten Binary Tree to Linked List (LeetCode 114)
 
 **Problem:** Given the `root` of a binary tree, flatten the tree into a "linked list":
 - The "linked list" should use the same `TreeNode` class where the `right` child pointer points to the next node in the list and the `left` child pointer is always `null`.
@@ -191,13 +203,15 @@ Output: [0]
 
 **Follow up:** Can you flatten the tree in-place (with `O(1)` extra space)?
 
-**Hint:** Trust the recursion — have faith that flattening the left subtree gives you *its* linked list, and flattening the right subtree gives you *its* linked list; the only remaining work is wiring those two lists together with the current node in front, in preorder order (current node, then the whole left list, then the whole right list).
+## Explanation
 
-### Approach 1: Recursion returning (head, tail) of the flattened list
+![Flatten, the idea](svgs/02a_flatten_idea.svg)
 
-Track, for every subtree, both the **head** and **tail** of its already-flattened list — the tail is needed so the next piece can be attached directly after it in O(1), without walking the whole list to find the end.
+## Approach 1: Recursion returning Pair(head, tail)
 
- ![alt text](<010flatten bt and bt to dll_240401_000940(3).jpg>)
+### Code
+
+**Java**
 
 ```java
 class Solution {
@@ -234,6 +248,8 @@ class Solution {
 }
 ```
 
+**C++**
+
 ```cpp
 class Solution {
     struct Pair {
@@ -268,13 +284,27 @@ public:
 };
 ```
 
-**Time Complexity: `O(n)`** — every node is processed exactly once. **Space Complexity: `O(h)`** — the recursion stack (`h` = height of the tree), plus the `Pair` objects (O(1) extra per call frame).
+### Dry Run 1
 
-### Approach 2: Reverse-Postorder single pass (elegant, near `O(1)` extra space)
+![Flatten using Pair](svgs/02b_flatten_pair_small.svg)
 
- ![alt text](<010flatten bt and bt to dll_240401_000940(5).jpg>)
+### Dry Run 2: a bigger tree
 
-This approach only changes traversal order: recurse into the **right** subtree first, then the **left** subtree, and thread each node's `right` pointer to whatever was processed *just before it* (tracked in one instance field `prev`). Because right-then-left is processed before "visiting" the current node, by the time we reach any node, its entire right and left subtrees have already been flattened and linked, in exactly the reverse order needed to build the final list backwards.
+![Flatten using Pair, bigger tree](svgs/02c_flatten_pair_big.svg)
+
+**Time: `O(n)`. Space: `O(h)`** for the recursion stack, where `h` is the height of the tree.
+
+![alt text](<010flatten bt and bt to dll_240401_000940(3).jpg>)
+
+## Approach 2: Right, left, node (reverse of preorder)
+
+### Explanation
+
+![Why right, left, node](svgs/02d_flatten_reverse_idea.svg)
+
+### Code
+
+**Java**
 
 ```java
 class Solution {
@@ -290,6 +320,8 @@ class Solution {
     }
 }
 ```
+
+**C++**
 
 ```cpp
 class Solution {
@@ -307,16 +339,70 @@ public:
 };
 ```
 
-**Dry run** on `1(2(4,5), 3(null, 6(null, 7)))`:
+### Dry Run
 
-![Flatten via reverse-preorder dry run](img-flatten-reverse-preorder-dryrun.svg)
+![Flatten, right left node](svgs/02e_flatten_reverse_preorder.svg)
 
-Since the tree is processed right-subtree-first, node `7` (the deepest rightmost node) is the very first one finalized (`prev` starts at `null`, so `7.right = null`), and node `1` (the root) is the very last one finalized. Each node's `right` ends up pointing at whatever was finalized immediately before it — which, walking backward through the recursion, is exactly that node's Preorder successor. The final list read off via `.right` pointers is `1 → 2 → 4 → 5 → 3 → 6 → 7`, matching the tree's Preorder traversal exactly.
+**Time: `O(n)`. Space: `O(h)`** for the recursion stack.
 
-**Time Complexity: `O(n)`** — every node visited once. **Space Complexity: `O(h)`** for the recursion stack — the problem's follow-up asks for `O(1)` *extra* space, which usually refers to not using any extra data structure (no stack/list/map) beyond the recursion itself; a fully iterative `O(1)`-space version exists too (using Morris-Traversal-style threading: repeatedly find the current node's right subtree's... — actually here it's simpler: repeatedly take the current node's left child, attach it as the new right child after finding the rightmost node of that left subtree and attaching the old right subtree there, then move on), but the two recursive approaches above are what were worked through here.
+![alt text](<010flatten bt and bt to dll_240401_000940(5).jpg>)
 
+## Approach 3: Iterative, O(1) space (follow up)
 
-## Q3. Binary Tree to CDLL (GFG)
+### Code
+
+**Java**
+
+```java
+class Solution {
+    public void flatten(TreeNode root) {
+        TreeNode curr = root;
+        while (curr != null) {
+            if (curr.left != null) {
+                TreeNode prev = curr.left;
+                while (prev.right != null) prev = prev.right; // rightmost node of the left subtree
+
+                prev.right = curr.right;
+                curr.right = curr.left;
+                curr.left = null;
+            }
+            curr = curr.right;
+        }
+    }
+}
+```
+
+**C++**
+
+```cpp
+class Solution {
+public:
+    void flatten(TreeNode* root) {
+        TreeNode* curr = root;
+        while (curr != nullptr) {
+            if (curr->left != nullptr) {
+                TreeNode* prev = curr->left;
+                while (prev->right != nullptr) prev = prev->right; // rightmost node of the left subtree
+
+                prev->right = curr->right;
+                curr->right = curr->left;
+                curr->left = nullptr;
+            }
+            curr = curr->right;
+        }
+    }
+};
+```
+
+### Dry Run
+
+![Flatten in O(1) space](svgs/02f_flatten_o1_space.svg)
+
+**Time: `O(n)`.** Each `right` pointer is walked by `prev` at most once, and by `curr` at most once. **Space: `O(1)`.**
+
+---
+
+# Q3. Binary Tree to CDLL (GFG)
 
 **Problem:** Given a Binary Tree of `N` edges. The task is to convert this to a Circular Doubly Linked List (**CDLL**) in-place. The `left` and `right` pointers in nodes are to be used as previous and next pointers respectively in the converted CDLL. The order of nodes in the CDLL must be the same as Inorder of the given Binary Tree. The first node of Inorder traversal (leftmost node in BT) must be the head node of the CDLL.
 
@@ -354,16 +440,21 @@ tail and then tail to head, elements are displayed as in the output.
 
 **Expected Time Complexity:** `O(N)`. **Expected Auxiliary Space:** `O(h)`, where `h` = height of tree.
 
-For a "transform the tree into some other linked structure" question like this, the same recursive-faith idea from Q2 applies — trust that converting the left subtree gives its CDLL, and converting the right subtree gives its CDLL, then work out how to stitch them together in the correct order.
+## Explanation
 
-**A bug worth knowing about:** a first attempt at reusing the Q2-style `Pair(head, tail)` approach — directly wiring `lp.tail.right = rp.head`, `rp.head.left = lp.tail` inside the recursive helper, and then also writing `res.head.left = root` (or similar) to close the loop — creates a **premature circular link** at *every* level of the recursion, not just at the very top. Dry-running it on a tiny tree (`1` with children `3` and `2`) shows the bug clearly: the `.left` pointers immediately form a 3-way cycle (`1↔2↔3↔1`) after just one recursive call, instead of staying as an open-ended chain until the whole tree is processed. The fix is to only make the *whole* structure circular once, at the very end (after the full recursion returns), connecting the true overall head and tail — never inside the recursive step itself.
+![CDLL, the idea](svgs/03a_cdll_idea.svg)
 
+## First attempt (wrong)
 
- ![alt text](<010flatten bt and bt to dll_240401_000940(7).jpg>) ![alt text](<010flatten bt and bt to dll_240401_000940(8).jpg>) ![alt text](<010flatten bt and bt to dll_240401_000940(9).jpg>) ![alt text](<010flatten bt and bt to dll_240401_000940(10).jpg>) ![alt text](<010flatten bt and bt to dll_240401_000940(11).jpg>) ![alt text](<010flatten bt and bt to dll_240401_000940(12).jpg>) 
+![CDLL, first attempt](svgs/03b_cdll_first_attempt_wrong.svg)
 
-### Approach: build small circular lists and repeatedly `concat` them
+![alt text](<010flatten bt and bt to dll_240401_000940(7).jpg>) ![alt text](<010flatten bt and bt to dll_240401_000940(8).jpg>)
 
-A cleaner way to avoid that bug entirely: make **every single node its own trivial 1-node circular list** first (`node.left = node.right = node`), then merge two circular lists together with a `concat(h1, h2)` helper that is *always* correct regardless of which level of the recursion it's called at, because it only ever looks at the two lists being merged (never assumes it's the "final" merge). This means recursion never has to special-case "am I the top-level call?" — every merge, at every level, produces a valid circular list on its own.
+## Correct approach: small circular lists and `concat`
+
+### Code
+
+**Java**
 
 ```java
 class Solution {
@@ -407,6 +498,8 @@ class Solution {
     }
 }
 ```
+
+**C++**
 
 ```cpp
 class Solution {
@@ -452,22 +545,25 @@ public:
 };
 ```
 
-Note: `right -> next`, `left -> prev`, matching the problem's required convention.
+### Dry Run 1
 
-**Why `concat` is always safe:** since every list passed into it is already a valid circular list (i.e. `head.left` really is its tail), `concat` just splices `h1`'s tail to `h2`'s head, and `h2`'s tail back to `h1`'s head, and returns `h1` as the (possibly new, possibly unchanged) head — the result is itself a valid circular list, so it composes correctly no matter how deep in the recursion it happens.
+![CDLL dry run 1](svgs/03c_cdll_dry_run_small.svg)
 
-**Dry run** on the first example (`1` with left child `3`, right child `2`):
-- `helper(3)`: leaf. `lhead = rhead = null`. `onl = 3` (trivial circular: `3.left = 3.right = 3`). `s1 = concat(null, 3) = 3`. `s2 = concat(3, null) = 3`. Returns `3`.
-- `helper(2)`: same — returns `2` (trivial circular: `2.left = 2.right = 2`).
-- `helper(1)`: `lhead = 3`, `rhead = 2`. `onl = 1` (trivial circular). `s1 = concat(lhead=3, onl=1)`: merges the 1-node list `{3}` with the 1-node list `{1}` → `3.right = 1`, `1.left = 3`, `1.right = 3`, `3.left = 1` (now `{3,1}` is circular with head `3`, tail `1`). `s2 = concat(s1=3, rhead=2)`: merges `{3,1}` (head `3`, tail `1`) with `{2}` → `1.right = 2`, `2.left = 1`, `2.right = 3`, `3.left = 2`.
+### Dry Run 2
 
-**Final links:** `3.right=1, 1.right=2, 2.right=3` (forward cycle `3→1→2→3`) and `3.left=2, 2.left=1, 1.left=3` (backward cycle `3→2→1→3`). Reading head-to-tail from `3`: **`3 1 2`**. Reading tail-to-head from `2`: **`2 1 3`**. Both match the expected output exactly.
+![CDLL dry run 2](svgs/03d_cdll_dry_run_example2.svg)
 
-**Time Complexity: `O(N)`** — every node is visited once by `helper`, and each `concat` call does `O(1)` work (a fixed number of pointer updates), so the total work across the whole recursion is `O(N)`.
-**Space Complexity: `O(h)`** — only the recursion stack; no extra data structure is used.
+### Dry Run 3: a bigger tree
 
+![CDLL dry run 3](svgs/03e_cdll_dry_run_page.svg)
 
-## Q4. Construct Tree from Inorder and LevelOrder (GFG)
+**Time: `O(N)`.** Each `concat` changes only 4 pointers. **Space: `O(h)`** for the recursion stack.
+
+![alt text](<010flatten bt and bt to dll_240401_000940(9).jpg>) ![alt text](<010flatten bt and bt to dll_240401_000940(10).jpg>) ![alt text](<010flatten bt and bt to dll_240401_000940(11).jpg>) ![alt text](<010flatten bt and bt to dll_240401_000940(12).jpg>)
+
+---
+
+# Q4. Construct Tree from Inorder and LevelOrder (GFG)
 
 **Problem:** Given inorder and level-order traversals of a Binary Tree, construct the Binary Tree and return the root Node.
 
@@ -491,15 +587,15 @@ Output:
 0 1 2
 0 1 3 4 2 5 6
 ```
-![alt text](<010flatten bt and bt to dll_240401_000940(14).jpg>) ![alt text](<010flatten bt and bt to dll_240401_000940(15).jpg>) ![alt text](<010flatten bt and bt to dll_240401_000940(16).jpg>) ![alt text](<010flatten bt and bt to dll_240401_000940(17).jpg>) 
-**How does this even work?** Once we forget about Level Order entirely and just focus on Inorder, the one thing Level Order gives us for free is: **whichever node appears earliest in Level Order, out of any group of nodes, must be the highest node among them in the tree** (an ancestor is always visited before any of its descendants in level order). So within any Inorder range currently being processed, the element with the *smallest* position/index in Level Order has to be the root of that subtree. Once that root is picked out, everything to its left in the Inorder range is the left subtree, and everything to its right is the right subtree — exactly like Preorder+Inorder construction, except "the root" is found by a min-index lookup instead of just being `pre[preSt]`.
 
-**Approach:**
-1. Store every value's position in Level Order into a `HashMap<value, indexInLevelOrder>`.
-2. Recursively, for the current Inorder range `[lo, hi]`: scan the range to find the index `minidx` whose value has the smallest Level-Order-position (initially assume `lo` is it, then linearly compare the rest). That's the root for this range.
-3. Recurse on `[lo, minidx - 1]` for the left subtree and `[minidx + 1, hi]` for the right subtree.
+## Explanation
 
-**Java:**
+![Why smallest level index is the root](svgs/04a_in_level_why.svg)
+
+## Code
+
+**Java**
+
 ```java
 class GfG
 {
@@ -535,7 +631,8 @@ class GfG
 }
 ```
 
-**C++:**
+**C++**
+
 ```cpp
 class GfG
 {
@@ -572,25 +669,30 @@ public:
 };
 ```
 
-**Dry run** on `Inorder = [3,1,4,0,5,2,6]`, `LevelOrder = [0,1,2,3,4,5,6]` (map: `0→0, 1→1, 2→2, 3→3, 4→4, 5→5, 6→6`):
-- `helper(inorder[0..6])`: scanning `{3,1,4,0,5,2,6}`, the smallest Level-Order-index is `0` (at inorder position `3`). Root = `0`. Left range = `[3,1,4]`, right range = `[5,2,6]`.
-- `helper([3,1,4])`: smallest is `1`. Root = `1`. Left = `[3]` (leaf), right = `[4]` (leaf).
-- `helper([5,2,6])`: smallest is `2`. Root = `2`. Left = `[5]` (leaf), right = `[6]` (leaf).
+## Dry Run 1
 
-**Resulting tree:** `0(1(3,4), 2(5,6))`.
+![Inorder and level order](svgs/04b_in_level_dry_run.svg)
 
-![Construct from Inorder + LevelOrder dry run](img-construct-inorder-levelorder-dryrun.svg)
+## Dry Run 2: a bigger tree
 
-Preorder of this tree = `0, 1, 3, 4, 2, 5, 6` — matches the expected output exactly.
+![Inorder and level order, bigger tree](svgs/04c_in_level_page.svg)
 
-**Time Complexity:**
-- **Best/average case — `O(N log N)`:** if the tree stays roughly balanced, the root-finding scan at the top level costs `O(N)`, but it then splits into two halves each costing `O(N/2)` (`O(N/2) * 2 = O(N)` total at that level too), then four quarters (`O(N/4) * 4 = O(N)`), and so on for `O(log N)` levels — `O(N)` work per level × `O(log N)` levels = `O(N log N)`.
-- **Worst case — `O(N^2)`:** if the tree is skewed (e.g. root's range is size `N`, next level's range is size `N-1`, then `N-2`, ...), the total work becomes `N + (N-1) + (N-2) + ... + 1 = O(N^2)`. This is exactly the same best/worst-case split that Quick Sort has, for the same underlying reason (a linear scan whose cost depends on how balanced the resulting split is).
+## Complexity
 
-**Space Complexity: `O(N)`** — `O(N)` for the HashMap, plus `O(h)` for the recursion stack (`O(N)` worst case for a skewed tree, `O(log N)` for a balanced one).
+| Tree | Time | Why |
+|---|---|---|
+| Balanced | `O(N log N)` | each level scans `N` elements in total, and there are `log N` levels |
+| Skewed | `O(N^2)` | `(N-1) + (N-2) + ... + 1` comparisons, like Quick Sort |
 
+![Skewed tree](svgs/04d_in_level_skewed.svg)
 
-## Q5. Distribute Coins in Binary Tree (LeetCode 979)
+**Space: `O(N)`** for the map, plus `O(h)` for the recursion stack.
+
+![alt text](<010flatten bt and bt to dll_240401_000940(14).jpg>) ![alt text](<010flatten bt and bt to dll_240401_000940(15).jpg>) ![alt text](<010flatten bt and bt to dll_240401_000940(16).jpg>) ![alt text](<010flatten bt and bt to dll_240401_000940(17).jpg>)
+
+---
+
+# Q5. Distribute Coins in Binary Tree (LeetCode 979)
 
 **Problem:** You are given the `root` of a binary tree with `n` nodes where each `node` in the tree has `node.val` coins. There are `n` coins in total throughout the whole tree.
 
@@ -620,31 +722,14 @@ Then, we move one coin from the root of the tree to the right child.
 - `0 <= Node.val <= n`
 - The sum of all `Node.val` is `n`.
 
-**Getting oriented:** wherever a value is shown on a node, that's how many coins that node currently has. We need every node to end up with **exactly** 1 coin. Also, since there are exactly `n` nodes and `n` coins total, it's always possible for every node to end up with exactly 1 coin (the numbers necessarily balance out) — the only question is the minimum number of moves to get there.
+## Explanation
 
+![Distribute coins, the idea](svgs/05a_coins_idea.svg)
 
-![alt text](<010flatten bt and bt to dll_240401_000940(18).jpg>) ![alt text](<010flatten bt and bt to dll_240401_000940(19).jpg>)
+## Code
 
+**Java**
 
-
-**Approach:** Do a post-order DFS. For every subtree, compute two numbers: how many **nodes** it contains, and how many **coins** it contains. If a subtree has more coins than nodes, the extra coins must flow *out* of it (up through the edge connecting it to its parent); if it has fewer coins than nodes, coins must flow *in* through that same edge. Either way, the number of coins that must cross that one edge is `|coins - nodes|` — and crucially, it doesn't matter whether they're flowing up or down, moving a coin across an edge always costs exactly 1 move regardless of direction, so we just take the absolute value and add it to a running total.
-
-![alt text](<010flatten bt and bt to dll_240401_000940(20).jpg>) ![alt text](<010flatten bt and bt to dll_240401_000940(21).jpg>) ![alt text](<010flatten bt and bt to dll_240401_000940(22).jpg>)
-
-A tempting mistake to avoid: don't try to track *how far* a coin ultimately has to travel and count that as the number of moves — that overcomplicates things and isn't even what "moves" means here. Since every move only shifts a coin by one edge at a time, the total move count is just the sum, over every single edge in the tree, of how many coins must cross that particular edge — regardless of the coin's ultimate destination or how many edges away it started. This is exactly `|coins(subtree) - nodes(subtree)|` summed over every subtree (i.e. over every edge connecting a subtree to its parent).
-
-**Dry run** on a bigger tree (root value `0`; left child value `3` with its own subtree of 5 nodes and 7 coins total; right child value `1` with its own subtree of 3 nodes and 2 coins total; further down, one leaf with value `0` needing 1 coin brought in, etc.):
-- At the leaf with value `0`: `nodes = 1`, `coins = 0` → contributes `|0 - 1| = 1` move across the edge to its parent.
-- At the subtree rooted at the node with value `3` (containing 5 nodes and 7 coins total): contributes `|7 - 5| = 2` moves across the edge to its parent.
-- At the subtree rooted at the node with value `1` (containing 3 nodes and 2 coins total): contributes `|2 - 3| = 1` move across the edge to its parent.
-- Similarly, another leaf with value `0` (nodes=1, coins=0) contributes `1` move.
-- Adding up every edge's contribution across the whole tree: `2 + 1 + 1 + 1 = 5` total moves for that tree.
-
-Verifying against the two official examples:
-- `root = [3,0,0]`: leaf `0` (left) → `|0-1|=1`; leaf `0` (right) → `|0-1|=1`; root subtree (nodes=3, coins=3+0+0=3) → `|3-3|=0`. Total = `1+1+0 = 2` ✓.
-- `root = [0,3,0]`: leaf `3` (left) → `|3-1|=2`; leaf `0` (right) → `|0-1|=1`; root subtree (nodes=3, coins=3+0+0=3) → `|3-3|=0`. Total = `2+1+0 = 3` ✓.
-
-**Java:**
 ```java
 class Solution {
     int movements=0;
@@ -672,7 +757,8 @@ class Solution {
 }
 ```
 
-**C++:**
+**C++**
+
 ```cpp
 class Solution {
     int movements = 0;
@@ -682,10 +768,10 @@ class Solution {
         Pair(int node, int coins) : node(node), coins(coins) {}
     };
 
-    Pair movements(TreeNode* node) {
+    Pair solve(TreeNode* node) {
         if (node == nullptr) return Pair(0, 0);
-        Pair lpair = movements(node->left);
-        Pair rpair = movements(node->right);
+        Pair lpair = solve(node->left);
+        Pair rpair = solve(node->right);
         int nodes = lpair.node + rpair.node + 1;
         int coins = lpair.coins + rpair.coins + node->val;
         movements += abs(nodes - coins);
@@ -694,12 +780,24 @@ class Solution {
 
 public:
     int distributeCoins(TreeNode* root) {
-        movements(root);
+        solve(root);
         return movements;
     }
 };
 ```
 
-**Time Complexity: `O(n)`** — a single post-order traversal, `O(1)` work per node. **Space Complexity: `O(h)`** — only the recursion stack (`h` = height of the tree), no extra data structure needed (the running `movements` total and each returned `Pair` are `O(1)`).
+## Dry Run 1
 
+![Coins, example 1](svgs/05b_coins_300.svg)
 
+## Dry Run 2
+
+![Coins, example 2](svgs/05c_coins_030.svg)
+
+## Dry Run 3: a bigger tree
+
+![Coins, bigger tree](svgs/05d_coins_page.svg)
+
+**Time: `O(n)`.** Each node is visited once. **Space: `O(h)`** for the recursion stack.
+
+ ![alt text](<010flatten bt and bt to dll_240401_000940(19).jpg>) ![alt text](<010flatten bt and bt to dll_240401_000940(20).jpg>) ![alt text](<010flatten bt and bt to dll_240401_000940(21).jpg>) ![alt text](<010flatten bt and bt to dll_240401_000940(22).jpg>)

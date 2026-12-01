@@ -91,8 +91,6 @@ public:
 - **Time: `O(log^2 n)`.** One child is always perfect, so only one side goes deeper: `O(log n)` levels, and `O(log n)` for the heights at each level.
 - **Space: `O(log n)`** for the recursion stack.
 
-![alt text](<005path sum _240401_000608.jpg>) ![alt text](<005path sum _240401_000608(1).jpg>) ![alt text](<005path sum _240401_000608(2).jpg>)
-
 ---
 
 # DP on Trees (theory)
@@ -368,7 +366,7 @@ class Solution {
 
 The first two are easy, because the start is known. In node to node even the start is not known, so **Q4 becomes a part of Q5**.
 
-![alt text](<005path sum _240401_000608(3).jpg>) ![alt text](<005path sum _240401_000608(4).jpg>)
+
 
 ---
 
@@ -435,7 +433,6 @@ class Solution
 - **Time: `O(n)`.**
 - **Space: `O(h)`** for the recursion stack. It cannot be `O(1)` with recursion.
 
-![alt text](<005path sum _240401_000608(5).jpg>) ![alt text](<005path sum _240401_000608(6).jpg>)
 
 ---
 
@@ -492,7 +489,7 @@ class Solution
 - **Time: `O(n)`.**
 - **Space: `O(h)`.**
 
-![alt text](<005path sum _240401_000608(7).jpg>)
+
 
 ---
 
@@ -646,8 +643,7 @@ class Solution {
 
 - **Time: `O(n)`.** Each node is visited once.
 - **Space: `O(h)`** for the recursion stack.
-
-![alt text](<005path sum _240401_000608(8).jpg>) ![alt text](<005path sum _240401_000608(9).jpg>) ![alt text](<005path sum _240401_000608(10).jpg>) ![alt text](<005path sum _240401_000608(11).jpg>) ![alt text](<005path sum _240401_000608(12).jpg>) ![alt text](<005path sum _240401_000608(13).jpg>) ![alt text](<005path sum _240401_000608(14).jpg>) ![alt text](<005path sum _240401_000608(15).jpg>)
+![alt text](<005path sum _240401_000608(10).jpg>) ![alt text](<005path sum _240401_000608(11).jpg>) ![alt text](<005path sum _240401_000608(12).jpg>) ![alt text](<005path sum _240401_000608(13).jpg>) ![alt text](<005path sum _240401_000608(14).jpg>) ![alt text](<005path sum _240401_000608(15).jpg>)
 
 ## Is it DP on trees?
 

@@ -24,50 +24,13 @@ static class Pair {
 }
 ```
 
-```
-list ->  0 -> 10, 20, 30, 40, 50
-         1 -> 15, 19, 24
-         2 -> 5, 12, 18, 77
-         3 -> 2, 92
-```
-
 We take out the max priority element, i.e. `2`, & put next element of that list.
 
 in pq we store 3 values i.e. data ,then list number and then index of that element in that list
 
-```
-pq: (10,0,0)  (15,1,0)  (5,2,0)  (2,3,0)
-res = [2]
-```
+### Dry Run
 
-2 is taken out as min element and next element from list 3 is pushed to pq
-
-```
-pq: (10,0,0)  (15,1,0)  (5,2,0)  (92,3,1)
-res = [2]
-```
-
-now 5 is taken out and next element is pushed to pq of list 2
-
-```
-pq: (10,0,0)  (15,1,0)  (12,2,1)  (92,3,1)
-res = [2,5]
-```
-Now 10 is taken out and next element is pushed to pq of list 0
-
-```
-pq: (20,0,1)  (15,1,0)  (12,2,1)  (92,3,1)
-res = [2,5,10]
-```
-
-Now 12 is taken out and next element is pushed to pq of list 2
-
-```
-pq: (20,0,1)  (15,1,0)  (18,2,2)  (92,3,1)
-res = [2,5,10,12]
-```
-
-and so on
+![Merge K sorted lists](svgs/01_merge_k_lists.svg)
 
 
 Now `pq` wants to compare pairs on base of `data`, so let's see how `pq` will compare pairs. We use **Comparable** interface.
@@ -182,11 +145,7 @@ public static ArrayList<Integer> mergeKSortedList(ArrayList<ArrayList<Integer>> 
 Formally, if an element is at index `i` in the unsorted input array, its target index in the fully sorted array is guaranteed to lie in the range:
 $$[\max(0, i - k), \; \min(n - 1, i + k)]$$
 
-```
-Target Index in Sorted Array:
-   ind - k  <------- -k -------  ind  ------- +k ------->  ind + k
-  (left bound)                                           (right bound)
-```
+![What k-sorted means](svgs/02a_k_sorted_target.svg)
 
 **Goal:** Sort this array in the most optimal time possible (better than standard $O(N \log N)$ sorting).
 
@@ -221,13 +180,7 @@ Think about how we construct the sorted array: **we fill it strictly from left t
    * We insert the next element from the array into the heap.
    * **Heap size never exceeds $k + 1$!**
 
-```
-Array:   [ a,   b,   c,   d,   e,   f,   g,   h ]   with k = 2
-Window:  [ a,   b,   c ]                 --> Min goes to arr[0], now slide in 'd'
-         [ b',  c',  d ]                 --> Min goes to arr[1], now slide in 'e'
-         [ c'', d',  e ]                 --> Min goes to arr[2], now slide in 'f'
-         ...
-```
+![Why k + 1](svgs/02b_k_plus_one_window.svg)
 
 ---
 
@@ -239,26 +192,7 @@ $$\text{arr} = [6, 5, 3, 2, 8, 10, 9], \quad k = 3, \quad n = 7$$
 
 Since $k = 3$, our Min-Heap window size is $k + 1 = 4$.
 
-#### Phase 1: Initialize Min-Heap with first $k + 1$ elements (indices 0 to 3)
-* Push `arr[0]=6, arr[1]=5, arr[2]=3, arr[3]=2` into `pq`.
-* `pq` = `{2, 3, 5, 6}`
-
-#### Phase 2: Slide through remaining elements (i = 4 to 6)
-
-| Step | Current `pq` (Min-Heap) | Action (`poll()` min element) | Placed at | Next Element Added | Updated `pq` |
-| :---: | :--- | :--- | :---: | :---: | :--- |
-| **1** | `{2, 3, 5, 6}` | `poll() -> 2` | `arr[0] = 2` | `arr[4] = 8` | `{3, 5, 6, 8}` |
-| **2** | `{3, 5, 6, 8}` | `poll() -> 3` | `arr[1] = 3` | `arr[5] = 10` | `{5, 6, 8, 10}` |
-| **3** | `{5, 6, 8, 10}` | `poll() -> 5` | `arr[2] = 5` | `arr[6] = 9` | `{6, 8, 9, 10}` |
-
-#### Phase 3: Drain remaining elements from heap
-The array is exhausted (`i == n`). Now simply poll the remaining $k + 1$ elements one by one:
-* `poll() -> 6` $\implies$ placed at `arr[3] = 6`
-* `poll() -> 8` $\implies$ placed at `arr[4] = 8`
-* `poll() -> 9` $\implies$ placed at `arr[5] = 9`
-* `poll() -> 10` $\implies$ placed at `arr[6] = 10`
-
-**Final Array:** `[2, 3, 5, 6, 8, 9, 10]` ✅ (Fully Sorted in-place!)
+![K-sorted array dry run](svgs/02c_k_sorted_dry_run.svg)
 
 ---
 
@@ -375,11 +309,10 @@ Implement a **Median Priority Queue** data structure that supports the following
 * `peek()`: Returns the current median in $O(1)$ time without removing it.
 * `size()`: Returns the total number of elements in $O(1)$ time.
 
-```
-Median Definition:
-- If total elements is ODD (2n + 1): Exactly the middle element.
-- If total elements is EVEN (2n): By convention, the middle-left element (or average of two middle elements in LeetCode).
-```
+**Median definition:**
+
+- If the total number of elements is **odd** (`2n + 1`): exactly the middle element.
+- If it is **even** (`2n`): by convention, the middle-left element (or the average of the two middle elements in LeetCode).
 
 ---
 
@@ -395,21 +328,7 @@ Median Definition:
 #### The Solution: Two Heaps
 We divide the incoming stream of numbers into **two halves**:
 
-```
-                  STREAM DIVIDED INTO TWO HALVES
-     [ Smaller Half of Numbers ]       [ Larger Half of Numbers ]
-      =========================         =========================
-             LEFT HEAP                         RIGHT HEAP
-             (Max-Heap)                        (Min-Heap)
-                 ▲                                 ▲
-                 │                                 │
-           left.peek()                       right.peek()
-       (Largest of Smalls)               (Smallest of Larges)
-                 │                                 │
-                 └──────────────┬──────────────────┘
-                                ▼
-                       MEDIAN LIVES HERE!
-```
+![Two heaps](svgs/03a_two_heaps_idea.svg)
 
 1. **`left` (Max-Heap):** Holds the **smaller half** of elements. Its root (`left.peek()`) is the **maximum** of the smaller half.
 2. **`right` (Min-Heap):** Holds the **larger half** of elements. Its root (`right.peek()`) is the **minimum** of the larger half.
@@ -464,17 +383,7 @@ $$\mathbf{|\text{left.size}() - \text{right.size}()| \le 1}$$
 Let's trace the stream sequence:
 `add(10) -> add(20) -> add(30) -> add(40) -> peek() -> add(50) -> peek() -> remove() -> peek()`
 
-| Step | Operation | Placement Rule | `left` (Max-Heap) | `right` (Min-Heap) | Balance Status & Action | Median (`peek()`) |
-| :---: | :---: | :--- | :--- | :--- | :--- | :---: |
-| **1** | `add(10)` | `right` is empty $\to$ goes to `left` | `{ 10 }` | `{ }` | Sizes: (1, 0), diff = 1 (Balanced ✓) | **10** |
-| **2** | `add(20)` | `right` is empty $\to$ lands in `left` first<br>Sizes: (2, 0) $\to$ `diff = 2 > 1` | `{ 20, 10 }` | `{ }` | ⚠️ **REBALANCE:** `right.add(left.poll() -> 20)`<br>`left = { 10 }`, `right = { 20 }` | **10** |
-| **3** | `add(30)` | `30 > right.peek(20)` $\to$ goes to `right` | `{ 10 }` | `{ 20, 30 }` | Sizes: (1, 2), diff = 1 (Balanced ✓) | **20** |
-| **4** | `add(40)` | `40 > right.peek(20)` $\to$ goes to `right` | `{ 10 }` | `{ 20, 30, 40 }` | Sizes: (1, 3), diff = 2 ⚠️ **REBALANCE!**<br>`left.add(right.poll() -> 20)`<br>`left = { 20, 10 }`, `right = { 30, 40 }` | **20** |
-| **5** | `peek()` | Inspect larger heap (equal $\to$ `left`) | `{ 20, 10 }` | `{ 30, 40 }` | Sizes: (2, 2) $\to$ `left.peek()` | **20** |
-| **6** | `add(50)` | `50 > right.peek(30)` $\to$ goes to `right` | `{ 20, 10 }` | `{ 30, 40, 50 }` | Sizes: (2, 3), diff = 1 (Balanced ✓) | **30** |
-| **7** | `peek()` | Inspect larger heap (`right` has 3 items) | `{ 20, 10 }` | `{ 30, 40, 50 }` | Sizes: (2, 3) $\to$ `right.peek()` | **30** |
-| **8** | `remove()`| Pop from larger heap (`right.poll() -> 30`) | `{ 20, 10 }` | `{ 40, 50 }` | Sizes: (2, 2), diff = 0 (Balanced ✓) | Returns **30** |
-| **9** | `peek()` | Inspect larger heap (equal $\to$ `left`) | `{ 20, 10 }` | `{ 40, 50 }` | Sizes: (2, 2) $\to$ `left.peek()` | **20** |
+![Median priority queue dry run](svgs/03b_median_dry_run.svg)
 
 ---
 
