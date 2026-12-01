@@ -277,8 +277,6 @@ private:
 
 ![07 space](svgs/07_space.svg)
 
-![alt text](Scanned_20261025-1132-01.jpg) ![alt text](Scanned_20261025-1132-02.jpg) ![alt text](Scanned_20261025-1132-03.jpg) ![alt text](Scanned_20261025-1132-04.jpg) ![alt text](Scanned_20261025-1132-05.jpg) ![alt text](Scanned_20261025-1132-06.jpg)
-
 ---
 
 # Q2. Maximize Area of Square Hole in Grid (LeetCode 2943)
