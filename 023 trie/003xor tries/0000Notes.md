@@ -1,4 +1,62 @@
-![alt text](002_231121_163402(7).jpg) ![alt text](002_231121_163402(8).jpg) ![alt text](002_231121_163402(9).jpg) ![alt text](002_231121_163402(10).jpg) ![alt text](002_231121_163402(11).jpg) ![alt text](002_231121_163402(12).jpg) ![alt text](002_231121_163402(13).jpg) 
+# Q1. Maximum XOR of Two Numbers in an Array (LeetCode 421)
+
+Link--> https://leetcode.com/problems/maximum-xor-of-two-numbers-in-an-array/
+
+## Question
+
+Given an integer array `nums`, return the maximum result of `nums[i] XOR nums[j]`, where `0 <= i <= j < n`.
+
+```text
+Input: nums = [3,10,5,25,2,8]
+Output: 28
+Explanation: The maximum result is 5 XOR 25 = 28.
+
+Input: nums = [14,70,53,83,49,91,36,80,92,51,66,70]
+Output: 127
+```
+
+**Constraints:**
+
+- `1 <= nums.length <= 2 * 10^5`
+- `0 <= nums[i] <= 2^31 - 1`
+
+**Hint:** tries can be used where we have bitwise operations: a number is a string of bits, and we deal with its prefixes.
+
+## Explanation
+
+### XOR: when is the result 1?
+
+![1a xor](svgs/1a_xor.svg)
+
+### Think of the numbers in binary. Brute force
+
+![1b brute](svgs/1b_brute.svg)
+
+### Why do we start from the MSB?
+
+![1c msb](svgs/1c_msb.svg)
+
+### Insert 11000, 00010, 01010, 10110, 10011
+
+![1d insert](svgs/1d_insert.svg)
+
+### Search the best partner of 11000
+
+![1e search](svgs/1e_search.svg)
+
+### How to read one bit, and its opposite
+
+![1f bits](svgs/1f_bits.svg)
+
+### Why from bit 30 and not 31?
+
+![1g bit30](svgs/1g_bit30.svg)
+
+### Sir's way (max_xor) and the leaf trick
+
+![1h sir](svgs/1h_sir.svg)
+
+## Code (Java, 185 ms)
 
 ```java
 class Solution {
@@ -56,7 +114,26 @@ class Trie {
 }
 ```
 
-AI code
+## Sir's code (builds `max_xor` while walking)
+
+```java
+// searching part of Sir's code (only this part is on the page)
+for(int i = 30; i >= 0; i--){
+    int bit = (num & (1 << i)) == 0? 0: 1;
+    int cbit = Math.abs(bit - 1);
+
+    if(temp.children[cbit] != null){
+        temp = temp.children[cbit];
+        max_xor = max_xor | (1 << i);
+    } else {
+        temp = temp.children[bit];
+    }
+}
+
+res = Math.max(res, max_xor);
+```
+
+## AI code (one pass)
 
 ```java
 class Solution {
@@ -127,36 +204,144 @@ class Solution {
     }
 }
 ```
-### Key Improvements in Explanation
 
-You've got the core logic down. Here’s a look at how to polish those details to make the solution truly "Senior Engineer" level:
+### Dry run of the one-pass loop
 
-* **Bit shifting `(num >> i) & 1`:**
-    * **Your method:** `(n & (1 << i)) == 0 ? 0 : 1` is solid and standard.
-    * **The "Pro" tweak:** `(num >> i) & 1` is slightly more readable and less prone to "parentheses soup" during a high-pressure whiteboard session. Both are logically identical.
-* **One-Pass Loop:**
-    * **You did:** "Insert ALL numbers" $\to$ "Search ALL numbers."
-    * **The Optimization:** You can actually **Insert** `nums[i]` and then immediately **Search** `nums[i]` against the Trie built *up to that point*. Since $X \oplus Y = Y \oplus X$, you’ll catch every pair eventually. This saves you from traversing the entire array a second time.
-* **The Leaf Trick:**
-    * **Your genius move:** Setting `node.val = n` at the leaf node is a fantastic interview shortcut. Instead of reconstructing the "best" number bit-by-bit (which is tedious and error-prone), you just grab the final value stored at the end of the path and XOR it with your current number. **This is a top-tier optimization.**
+![1l onepass](svgs/1l_onepass.svg)
+
+### What is different in the AI code?
+
+![1m ai](svgs/1m_ai.svg)
+
+## Detailed Dry Runs
+
+### Dry Run 1: [3, 10, 5, 25, 2, 8]
+
+![1i dry1](svgs/1i_dry1.svg)
+
+### Dry Run 2: example 2 (12 numbers)
+
+![1j dry2](svgs/1j_dry2.svg)
+
+### Dry Run 3: [8, 10, 2], every bit of every insert
+
+![1k dry3](svgs/1k_dry3.svg)
+
+## Edge Cases
+
+### 1. Only one number: n ^ n = 0
+
+![1x one](svgs/1x_one.svg)
+
+### 2. All the numbers are equal
+
+![1x same](svgs/1x_same.svg)
+
+### 3. Zero and another number
+
+![1x zero](svgs/1x_zero.svg)
+
+### 4. Two opposite numbers: all bits are 1
+
+![1x two](svgs/1x_two.svg)
+
+### 5. Powers of 2
+
+![1x power](svgs/1x_power.svg)
+
+### 6. Numbers of very different sizes
+
+![1x len](svgs/1x_len.svg)
+
+## Time Complexity: `O(31 * n) = O(n)`
+
+### Time complexity
+
+![1n time](svgs/1n_time.svg)
+
+## Space Complexity: `O(31 * n) = O(n)`
+
+### Space complexity
+
+![1o space](svgs/1o_space.svg)
 
 ---
 
-### Complexity Analysis
+# Q2. Count Pairs With XOR in a Range (LeetCode 1803)
 
-| Metric | Complexity | Explanation |
-| :--- | :--- | :--- |
-| **Time** | $O(N \cdot 32) \approx O(N)$ | We process exactly 31 or 32 bits for every number in the array. |
-| **Space** | $O(N \cdot 32)$ | In the worst case (no shared prefixes), we create a unique path for every number. |
+Link--> https://leetcode.com/problems/count-pairs-with-xor-in-a-range/
 
----
+## Question
 
-### Final Verdict
-You are definitely on the right track. The Trie approach for **Maximum XOR** is the "Gold Standard." It turns a $O(N^2)$ brute-force problem into a linear $O(N)$ sweep by treating numbers as strings of bits.
+Given a **(0-indexed)** integer array `nums` and two integers `low` and `high`, return the number of **nice pairs**.
 
-![alt text](002_231121_163402(14).jpg) ![alt text](002_231121_163402(15).jpg) ![alt text](002_231121_163402(16).jpg) ![alt text](002_231121_163402(17).jpg) ![alt text](002_231121_163402(18).jpg) ![alt text](002_231121_163402(19).jpg) ![alt text](002_231121_163402(20).jpg) ![alt text](002_231121_163402(21).jpg) ![alt text](002_231121_163402(22).jpg) ![alt text](002_231121_163402(23).jpg) ![alt text](002_231121_163402(24).jpg) ![alt text](002_231121_163402(25).jpg) ![alt text](002_231121_163402(26).jpg)
+A **nice pair** is a pair `(i, j)` where `0 <= i < j < nums.length` and `low <= (nums[i] XOR nums[j]) <= high`.
 
-![alt text](002_231121_163402(27).jpg) ![alt text](002_231121_163402(28).jpg) ![alt text](002_231121_163402(29).jpg) ![alt text](002_231121_163402(30).jpg) ![alt text](002_231121_163402(31).jpg) ![alt text](002_231121_163402(32).jpg) ![alt text](002_231121_163402(33).jpg) ![alt text](002_231121_163402(34).jpg) ![alt text](002_231121_163402(35).jpg) 
+```text
+Input: nums = [1,4,2,7], low = 2, high = 6
+Output: 6
+Explanation: All nice pairs (i, j) are as follows:
+    - (0, 1): nums[0] XOR nums[1] = 5
+    - (0, 2): nums[0] XOR nums[2] = 3
+    - (0, 3): nums[0] XOR nums[3] = 6
+    - (1, 2): nums[1] XOR nums[2] = 6
+    - (1, 3): nums[1] XOR nums[3] = 3
+    - (2, 3): nums[2] XOR nums[3] = 5
+
+Input: nums = [9,8,4,2,1], low = 5, high = 14
+Output: 8
+Explanation: All nice pairs (i, j) are as follows:
+    - (0, 2): nums[0] XOR nums[2] = 13
+    - (0, 3): nums[0] XOR nums[3] = 11
+    - (0, 4): nums[0] XOR nums[4] = 8
+    - (1, 2): nums[1] XOR nums[2] = 12
+    - (1, 3): nums[1] XOR nums[3] = 10
+    - (1, 4): nums[1] XOR nums[4] = 9
+    - (2, 3): nums[2] XOR nums[3] = 6
+    - (2, 4): nums[2] XOR nums[4] = 5
+```
+
+**Constraints:**
+
+- `1 <= nums.length <= 2 * 10^4`
+- `1 <= nums[i] <= 2 * 10^4`
+- `1 <= low <= high <= 2 * 10^4`
+
+## Explanation
+
+### The idea: high + 1 and low
+
+![2a range](svgs/2a_range.svg)
+
+### Insert with count
+
+![2b insert count](svgs/2b_insert_count.svg)
+
+### Four cases of one bit
+
+![2c cases](svgs/2c_cases.svg)
+
+### Example: lim = 5 (0101), n = 9 (1001)
+
+![2d example1](svgs/2d_example1.svg)
+
+### Example: k = 10110 (22), num = 11000 (24)
+
+![2e example2](svgs/2e_example2.svg)
+
+### Picture of lim = 10 (1010) on a full trie
+
+![2f lim10](svgs/2f_lim10.svg)
+
+### Why check first, and insert after it?
+
+![2g check first](svgs/2g_check_first.svg)
+
+### Why 20 bits?
+
+![2h bits20](svgs/2h_bits20.svg)
+
+## Code (Java, 209 ms)
 
 ```java
 class Solution {
@@ -233,72 +418,213 @@ class Solution {
 }
 ```
 
-### This code is Correct and is an excellent implementation of the Trie + Bit Manipulation approach for LeetCode 1803.
+## Detailed Dry Runs
 
-This is a **Hard** problem, and your solution uses the optimal $O(N \cdot \text{Bits})$ complexity. Here is the explanation of the "Magic Logic" inside your `countHelper`. This is the part most people struggle with.
+### Dry Run 1: [1, 4, 2, 7], low = 2, high = 6
 
----
+![2i dry1](svgs/2i_dry1.svg)
 
-### 1. The Strategy: `countHelper(n, lim)`
-You are calculating: **"How many numbers in the Trie, when XORed with $n$, result in a value STRICTLY LESS THAN $lim$?"**
+### Dry Run 2: [9, 8, 4, 2, 1], low = 5, high = 14
 
-To do this, you iterate from the most significant bit (usually bit 14 or 15 for this problem) down to 0. You compare the bits of the resulting XOR against the bits of `lim`.
+![2j dry2](svgs/2j_dry2.svg)
 
----
+### Dry Run 3: [2, 3, 4, 5, 7, 8, 10], low = 4, high = 12 (short)
 
-### 2. The Logic Trace (Inside the Loop)
-Let:
-* **`bit`**: The $i$-th bit of `n`.
-* **`limbit`**: The $i$-th bit of `lim`.
-* **`temp`**: The current node in the Trie.
+![2k dry3](svgs/2k_dry3.svg)
 
-We want to verify if the XOR path we are taking is smaller than `lim`.
+## Edge Cases
 
-#### Case A: `limbit == 1`
-The limit allows a `1` at this position.
-* **Scenario 1 (Safe Zone): The XOR result at this bit is `0`.**
-    Since $0 < 1$, **ANY** number that produces a `0` here is automatically strictly smaller than `lim`. The lower bits don't matter anymore. To get XOR `0`, we must choose the same bit as `n` (`temp.next[bit]`).
-    **Action:** `cnt += temp.next[bit].count`.
-* **Scenario 2 (Danger Zone): The XOR result at this bit is `1`.**
-    Since $1 == 1$, we are equal to the limit so far. We are not "smaller" yet. We must verify the lower bits. To get XOR `1`, we must choose the opposite bit to `n` (`temp.next[1-bit]`).
-    **Action:** `temp = temp.next[1-bit]`.
+### 1. Only one number: no pair
 
-#### Case B: `limbit == 0`
-The limit forces a `0` at this position.
-* **Scenario 1:** The XOR result is `1`. 
-    $1 > 0$. This path is too big. We cannot go here. Ignore it.
-* **Scenario 2:** The XOR result is `0`.
-    $0 == 0$. We are equal so far. We must verify the next bits. To get XOR `0`, we must choose the same bit as `n`.
-    **Action:** `temp = temp.next[bit]`.
+![2x one](svgs/2x_one.svg)
 
----
+### 2. All equal: xor is 0, but low is at least 1
 
-### 3. Visual Example
-Imagine `lim = 10` (Binary `1010`) and we are checking bits.
+![2x same](svgs/2x_same.svg)
 
-* **Bit 3 (Value 8):** `lim` has `1`. 
-    * If we make XOR `0` (value `0xxx`), it is definitely smaller than `1xxx` ($8+$). **Add all these counts.**
-    * If we make XOR `1` (value `1xxx`), it is equal to `1xxx`. **Go deeper to check.**
-* **Bit 2 (Value 4):** `lim` has `0`.
-    * We cannot allow XOR to be `1` (because $1 > 0$). That would make our number too big (`11xx > 10xx`).
-    * We are forced to make XOR `0`. **Move strictly down that path.**
+### 3. Low == high
 
----
+![2x eq](svgs/2x_eq.svg)
 
-### 4. Why `high + 1`?
-The problem asks for the range **[low, high]** (Inclusive). Your helper calculates **Strictly Less Than ($<$).**
+### 4. Every pair is in the range
 
-1.  `countHelper(n, high + 1)` $\rightarrow$ finds pairs where $XOR < high + 1$ (which means $XOR \le high$).
-2.  `countHelper(n, low)` $\rightarrow$ finds pairs where $XOR < low$.
-3.  **Subtracting them** gives exactly the range **[low, high]**.
+![2x all](svgs/2x_all.svg)
+
+### 5. Every xor is too big
+
+![2x none](svgs/2x_none.svg)
+
+### 6. Duplicate numbers make separate pairs
+
+![2x dup](svgs/2x_dup.svg)
+
+## Time Complexity: `O(21 * n) = O(n)`
+
+### Time complexity
+
+![2l time](svgs/2l_time.svg)
+
+## Space Complexity: `O(21 * n) = O(n)`
+
+### Space complexity
+
+![2m space](svgs/2m_space.svg)
 
 ---
 
-### Minor Optimization Recommendation
-**Make your Node class `static`.** In Java, non-static inner classes keep a hidden reference to the outer class (`Solution`), which consumes extra memory and initialization time.
+# Q3. Maximum XOR With an Element From Array (LeetCode 1707)
 
+Link--> https://leetcode.com/problems/maximum-xor-with-an-element-from-array/
 
-![alt text](002_231121_163402(36).jpg) ![alt text](002_231121_163402(37).jpg) ![alt text](002_231121_163402(38).jpg) ![alt text](002_231121_163402(39).jpg) ![alt text](002_231121_163402(40).jpg) ![alt text](002_231121_163402(41).jpg) ![alt text](002_231121_163402(42).jpg) ![alt text](002_231121_163402(43).jpg)
+## Question
+
+You are given an array `nums` of non-negative integers. You are also given a `queries` array, where `queries[i] = [xi, mi]`.
+
+The answer to the `i`-th query is the maximum bitwise `XOR` value of `xi` and any element of `nums` that does not exceed `mi`. In other words, the answer is `max(nums[j] XOR xi)` for all `j` such that `nums[j] <= mi`. If all elements in `nums` are larger than `mi`, then the answer is `-1`.
+
+Return an integer array `answer`, where `answer.length == queries.length` and `answer[i]` is the answer to the `i`-th query.
+
+```text
+Input: nums = [0,1,2,3,4], queries = [[3,1],[1,3],[5,6]]
+Output: [3,3,7]
+Explanation:
+1) 0 and 1 are the only two integers not greater than 1. 0 XOR 3 = 3 and 1 XOR 3 = 2. The larger of the two is 3.
+2) 1 XOR 2 = 3.
+3) 5 XOR 2 = 7.
+
+Input: nums = [5,2,4,6,6,3], queries = [[12,4],[8,1],[6,3]]
+Output: [15,-1,5]
+```
+
+**Constraints:**
+
+- `1 <= nums.length, queries.length <= 10^5`
+- `queries[i].length == 2`
+- `0 <= nums[j], xi, mi <= 10^9`
+
+## Explanation
+
+### What does the question ask?
+
+![3a question](svgs/3a_question.svg)
+
+### My wrong solution: what is lost?
+
+![3b wrong bits](svgs/3b_wrong_bits.svg)
+
+### Second problem of my solution: it is ONLINE
+
+![3c online](svgs/3c_online.svg)
+
+### Offline query: sort by m, keep the index
+
+![3d offline](svgs/3d_offline.svg)
+
+### Why  if (node == null) return -1 ?
+
+![3e empty](svgs/3e_empty.svg)
+
+## My wrong solution (3 / 67 test cases)
+
+```text
+nums = [536870912,0,534710168,330218644,142254206]
+queries = [[558240772,1000000000],[307628050,1000000000],[3319300,1000000000],[2751604,683297522],[214004,404207941]]
+Output:   [854108304,439134316,328997520,327631072,330170208]
+Expected: [1050219420,844498962,540190212,539622516,330170208]
+```
+
+```java
+class Solution {
+class Trie {
+    Node root;
+     class Node{
+        int no;
+        Node[] next;
+        public Node(){
+            this.no=-1;
+            this.next=new Node[2];
+        }
+    }
+
+    public Trie() {
+         root=new Node();
+
+    }
+
+    public void insert(int n) {
+        Node node=root;
+        for(int i=20;i>=0;i--){
+            int bit=(n & (1<<i))==0?0:1;
+            if(node.next[bit]==null){
+                node.next[bit]=new Node();
+            }
+            node=node.next[bit];
+        }
+       node.no=n;
+    }
+    private int traverseAll(int n,int lim,int i,Node node){
+        if(i<0){
+            return n^node.no;
+        }
+        int res=-1;
+        if(node.no!=-1){
+            res= n^node.no;
+
+        }
+        for(int j=0;j<2;j++){
+            if(node.next[j]!=null)
+              res=Math.max(res,traverseAll(n,lim,i-1,node.next[j]));
+        }
+        return res;
+
+    }
+    private int maxXorhelper(int n,int lim,int i,Node node){
+        if(i<0){
+            return n^node.no;
+        }
+        int res=-1;
+        if(node.no!=-1){
+            res= n^node.no;
+
+        }
+        int limbit = (lim & (1 << i)) == 0? 0: 1;
+
+        if(limbit==1){
+            int r1=-1,r2=-1;
+            if(node.next[0]!=null){
+                r1=traverseAll(n,lim,i-1,node.next[0]);
+            }
+            if(node.next[1]!=null){
+                r2=maxXorhelper(n,lim,i-1,node.next[1]);
+            }
+            return Math.max(Math.max(r1,r2),res);
+        }
+        else   if(node.next[0]!=null){
+                return Math.max(maxXorhelper(n,lim,i-1,node.next[0]),res);
+            }
+        else return -1;
+    }
+    public int maxXor(int n,int lim){
+        return maxXorhelper(n,lim,20,root);
+    }
+
+}
+    public int[] maximizeXor(int[] nums, int[][] queries) {
+        int[] res=new int[queries.length];
+        Arrays.fill(res,-1);
+        Trie t=new Trie();
+        for(int num:nums){
+            t.insert(num);
+        }
+        for(int i=0;i<queries.length;i++){
+            res[i]=t.maxXor(queries[i][0],queries[i][1]);
+        }
+        return res;
+    }
+}
+```
+
+## Correct code (offline queries, Java, 375 ms)
 
 ```java
 class Solution {
@@ -371,91 +697,59 @@ class Trie {
 }
 ```
 
-This solution is **Correct** and follows the standard **Offline Query + Trie** pattern ($O(N \log N + Q \log Q)$).
+## Detailed Dry Runs
 
-You handled the "Empty Trie" case (when `m` is smaller than all numbers in `nums`) very cleverly inside the loop with `if (node == null) return -1;`. This ensures that if no numbers satisfy the limit, the answer is correctly reported as -1.
+### Dry Run 1: nums = [0,1,2,3,4], queries = [[3,1],[1,3],[5,6]]
 
----
+![3f dry1](svgs/3f_dry1.svg)
 
-### Why this approach works (The Logic)
+### Dry Run 2: nums = [5,2,4,6,6,3], queries = [[12,4],[8,1],[6,3]]
 
-1.  **Sorting Queries:** You cannot answer queries in any random order because the condition `nums[j] <= m` changes for every query. By sorting queries based on `m` (limit), you ensure that as you move to the next query, the "pool" of allowed numbers **only grows**. You never have to remove numbers from the Trie.
-2.  **Two-Pointer ($j$):** You keep a pointer $j$ on the sorted `nums` array. Before answering a query with limit $m$, you push all numbers `nums[j] <= m` into the Trie.
-3.  **Trie Search:** Once the valid numbers are in the Trie, finding the maximum XOR is a standard greedy problem (trying to take the opposite bit at every step to maximize the 1s in the result).
+![3g dry2](svgs/3g_dry2.svg)
 
----
+### Dry Run 3: nums = [1,3,2,5,4], queries = [[3,4],[5,2],[2,5],[3,1]]
 
-### Code Safety Analysis
+![3h dry3](svgs/3h_dry3.svg)
 
-| Part | Status | Observation |
-| :--- | :--- | :--- |
-| **Sorting** | **Excellent** | Sorting both the input and queries is the key to achieving $O(\log N)$ per query. |
-| **Empty Check** | **Robust** | Checking `node == null` before the bit-loop is better than catching it inside. |
-| **Memory** | **Good** | Using a fixed-size array or a static Trie node pool could further speed up allocations. |
+## Edge Cases
 
----
+### 1. M is smaller than every number
 
-### One Professional Recommendation: The "Query Object"
-In your code, you likely used a 2D array or a custom structure to store the original index of the query before sorting them. 
+![3x none](svgs/3x_none.svg)
 
-**Why?** Because if you sort the queries by $m$, you lose their original order. To return the answer array in the order the user expects, you **must** store the original index. This allows you to map the result of the $i$-th sorted query back to its correct position in the output array.
+### 2. M = 0, and 0 is in nums
 
----
+![3x zero](svgs/3x_zero.svg)
 
-### Complexity Breakdown
-* **Time:** $O(N \log N + Q \log Q + (N + Q) \cdot 31)$. The 31 is for the bit-depth of the Trie.
-* **Space:** $O(N \cdot 31)$ to store the Trie nodes and $O(Q)$ to store the results and sorted query objects.
+### 3. Nums[j] == m is allowed
 
-**Would you like me to show you how to implement this using a "Static Array Trie" to avoid the overhead of object creation, which can sometimes lead to Memory Limit Exceeded (MLE) on LeetCode?**
+![3x equal](svgs/3x_equal.svg)
 
+### 4. Duplicate numbers
 
-### Using a "Static Array Trie" for Performance
+![3x dup](svgs/3x_dup.svg)
 
-In high-performance competitive programming (especially in Java), creating thousands of `new Node()` objects can be slow and memory-intensive, sometimes leading to **Memory Limit Exceeded (MLE)**. A **Static Array Trie** uses a flat 2D array to represent nodes, which is much more cache-friendly and memory-efficient.
+### 5. Two queries with the same m
 
----
+![3x samem](svgs/3x_samem.svg)
 
-### 1. The Core Concept
-Instead of a `Node` object, we use:
-* `trie[MAX_NODES][2]`: To store the children (0 and 1) of each node.
-* `nodesCount`: A simple counter to keep track of the next available row in our array.
-* The value `0` usually represents the **Root**, and `-1` or `0` (with a check) represents a **null** child.
+### 6. X = 0: the biggest allowed number
 
----
+![3x x0](svgs/3x_x0.svg)
 
-### 2. Logic Implementation
-* **Initialization:** We pre-allocate a large array based on the constraints (e.g., $N \times 31$ nodes). 
-* **Insertion:** When we need a new node, we increment `nodesCount` and use that index as the "pointer."
-* **Search:** We navigate the indices just like we would navigate object references.
+## Time Complexity: `O(N log N + Q log Q + (N + Q) * 31)`
 
----
+### Time complexity
 
-### 3. Advantages of this Approach
-* **Speed:** Allocating one large array is significantly faster than thousands of small object allocations.
-* **Memory Control:** You know exactly how much memory you are using upfront.
-* **No Garbage Collection:** In Java, this avoids the overhead of the Garbage Collector trying to manage millions of tiny objects.
+![3i time](svgs/3i_time.svg)
 
----
+## Space Complexity: `O(31 * N + Q)`
 
-### Complexity Comparison
+### Space complexity
 
-| Feature | Object-Based Trie | Static Array Trie |
-| :--- | :--- | :--- |
-| **Allocation** | $O(N \cdot 31)$ calls to `new` | **$O(1)$** single array allocation |
-| **Access Speed** | Pointer chasing (slower) | Array indexing (faster) |
-| **Memory Overhead** | High (Object headers) | **Minimal** (Raw primitives) |
-| **Ease of Debugging** | Easier (Visual tree) | Harder (Flat index logic) |
+![3j space](svgs/3j_space.svg)
 
----
-
-### Summary Table for LeetCode 1707
-
-| Step | Action |
-| :--- | :--- |
-| **1. Sort Nums** | `Arrays.sort(nums)` |
-| **2. Prepare Queries** | Add `originalIndex` to each query and sort by `m`. |
-| **3. Process** | Iterate through sorted queries; use a pointer $j$ to insert `nums[j] <= m` into the static Trie. |
-| **4. Query** | Perform greedy max XOR search on the static Trie. |
+## Extra: static array trie
 
 ```java
 class Trie {
@@ -496,98 +790,56 @@ class Trie {
 }
 ```
 
-### Using a "Static Array Trie" for Performance
+### Trie as rows of an array
 
-In high-performance Java (like LeetCode "Hard" problems), object creation is slow. A **Static Array Trie** replaces the standard object-oriented approach with a flat 2D array.
+![3k static](svgs/3k_static.svg)
 
----
+### Object trie or array trie?
 
-### 1. Why this is "Pro" Logic
+![3l static compare](svgs/3l_static_compare.svg)
 
-* **Cache Locality:** A 2D array is stored in contiguous memory blocks. The CPU can fetch rows into its L1/L2 cache much faster than it can jump between objects scattered randomly in the Heap.
-* **No Garbage Collection:** In Java, creating $3 \times 10^6$ objects triggers the Garbage Collector. Using a static array avoids this entirely, often cutting runtime from **400ms** down to **40ms**.
-* **Zero Memory Overhead:** A `Node` object in Java has a 12-16 byte header. A `trie[i][j]` is just a raw `int`. You save massive amounts of RAM.
+### Careful: int[3100005][2] in Java
 
----
-
-### 2. Logic Implementation Breakdown
-
-* **The Array:** We use `trie[MAX_NODES][2]`. The first dimension represents the "Node ID" (the row), and the second dimension represents the children (column 0 for bit 0, column 1 for bit 1).
-* **The Root:** By convention, index `0` is always the root.
-* **The Counter:** We use a simple `nodesCount` variable. When we need a new node, we increment the counter and the result is our new row index.
-* **The Search:** Navigating the Trie becomes `curr = trie[curr][bit]`. If the value at that position is `0`, it means the path doesn't exist.
+![3m static memory](svgs/3m_static_memory.svg)
 
 ---
 
-### 3. Key Interview Note
+# Q4. Number of Distinct Substrings in a String
 
-If you use this in an interview, you should explain the trade-off: 
-> "I'm using a **Static Pool** for the Trie nodes. In a production environment with massive data, this prevents memory fragmentation and significantly reduces the pressure on the Java Garbage Collector by avoiding millions of small object allocations."
+## Question
 
----
-
-### 4. Complexity Comparison
-
-| Metric | Object-Based Trie | Static Array Trie |
-| :--- | :--- | :--- |
-| **Allocation** | Slow (Individual `new` calls) | **Instant** (Single array block) |
-| **Access** | Slower (Pointer chasing) | **Fast** (Array indexing) |
-| **Memory** | High (Header overhead) | **Low** (Raw primitives) |
-
----
-
-# Number of Distinct Substrings in a String
-
-
-
----
-
-### **Problem Statement**
+**Problem Statement:**
 Given a string `s`, determine the number of **distinct substrings** (including the empty substring) of the given string.
 
 A string `B` is a substring of a string `A` if `B` can be obtained by deleting several characters (possibly none) from the start of `A` and several characters (possibly none) from the end of `A`.
 
 Two strings `X` and `Y` are considered different if there is at least one index `i` such that the character of `X` at index `i` is different from the character of `Y` at index `i` ($X[i] \neq Y[i]$).
 
----
-
-### **Example 1**
+**Example 1:**
 **Input:** `s = "aba"`  
 **Output:** `6`  
 **Explanation:** The distinct substrings are: `""`, `"a"`, `"b"`, `"ab"`, `"ba"`, `"aba"`.
 
-### **Example 2**
+**Example 2:**
 **Input:** `s = "abc"`  
 **Output:** `7`  
 **Explanation:** The distinct substrings are: `""`, `"a"`, `"b"`, `"c"`, `"ab"`, `"bc"`, `"abc"`.
 
----
-
-### **Constraints**
+**Constraints:**
 - $1 \le s.length \le 10^3$
 - `s` consists of only lowercase English letters.
 
----
-Brute --> every substring put in set tc-->O($n^2 *log m$) where m is avg length of substring
- we can also use rolling hash for string uniqueness but for now let us see trie 
- 
-### **Intuition (Trie Approach)**
-To count distinct substrings, we can leverage the property of a **Trie**. 
-Every substring of a string `S` is a **prefix of some suffix** of `S`. 
+## Explanation
 
-If we insert every possible suffix of the string into a Trie, every unique path from the root down to any node represents a unique substring. By counting the total number of nodes created in the Trie (excluding the root), we effectively count every unique substring.
+### Every substring is a prefix of some suffix
 
-**Algorithm:**
-1. Initialize a `root` node for the Trie.
-2. Maintain a counter `count = 0`.
-3. Iterate through the string from `i = 0` to `n-1` (representing the start of each suffix).
-4. For each starting position `i`, iterate through the string from `j = i` to `n-1`.
-5. For each character `s[j]`, check if it exists as a child of the current Trie node:
-   - If **no**, create a new node and increment `count`.
-   - If **yes**, simply move to that child node.
-6. The final answer is `count + 1` (to include the empty substring `""`).
+![4a idea](svgs/4a_idea.svg)
 
----
+### Brute force: put every substring in a set
+
+![4b brute](svgs/4b_brute.svg)
+
+## Code (C++)
 
 ```cpp
 class Solution {
@@ -637,6 +889,58 @@ class Solution {
 };
 ```
 
-### **Complexity Analysis**
-- **Time Complexity:** $O(N^2)$, where $N$ is the length of the string. We iterate through $N$ suffixes, and for each suffix, we traverse up to $N$ characters.
-- **Space Complexity:** $O(N^2)$ in the worst case (e.g., all characters are different like "abcd"), as we might store every possible substring character in the Trie.
+## Detailed Dry Runs
+
+### Dry Run 1: "aba"
+
+![4c dry1](svgs/4c_dry1.svg)
+
+### Dry Run 2: "abc"
+
+![4d dry2](svgs/4d_dry2.svg)
+
+### Dry Run 3: "abab"
+
+![4e dry3](svgs/4e_dry3.svg)
+
+### Dry Run 4: "banana"
+
+![4f dry4](svgs/4f_dry4.svg)
+
+## Edge Cases
+
+### 1. Only one character
+
+![4x one](svgs/4x_one.svg)
+
+### 2. All the characters are the same: n + 1
+
+![4x same](svgs/4x_same.svg)
+
+### 3. All different: n (n + 1) / 2 + 1
+
+![4x diff](svgs/4x_diff.svg)
+
+### 4. A palindrome
+
+![4x pal](svgs/4x_pal.svg)
+
+## Time Complexity: `O(n^2)`
+
+### Time complexity
+
+![4g time](svgs/4g_time.svg)
+
+## Space Complexity: `O(n^2)`
+
+### Space complexity
+
+![4h space](svgs/4h_space.svg)
+
+---
+
+# Old handwritten pages
+
+Everything below is already covered above. Delete this section together with the jpg files.
+
+![alt text](002_231121_163402(7).jpg) ![alt text](002_231121_163402(8).jpg) ![alt text](002_231121_163402(9).jpg) ![alt text](002_231121_163402(10).jpg) ![alt text](002_231121_163402(11).jpg) ![alt text](002_231121_163402(12).jpg) ![alt text](002_231121_163402(13).jpg) ![alt text](002_231121_163402(14).jpg) ![alt text](002_231121_163402(15).jpg) ![alt text](002_231121_163402(16).jpg) ![alt text](002_231121_163402(17).jpg) ![alt text](002_231121_163402(18).jpg) ![alt text](002_231121_163402(19).jpg) ![alt text](002_231121_163402(20).jpg) ![alt text](002_231121_163402(21).jpg) ![alt text](002_231121_163402(22).jpg) ![alt text](002_231121_163402(23).jpg) ![alt text](002_231121_163402(24).jpg) ![alt text](002_231121_163402(25).jpg) ![alt text](002_231121_163402(26).jpg) ![alt text](002_231121_163402(27).jpg) ![alt text](002_231121_163402(28).jpg) ![alt text](002_231121_163402(29).jpg) ![alt text](002_231121_163402(30).jpg) ![alt text](002_231121_163402(31).jpg) ![alt text](002_231121_163402(32).jpg) ![alt text](002_231121_163402(33).jpg) ![alt text](002_231121_163402(34).jpg) ![alt text](002_231121_163402(35).jpg) ![alt text](002_231121_163402(36).jpg) ![alt text](002_231121_163402(37).jpg) ![alt text](002_231121_163402(38).jpg) ![alt text](002_231121_163402(39).jpg) ![alt text](002_231121_163402(40).jpg) ![alt text](002_231121_163402(41).jpg) ![alt text](002_231121_163402(42).jpg) ![alt text](002_231121_163402(43).jpg)

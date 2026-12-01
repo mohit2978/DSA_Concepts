@@ -1,9 +1,195 @@
+# Q1. Most Frequent Word in an Array of Strings (GFG)
 
-![alt text](002_231121_163402.jpg)
+## Question
 
-![alt text](002_231121_163402(1).jpg) ![alt text](002_231121_163402(2).jpg) ![alt text](002_231121_163402(3).jpg) ![alt text](002_231121_163402(4).jpg) 
+Given an array `arr` of `N` words of lowercase characters, find the **most frequent** word in the array. If **multiple** words have the same frequency, print the **word whose first occurrence occurs last** in the array, compared to the other words with the same frequency.
 
-See better solution first see wrong one 
+Complete the function `mostFrequentWord`, which takes the array and its length, and returns the most frequent word.
+
+```text
+Input: N = 3, arr[] = {geeks, for, geeks}
+Output: geeks
+Explanation: "geeks" comes 2 times.
+
+Input: N = 2, arr[] = {hello, world}
+Output: world
+Explanation: "hello" and "world" both have frequency 1. We print world, as its first occurrence comes last in the array.
+```
+
+**Expected Time Complexity:** `O(N * WORD_LEN)`
+**Expected Auxiliary Space:** `O(N * WORD_LEN)`
+
+**Constraints:**
+
+- `1 <= N <= 50000`
+- `1 <= |each string| <= 50`
+- Sum of the lengths of all strings does not exceed `5 * 10^5`
+
+## Explanation
+
+### The idea: count and firstOccurence at the last node
+
+![1a idea](svgs/1a_idea.svg)
+
+### Tie: "first occurrence occurs last"
+
+![1b tie](svgs/1b_tie.svg)
+
+## Code (Java)
+
+```java
+class Solution
+{
+    class Node{
+        int count;
+        Node[] next;
+        int firstOccurence;
+        Node(){
+            count=0;
+            next=new Node[26];
+            firstOccurence=0;
+        }
+    }
+    class Trie{
+        Node root;
+        Trie(){
+            root=new Node();
+        }
+        Node insert(String word,int idx){
+            Node node=root;
+            for(char ch:word.toCharArray()){
+                if(node.next[ch-'a']==null){
+                    node.next[ch-'a']=new Node();
+                }
+                node=node.next[ch-'a'];
+            }
+            node.count++;
+            if(node.count==1){
+                node.firstOccurence=idx;
+            }
+            return node;
+        }
+    }
+    public String mostFrequentWord(String arr[],int n)
+    {
+        Trie t=new Trie();
+        int cmp=Integer.MIN_VALUE;
+        String res="";
+        int idx=0;
+        for(int i=0;i<n;i++){
+            Node node=t.insert(arr[i],i);
+            if(cmp<node.count){
+                cmp=node.count;
+                res=arr[i];
+                idx=node.firstOccurence;
+            }
+            else if(cmp==node.count){
+                if(node.firstOccurence>idx){
+                    res=arr[i];
+                    idx=node.firstOccurence;
+                }
+            }
+        }
+        return res;
+    }
+
+}
+```
+
+## Detailed Dry Runs
+
+### Dry Run 1: example 1, {geeks, for, geeks}
+
+![1c dry1](svgs/1c_dry1.svg)
+
+### Dry Run 2: example 2, {hello, world}
+
+![1d dry2](svgs/1d_dry2.svg)
+
+### Dry Run 3: {ab, ac, ac, ab, a}, shared prefix and a tie
+
+![1e dry3](svgs/1e_dry3.svg)
+
+## Edge Cases
+
+### 1. Only one word
+
+![1x one](svgs/1x_one.svg)
+
+### 2. All the words are the same
+
+![1x same](svgs/1x_same.svg)
+
+### 3. All the words are different: the last one wins
+
+![1x distinct](svgs/1x_distinct.svg)
+
+### 4. A word is the prefix of another word
+
+![1x prefix](svgs/1x_prefix.svg)
+
+### 5. A later word overtakes
+
+![1x overtake](svgs/1x_overtake.svg)
+
+### 6. Tie, but the old answer stays
+
+![1x tie no](svgs/1x_tie_no.svg)
+
+## Time Complexity: `O(N * WORD_LEN)`
+
+### Time complexity
+
+![1f time](svgs/1f_time.svg)
+
+## Space Complexity: `O(N * WORD_LEN)`
+
+### Space complexity
+
+![1g space](svgs/1g_space.svg)
+
+---
+
+# Q2. Implement Trie II (Coding Ninjas)
+
+## Question
+
+Implement a data structure `TRIE` from scratch. Complete these functions:
+
+1. `Trie()`: initialize the object.
+2. `insert(WORD)`: insert the string `WORD` into the trie.
+3. `countWordsEqualTo(WORD)`: return how many times this `WORD` is present in the trie.
+4. `countWordsStartingWith(PREFIX)`: return how many words in the trie have `PREFIX` as a prefix.
+5. `erase(WORD)`: delete **one occurrence** of `WORD` from the trie.
+
+**Note:**
+
+1. If `erase(WORD)` is called, it is guaranteed that `WORD` is present in the trie.
+2. If you use dynamic memory allocation, release that memory at the end of your solution.
+
+**Input Format:** the first line has `T`, the number of test cases. The first line of each test case has `N`, the number of function calls. Each of the next `N` lines has two space-separated strings: the function name and a `WORD`.
+
+**Output Format:** for each test case complete all the functions. The output of every test case is printed in a separate line. You do not need to print anything, only implement the functions.
+
+**Constraints:**
+
+- `1 <= T <= 50`
+- `1 <= N <= 10000`
+- `WORD = {a to z}`
+- `1 <= |WORD| <= 1000`
+- Time limit: 1 sec
+
+## Explanation
+
+### What does the question ask?
+
+![2a question](svgs/2a_question.svg)
+
+### The fix: countEnd and countPrefix
+
+![2e two counters](svgs/2e_two_counters.svg)
+
+## Approach 1: wrong code (a single `cnt`)
 
 ```cpp
 
@@ -84,31 +270,21 @@ class Trie {
  * obj->erase(word);
  */
 ```
-### Why Single `cnt` Fails
 
-If you use one `cnt` variable, you lose the ability to differentiate between a **full word** and a **prefix**.
+### Why a single cnt fails: bus and business
 
-#### Example Scenario:
-1. `insert("bus")`
-2. `insert("business")`
+![2b single cnt](svgs/2b_single_cnt.svg)
 
-**At the node 's' (in "bus"):**
-* `cnt` will be **2** (1 for the word "bus", 1 for the prefix of "business").
-* `eow` will be **true**.
+### A single cnt also breaks erase
 
-**The Conflict:**
-* `countWordsEqualTo("bus")` should return **1**.
-* Your code returns `node->cnt`, which is **2**.
+![2c single cnt erase](svgs/2c_single_cnt_erase.svg)
 
----
+### Why some tests still pass
 
-### The Fix: `countEnd` vs `countPrefix`
+![2d single cnt lucky](svgs/2d_single_cnt_lucky.svg)
 
-To make the Trie robust, use two variables:
-1. **`countEnd` (or `ew`)**: Incremented **only** at the final node of an `insert`.
-2. **`countPrefix` (or `cp`)**: Incremented at **every** node along the path.
+## The fix: `countEnd` and `countPrefix`
 
-#### Corrected Logic for `countWordsEqualTo`:
 ```cpp
 int countWordsEqualTo(string word) {
     Node* node = root;
@@ -121,7 +297,8 @@ int countWordsEqualTo(string word) {
     return node->countEnd; 
 }
 ```
-### Correct perfect code
+
+## Approach 2: correct perfect code (C++)
 
 ```cpp
 class Trie {
@@ -193,52 +370,203 @@ public:
 
 ```
 
-# Time and Space Complexity of Trie Operations
+## Approach 3: Java, count at the last node + traverse
 
-The performance of a Trie is primarily dependent on the length of the string ($L$) rather than the total number of strings ($N$) stored in the structure.
+### Wrong `traverse` (first submission, 8/10 tests, 917 ms)
 
-### 1. Time Complexity
+```java
+    private int traverse(Node tmp){
 
-| Operation | Time Complexity | Reason |
-| :--- | :--- | :--- |
-| **Insert** | $O(L)$ | You traverse each of the $L$ characters in the word. At each step, you either move to an existing child or create one new node. |
-| **Search** | $O(L)$ | You follow the path of characters in the word. If the path breaks before the word ends, the search fails. |
-| **Delete** | $O(L)$ | You traverse the word to find the target node, then update counters (or delete nodes) along that path of length $L$. |
-| **Starts With**| $O(L)$ | Similar to search, you follow the path for $L$ characters. If the path exists, the result is true. |
+        int count=0;
+        if(tmp.word!=null){
+            return tmp.count;
+        }
+        for(int i=0;i<26;i++){
+            if(tmp.next[i]!=null){
+                count+=traverse(tmp.next[i]);
+            }
+        }
+        return count;
+    }
+```
 
+### Correct code (second submission, 10/10 tests, 921 ms)
 
+```java
+import java.util.* ;
+import java.io.*;
+
+public class Trie {
+    public class Node{
+        int count;
+        Node[] next;
+        String word;
+        Node(){
+            this.count=0;
+            next=new Node[26];
+            String word=null;
+        }
+    }
+    private Node root;
+    public Trie() {
+        root=new Node();
+    }
+
+    public void insert(String word) {
+        Node tmp=root;
+        for(char ch:word.toCharArray()){
+            if(tmp.next[ch-'a']==null){
+                tmp.next[ch-'a']=new Node();
+            }
+            tmp=tmp.next[ch-'a'];
+        }
+        tmp.count++;
+        tmp.word=word;
+    }
+
+    public int countWordsEqualTo(String word) {
+        Node tmp=root;
+        for(char ch:word.toCharArray()){
+            if(tmp.next[ch-'a']==null){
+                return 0;
+            }
+            tmp=tmp.next[ch-'a'];
+        }
+        return tmp.word==null?0:tmp.count;
+    }
+    private int traverse(Node tmp){
+
+        int count=0;
+        if(tmp.word!=null){
+            count+= tmp.count;
+        }
+        for(int i=0;i<26;i++){
+            if(tmp.next[i]!=null){
+                count+=traverse(tmp.next[i]);
+            }
+        }
+        return count;
+    }
+
+    public int countWordsStartingWith(String word) {
+        Node tmp=root;
+        for(char ch:word.toCharArray()){
+            if(tmp.next[ch-'a']==null){
+                return 0;
+            }
+            tmp=tmp.next[ch-'a'];
+        }
+        return  traverse(tmp);
+    }
+
+    public void erase(String word) {
+        Node tmp=root;
+        for(char ch:word.toCharArray()){
+            tmp=tmp.next[ch-'a'];
+        }
+        tmp.count--;
+        if(tmp.count==0){
+            tmp.word=null;
+        }
+    }
+}
+```
+
+### Java, first submission: return inside traverse (8/10 tests)
+
+![2f java wrong](svgs/2f_java_wrong.svg)
+
+### Java, second submission: count += (10/10 tests)
+
+![2g java right](svgs/2g_java_right.svg)
+
+### Java way or two counters?
+
+![2h compare](svgs/2h_compare.svg)
+
+## Detailed Dry Runs
+
+### Dry Run 1: insert and count
+
+![2i dry1](svgs/2i_dry1.svg)
+
+### Dry Run 2: erase
+
+![2j dry2](svgs/2j_dry2.svg)
+
+### Dry Run 3: bus and business, now correct
+
+![2k dry3](svgs/2k_dry3.svg)
+
+### Dry Run 4: Java traverse on 4 words
+
+![2l dry4 java](svgs/2l_dry4_java.svg)
+
+## Edge Cases
+
+### 1. Search in an empty trie
+
+![2x empty](svgs/2x_empty.svg)
+
+### 2. The same word many times
+
+![2x twice](svgs/2x_twice.svg)
+
+### 3. The word exists only as a prefix
+
+![2x only prefix](svgs/2x_only_prefix.svg)
+
+### 4. Erase removes only ONE occurrence
+
+![2x erase one](svgs/2x_erase_one.svg)
+
+### 5. Erase the last occurrence, then count
+
+![2x erase last](svgs/2x_erase_last.svg)
+
+### 6. Erase a word that is not present
+
+![2x erase absent](svgs/2x_erase_absent.svg)
+
+### 7. Erase the short word, the long one stays
+
+![2x erase prefix](svgs/2x_erase_prefix.svg)
+
+### 8. Insert again after erase
+
+![2x again](svgs/2x_again.svg)
+
+## Time Complexity: `O(L) for every operation`
+
+### Time complexity
+
+![2m time](svgs/2m_time.svg)
+
+### Why is deletion O(L)?
+
+![2n delete](svgs/2n_delete.svg)
+
+## Space Complexity: `O(26 * total characters)`
+
+### Space complexity
+
+![2o space](svgs/2o_space.svg)
+
+### Trie, Hash Table or Balanced BST?
+
+![2p compare ds](svgs/2p_compare_ds.svg)
 
 ---
 
-### 2. Space Complexity
+# Next
 
-Space complexity is the most significant trade-off when using a Trie.
-
-* **Worst Case:** $O(\text{Total Characters} \times \text{Alphabet Size})$. 
-  * If there is **zero overlap** between words, every character of every word requires a new node.
-  * Each node contains an array/vector of size 26 (for 'a'-'z').
-* **Best Case:** $O(\text{Length of Longest Word} \times \text{Alphabet Size})$.
-  * This happens if all inserted words are prefixes of the same longest word (maximum overlap).
-
-
+Revise **Bit Manipulation** (`&`, `|`, `!`) before the next notes, because there trie and bit manipulation are used together.
 
 ---
 
-### 3. Comparison with Other Data Structures
+# Old handwritten pages
 
-| Feature | Trie | Hash Table | Balanced BST |
-| :--- | :--- | :--- | :--- |
-| **Search Time** | $O(L)$ | $O(L)$ (to hash the string) | $O(L \cdot \log N)$ |
-| **Prefix Search**| **Supported** ($O(L)$) | Not Supported | Supported ($O(L \cdot \log N)$) |
-| **Space** | High (due to pointers) | Efficient | Efficient |
-| **Order** | Alphabetical | Unordered | Sorted |
+Everything below is already covered above. Delete this section together with the jpg files.
 
----
-
-### 4. Why is Deletion $O(L)$?
-In your implementation, deletion involves:
-1.  **Finding the word:** A downward pass of $O(L)$.
-2.  **Updating counts:** Decrementing the `countPrefix` at each of the $L$ nodes.
-3.  **Optional Cleanup:** If you choose to physically `delete` nodes when `countPrefix` reaches 0, you do it as you return from recursion or during the downward pass, which still only touches each of the $L$ nodes once.
-
-![alt text](002_231121_163402(5).jpg) ![alt text](002_231121_163402(6).jpg) 
+![alt text](002_231121_163402.jpg) 
+![alt text](002_231121_163402(1) ![alt text](002_231121_163402(2) ![alt text](002_231121_163402(3) ![alt text](002_231121_163402(4) ![alt text](002_231121_163402(5) ![alt text](002_231121_163402(6)
