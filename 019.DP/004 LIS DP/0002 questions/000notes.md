@@ -1,11 +1,182 @@
-# Notes
+# Q. Russian Doll Envelopes (LeetCode 354)
 
-![alt text](<007 LIS_231121_163402.jpg>)
-![alt text](<007 LIS_231121_163402(1).jpg>) ![alt text](<007 LIS_231121_163402(2).jpg>) ![alt text](<007 LIS_231121_163402(3).jpg>) ![alt text](<007 LIS_231121_163402(4).jpg>) ![alt text](<007 LIS_231121_163402(5).jpg>) ![alt text](<007 LIS_231121_163402(6).jpg>)
+Link--> https://leetcode.com/problems/russian-doll-envelopes/
 
+## Question
 
-## Number of LIS 
+You are given a 2D array of integers `envelopes` where `envelopes[i] = [w_i, h_i]` represents the width and the height of an envelope.
 
+One envelope can fit into another if and only if **both** the width and height of one envelope are greater than the other envelope's width and height.
+
+Return the maximum number of envelopes you can Russian doll (i.e., put one inside the other).
+
+**Note:** You cannot rotate an envelope.
+
+### Examples
+
+```text
+Input:  envelopes = [[5,4],[6,4],[6,7],[2,3]]
+Output: 3
+Explanation: [2,3] => [5,4] => [6,7].
+
+Input:  envelopes = [[1,1],[1,1],[1,1]]
+Output: 1
+```
+
+### Constraints
+
+- `1 <= envelopes.length <= 10^5`
+- `envelopes[i].length == 2`
+- `1 <= w_i, h_i <= 10^5`
+
+## Explanation
+
+### The problem: put envelopes one inside another
+
+![1a problem](svgs/1a_problem.svg)
+
+### Step 1: sort by width
+
+![1b sort](svgs/1b_sort.svg)
+
+### Why height DESCENDING for the same width
+
+![1d trap](svgs/1d_trap.svg)
+
+## Code 1: sort by width + O(n²) LIS (Time Limit Exceeded)
+
+```java
+class Solution {
+    public int maxEnvelopes(int[][] envelopes) {
+        Arrays.sort(envelopes,(a,b)->{
+            return a[0]-b[0];
+        });
+        int n=envelopes.length;
+        int[] dp=new int [n];
+        int maxEnvelope=1;
+        for(int i=0;i<n;i++){
+            dp[i]=1;
+            for(int j=i-1;j>=0;j--){
+                if(envelopes[j][0]<envelopes[i][0]&&envelopes[j][1]<envelopes[i][1]){
+                    dp[i]=Math.max(dp[j]+1,dp[i]);
+                }
+            }
+            maxEnvelope=Math.max(maxEnvelope,dp[i]);
+        }
+        return maxEnvelope;
+    }
+}
+```
+
+## Code 2: the same with a full comparator (lambda), still O(n²)
+
+The comparator sorts by width, and by height when the widths are equal. Both codes are correct; only the time is too much for n = 10^5.
+
+```java
+class Solution {
+    public int maxEnvelopes(int[][] envelopes) {
+        Arrays.sort(envelopes,(a,b)->{
+            if(a[0]!=b[0]) return a[0]-b[0];
+            else return a[1]-b[1];
+        });
+        int n=envelopes.length;
+        int[] dp=new int [n];
+        int maxEnvelope=1;
+        for(int i=0;i<n;i++){
+            dp[i]=1;
+            for(int j=i-1;j>=0;j--){
+                if(envelopes[j][0]<envelopes[i][0]&&envelopes[j][1]<envelopes[i][1]){
+                    dp[i]=Math.max(dp[j]+1,dp[i]);
+                }
+            }
+            maxEnvelope=Math.max(maxEnvelope,dp[i]);
+        }
+        return maxEnvelope;
+    }
+}
+```
+
+## Code 3: O(n log n) (sort width ASC, height DESC, then LIS on heights)
+
+```java
+class Solution {
+    public int maxEnvelopes(int[][] envelopes) {
+        // width ascending; for the SAME width, height DESCENDING
+        Arrays.sort(envelopes, (a, b) -> a[0] != b[0] ? a[0] - b[0] : b[1] - a[1]);
+
+        // now it is just LIS (strictly increasing) on the heights, O(n log n)
+        int[] temp = new int[envelopes.length];
+        int len = 0;
+        for (int[] e : envelopes) {
+            int h = e[1];
+            int lo = 0, hi = len;            // lower_bound: first temp[k] >= h
+            while (lo < hi) {
+                int mid = (lo + hi) / 2;
+                if (temp[mid] < h) lo = mid + 1;
+                else hi = mid;
+            }
+            temp[lo] = h;                    // replace, or append when lo == len
+            if (lo == len) len++;
+        }
+        return len;
+    }
+}
+```
+
+## Dry runs
+
+### Dry run 1 (O(n²) code): [[4,5],[4,6],[6,7],[2,3],[1,1],[1,1]]
+
+![1c dp](svgs/1c_dp.svg)
+
+### Dry run 2 (O(n log n)): 8 envelopes
+
+![1e nlogn](svgs/1e_nlogn.svg)
+
+## Edge cases
+
+![1edge cases](svgs/1edge_cases.svg)
+
+## Time and space complexity
+
+![1t tc](svgs/1t_tc.svg)
+
+---
+
+# Q. Number of Longest Increasing Subsequence (LeetCode 673)
+
+Link--> https://leetcode.com/problems/number-of-longest-increasing-subsequence/
+
+## Question
+
+Given an integer array `nums`, return the **number** of longest increasing subsequences. The sequence has to be **strictly** increasing.
+
+```text
+Input:  nums = [1,3,5,4,7]
+Output: 2
+Explanation: the two longest increasing subsequences are [1, 3, 4, 7] and [1, 3, 5, 7].
+
+Input:  nums = [2,2,2,2,2]
+Output: 5
+Explanation: the LIS length is 1, and there are 5 subsequences of length 1.
+```
+
+### Constraints
+
+- `1 <= nums.length <= 2000`
+- `-10^6 <= nums[i] <= 10^6`
+
+## Explanation
+
+### Two arrays: len[] and count[]
+
+![2a idea](svgs/2a_idea.svg)
+
+### My wrong code: what went wrong
+
+![2d wrong](svgs/2d_wrong.svg)
+
+## Code (j from i-1 down)
 
 ```cpp
 
@@ -40,7 +211,8 @@ public:
 };
 
 ```
-or
+
+## Code (j from 0 up): the same answer
 
 ```cpp
 class Solution {
@@ -75,9 +247,25 @@ public:
 
 ```
 
+## Dry runs
 
-![alt text](<007 LIS_231121_163402(7).jpg>) ![alt text](<007 LIS_231121_163402(8).jpg>) ![alt text](<007 LIS_231121_163402(9).jpg>) ![alt text](<007 LIS_231121_163402(10).jpg>) ![alt text](<007 LIS_231121_163402(11).jpg>) ![alt text](<007 LIS_231121_163402(12).jpg>) ![alt text](<007 LIS_231121_163402(13).jpg>) ![alt text](<007 LIS_231121_163402(14).jpg>) ![alt text](<007 LIS_231121_163402(15).jpg>)
+### Dry run 1: nums = [1, 3, 5, 4, 7] (every i, j)
 
+![2b dry small](svgs/2b_dry_small.svg)
+
+### Dry run 2: the 18-number array (one frame per i)
+
+![2c dry big](svgs/2c_dry_big.svg)
+
+## Edge cases
+
+![2edge cases](svgs/2edge_cases.svg)
+
+## Time and space complexity
+
+![2t tc](svgs/2t_tc.svg)
+
+---
 
 # C++ Binary Search Functions: `lower_bound` and `upper_bound`
 
@@ -92,10 +280,11 @@ Both functions are found in the `<algorithm>` header. They use binary search to 
 | **`std::lower_bound`** | `*it >= value` | Returns an iterator to the **first** element that is **not less** than the given value. |
 | **`std::upper_bound`** | `*it > value` | Returns an iterator to the **first** element that is **strictly greater** than the given value. |
 
+![b1 bounds](svgs/b1_bounds.svg)
 
-By mistake in upper notes we said upper bound is gretaer than or equal to but it is not ,it is lower bound
+Note: in older notes upper_bound was written as "greater than or equal". That is lower_bound; upper_bound is strictly greater.
 
-----
+---
 
 # Understanding `std::size_t` (The Return Type of `.size()`)
 
@@ -119,25 +308,20 @@ Because a string or a container cannot have a "negative" number of elements. Usi
 ---
 
 ### 3. The "Danger Zone": Underflow
-The biggest mistake beginners make is subtracting two `.size()` values. Because they are unsigned, if the result should be negative, it "wraps around" to the maximum possible value of the type.
 
-**Example:**
-```cpp
-string s = "abc"; // size 3
-if (s.size() - 5 > 0) { 
-    // This will actually be TRUE!
-    // 3 - 5 becomes a massive positive number (e.g., 18,446,744,073,709,551,614)
-}
-```
+![s1 sizet](svgs/s1_sizet.svg)
 
-never do
+Never subtract two sizes directly. Cast them first:
 
 ```cpp
  if(abs((int)s1.size()-(int)s2.size())>1) return false;
  ```
 
- Now see question
-# Problem: Longest String Chain
+---
+
+# Q. Longest String Chain (LeetCode 1048)
+
+Link--> https://leetcode.com/problems/longest-string-chain/
 
 ### 1. Description
 You are given an array of strings `words`. A word `s1` is a **predecessor** of word `s2` if and only if you can insert exactly one character anywhere in `s1` to make it equal to `s2`.
@@ -188,9 +372,19 @@ Each word is formed by inserting one character into the previous word.
 
 **Output:** `4`
 
-## My first code
+## Explanation
 
- ```cpp
+### It is LIS on words
+
+![3a idea](svgs/3a_idea.svg)
+
+### The predecessor check (two pointers)
+
+![3b pred](svgs/3b_pred.svg)
+
+## My first code (wrong)
+
+```cpp
 class Solution {
     bool isWordiSuccesorWordj(string &s1,string &s2){
         if(abs((int)s1.size()-(int)s2.size())>1) return false;
@@ -230,29 +424,11 @@ public:
 
  ```
 
- Here isWordiSuccesorWordj
+### Bugs in my first code
 
- This looks more like a "One Edit Distance" check.
+![3d first bugs](svgs/3d_first_bugs.svg)
 
-The Bug: If s1 and s2 are the same length but have one different character (e.g., "pale" and "pate"), diff will be 1, but j will increment out of bounds.
-
-What happens inside the while loop :
-
-i=0, j=0: 'p' == 'p' (Match! i=1, j=1)
-
-i=1, j=1: 'a' == 'a' (Match! i=2, j=2)
-
-i=2, j=2: 'l' != 't' (Mismatch! diff=1, i=3)
-
-i=3, j=2: 'e' != 't' (Mismatch! diff=2, i=4)
-
-The loop ends, and it returns diff == 1.
-
-it only increments j on a match. In "pale" vs "pate", once you hit a mismatch, j stops moving, but i keeps going, leading to multiple mismatches or out-of-bounds errors. 
-
-The Logic Flaw: A "successor" is almost always defined as an insertion. This allows for replacement if you aren't careful with lengths.
-
- # Default Sort vs. Length Sort
+# Default Sort vs. Length Sort
 
 ### 1. Default Sort: `sort(wor.begin(), wor.end())`
 - **Behavior:** Lexicographical order (Dictionary).
@@ -289,7 +465,7 @@ Non-static: Belong to an instance of the class. std::sort doesn't know which obj
 
 Static: Belong to the class itself. std::sort can call it directly like a regular global function.
 
-### Accepted solution
+## Accepted solution
 
 ```cpp
 class Solution {
@@ -333,8 +509,23 @@ public:
 
 ```
 
+## Dry run
 
-## Q  Largest Divisible Subset
+![3c dp](svgs/3c_dp.svg)
+
+## Edge cases
+
+![3edge cases](svgs/3edge_cases.svg)
+
+## Time and space complexity
+
+![3t tc](svgs/3t_tc.svg)
+
+---
+
+# Q. Largest Divisible Subset
+
+Link--> https://leetcode.com/problems/largest-divisible-subset/
 
 ### Problem Statement
 Given an array `nums` of positive integers, the task is to find the largest subset such that every pair `(a, b)` of elements in the subset satisfies `a % b == 0` or `b % a == 0`.
@@ -362,7 +553,18 @@ Explanation: The entire array forms a divisible subset since 32 % 16 == 0, 16 % 
 - $1 \leq \text{nums.length} \leq 10^3$
 - $1 \leq \text{nums}[i] \leq 10^6$
 
-### My sol
+## Explanation
+
+### Why sort, and why "divides the last one" is enough
+
+![4a idea](svgs/4a_idea.svg)
+
+### Why no O(n log n) like LIS?
+
+![4d no nlogn](svgs/4d_no_nlogn.svg)
+
+## My solution (O(n²))
+
 ```cpp
 class Solution {
     void display(vector<int> &ans) {
@@ -409,12 +611,7 @@ class Solution {
 
 ```
 
-## Ai review
-
-### Your current DP structure is `vector<vector<int>>`.
-
-* **Issue:** In C++, a `vector<vector<int>>` is not contiguous in memory. Each inner vector (row) is allocated separately on the heap. This causes **cache misses** when accessing `dp[j][0]` because the CPU cannot predict the memory location of the next row effectively.
-* **Fix:** Use **two separate 1D arrays** (or vectors). This keeps the data for each property contiguous in memory, maximizing cache locality and significantly speeding up the inner loop.
+## Same idea with two 1D arrays (better cache use)
 
 ```cpp
 vector<int> largestDivisibleSubset(vector<int>& nums) { // Pass by reference to avoid copy
@@ -452,59 +649,11 @@ vector<int> largestDivisibleSubset(vector<int>& nums) { // Pass by reference to 
     return ans;
 }
 ```
-Can we optimize to O(nlog n)??
 
+## O(N √V) approach (look at divisors instead of all j)
 
-### The short answer is No, you cannot solve this in $O(N \log N)$.
+Use it when N is large but values are small (`N = 10^5`, `V <= 10^6`). For `N <= 2000` with huge values, O(n²) is better.
 
-This is a very common point of confusion because this problem looks almost identical to the **Longest Increasing Subsequence (LIS)** problem, which *can* be solved in $O(N \log N)$.
-
-Here is the "Senior Engineer" breakdown of why the optimization works for LIS but fails for LDS.
-
-### 1. Why LIS is $O(N \log N)$ (The "Greedy" Property)
-In the Longest Increasing Subsequence problem, if you have two subsequences of length 3:
-* **Sequence A** ends with 5.
-* **Sequence B** ends with 100.
-
-**Sequence A is strictly better.** Why? Because it is "easier" to extend. Any number that can come after 100 can also come after 5 (since $X > 100 \implies X > 5$). 
-
-Because of this "smaller is always better" property, we can discard the 100 and just keep the 5. This allows us to use **Binary Search** to maintain a single "best candidates" list.
-
-### 2. Why LDS fails this Property
-In the Largest Divisible Subset, "smaller" is **NOT** always better. Imagine you have two subsets of length 2:
-* **Subset A** ends with 6 (e.g., `[2, 6]`)
-* **Subset B** ends with 8 (e.g., `[4, 8]`)
-
-Which one is "better"? **Neither.**
-* If the next number is 12, it works with 6 ($12 \% 6 == 0$) but **fails** with 8.
-* If the next number is 16, it works with 8 ($16 \% 8 == 0$) but **fails** with 6.
-
-You cannot discard the 8 just because 6 is smaller. They belong to different "divisibility chains" (multiples of 3 vs. multiples of 2). You have to track both possibilities independently, forcing you to check every previous element.
-
-### 3. The "Pseudo" Optimization ($O(N \cdot \sqrt{V})$)
-If the values of the numbers are small (e.g., `nums[i] <= 10^5`), you can optimize it, but not to $O(N \log N)$. Instead of checking `j` from `0` to `i-1` ($O(N^2)$), you can iterate through the **divisors** of `nums[i]`.
-
-1. Map every value to its max subset length: `dp_map`.
-2. For `nums[i] = 12`: Check `dp_map[1], dp_map[2], dp_map[3], dp_map[4], dp_map[6]`.
-3. Take the `max + 1`.
-
-**Complexity:** $O(N \cdot \text{number\_of\_divisors})$. For 32-bit integers, this is often faster than $N^2$ in practice, but mathematically it is not $O(N \log N)$.
-
-### Summary for Interviews
-> "Unlike LIS, where a smaller tail value is strictly superior, the Divisibility property is a **partial order**, not a total order. A tail of 6 is not 'better' than a tail of 8; they simply accept different future values. Therefore, we cannot use the Binary Search optimization, and we are stuck with $O(N^2)$ or $O(N \sqrt{V})$."
-
-$O(N \sqrt{V})$ Approach!!
-
-### Here is the $O(N \cdot \sqrt{V})$ approach.
-
-This approach flips the logic: instead of looking back at all previous indices $j$ (which depends on $N$), we look at the divisors of the current number (which depends on the value $V$).
-
-### When to use this?
-
-| Approach | Best Use Case | Constraint Example |
-| :--- | :--- | :--- |
-| **$O(N^2)$ Approach** | Best when $N$ is small but values can be huge. | $N \leq 2000$, $V = 10^9$ |
-| **$O(N \cdot \sqrt{V})$ Approach** | Best when $N$ is huge but values are relatively small. | $N = 10^5$, $V \leq 10^6$ |
 ```cpp
 #include <vector>
 #include <algorithm>
@@ -567,27 +716,50 @@ public:
 };
 ```
 
-### The Logic Breakdown
+> **Bug in this code (found by testing):** for `d = 1`, `d2 = x / 1 = x`, and `dp[x]` was just set to 1, so `parent[x] = x` and the reconstruction `while` loop never ends (it runs out of memory). The same happens for `x = 1` with `d = 1`. Fix: change the two checks to `if (d != x && dp.count(d) && ...)` and `if (d2 != d && d2 != x && dp.count(d2) && ...)`. With this fix it matched brute force on 3000 random tests.
 
-**1. The Map instead of Array**
-Since we are iterating by **Value** ($V$), not Index, we can't use a simple DP array unless we make it size $V_{max}$ (which could be huge).
-* **Solution:** Use a Hash Map (`unordered_map`).
-* `dp[12] = 3` means "The largest subset ending with value 12 has length 3."
+## Dry runs
 
-**2. The Divisor Loop ($\sqrt{V}$)**
-For a number like $x = 12$, we don't scan the whole array. We only generate its mathematical factors: $1, 2, 3, 4, 6$.
-We check the map: *"Hey, have I seen a subset ending in 6?"* If `dp[6]` exists, we know 12 is divisible by 6, so we can attach 12 to that chain.
-* **New Length** = `dp[6] + 1`.
+### Dry run (O(n²)) with the parent array
 
-**3. Why Sort?**
-Sorting ensures that when we process 12, we have already processed 1, 2, 3, 4, and 6. The map is guaranteed to have the correct answers for all smaller numbers.
+![4b dp](svgs/4b_dp.svg)
 
-### Performance Analysis
-* **Time Complexity:** $O(N \cdot \sqrt{V_{max}})$. For every number, we do a square root loop.
-* **Space Complexity:** $O(N)$. We store every number in the map.
+### O(N √V) idea, and the bug
+
+![4c sqrt](svgs/4c_sqrt.svg)
+
+## Edge cases
+
+![4edge cases](svgs/4edge_cases.svg)
+
+## Time and space complexity
+
+![4t tc](svgs/4t_tc.svg)
 
 ---
 
-### "Senior Engineer" Verdict
-In an interview, you should mention this:
-> "If the input values are bounded (e.g., $10^6$), this approach is faster because $\sqrt{10^6} = 1000$, which is constant. However, if values can go up to $2 \cdot 10^9$ (max integer), $\sqrt{V} \approx 45,000$, which might be slower than $N$ if $N$ is small. I would stick to the $O(N^2)$ approach for standard inputs but switch to this one if $N$ is very large and $V$ is small."
+# Q. Minimum Number of Deletions to Make a Sorted Sequence
+
+Link--> https://www.geeksforgeeks.org/problems/minimum-number-of-deletions-to-make-a-sorted-sequence3248/1
+
+## Question
+
+Given an array `arr` of size N, remove the minimum number of elements so that the remaining elements, in the same order, form an **increasing** sorted sequence.
+
+```text
+Input:  N = 5, arr = [5, 6, 1, 7, 4]
+Output: 2
+Explanation: remove 1 and 4; the rest 5 6 7 is sorted.
+```
+
+## Idea
+
+The elements we KEEP must be an increasing subsequence, and we want to keep as many as possible: that is the LIS. So **answer = n - LIS(arr)** (use the O(n²) or O(n log n) LIS from the previous notes).
+
+![5a mindel](svgs/5a_mindel.svg)
+
+---
+
+# Handwritten pages
+
+![alt text](<007 LIS_231121_163402.jpg>) ![alt text](<007 LIS_231121_163402(1).jpg>) ![alt text](<007 LIS_231121_163402(2).jpg>) ![alt text](<007 LIS_231121_163402(3).jpg>) ![alt text](<007 LIS_231121_163402(4).jpg>) ![alt text](<007 LIS_231121_163402(5).jpg>) ![alt text](<007 LIS_231121_163402(6).jpg>) ![alt text](<007 LIS_231121_163402(7).jpg>) ![alt text](<007 LIS_231121_163402(8).jpg>) ![alt text](<007 LIS_231121_163402(9).jpg>) ![alt text](<007 LIS_231121_163402(10).jpg>) ![alt text](<007 LIS_231121_163402(11).jpg>) ![alt text](<007 LIS_231121_163402(12).jpg>) ![alt text](<007 LIS_231121_163402(13).jpg>) ![alt text](<007 LIS_231121_163402(14).jpg>) ![alt text](<007 LIS_231121_163402(15).jpg>)

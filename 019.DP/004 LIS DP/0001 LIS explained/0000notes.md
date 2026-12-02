@@ -1,8 +1,38 @@
-LIS(Longest Increasing subsequence)
+# Q1. Longest Increasing Subsequence (LIS)
 
-Here dp[i] means we have found LIS from 0 to i-1 now we want LIS of i!!
+Link--> https://leetcode.com/problems/longest-increasing-subsequence/
 
-## O(n^2) approach
+## Question
+
+Given an integer array `nums`, return the length of the longest **strictly increasing** subsequence (keep the order, you may skip elements).
+
+```text
+Input:  nums = [10,9,2,5,3,7,101,18]
+Output: 4
+Explanation: [2,3,7,101] is one longest increasing subsequence.
+
+Input:  nums = [0,1,0,3,2,3]
+Output: 4
+
+Input:  nums = [7,7,7,7,7,7,7]
+Output: 1
+```
+
+### Constraints
+
+- `1 <= nums.length <= 2500` (follow-up: O(n log n))
+- `-10^4 <= nums[i] <= 10^4`
+
+## Explanation
+
+### What is the LIS?
+
+![1a what](svgs/1a_what.svg)
+
+## O(n²) approach
+
+Here `dp[i]` = length of the LIS that ends at index i. We already know dp for 0 .. i-1, and use them to find dp[i].
+
 ```cpp
 class Solution {
 public:
@@ -25,7 +55,8 @@ public:
     }    
 };
 ```
-or standard below!!
+
+or the standard way (j goes from i-1 down):
 
 ```cpp
 
@@ -52,9 +83,7 @@ public:
 
 ```
 
-
-
-## O(nlogn) approach
+## O(n log n) approach
 
 ```cpp
 
@@ -79,146 +108,36 @@ public:
 
 ```
 
-In C++, `std::lower_bound (from <algorithm>)` is used to find the first position in a sorted range where a given value x could be inserted without breaking the order.
+`lower_bound(begin, end, x)` returns the first position whose value is `≥ x` (or `end` if every value is `< x`). The range must be sorted, and `temp` always is.
 
-Syntax-->`auto it = lower_bound(begin, end, x);`
+### Why temp is NOT the LIS itself
 
+![1d temp not lis](svgs/1d_temp_not_lis.svg)
 
-begin, end → iterators of the range (must be sorted in ascending order).
+### Why replace with a SMALLER tail?
 
-x → the value you are searching for.
+![1e smaller](svgs/1e_smaller.svg)
 
-Returns an iterator pointing to the first element that is `≥ x.`
+### lower_bound vs upper_bound
 
-If all elements are `< x`, it returns end.
-
----
-
-# Understanding the `temp` Array in LIS
-
-A common point of confusion is thinking that `temp` stores the actual Longest Increasing Subsequence. **It does not.** Instead, it is a tool used in the **Patience Sorting** algorithm to track potential candidates.
-
----
-
-## 1. What `temp[i]` Represents
-The array `temp` serves as a record of the "best" (smallest) possible ending values for subsequences of various lengths.
-
-* `temp[0]`: The smallest possible tail of an increasing subsequence of length **1**.
-* `temp[1]`: The smallest possible tail of an increasing subsequence of length **2**.
-* `temp[k]`: The smallest possible tail of an increasing subsequence of length **k+1**.
-
-At the end of the algorithm, the **length** of `temp` is the length of the LIS, but the elements inside are often a "mangled" mix of numbers from different potential sequences.
-
-
-
----
-
-## 2. A Concrete Example: Why `temp` is NOT the LIS
-Let’s trace `nums = [3, 4, 1, 2]`. The actual LIS is `[3, 4]` or `[1, 2]`. Both have length **2**.
-
-| Step | Num | Action | `temp` state | Explanation |
-| :--- | :--- | :--- | :--- | :--- |
-| 1 | **3** | Push back | `[3]` | Smallest tail for length 1 is 3. |
-| 2 | **4** | Push back | `[3, 4]` | Smallest tail for length 2 is 4. |
-| 3 | **1** | Replace 3 | `[1, 4]` | **1** is a "better" tail for length 1 than **3**. |
-| 4 | **2** | Replace 4 | `[1, 2]` | **2** is a "better" tail for length 2 than **4**. |
-
-### The Proof of "Mangled" Data
-If the input was `[3, 10, 1]`:
-1.  **Start:** `[3]`
-2.  **Add 10:** `[3, 10]`
-3.  **Add 1:** `temp` becomes `[1, 10]`
-
-The LIS length is correctly **2**, but `[1, 10]` is **not** a valid subsequence because `10` appeared *before* `1` in the original array. This proves `temp` only tracks the "best" ending values to allow future numbers to extend the sequence.
-
----
-
-## 3. Why do we replace values? (The Power of `lower_bound`)
-We use `lower_bound` to replace values because **smaller tails are objectively better**. 
-
-Imagine you have two potential subsequences of length 2:
-* Subsequence A: `[... , 10]`
-* Subsequence B: `[... , 4]`
-
-We prefer the tail `4`. Why? Because if the next number in the array is `5`:
-* It **cannot** extend Subsequence A.
-* It **can** extend Subsequence B to form a sequence of length 3.
-
-By keeping the values in `temp` as low as possible, we maximize our chances of extending the sequence length with future numbers.
-
-
-
----
-
-## 4. Summary
-- **Purpose:** `temp` stores the smallest possible tail for every possible length.
-- **Mechanism:** If `nums[i]` is larger than the largest tail, extend the LIS. Otherwise, use binary search to update an existing tail to a smaller value.
-- **Final Result:** `temp.size()` gives the length, but not the elements.
-
-
-----
-### Applications of the `temp` Array Technique
-The `temp` array (Patience Sorting) is highly specialized for $O(n \log n)$ sequence problems:
-
-1. **Russian Doll Envelopes:** Sorting one dimension and performing LIS on the other.
-2. **Longest Bitonic Subsequence:** Calculating LIS from both ends of the array.
-3. **Minimum Piles:** The size of `temp` tells you the minimum number of non-increasing sequences needed to cover the array (Dilworth's Theorem).
-4. **Box Stacking:** Finding the maximum height by treating box dimensions as a sequence.
-
-**Rule of Thumb:** If the problem asks for the *length* of a subsequence based on *comparison* ($\geq$ or $>$), and $N > 10^4$, the `temp` array is your go-to tool.
-
----
-
-# LIS: `lower_bound` vs `upper_bound`
-
-In the standard Longest Increasing Subsequence problem, you are looking for a **strictly increasing** sequence. Using the optimal $O(n \log n)$ approach (Patience Sorting), the choice of binary search function is critical.
-
----
-
-## 1. Comparison Table
-
-| Feature | `lower_bound` | `upper_bound` |
-| :--- | :--- | :--- |
-| **Search Criteria** | First element $\geq$ target | First element $>$ target |
-| **Effect on Duplicates** | Overwrites the existing equal value | Overwrites the next larger value |
-| **Resulting Subsequence** | **Strictly Increasing** (1, 2, 3) | **Non-Decreasing** (1, 2, 2, 3) |
-
----
-
-## 2. Why `upper_bound` fails for Strictly Increasing
-If the problem asks for a strictly increasing subsequence, you cannot have two identical numbers. 
-
-### Scenario: `nums = [2, 5, 2]`
-1. `temp = [2]`
-2. `temp = [2, 5]`
-3. Next number is `2`.
-   - **Using `lower_bound`**: It finds the first element $\geq 2$, which is the `2` at index 0. It replaces `2` with `2`. `temp` remains `[2, 5]`. **Correct.**
-   - **Using `upper_bound`**: It finds the first element $> 2$, which is `5`. It replaces `5` with `2`. `temp` becomes `[2, 2]`. **Incorrect** (The sequence is no longer strictly increasing).
-
-
-
----
-
-## 3. When to use `upper_bound`
-You should switch to `upper_bound` only if the problem definition changes to **Longest Non-Decreasing Subsequence**. 
-
-In that case, duplicates are allowed, so if you see another `2`, you don't want to overwrite the existing `2`; you want to add it to the sequence or overwrite the next value that is strictly larger.
-
----
-
-## 4. The Correct Code (Strictly Increasing)
-To keep your code strictly increasing, stay with `lower_bound`:
+![1f bounds](svgs/1f_bounds.svg)
 
 ```cpp
 int ind = lower_bound(temp.begin(), temp.end(), nums[i]) - temp.begin();
 temp[ind] = nums[i];
 ```
 
+### Uses of the temp technique
 
+1. Russian Doll Envelopes: sort one dimension, LIS on the other.
+2. Longest bitonic subsequence: LIS from both ends.
+3. Minimum number of decreasing piles = length of the LIS (Dilworth).
+4. Box stacking.
+5. Minimum deletions to make an array sorted = n - LIS.
 
-Print LIs O(n^2)
+## Print the LIS (O(n²) with par[])
 
-O(nlgn) cannot print LIS
+The O(n log n) way cannot print the LIS: `temp` does not keep the order.
 
 ```cpp
 
@@ -264,17 +183,37 @@ class Solution {
 
 ```
 
- both approaches are very important O(n^2) and O(nlgn)
+## Detailed dry runs
 
+### Dry run 1: O(n²) dp on [10, 9, 2, 5, 3, 7, 101, 18]
 
+![1b dp](svgs/1b_dp.svg)
 
+### Dry run 2: O(n log n) with temp + lower_bound
+
+![1c nlogn](svgs/1c_nlogn.svg)
+
+### Dry run 3: print the LIS with par[]  (nums = [5, 4, 11, 1, 16, 8])
+
+![1g print](svgs/1g_print.svg)
+
+## Edge cases
+
+![1edge cases](svgs/1edge_cases.svg)
+
+## Time and space complexity
+
+![1t tc](svgs/1t_tc.svg)
+
+---
+
+# Q2. LDS and LIS: left-to-right vs right-to-left
 
 ## Longest Decreasing Subsequence (LDS)
 
+### Approach 1: Left to Right
 
-### Approach 1: Left to Right (L to R)
-
-here dp[i] means find LIS 0 to i we know LDS of 0 to  i-1
+`dp[i]` = LDS that ends at i (we know 0 .. i-1).
 
 ```java
 
@@ -299,9 +238,9 @@ public class Solution {
 }
 ```
 
-### Approach 2: Right to Left (R to L)
+### Approach 2: Right to Left
 
-here dp[i] means we know from i+1 to n calculate for i to n!!
+`dp[i]` = LDS that starts at i (we know i+1 .. n-1).
 
 ```java
 
@@ -327,15 +266,9 @@ public class Solution {
 
 ```
 
-Similarly we have two approaches for LIS
-
 ## Longest Increasing Subsequence (LIS)
 
-
-### Approach 1: Left to Right (L to R)
-
-we know from o to i-1 now calculate dp[i]
-
+### Approach 1: Left to Right
 
 ```java
 import java.util.ArrayList;
@@ -359,9 +292,8 @@ public class Solution {
 }
 
 ```
-### Approach 2: Right to Left (R to L)
 
-here dp[i] means we know from i+1 to n calculate for i to n!!
+### Approach 2: Right to Left
 
 ```java
 import java.util.ArrayList;
@@ -385,11 +317,61 @@ public class Solution {
 }
 ```
 
+## Explanation
 
+### 4 ways, 4 meanings of dp[i]
 
- ![alt text](<006 LIS_231124_134844(6).jpg>) ![alt text](<006 LIS_231124_134844(7).jpg>) 
+![2e meanings](svgs/2e_meanings.svg)
 
-## Bitonic sequence code
+## Dry runs
+
+### LDS left → right: dp[i] = LDS ENDING at i
+
+![2a lds ltr](svgs/2a_lds_ltr.svg)
+
+### LDS right → left: dp[i] = LDS STARTING at i
+
+![2b lds rtl](svgs/2b_lds_rtl.svg)
+
+### LIS right → left: dp[i] = LIS STARTING at i
+
+![2c lis rtl](svgs/2c_lis_rtl.svg)
+
+## Edge cases
+
+![2edge cases](svgs/2edge_cases.svg)
+
+## Time and space complexity
+
+![2t tc](svgs/2t_tc.svg)
+
+---
+
+# Q3. Longest Bitonic Subsequence
+
+Link--> https://www.geeksforgeeks.org/problems/longest-bitonic-subsequence0824/1
+
+## Question
+
+Given an array of positive integers, find the maximum length of a **bitonic** subsequence: first strictly increasing, then strictly decreasing.
+
+```text
+Input:  nums = [1, 2, 5, 3, 2]
+Output: 5
+Explanation: {1, 2, 5} increasing and {3, 2} decreasing: length 5.
+
+Input:  nums = [1, 11, 2, 10, 4, 5, 2, 1]
+Output: 6
+Explanation: {1, 2, 10, 4, 2, 1}.
+```
+
+### Constraints
+
+- `1 <= length <= 200`
+- `1 <= arr[i] <= 10^6`
+- Expected O(n²) time, O(n) space
+
+## Code
 
 ```cpp
 
@@ -446,11 +428,177 @@ class Solution {
 
 ```
 
+## Dry run
 
+### Dry run: nums = [1, 11, 2, 10, 4, 5, 2, 1]
 
- ![alt text](<006 LIS_231124_134844(12).jpg>) ![alt text](<006 LIS_231124_134844(13).jpg>) ![alt text](<006 LIS_231124_134844(14).jpg>) ![alt text](<006 LIS_231124_134844(15).jpg>)
+![3a bitonic](svgs/3a_bitonic.svg)
 
+## Edge cases
 
+![3edge cases](svgs/3edge_cases.svg)
 
+## Time and space complexity
 
+![3t tc](svgs/3t_tc.svg)
+
+---
+
+# Q4. Maximum Sum Increasing Subsequence
+
+Link--> https://www.geeksforgeeks.org/problems/maximum-sum-increasing-subsequence4749/1
+
+## Question
+
+Given an array of `n` positive integers, find the **sum** of the maximum-sum subsequence whose elements are in strictly increasing order.
+
+```text
+Input:  N = 5, arr = [1, 101, 2, 3, 100]
+Output: 106
+Explanation: {1, 2, 3, 100}.
+
+Input:  N = 3, arr = [1, 2, 3]
+Output: 6
+```
+
+### Constraints
+
+- `1 <= N <= 10^3`
+- `1 <= arr[i] <= 10^5`
+
+## Code (Java)
+
+```java
+class Solution
+{
+    public int maxSumIS(int arr[], int n)
+    {
+        int[] dp=new int[n];
+        int maxSum = 0;
+        int size=arr.length;
+        for(int idx=0;idx<size;idx++){
+            dp[idx]=arr[idx];
+            for(int i=idx-1;i>=0;i--){
+
+                if(arr[i]<arr[idx]){
+                    dp[idx]=Math.max(dp[i]+arr[idx],dp[idx]);
+                }
+            }
+            maxSum = Math.max(maxSum, dp[idx]);
+        }
+        return maxSum;
+    }
+}
+```
+
+## Dry run
+
+### Dry run: arr = [1, 101, 2, 3, 100]
+
+![4a msis](svgs/4a_msis.svg)
+
+## Edge cases
+
+![4edge cases](svgs/4edge_cases.svg)
+
+## Time and space complexity
+
+![4t tc](svgs/4t_tc.svg)
+
+---
+
+# Q5. Maximum Sum Bitonic Subsequence
+
+Link--> https://www.geeksforgeeks.org/problems/maximum-sum-bitonic-subsequence1857/1
+
+## Question
+
+Given an array `arr[]` of N integers, a subsequence is **bitonic** if it is first increasing and then decreasing. Find the maximum **sum** of a bitonic subsequence.
+
+```text
+Input:  N = 9, arr = [1, 15, 51, 45, 33, 100, 12, 18, 9]
+Output: 194
+Explanation: 1 + 15 + 51 + 100 + 18 + 9 = 194.
+
+Input:  N = 6, arr = [80, 60, 30, 40, 20, 10]
+Output: 210
+Explanation: the strictly decreasing 80, 60, 40, 20, 10.
+```
+
+### Constraints
+
+- `1 <= N <= 10^3`
+- `1 <= arr[i] <= 10^5`
+
+## Code (Java)
+
+```java
+class Compute {
+    // longest increasing max sum ending at idx
+    static int LIS_DP( int arr[],int[] dp)
+    {
+        int maxLen = 0;
+        int size=arr.length;
+        for(int idx=0;idx<size;idx++){
+            dp[idx]=arr[idx];
+            for(int i=idx-1;i>=0;i--){
+
+                if(arr[i]<arr[idx]){
+                    dp[idx]=Math.max(dp[i]+arr[idx],dp[idx]);
+                }
+            }
+            maxLen = Math.max(maxLen, dp[idx]);
+        }
+        return maxLen;
+    }
+
+    // longest decreasing max sum starting at idx
+    static int LDS_DP( int arr[],int[] dp)
+    {
+        int maxLen = 0;
+        int size=arr.length;
+        for(int idx=size-1;idx>=0;idx--){
+            dp[idx]=arr[idx];
+            for(int i=idx+1;i<size;i++){
+
+                if(arr[i]<arr[idx]){
+                    dp[idx]=Math.max(dp[i]+arr[idx],dp[idx]);
+                }
+            }
+            maxLen = Math.max(maxLen, dp[idx]);
+        }
+
+        return maxLen;
+    }
+
+    public static int maxSumBS(int nums[], int n)
+    {
+        int[] LIS = new int[n];
+        int[] LDS = new int[n];
+
+        LIS_DP(nums, LIS);
+        LDS_DP(nums, LDS);
+
+        int maxLen = 0;
+        for (int i = 0; i < n; i++) {
+            maxLen = Math.max(maxLen, LIS[i] + LDS[i] - nums[i]);   // nums[i] is counted in both
+        }
+        return maxLen;
+    }
+}
+```
+
+## Dry run
+
+### Dry run: arr = [1, 15, 51, 45, 33, 100, 12, 18, 9]
+
+![5a msbs](svgs/5a_msbs.svg)
+
+## Edge cases
+
+![5edge cases](svgs/5edge_cases.svg)
+
+## Time and space complexity
+
+![5t tc](svgs/5t_tc.svg)
 

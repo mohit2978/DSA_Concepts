@@ -387,6 +387,15 @@ nCr = --------
 
 ![5b why](svgs/5b_why.svg)
 
+Pick any one item, say **A**. Every way of choosing r items from n either **has A** or **does not have A**, never both:
+
+- **A is in:** A already takes 1 spot, so choose the other `r - 1` from the remaining `n - 1` items → `(n-1)C(r-1)` ways.
+- **A is out:** all `r` spots come from the remaining `n - 1` items → `(n-1)Cr` ways.
+
+The two groups do not overlap and together cover every way, so `nCr = (n-1)C(r-1) + (n-1)Cr`.
+Example: `4C2 = 3C1 + 3C2 = 3 + 3 = 6` and `5C3 = 4C2 + 4C3 = 6 + 4 = 10`.
+In Pascal's triangle this is the rule "each number = the two numbers just above it", and the ends are `nC0 = nCn = 1`.
+
 **Java Code:**
 
 ```java

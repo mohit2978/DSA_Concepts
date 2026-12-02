@@ -1,38 +1,19 @@
-# Advanced Graph Algorithms: Bellman-Ford, Floyd-Warshall, DSU Applications, Network Flow & Spanning Trees
+# Advanced Graph Algorithms: Bellman-Ford, Floyd-Warshall, DSU, Network Flow & Spanning Trees
 
 ---
 
-## 1. Bellman-Ford Algorithm (Single-Source Shortest Path)
+# 1. Bellman-Ford (single source, negative weights allowed)
 
-### Why Dijkstra Fails with Negative Edge Weights & Negative Cycles
-1. **Dijkstra's Greedy Choice Property**: Dijkstra assumes that once a vertex $u$ is popped from the Priority Queue (marked finalized/visited), its shortest distance from the source is permanently settled because all subsequent edge weights are non-negative ($\ge 0$).
-2. **Negative Edge Weights**: A path discovered later with a negative edge could reduce the shortest distance to an already "visited" node. Since standard Dijkstra does not re-relax visited vertices, it produces incorrect distances.
-3. **Negative Weight Cycles**: A cycle whose edge weight sum is negative ($\sum w < 0$). Every traversal through the cycle decreases the total path cost infinitely (distance $\to -\infty$). In such graphs, shortest paths are mathematically undefined.
+### Why Dijkstra fails with a negative edge
 
-![Why Dijkstra Fails on Negative Edges and Cycles](01_dijkstra_negative_edge_failure.svg)
+![0a dijkstra fail](svgs/0a_dijkstra_fail.svg)
 
----
+### Why V - 1 passes?
 
-### Bellman-Ford Core Concept & $(V - 1)$ Iterations Proof
-- **Single Source Shortest Path (SSSP)** algorithm that works with **negative edge weights** and can **detect negative weight cycles**.
-- **Edge Relaxation**: For an edge $(u, v)$ with weight $w$:
-  $$\text{if } dist[u] \neq \infty \text{ and } dist[u] + w < dist[v] \implies dist[v] = dist[u] + w$$
-- **Why $(V - 1)$ relaxations?**
-  - In a graph with $V$ vertices, any simple shortest path contains at most $V - 1$ edges.
-  - In the worst possible edge relaxation order (e.g., edges ordered in reverse along a linear chain $0 \to 1 \to 2 \dots \to V-1$), each pass over all $E$ edges guarantees that the shortest distance propagates at least **one edge further**.
-  - Hence, after $(V - 1)$ passes, shortest paths to all reachable vertices are guaranteed to be optimal.
-- **Negative Cycle Detection ($V$-th Pass)**:
-  - If we perform one more relaxation pass (the $V$-th pass) and any distance $dist[v]$ can still be reduced ($dist[u] + w < dist[v]$), a **negative weight cycle** exists that is reachable from the source.
-- **Space Optimization (1D vs 2D Array)**:
-  - Traditional Dynamic Programming formulation uses $dp[k][i]$ (shortest distance to $i$ using at most $k$ edges).
-  - In practice, we only need a 1D array $dist[i]$ of size $V$, updated in-place.
-- **Complexity**:
-  - **Time Complexity**: $O(V \times E)$
-  - **Space Complexity**: $O(V)$
+![0b vminus1](svgs/0b_vminus1.svg)
 
-![Bellman-Ford Relaxation & Negative Cycle Detection](02_bellman_ford_relaxation_cycle.svg)
-
----
+- Relax every edge: `if (dist[u] != INF && dist[u] + w < dist[v]) dist[v] = dist[u] + w`.
+- Do it V - 1 times. One more pass that still relaxes means a negative cycle.
 
 ## Q1 GFG: Distance from the Source (Bellman-Ford Algorithm)
 
@@ -151,192 +132,25 @@ public:
 };
 ```
 
----
+### Dry runs
 
-### In-Depth Dry Run & Code Trace (3 Scenarios)
+#### Dry run: 6 nodes, 11 directed edges (some negative), source 0
 
-Here is the exact step-by-step dry run of `Solution.bellmanFord(V, edges, src)` across three key graph topologies:
+![1a bf big](svgs/1a_bf_big.svg)
 
----
+#### Dry run: a negative cycle is found in the V-th pass
 
-#### Scenario 1: Simple Graph (Positive Edge Weights)
+![1b bf cycle](svgs/1b_bf_cycle.svg)
 
-![Bellman-Ford Dry Run 1: Simple Graph](02a_bellman_ford_dryrun_simple.svg)
+### Edge cases
 
-- **Parameters**: $V = 4$ (nodes $0, 1, 2, 3$), $src = 0$, $INF = 10^8$.
-- **Edge List Array**:
-  ```text
-  edges = [
-    [0, 1, 4], // e0: u=0, v=1, wt=4
-    [0, 2, 5], // e1: u=0, v=2, wt=5
-    [1, 2, 2], // e2: u=1, v=2, wt=2
-    [1, 3, 6], // e3: u=1, v=3, wt=6
-    [2, 3, 1]  // e4: u=2, v=3, wt=1
-  ]
-  ```
+![1edge cases](svgs/1edge_cases.svg)
 
-##### Step 1: Initialization
-- `int[] dist = new int[4];`
-- `Arrays.fill(dist, 100000000);` $\to$ `dist = [10^8, 10^8, 10^8, 10^8]`
-- `dist[0] = 0;` $\to$ `dist = [0, 10^8, 10^8, 10^8]`
+### Time and space complexity
 
-##### Step 2: Main Relaxation Loop (`for (int i = 0; i < V - 1; i++)` $\to i \in [0, 2]$)
-
-1. **Pass 1 ($i = 0$)**:
-   - Process `e0: [0, 1, 4]`:
-     `dist[0] != INF` ($0 \ne 10^8$) and $0 + 4 < dist[1] (10^8)$ $\implies dist[1] = 4$.
-     `dist` is now `[0, 4, 10^8, 10^8]`.
-   - Process `e1: [0, 2, 5]`:
-     `dist[0] != INF` ($0 \ne 10^8$) and $0 + 5 < dist[2] (10^8)$ $\implies dist[2] = 5$.
-     `dist` is now `[0, 4, 5, 10^8]`.
-   - Process `e2: [1, 2, 2]`:
-     `dist[1] != INF` ($4 \ne 10^8$) and $4 + 2 = 6 < dist[2] (5)$ is **FALSE** ($6 \not< 5$). No update.
-   - Process `e3: [1, 3, 6]`:
-     `dist[1] != INF` ($4 \ne 10^8$) and $4 + 6 = 10 < dist[3] (10^8)$ $\implies dist[3] = 10$.
-     `dist` is now `[0, 4, 5, 10]`.
-   - Process `e4: [2, 3, 1]`:
-     `dist[2] != INF` ($5 \ne 10^8$) and $5 + 1 = 6 < dist[3] (10)$ $\implies dist[3] = 6$.
-     `dist` at end of Pass 1 = `[0, 4, 5, 6]`.
-
-2. **Pass 2 ($i = 1$)**:
-   - Check all 5 edges against `dist = [0, 4, 5, 6]`:
-     - `e0 [0, 1, 4]`: $0 + 4 = 4 \not< 4$
-     - `e1 [0, 2, 5]`: $0 + 5 = 5 \not< 5$
-     - `e2 [1, 2, 2]`: $4 + 2 = 6 \not< 5$
-     - `e3 [1, 3, 6]`: $4 + 6 = 10 \not< 6$
-     - `e4 [2, 3, 1]`: $5 + 1 = 6 \not< 6$
-   - No distance changes $\implies dist$ remains `[0, 4, 5, 6]`.
-
-3. **Pass 3 ($i = 2$)**:
-   - $(V - 1)$-th pass: No distance changes $\implies dist = [0, 4, 5, 6]$.
-
-##### Step 3: $V$-th Iteration (Negative Cycle Detection)
-- For every edge `[u, v, wt]`, evaluate `dist[u] != INF && dist[u] + wt < dist[v]`.
-- All edges evaluate to `false`.
-- **Final Return**: `dist = [0, 4, 5, 6]`.
+![1t tc](svgs/1t_tc.svg)
 
 ---
-
-#### Scenario 2: Graph with Negative Edge Weights (No Negative Cycle)
-
-![Bellman-Ford Dry Run 2: Negative Edge Weights](02b_bellman_ford_dryrun_negative_weights.svg)
-
-- **Parameters**: $V = 4$ (nodes $0, 1, 2, 3$), $src = 0$.
-- **Edge List Array**:
-  ```text
-  edges = [
-    [0, 1, 5],  // e0: u=0, v=1, wt=5
-    [1, 3, 3],  // e1: u=1, v=3, wt=3
-    [0, 2, 4],  // e2: u=0, v=2, wt=4
-    [2, 1, -3], // e3: u=2, v=1, wt=-3  <-- Negative Edge
-    [2, 3, 6]   // e4: u=2, v=3, wt=6
-  ]
-  ```
-
-##### Step 1: Initialization
-- `dist = [0, 10^8, 10^8, 10^8]`
-
-##### Step 2: Main Relaxation Loop
-
-1. **Pass 1 ($i = 0$)**:
-   - `e0 [0, 1, 5]`: $0 + 5 < 10^8 \implies dist[1] = 5$.
-   - `e1 [1, 3, 3]`: $5 + 3 < 10^8 \implies dist[3] = 8$.
-   - `e2 [0, 2, 4]`: $0 + 4 < 10^8 \implies dist[2] = 4$.
-   - `e3 [2, 1, -3]`: $dist[2] + (-3) = 4 - 3 = 1 < dist[1] (5) \implies dist[1] = 1$ *(Negative edge relaxes node 1!)*.
-   - `e4 [2, 3, 6]`: $dist[2] + 6 = 4 + 6 = 10 \not< dist[3] (8)$.
-   - `dist` at end of Pass 1 = `[0, 1, 4, 8]`.
-
-2. **Pass 2 ($i = 1$)**:
-   - `e0 [0, 1, 5]`: $0 + 5 \not< 1$
-   - `e1 [1, 3, 3]`: $dist[1] + 3 = 1 + 3 = 4 < dist[3] (8) \implies dist[3] = 4$ *(Shorter path $0 \to 2 \to 1 \to 3$ propagates to node 3!)*.
-   - `e2, e3, e4`: No further changes.
-   - `dist` at end of Pass 2 = `[0, 1, 4, 4]`.
-
-3. **Pass 3 ($i = 2$)**:
-   - $(V - 1)$-th pass: All edge relaxation checks fail. `dist = [0, 1, 4, 4]`.
-
-##### Step 3: $V$-th Iteration (Negative Cycle Detection)
-- Checking all edges against `[0, 1, 4, 4]`:
-  - `e3 [2, 1, -3]`: $4 + (-3) = 1 \not< 1$.
-  - All other edges fail condition.
-- **Final Return**: `dist = [0, 1, 4, 4]`. *(Correctly computed despite negative edge!)*
-
----
-
-#### Scenario 3: Graph with Negative Weight Cycle
-
-![Bellman-Ford Dry Run 3: Negative Weight Cycle](02c_bellman_ford_dryrun_negative_cycle.svg)
-
-- **Parameters**: $V = 4$, $src = 0$.
-- **Edge List Array**:
-  ```text
-  edges = [
-    [0, 1, 4],  // e0: u=0, v=1, wt=4
-    [1, 2, 2],  // e1: u=1, v=2, wt=2
-    [2, 3, 1],  // e2: u=2, v=3, wt=1
-    [3, 1, -5]  // e3: u=3, v=1, wt=-5  <-- Cycle 1->2->3->1 weight = 2 + 1 - 5 = -2 < 0
-  ]
-  ```
-
-##### Step 1: Initialization
-- `dist = [0, 10^8, 10^8, 10^8]`
-
-##### Step 2: Main Relaxation Loop
-
-1. **Pass 1 ($i = 0$)**:
-   - `e0 [0, 1, 4]`: $dist[1] = 0 + 4 = 4$.
-   - `e1 [1, 2, 2]`: $dist[2] = 4 + 2 = 6$.
-   - `e2 [2, 3, 1]`: $dist[3] = 6 + 1 = 7$.
-   - `e3 [3, 1, -5]`: $dist[3] + (-5) = 7 - 5 = 2 < dist[1] (4) \implies dist[1] = 2$.
-   - `dist` at end of Pass 1 = `[0, 2, 6, 7]`.
-
-2. **Pass 2 ($i = 1$)**:
-   - `e0 [0, 1, 4]`: $0 + 4 \not< 2$.
-   - `e1 [1, 2, 2]`: $dist[1] + 2 = 2 + 2 = 4 < dist[2] (6) \implies dist[2] = 4$.
-   - `e2 [2, 3, 1]`: $dist[2] + 1 = 4 + 1 = 5 < dist[3] (7) \implies dist[3] = 5$.
-   - `e3 [3, 1, -5]`: $dist[3] + (-5) = 5 - 5 = 0 < dist[1] (2) \implies dist[1] = 0$.
-   - `dist` at end of Pass 2 = `[0, 0, 4, 5]`.
-
-3. **Pass 3 ($i = 2$, which is $V - 1$)**:
-   - `e1 [1, 2, 2]`: $dist[1] + 2 = 0 + 2 = 2 < dist[2] (4) \implies dist[2] = 2$.
-   - `e2 [2, 3, 1]`: $dist[2] + 1 = 2 + 1 = 3 < dist[3] (5) \implies dist[3] = 3$.
-   - `e3 [3, 1, -5]`: $dist[3] + (-5) = 3 - 5 = -2 < dist[1] (0) \implies dist[1] = -2$.
-   - `dist` at end of Pass 3 = `[0, -2, 2, 3]`.
-
-##### Step 3: $V$-th Iteration (Negative Cycle Detection)
-- Enter the detection loop:
-  ```java
-  for (int[] edge : edges) {
-      int u = edge[0], v = edge[1], wt = edge[2];
-      if (dist[u] != INF && dist[u] + wt < dist[v]) {
-          return new int[]{-1}; // Negative cycle exists!
-      }
-  }
-  ```
-- Evaluating edge `e1 [1, 2, 2]`:
-  - $u = 1, v = 2, wt = 2$
-  - `dist[1]` is $-2 \ne INF$
-  - `dist[1] + wt` = $-2 + 2 = 0$
-  - `dist[2]` is $2$
-  - Is $0 < 2$? **YES!** (Condition `dist[u] + wt < dist[v]` is TRUE).
-- **Control Flow**: Immediately hits `return new int[]{-1};`.
-- **Result**: Successfully detected the negative weight cycle!
-
----
-
-### Complexity Analysis
-- **Time Complexity**: $\mathcal{O}(V \times E)$
-  - **Reason**:
-    1. **Initialization**: Initializing the `dist` array takes $\mathcal{O}(V)$ time.
-    2. **Edge Relaxations**: The algorithm performs $(V - 1)$ outer iterations. In each iteration, it loops through all $E$ edges and performs constant-time $\mathcal{O}(1)$ relaxation operations. Total relaxation time = $(V - 1) \times E = \mathcal{O}(V \times E)$.
-    3. **Negative Cycle Check**: A final $V$-th pass iterates over all $E$ edges once more in $\mathcal{O}(E)$ time to check if any distance can still be reduced.
-    - **Total Time Complexity**: $\mathcal{O}(V) + \mathcal{O}(V \times E) + \mathcal{O}(E) = \mathcal{O}(V \times E)$.
-- **Space Complexity**: $\mathcal{O}(V)$
-  - **Reason**: We allocate a single 1D array `dist` of size $V$ to store the current shortest distance from the source to every vertex. No additional graph adjacency list or matrix allocation is needed since edge list representation is processed directly in $\mathcal{O}(1)$ auxiliary space.
-
----
-
-
 
 ## Q2 LeetCode 1627: Graph Connectivity With Threshold
 
@@ -344,8 +158,6 @@ Here is the exact step-by-step dry run of `Solution.bellmanFord(V, edges, src)` 
 We have $n$ cities labeled from $1$ to $n$. Two different cities with labels $x$ and $y$ are directly connected by a bidirectional road if and only if $x$ and $y$ share a common divisor greater than `threshold` ($\gcd(x, y) > \text{threshold}$).
 
 You are given an integer $n$, an integer `threshold`, and an array `queries` where $\text{queries}[i] = [a_i, b_i]$. Return an array `ans` of booleans where $\text{ans}[i]$ is `true` if there is a path between $a_i$ and $b_i$, or `false` otherwise.
-
-
 
 ### Examples
 **Example 1:**
@@ -374,17 +186,11 @@ Explanation: Since threshold = 0, any gcd > 0 connects vertices. Since gcd(x, y)
 
 ---
 
-![Graph Connectivity With Threshold Sieve Logic](03_graph_connectivity_threshold.svg)
-### Intuition & Optimal Approach
-- **Naive Check**: Checking $\gcd(i, j)$ for all pairs takes $O(n^2 \log n)$ time, which for $n = 10^4$ gives $\approx 10^8 \times 14$ operations $\to$ **TLE**.
-- **Sieve-Like Multiples DSU ($O(n \log n)$)**:
-  - Instead of pairing numbers, iterate over each potential common divisor $i$ from $\text{threshold} + 1$ up to $n$.
-  - For each base factor $i$, connect $i$ with all its multiples: $2i, 3i, 4i \dots \le n$.
-  - By transitivity of Disjoint Set Union (DSU), all multiples of $i$ merge into the same connected component.
-  - Number of union operations: $\frac{n}{\text{threshold}+1} + \dots + \frac{n}{n} \le n \sum \frac{1}{i} = O(n \log n)$.
-  - For each query $(u, v)$, answer is simply `find(u) == find(v)` in $O(\alpha(n))$ time.
+### Explanation
 
----
+#### Why join multiples, not pairs?
+
+![2b why](svgs/2b_why.svg)
 
 ### Java Implementation
 ```java
@@ -504,38 +310,26 @@ public:
 };
 ```
 
-### Complexity Analysis
-- **Time Complexity**: $\mathcal{O}(N \log N + Q \cdot \alpha(N))$
-  - **Reason**:
-    1. **DSU Initialization**: Creating `parent` and `rank` arrays of size $N + 1$ takes $\mathcal{O}(N)$ time.
-    2. **Connecting Multiples (Sieve-like approach)**: For each base factor $i$ from $(\text{threshold} + 1)$ to $N$, we iterate through its multiples $2i, 3i, 4i, \dots \le N$ and union them with $i$. The total number of pairs processed is:
-       $$\sum_{i=\text{threshold}+1}^{N} \frac{N}{i} \le N \sum_{i=1}^{N} \frac{1}{i} = N \cdot H_N = \mathcal{O}(N \log N)$$
-       Each `unite` operation takes $\mathcal{O}(\alpha(N))$ nearly constant amortized time (where $\alpha$ is the inverse Ackermann function, $\alpha(N) < 5$).
-    3. **Processing Queries**: For each of the $Q$ queries $(a, b)$, we perform `find(a) == find(b)` which takes $\mathcal{O}(\alpha(N))$ time. For $Q$ queries, this takes $\mathcal{O}(Q \cdot \alpha(N))$.
-    - **Total Time Complexity**: $\mathcal{O}(N \log N + Q \cdot \alpha(N))$.
-- **Space Complexity**: $\mathcal{O}(N)$
-  - **Reason**: The Disjoint Set Union (DSU) data structure requires `parent` and `rank` arrays of size $N + 1$, consuming $\mathcal{O}(N)$ auxiliary memory. The boolean result array requires $\mathcal{O}(Q)$ space for the returned output.
+### Dry runs
+
+#### Dry run: n = 12, threshold = 2
+
+![2a dsu](svgs/2a_dsu.svg)
+
+### Edge cases
+
+![2edge cases](svgs/2edge_cases.svg)
+
+### Time and space complexity
+
+![2t tc](svgs/2t_tc.svg)
 
 ---
 
-## 2. Floyd-Warshall Algorithm (All-Pairs Shortest Path - APSP)
+# 2. Floyd-Warshall (all pairs shortest path)
 
-### Core Concept & Dynamic Programming Formulation
-- Computes shortest distances between **every pair of vertices** $(i, j)$.
-- **DP State**: $dist[i][j]$ = shortest path from $i$ to $j$ using a subset of intermediate vertices from $\{0, 1, \dots, k\}$.
-- **State Transition**:
-  $$dist[i][j] = \min(dist[i][j], dist[i][k] + dist[k][j])$$
-- **Crucial Rule on Loop Order**: The intermediate vertex loop ($k$) **MUST be the outermost loop**.
-- **Skipping & Optimizations**:
-  - Skip when $i == j$ (distance to self is $0$).
-  - Skip when $i == k$ or $j == k$ (no intermediate bypass).
-  - Skip when $dist[i][k] == \infty$ or $dist[k][j] == \infty$ (no valid path through $k$).
-- **Detecting Negative Cycles**: If any diagonal element $dist[i][i] < 0$ after completing all passes, node $i$ is part of a negative weight cycle.
-- **When to Use**: Graph size $V \le 400$ ($V^3 \approx 6.4 \times 10^7 \le 10^8$ operations).
-
-![Floyd-Warshall DP Matrix & State Transition](04_floyd_warshall_matrix_dryrun.svg)
-
----
+- `dist[i][j] = min(dist[i][j], dist[i][k] + dist[k][j])` with **k as the outermost loop**.
+- Use it when V <= 400.
 
 ## Q3 GFG: Floyd Warshall / Shortest Distance
 
@@ -575,6 +369,12 @@ Output: [
 - $-1 \le \text{matrix}[i][j] \le 1000$
 
 ---
+
+### Explanation
+
+#### Why k must be the OUTER loop
+
+![3b korder](svgs/3b_korder.svg)
 
 ### Java Implementation
 ```java
@@ -659,22 +459,23 @@ public:
 };
 ```
 
-### Complexity Analysis
-- **Time Complexity**: $\mathcal{O}(V^3)$ (or $\mathcal{O}(N^3)$ where $N$ is the number of vertices)
-  - **Reason**:
-    1. **Three Nested Loops**:
-       - Outer loop iterates through all intermediate vertices $k \in [0, N-1]$ ($N$ iterations).
-       - Middle loop iterates through all source vertices $i \in [0, N-1]$ ($N$ iterations).
-       - Inner loop iterates through all destination vertices $j \in [0, N-1]$ ($N$ iterations).
-    2. **Constant-Time Transition**: Inside the innermost loop, constant-time $\mathcal{O}(1)$ operations are executed: checking for valid reachability through $k$ (`matrix[i][k] != INF && matrix[k][j] != INF`) and relaxing `matrix[i][j] = min(matrix[i][j], matrix[i][k] + matrix[k][j])`.
-    3. **Pre/Post-Processing**: Initializing $-1$ to `INF` and restoring `INF` to $-1$ takes $2 \times \mathcal{O}(N^2)$ time, which is strictly dominated by $\mathcal{O}(N^3)$.
-    - **Total Time Complexity**: $\mathcal{O}(N^3)$.
-- **Space Complexity**: $\mathcal{O}(1)$ Auxiliary Space (or $\mathcal{O}(N^2)$ for the matrix)
-  - **Reason**: All shortest path relaxations and weight updates are performed **in-place** directly within the input $N \times N$ adjacency matrix `matrix`. No additional dynamic programming tables or auxiliary data structures are allocated.
+### Dry runs
+
+#### Dry run: 5 nodes, directed (the k-loop)
+
+![3a fw](svgs/3a_fw.svg)
+
+### Edge cases
+
+![3edge cases](svgs/3edge_cases.svg)
+
+### Time and space complexity
+
+![3t tc](svgs/3t_tc.svg)
 
 ---
 
-## 3. Network Flow & Ford-Fulkerson Algorithm (Edmonds-Karp)
+# 3. Network Flow: Ford-Fulkerson (Edmonds-Karp)
 
 ### Core Concepts Explained in Simple Plain English
 
@@ -733,94 +534,6 @@ Once an augmenting path with bottleneck $\Delta$ is found:
 
 ---
 
-### Step-by-Step Dry Run: The Bridge Graph Example
-
-Let's trace how Ford-Fulkerson resolves the classic bridge graph where a greedy choice traps the network without reverse edges.
-
-#### Graph Specification:
-- **Vertices**: $S$ (Source), $A$, $B$, $T$ (Sink)
-- **Edges & Capacities**:
-  - $S \to A: 1$
-  - $S \to B: 1$
-  - $A \to B: 1$ (The shared bridge edge)
-  - $A \to T: 1$
-  - $B \to T: 1$
-- **Initial Total Flow**: $0$
-
-![Network Flow & Residual Graph](05_network_flow_ford_fulkerson.svg)
-
----
-
-#### Iteration 1: The Sub-Optimal Greedy Path
-
-1. **Path Search**: BFS starts from Source $S$ and finds the augmenting path:
-   $$\text{Path 1}: S \xrightarrow{1} A \xrightarrow{1} B \xrightarrow{1} T$$
-2. **Bottleneck Calculation**:
-   $$\Delta_1 = \min(rGraph[S][A], rGraph[A][B], rGraph[B][T]) = \min(1, 1, 1) = 1$$
-3. **Residual Graph Updates**:
-   - Edge $S \to A$: $rGraph[S][A] = 1 - 1 = 0$, $rGraph[A][S] = 0 + 1 = 1$
-   - Edge $A \to B$: $rGraph[A][B] = 1 - 1 = 0$, $rGraph[B][A] = 0 + 1 = 1$ $\leftarrow$ *(Reverse edge created!)*
-   - Edge $B \to T$: $rGraph[B][T] = 1 - 1 = 0$, $rGraph[T][B] = 0 + 1 = 1$
-4. **Current Flow**: $\text{maxFlow} = 0 + 1 = 1$.
-
-> [!WARNING]
-> **The Greedy Trap**:  
-> At this moment, edge $A \to B$ is saturated ($rGraph[A][B] = 0$), and edge $B \to T$ is saturated ($rGraph[B][T] = 0$).  
-> If we did **NOT** have reverse edges, $S \to B$ cannot reach $T$ (since $B \to T$ is full), and $S \to A$ cannot send another unit to $T$ (since $S \to A$ is full). The algorithm would falsely stop at $\text{Flow} = 1$, missing the true maximum flow of $2$!
-
----
-
-#### Iteration 2: Unlocking the Maximum Flow via Reverse Edge ($B \to A$)
-
-1. **Path Search**: BFS searches the residual graph again and discovers an augmenting path through the **reverse edge**:
-   $$\text{Path 2}: S \xrightarrow{1} B \xrightarrow[\text{Reverse}]{1} A \xrightarrow{1} T$$
-   - $S \to B$: Forward edge with available capacity $rGraph[S][B] = 1 > 0$.
-   - $B \to A$: **Reverse edge** with capacity $rGraph[B][A] = 1 > 0$.
-   - $A \to T$: Forward edge with available capacity $rGraph[A][T] = 1 > 0$.
-2. **Bottleneck Calculation**:
-   $$\Delta_2 = \min(rGraph[S][B], rGraph[B][A], rGraph[A][T]) = \min(1, 1, 1) = 1$$
-3. **Residual Graph Updates (The Cancellation)**:
-   - Edge $S \to B$: $rGraph[S][B] = 1 - 1 = 0$, $rGraph[B][S] = 0 + 1 = 1$
-   - Edge $B \to A$ (Reverse): $rGraph[B][A] = 1 - 1 = 0$, $rGraph[A][B] = 0 + 1 = 1$  
-     *(Pumping flow along reverse edge $B \to A$ restores forward capacity on $A \to B$ to $1$. The net physical flow on $A \to B$ becomes $1 - 1 = 0$!)*
-   - Edge $A \to T$: $rGraph[A][T] = 1 - 1 = 0$, $rGraph[T][A] = 0 + 1 = 1$
-4. **Current Flow**: $\text{maxFlow} = 1 + 1 = 2$.
-
----
-
-#### Iteration 3: Algorithm Termination
-
-1. **Path Search**: BFS starts at $S$. All outgoing edges from $S$ in $rGraph$ have $0$ residual capacity:
-   - $rGraph[S][A] = 0$
-   - $rGraph[S][B] = 0$
-2. Sink $T$ is unreachable in $rGraph$. BFS returns `false`.
-3. **Final Result**: $\text{Max Flow} = 2$.
-
----
-
-#### Physical Interpretation: What Actually Happened?
-
-| Edge | Initial Capacity | Flow after Path 1 | Flow after Path 2 (Reverse Undo) | Final Status |
-| :--- | :--- | :--- | :--- | :--- |
-| $S \to A$ | $1$ | $1$ | $1$ | **Saturated** ($1/1$) |
-| $S \to B$ | $1$ | $0$ | $1$ | **Saturated** ($1/1$) |
-| $A \to B$ | $1$ | $1$ | $0$ ($1 - 1 = 0$) | **Freed Up / Empty** ($0/1$) |
-| $A \to T$ | $1$ | $0$ | $1$ | **Saturated** ($1/1$) |
-| $B \to T$ | $1$ | $1$ | $1$ | **Saturated** ($1/1$) |
-
-**In Real Life**:
-- No water ever traveled backwards from $B$ to $A$.
-- Instead, the $1$ unit of water from $S \to A$ was redirected straight out through $A \to T$.
-- The new $1$ unit of water from $S \to B$ filled the pipe $B \to T$.
-- This yielded **two completely independent, parallel flow paths**:
-  1. $S \to A \to T$ (Flow = $1$)
-  2. $S \to B \to T$ (Flow = $1$)
-- **Total Max Flow = $2$** (Optimal)!
-
-![Reverse Edge Undo Dry Run Diagram](05a_network_flow_reverse_edge_dryrun.svg)
-
----
-
 ## Q4 GFG: Find Maximum Flow / Ford-Fulkerson
 
 ### Problem Statement
@@ -845,6 +558,20 @@ Total Max Flow = 1.
 - $1 \le \text{capacity} \le 1000$
 
 ---
+
+### Explanation
+
+#### Flow network vs residual graph (one pipe)
+
+![4a residual](svgs/4a_residual.svg)
+
+#### Why reverse (undo) edges are needed
+
+![4b bridge](svgs/4b_bridge.svg)
+
+#### The algorithm in 4 lines
+
+![4d steps](svgs/4d_steps.svg)
 
 ### Java Implementation (Edmonds-Karp using BFS)
 ```java
@@ -984,152 +711,19 @@ public:
 };
 ```
 
----
+### Dry runs
 
-### Step-by-Step Dry Run of Java Code (`findMaxFlow` with Varied Capacities)
+#### Dry run of findMaxFlow: 6 cities, 10 pipes, source 1, sink 6
 
-Let's trace the Java Edmonds-Karp implementation line-by-line on an example graph where all cities/edges have **different capacity limits**.
+![4c flow big](svgs/4c_flow_big.svg)
 
-#### Input Graph Specification:
-- **Number of Cities ($N$)**: $4$
-- **Number of Edges ($M$)**: $5$
-- **Source ($s$)**: City $1$ | **Sink ($t$)**: City $4$
-- **Edges & Capacities**:
-  1. City $1 \to$ City $2$ with capacity **$10$**
-  2. City $1 \to$ City $3$ with capacity **$8$**
-  3. City $2 \to$ City $3$ with capacity **$4$**
-  4. City $2 \to$ City $4$ with capacity **$6$**
-  5. City $3 \to$ City $4$ with capacity **$9$**
+### Edge cases
 
-![Edmonds-Karp Dry Run on Varied Capacities](05b_find_max_flow_dryrun.svg)
+![4edge cases](svgs/4edge_cases.svg)
 
----
+### Time and space complexity
 
-#### Step 0: Initialization of Residual Graph (`rGraph`)
-```java
-int[][] rGraph = new int[N + 1][N + 1];
-```
-Populated values for bidirectional capacities:
-- `rGraph[1][2] = 10`, `rGraph[2][1] = 10`
-- `rGraph[1][3] = 8`, `rGraph[3][1] = 8`
-- `rGraph[2][3] = 4`, `rGraph[3][2] = 4`
-- `rGraph[2][4] = 6`, `rGraph[4][2] = 6`
-- `rGraph[3][4] = 9`, `rGraph[4][3] = 9`
-- `maxFlow = 0`
-
----
-
-#### While Loop — Pass 1:
-
-##### 1. `bfs(rGraph, 1, 4, parent, 4)`:
-- `queue = [1]`, `visited = [false, true, false, false, false]`, `parent[1] = -1`
-- **Poll `u = 1`**:
-  - `v = 2`: `!visited[2] && rGraph[1][2] (10) > 0` $\implies parent[2] = 1, visited[2] = true$, `queue.add(2)`
-  - `v = 3`: `!visited[3] && rGraph[1][3] (8) > 0` $\implies parent[3] = 1, visited[3] = true$, `queue.add(3)`
-- **Poll `u = 2`**:
-  - `v = 4`: `!visited[4] && rGraph[2][4] (6) > 0` $\implies parent[4] = 2, visited[4] = true$. Since `v == t (4)`, **returns `true`**!
-
-##### 2. Bottleneck Calculation:
-```java
-int pathFlow = Integer.MAX_VALUE;
-for (int v = 4; v != 1; v = parent[v]) ...
-```
-- `v = 4, u = parent[4] = 2` $\implies pathFlow = \min(\infty, rGraph[2][4]) = \min(\infty, 6) = 6$
-- `v = 2, u = parent[2] = 1` $\implies pathFlow = \min(6, rGraph[1][2]) = \min(6, 10) = 6$
-- **Augmenting Path 1**: $1 \xrightarrow{10} 2 \xrightarrow{6} 4$ with **$\text{pathFlow} = 6$**.
-
-##### 3. Updating Residual Capacities:
-- `rGraph[2][4] -= 6` $\implies \mathbf{0}$, `rGraph[4][2] += 6` $\implies \mathbf{12}$
-- `rGraph[1][2] -= 6` $\implies \mathbf{4}$, `rGraph[2][1] += 6` $\implies \mathbf{16}$
-- `maxFlow += 6` $\implies \mathbf{maxFlow = 6}$.
-
----
-
-#### While Loop — Pass 2:
-
-##### 1. `bfs(rGraph, 1, 4, parent, 4)`:
-- `queue = [1]`, `visited = [false, true, false, false, false]`, `parent[1] = -1`
-- **Poll `u = 1`**:
-  - `v = 2`: `rGraph[1][2] = 4 > 0` $\implies parent[2] = 1, visited[2] = true$, `queue.add(2)`
-  - `v = 3`: `rGraph[1][3] = 8 > 0` $\implies parent[3] = 1, visited[3] = true$, `queue.add(3)`
-- **Poll `u = 2`**:
-  - `v = 4`: `rGraph[2][4] == 0` (Cannot push through full pipe $2 \to 4$).
-- **Poll `u = 3`**:
-  - `v = 4`: `!visited[4] && rGraph[3][4] (9) > 0` $\implies parent[4] = 3, visited[4] = true$. Since `v == t (4)`, **returns `true`**!
-
-##### 2. Bottleneck Calculation:
-- `v = 4, u = parent[4] = 3` $\implies pathFlow = \min(\infty, rGraph[3][4]) = \min(\infty, 9) = 9$
-- `v = 3, u = parent[3] = 1` $\implies pathFlow = \min(9, rGraph[1][3]) = \min(9, 8) = 8$
-- **Augmenting Path 2**: $1 \xrightarrow{8} 3 \xrightarrow{9} 4$ with **$\text{pathFlow} = 8$**.
-
-##### 3. Updating Residual Capacities:
-- `rGraph[3][4] -= 8` $\implies \mathbf{1}$, `rGraph[4][3] += 8` $\implies \mathbf{17}$
-- `rGraph[1][3] -= 8` $\implies \mathbf{0}$, `rGraph[3][1] += 8` $\implies \mathbf{16}$
-- `maxFlow += 8` $\implies 6 + 8 = \mathbf{14}$.
-
----
-
-#### While Loop — Pass 3:
-
-##### 1. `bfs(rGraph, 1, 4, parent, 4)`:
-- `queue = [1]`, `visited = [false, true, false, false, false]`, `parent[1] = -1`
-- **Poll `u = 1`**:
-  - `v = 2`: `rGraph[1][2] = 4 > 0` $\implies parent[2] = 1, visited[2] = true$, `queue.add(2)`
-  - `v = 3`: `rGraph[1][3] == 0` (Cannot take $1 \to 3$).
-- **Poll `u = 2`**:
-  - `v = 3`: `!visited[3] && rGraph[2][3] (4) > 0` $\implies parent[3] = 2, visited[3] = true$, `queue.add(3)`
-  - `v = 4`: `rGraph[2][4] == 0`.
-- **Poll `u = 3`**:
-  - `v = 4`: `!visited[4] && rGraph[3][4] (1) > 0` $\implies parent[4] = 3, visited[4] = true$. Since `v == t (4)`, **returns `true`**!
-
-##### 2. Bottleneck Calculation:
-- `v = 4, u = parent[4] = 3` $\implies pathFlow = \min(\infty, rGraph[3][4]) = \min(\infty, 1) = 1$
-- `v = 3, u = parent[3] = 2` $\implies pathFlow = \min(1, rGraph[2][3]) = \min(1, 4) = 1$
-- `v = 2, u = parent[2] = 1` $\implies pathFlow = \min(1, rGraph[1][2]) = \min(1, 4) = 1$
-- **Augmenting Path 3**: $1 \xrightarrow{4} 2 \xrightarrow{4} 3 \xrightarrow{1} 4$ with **$\text{pathFlow} = 1$**.
-
-##### 3. Updating Residual Capacities:
-- `rGraph[3][4] -= 1` $\implies \mathbf{0}$, `rGraph[4][3] += 1` $\implies \mathbf{18}$
-- `rGraph[2][3] -= 1` $\implies \mathbf{3}$, `rGraph[3][2] += 1` $\implies \mathbf{5}$
-- `rGraph[1][2] -= 1` $\implies \mathbf{3}$, `rGraph[2][1] += 1` $\implies \mathbf{17}$
-- `maxFlow += 1` $\implies 14 + 1 = \mathbf{15}$.
-
----
-
-#### While Loop — Pass 4 (Termination):
-- `bfs(rGraph, 1, 4, parent, 4)`:
-  - Queue explores `1 -> 2 -> 3`.
-  - At node 3: `rGraph[3][4] == 0`, `rGraph[3][1] = 16` (already visited 1).
-  - Sink $4$ is **unreachable**.
-  - Queue becomes empty $\implies$ `bfs` returns **`false`**.
-
----
-
-#### Final Output:
-```java
-return maxFlow; // Returns 15
-```
-
-| Pass | Augmenting Path Found | Path Bottleneck ($\Delta$) | Cumulative Max Flow |
-| :--- | :--- | :--- | :--- |
-| **Pass 1** | $1 \to 2 \to 4$ | $\min(10, 6) = 6$ | **$6$** |
-| **Pass 2** | $1 \to 3 \to 4$ | $\min(8, 9) = 8$ | **$14$** |
-| **Pass 3** | $1 \to 2 \to 3 \to 4$ | $\min(4, 4, 1) = 1$ | **$15$** |
-| **Pass 4** | None (Sink unreachable) | $0$ | **$15$ (Terminates)** |
-
----
-
-### Complexity Analysis
-- **Time Complexity**: $\mathcal{O}(V \times E^2)$ (using Edmonds-Karp with BFS / Adjacency Matrix)
-  - **Reason**:
-    1. **Edmonds-Karp Augmentations Bound**: Edmonds-Karp algorithm uses Breadth-First Search (BFS) to discover the shortest augmenting path (in terms of number of edges). It is proven that the length of the shortest augmenting path grows monotonically, which bounds the total number of augmenting path augmentations to at most $\mathcal{O}(V \times E)$.
-    2. **BFS Traversal & Bottleneck Update**: Each BFS traversal and path bottleneck update on an $N$-vertex adjacency matrix / residual graph takes $\mathcal{O}(V^2)$ (or $\mathcal{O}(E)$ if implemented with adjacency lists).
-    - **Total Time Complexity**: $\mathcal{O}(V \cdot E \times E) = \mathcal{O}(V \times E^2)$ (or $\mathcal{O}(V \cdot E \times V^2) = \mathcal{O}(V^3 \cdot E)$ for dense adjacency matrix BFS).
-- **Space Complexity**: $\mathcal{O}(V^2)$
-  - **Reason**:
-    1. The residual graph capacity matrix `rGraph` of size $(N + 1) \times (N + 1)$ requires $\mathcal{O}(V^2)$ auxiliary space.
-    2. The BFS queue, `visited` boolean array, and `parent` backtracking array require $\mathcal{O}(V)$ memory.
-    - **Total Space Complexity**: $\mathcal{O}(V^2)$.
+![4t tc](svgs/4t_tc.svg)
 
 ---
 
@@ -1139,8 +733,6 @@ return maxFlow; // Returns 15
 There are $n$ cities numbered from $0$ to $n-1$. Given the array `edges` where $\text{edges}[i] = [from_i, to_i, weight_i]$ represents a bidirectional and weighted edge between cities $from_i$ and $to_i$, and given the integer `distanceThreshold`.
 
 Return the city with the smallest number of cities that are reachable through some path and whose distance is **at most** `distanceThreshold`. If there are multiple such cities, return the city with the greatest number (largest index).
-
-![City Threshold Graph & Distance Table](06_city_threshold_graph.svg)
 
 ### Examples
 **Example 1:**
@@ -1176,16 +768,6 @@ City 0 has the smallest count.
 - $0 \le from_i < to_i < n$
 - $1 \le weight_i, distanceThreshold \le 10^4$
 - All pairs $(from_i, to_i)$ are distinct.
-
----
-
-### Intuition & Logic
-1. Since $n \le 100$, Floyd-Warshall $O(n^3)$ runs in $\approx 10^6$ operations $\ll 10^8$.
-2. Compute APSP distance matrix $dp[n][n]$.
-3. For each city $i$, iterate $j \in [0, n-1]$ ($j \ne i$) and count how many cities have $dp[i][j] \le distanceThreshold$.
-4. Maintain `minCount` and `bestCity`. Update `bestCity = i` whenever `count <= minCount` (using `<=` naturally handles the tie-breaker to pick the highest index!).
-
----
 
 ### Java Implementation
 ```java
@@ -1302,15 +884,19 @@ public:
 };
 ```
 
-### Complexity Analysis
-- **Time Complexity**: $\mathcal{O}(N^3)$
-  - **Reason**:
-    1. **Matrix Initialization**: Initializing the 2D distance matrix `dp` of size $N \times N$ with $\infty$ and inserting $E$ bidirectional edges takes $\mathcal{O}(N^2 + E)$.
-    2. **Floyd-Warshall APSP**: Three nested loops ($k, i, j$) iterate $N$ times each, performing constant-time relaxation $\mathcal{O}(1)$. Total operations $= N \times N \times N = \mathcal{O}(N^3)$.
-    3. **Threshold Counting & Selection**: Two nested loops over $N \times N$ count reachable neighbors for every city within `distanceThreshold`, taking $\mathcal{O}(N^2)$ time.
-    - **Total Time Complexity**: $\mathcal{O}(N^2) + \mathcal{O}(N^3) + \mathcal{O}(N^2) = \mathcal{O}(N^3)$.
-- **Space Complexity**: $\mathcal{O}(N^2)$
-  - **Reason**: A 2D distance matrix `dp[N][N]` of size $N \times N$ is maintained to store all-pairs shortest path distances. No recursion stack is used.
+### Dry runs
+
+#### Dry run: 6 cities, distanceThreshold = 4
+
+![5a city](svgs/5a_city.svg)
+
+### Edge cases
+
+![5edge cases](svgs/5edge_cases.svg)
+
+### Time and space complexity
+
+![5t tc](svgs/5t_tc.svg)
 
 ---
 
@@ -1323,8 +909,6 @@ Given a weighted undirected connected graph with $n$ vertices numbered from $0$ 
 - A **pseudo-critical edge** is an edge that can appear in some MSTs but not all MSTs.
 
 Find all the critical and pseudo-critical edges in the given graph. Return a list of two lists containing indices of critical and pseudo-critical edges respectively.
-
-![Critical and Pseudo-Critical Edges in MST](07_critical_pseudo_critical_mst.svg)
 
 ### Examples
 **Example 1:**
@@ -1345,23 +929,6 @@ Explanation:
 - $0 \le a_i < b_i < n$
 - $1 \le weight_i \le 1000$
 - All pairs $(a_i, b_i)$ are distinct.
-
----
-
-### Intuition & Algorithm Breakdown
-1. **Base MST**: Calculate standard MST weight `baseMST` using Kruskal's algorithm with DSU.
-2. **For each edge $i$**:
-   - **Test 1 (Critical Check - Exclude edge $i$)**:
-     - Run Kruskal's ignoring edge $i$.
-     - If the graph cannot form a connected spanning tree (`components > 1`) OR if `newMST > baseMST`, edge $i$ is **CRITICAL**.
-   - **Test 2 (Pseudo-Critical Check - Force include edge $i$)**:
-     - If edge $i$ is not critical, force edge $i$ into the spanning tree initially (`dsu.union(u, v)` and `weight += wt`).
-     - Run Kruskal's on the remaining edges.
-     - If `newMST == baseMST`, edge $i$ is **PSEUDO-CRITICAL**.
-     - Otherwise, it is a redundant edge.
-3. **Time Complexity**: $O(E \times E \alpha(V)) \approx 200 \times 200 \times 1 = 4 \times 10^4$ ops $\ll 10^8$.
-
----
 
 ### Java Implementation
 ```java
@@ -1566,21 +1133,19 @@ public:
 };
 ```
 
-### Complexity Analysis
-- **Time Complexity**: $\mathcal{O}(E^2 \cdot \alpha(V) + E \log E)$
-  - **Reason**:
-    1. **Edge Sorting**: Sorting the $E$ edges based on edge weights takes $\mathcal{O}(E \log E)$.
-    2. **Base MST**: Running Kruskal's algorithm once to compute `baseMST` takes $\mathcal{O}(E \cdot \alpha(V))$, where $\alpha$ is the inverse Ackermann function ($\alpha(V) < 5$).
-    3. **Critical & Pseudo-Critical Testing**:
-       - For each of the $E$ edges:
-         - Execute Kruskal's excluding the $i$-th edge $\implies \mathcal{O}(E \cdot \alpha(V))$. If tree weight exceeds `baseMST` (or graph disconnects), the edge is **critical**.
-         - If not critical, execute Kruskal's force-including the $i$-th edge $\implies \mathcal{O}(E \cdot \alpha(V))$. If tree weight equals `baseMST`, the edge is **pseudo-critical**.
-       - Testing all $E$ edges takes at most $2 \times E \times \mathcal{O}(E \cdot \alpha(V)) = \mathcal{O}(E^2 \cdot \alpha(V))$.
-    - **Total Time Complexity**: $\mathcal{O}(E \log E + E^2 \cdot \alpha(V)) = \mathcal{O}(E^2 \cdot \alpha(V))$.
-- **Space Complexity**: $\mathcal{O}(V + E)$
-  - **Reason**:
-    - Disjoint Set Union (DSU) uses `parent` and `rank` arrays of size $V \implies \mathcal{O}(V)$ space.
-    - Storing edge lists with original index mappings and output lists of critical/pseudo-critical indices requires $\mathcal{O}(E)$ auxiliary space.
+### Dry runs
+
+#### Dry run: example 1 (5 nodes, 7 edges)
+
+![6a critical](svgs/6a_critical.svg)
+
+### Edge cases
+
+![6edge cases](svgs/6edge_cases.svg)
+
+### Time and space complexity
+
+![6t tc](svgs/6t_tc.svg)
 
 ---
 
@@ -1592,8 +1157,6 @@ There are $n$ rooms labeled from $0$ to $n - 1$ and all the rooms are locked exc
 When you visit a room, you may find a set of **distinct keys** in it. Each key has a number on it, denoting which room it unlocks, and you can take all of them with you to unlock the other rooms.
 
 Given an array `rooms` where `rooms[i]` is the set of keys that you can obtain if you visited room $i$, return `true` if you can visit **all** the rooms, or `false` otherwise.
-
-![Keys and Rooms DFS Reachability](08a_keys_and_rooms.svg)
 
 ### Examples
 **Example 1:**
@@ -1621,8 +1184,6 @@ Explanation: We cannot enter room number 2 since the only key that unlocks it is
 - $1 \le \sum \text{rooms}[i].\text{length} \le 3000$
 - $0 \le \text{rooms}[i][j] < n$
 - All values of `rooms[i]` are unique.
-
----
 
 ### Java Implementation
 ```java
@@ -1683,17 +1244,23 @@ public:
 };
 ```
 
-### Complexity Analysis
-- **Time Complexity**: $\mathcal{O}(V + E)$ (where $V = N$ is the number of rooms, and $E = \sum \text{rooms}[i].\text{length}$ is the total number of keys)
-  - **Reason**:
-    1. **Vertex Traversal**: The DFS algorithm visits each room (vertex) at most once because of the `vis` (visited) boolean check.
-    2. **Edge Traversal**: For each visited room $u$, every key $v \in \text{rooms}[u]$ (directed edge $u \to v$) is processed exactly once.
-    3. **Final Verification**: A single loop through the `vis` array checks room reachability in $\mathcal{O}(N)$ time.
-    - **Total Time Complexity**: $\mathcal{O}(V + E)$.
-- **Space Complexity**: $\mathcal{O}(V)$
-  - **Reason**:
-    1. The `vis` boolean array of size $N$ requires $\mathcal{O}(V)$ memory.
-    2. In the worst-case scenario (a linear chain of rooms $0 \to 1 \to 2 \dots \to N-1$), the recursive call stack reaches a depth of $N$, using $\mathcal{O}(V)$ stack space.
+### Dry runs
+
+#### Dry run 1: rooms = [[1,3],[2,4],[5],[],[2],[]]
+
+![7a rooms true](svgs/7a_rooms_true.svg)
+
+#### Dry run 2: rooms = [[1,3],[3,0,1],[2],[0]]
+
+![7b rooms false](svgs/7b_rooms_false.svg)
+
+### Edge cases
+
+![7edge cases](svgs/7edge_cases.svg)
+
+### Time and space complexity
+
+![7t tc](svgs/7t_tc.svg)
 
 ---
 
@@ -1703,8 +1270,6 @@ public:
 There is an undirected star graph consisting of $n$ nodes labeled from $1$ to $n$. A star graph is a graph where there is one center node and exactly $n - 1$ edges that connect the center node with every other node.
 
 You are given a 2D integer array `edges` where each $\text{edges}[i] = [u_i, v_i]$ indicates that there is an edge between the nodes $u_i$ and $v_i$. Return the center of the given star graph.
-
-![Find Center of Star Graph Topology](08b_star_graph_center.svg)
 
 ### Examples
 **Example 1:**
@@ -1726,15 +1291,6 @@ Output: 1
 - $\text{edges}[i].\text{length} == 2$
 - $1 \le u_i, v_i \le n$, $u_i \ne v_i$
 - The given `edges` represent a valid star graph.
-
----
-
-### Intuition & $O(1)$ Logic
-- By definition of a star graph, the center node has a degree of $n - 1$ and **must appear in every single edge**.
-- Therefore, we only need to compare the first two edges `edges[0]` and `edges[1]`.
-- The common vertex between `edges[0]` and `edges[1]` is guaranteed to be the center node.
-
----
 
 ### Java Implementation
 ```java
@@ -1764,14 +1320,19 @@ public:
 };
 ```
 
-### Complexity Analysis
-- **Time Complexity**: $\mathcal{O}(1)$
-  - **Reason**:
-    - The star graph center must appear as an endpoint in every edge.
-    - We only examine the endpoints of the first two edges: `edges[0][0]`, `edges[0][1]`, `edges[1][0]`, and `edges[1][1]`.
-    - This requires at most two integer comparisons, which takes strictly $\mathcal{O}(1)$ constant time regardless of $N$ (even for $N = 10^5$).
-- **Space Complexity**: $\mathcal{O}(1)$
-  - **Reason**: No auxiliary data structures, recursion stack, or additional memory allocations are required.
+### Dry runs
+
+#### Dry run: find the center from the first two edges
+
+![8a star](svgs/8a_star.svg)
+
+### Edge cases
+
+![8edge cases](svgs/8edge_cases.svg)
+
+### Time and space complexity
+
+![8t tc](svgs/8t_tc.svg)
 
 ---
 

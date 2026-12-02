@@ -1,4 +1,18 @@
-# Q1. Dijkstra
+# Q1. Dijkstra (single source shortest path)
+
+## Question
+
+Given a weighted, undirected graph with `V` vertices and non-negative edge weights, and a source vertex `S`, find the shortest distance from `S` to every vertex (and, in the first version, print the path too).
+
+## Explanation
+
+### Dijkstra in one picture
+
+![1a idea](svgs/1a_idea.svg)
+
+## Way 1: simple way (vis[] array, mark when removed)
+
+### Java (prints the path)
 
 ```java
 import java.util.*;
@@ -67,6 +81,7 @@ class DijkstraPaths {
 }
 ```
 
+### C++
 
 ```cpp
 class Solution {
@@ -100,89 +115,154 @@ public:
 };
 ```
 
-### Dijkstra with a Priority Queue of Triplets
+## Dry run of the simple way
 
-The traversal resembles BFS, but replaces the FIFO queue with a min-priority queue ordered by total path weight. Each entry contains `(vertex, path-so-far, weight-so-far)`.
+### Dry run (simple way): the 7-node graph, source 0
 
-1. Insert the source with its own label as the path and weight zero.
-2. Remove the entry with the smallest accumulated weight.
-3. If its vertex was already visited, skip the entry.
-4. Mark the vertex visited and print its path and weight.
-5. For each unvisited neighbour, append that neighbour to the path and add the edge weight before inserting the new triplet.
+![1b small](svgs/1b_small.svg)
 
-Mark on removal, not on insertion: an expensive entry may be inserted before a cheaper route to the same vertex is discovered. The first non-skipped removal finalizes that vertex's distance. A later entry for the same vertex is ignored.
+## Initializing the path correctly
 
-### Worked Example: Source `0`
-
-Use this undirected weighted graph:
-
-| Edge | Weight |
-| --- | ---: |
-| `0–1` | 10 |
-| `0–3` | 40 |
-| `1–2` | 10 |
-| `2–3` | 10 |
-| `3–4` | 2 |
-| `4–5` | 3 |
-| `4–6` | 8 |
-| `5–6` | 3 |
-
-The table lists heap entries in increasing weight order for readability; a binary heap's internal array is not fully sorted. An entry is shown as `(vertex, path, weight)`.
-
-| Removal | Action | Heap after adding neighbours |
-| --- | --- | --- |
-| Initial state | Insert `(0, 0, 0)` | `(0, 0, 0)` |
-| `(0, 0, 0)` | Finalize `0`; add `1` and `3` | `(1, 01, 10)`, `(3, 03, 40)` |
-| `(1, 01, 10)` | Finalize `1`; skip visited `0`; add `2` | `(2, 012, 20)`, `(3, 03, 40)` |
-| `(2, 012, 20)` | Finalize `2`; add the cheaper route to `3` | `(3, 0123, 30)`, `(3, 03, 40)` |
-| `(3, 0123, 30)` | Finalize `3`; add `4` | `(4, 01234, 32)`, `(3, 03, 40)` |
-| `(4, 01234, 32)` | Finalize `4`; add `5` and `6` | `(5, 012345, 35)`, `(3, 03, 40)`, `(6, 012346, 40)` |
-| `(5, 012345, 35)` | Finalize `5`; add a cheaper route to `6` | `(6, 0123456, 38)`, `(3, 03, 40)`, `(6, 012346, 40)` |
-| `(6, 0123456, 38)` | Finalize `6` | Two entries of weight `40` remain |
-| The two weight-`40` entries | Both vertices are already visited; skip both | Empty |
-
-The two entries of equal weight may be removed in either order without changing the answer. The shortest distance from `0` to `6` is `38`, using `0 → 1 → 2 → 3 → 4 → 5 → 6`.
-
-```text
-0 via 0 @ 0
-1 via 01 @ 10
-2 via 012 @ 20
-3 via 0123 @ 30
-4 via 01234 @ 32
-5 via 012345 @ 35
-6 via 0123456 @ 38
-```
-
-### Initializing the Path Correctly
-
-The starting path must contain the actual source. In Java, use `new Trip(src, src + "", 0)`, not `new Trip(src, "0", 0)`. Hard-coding `"0"` gives the wrong printed path when the source is not zero, even though the stored source vertex and computed weights can still be correct.
-
-An edge can be read using an index (`graph.get(v).get(i)`) or an enhanced loop (`for (Edge e : graph.get(v))`). Both use the same neighbour and weight. The triplet comparison orders entries by `wt`: return positive, negative, or zero according to whether this entry is heavier, lighter, or equal.
-
-
-### Time Complexity: $O(E \log V)$
-
-* **$E$:** Number of Edges
-* **$V$:** Number of Vertices
-
-**Why?**
-1.  **Edge Traversal:** we traverse every edge in the graph at least once ($O(E)$).
-2.  **Heap Operations:** For every edge, we might push a new node into the priority queue or update a distance.
-3.  **Logarithmic Cost:** Inserting into or popping from a binary heap takes logarithmic time relative to the number of items. In the worst case, the heap can hold up to $E$ items (one for each edge).
-
-> **The Math:** $E \times \log(E)$. Since $E \le V^2$ in a simple graph, $\log(E) \le \log(V^2)$, which is $2 \log(V)$. This simplifies the constant to $O(E \log V)$.
+The starting path must contain the actual source. In Java, use `new Trip(src, src + "", 0)`, not `new Trip(src, "0", 0)`. Hard-coding `"0"` gives the wrong printed path when the source is not zero.
 
 ---
 
-### Space Complexity: $O(V + E)$
+## Way 2: relaxation way (dist[] array, push only when better)
 
-* **$O(V + E)$:** To store the graph using an **Adjacency List**.
-* **$O(V)$:** To store the `dist` array and the **priority_queue** (which, in a optimized implementation, stores at most $V$ nodes).
+Use this when the simple way does not get submitted in an OA.
 
->Note: Dijkstra doesnt work for negative weights ,it only works for positive weights ,for negative weights we have bellman ford!!
+### C++
 
+```cpp
 
-# Q2. Get shortest path from 1 to n,given edge list
+class Solution {
+public:
+    vector<int> dijkstra(int V, vector<vector<vector<int>>> &adj, int S) {
+        priority_queue<pair<int, int>, vector<pair<int, int>>, greater<pair<int, int>>> pq;
+        vector<int> dist(V, 1e9);
+
+        dist[S] = 0;
+        pq.push({0, S});
+
+        while (!pq.empty()) {
+            int d = pq.top().first;
+            int node = pq.top().second;
+            pq.pop();
+
+            if (d > dist[node]) continue;
+
+            for (auto &it : adj[node]) {
+                int adjNode = it[0];
+                int edgeWeight = it[1];
+
+                if (d + edgeWeight < dist[adjNode]) {
+                    dist[adjNode] = d + edgeWeight;
+                    pq.push({dist[adjNode], adjNode});
+                }
+            }
+        }
+        return dist;
+    }
+};
+
+```
+
+### Java
+
+```java
+import java.util.*;
+
+class DijkstraRelaxation {
+    public int[] dijkstra(int V, ArrayList<ArrayList<ArrayList<Integer>>> adj, int S) {
+        PriorityQueue<int[]> pq = new PriorityQueue<>((a, b) -> Integer.compare(a[0], b[0]));
+        int[] dist = new int[V];
+        Arrays.fill(dist, 1_000_000_000);
+        dist[S] = 0;
+        pq.add(new int[]{0, S});
+
+        while (!pq.isEmpty()) {
+            int[] entry = pq.remove();
+            int d = entry[0];
+            int node = entry[1];
+            if (d > dist[node]) continue;
+
+            for (ArrayList<Integer> edge : adj.get(node)) {
+                int adjNode = edge.get(0);
+                int edgeWeight = edge.get(1);
+                if (d + edgeWeight < dist[adjNode]) {
+                    dist[adjNode] = d + edgeWeight;
+                    pq.add(new int[]{dist[adjNode], adjNode});
+                }
+            }
+        }
+        return dist;
+    }
+}
+```
+
+---
+
+# Comparing both ways on a big graph
+
+The graph (undirected, source 0):
+
+- `1–4` weight 8
+- `2–5` weight 8
+- `4–7` weight 6
+- `0–3` weight 1
+- `5–7` weight 1
+- `3–5` weight 2
+- `4–8` weight 9
+- `7–8` weight 7
+- `8–9` weight 8
+- `1–5` weight 5
+- `5–9` weight 9
+- `5–8` weight 3
+- `3–6` weight 8
+- `2–3` weight 1
+- `5–6` weight 6
+- `0–1` weight 8
+- `6–9` weight 3
+
+### Big graph, SIMPLE way (vis[] + push every unvisited neighbour)
+
+![2a simple](svgs/2a_simple.svg)
+
+### Big graph, RELAXATION way (push only if dist improves)
+
+![2b relax](svgs/2b_relax.svg)
+
+### Same graph, two ways: the numbers
+
+![2c compare](svgs/2c_compare.svg)
+
+### The two ways side by side
+
+![2d table](svgs/2d_table.svg)
+
+---
+
+# Why `if (d > dist[node]) continue;` (lazy deletion)
+
+### The stale entry: why  if (d > dist[node]) continue
+
+![3a stale](svgs/3a_stale.svg)
+
+A C++ / Java priority queue has no decrease-key. When a cheaper route is found, a new entry is pushed and the old one stays as a **stale** entry. The check throws it away when it is popped. It is for speed, not correctness: without it, the node is processed again with a worse distance and its neighbours are re-checked for nothing.
+
+# Why negative weights break Dijkstra
+
+![3b negative](svgs/3b_negative.svg)
+
+# Time and Space Complexity
+
+![3t tc](svgs/3t_tc.svg)
+
+---
+
+# Q2. Get shortest path from 1 to n, given an edge list
+
+Uses the relaxation way plus a `par[]` array to rebuild the path.
 
 ```java
 class Solution {
@@ -238,226 +318,3 @@ class Solution {
 }
 
 ```
-
-
----
-
-## Relax edge code (Just to see)
-
-Use this only when in OA not getting Submitted ,that will submit the code
-
-## Relax edge code
-```cpp
-
-class Solution {
-public:
-    vector<int> dijkstra(int V, vector<vector<vector<int>>> &adj, int S) {
-        priority_queue<pair<int, int>, vector<pair<int, int>>, greater<pair<int, int>>> pq;
-        vector<int> dist(V, 1e9);
-
-        dist[S] = 0;
-        pq.push({0, S});
-
-        while (!pq.empty()) {
-            int d = pq.top().first;
-            int node = pq.top().second;
-            pq.pop();
-
-            if (d > dist[node]) continue;
-
-            for (auto &it : adj[node]) {
-                int adjNode = it[0];
-                int edgeWeight = it[1];
-
-                if (d + edgeWeight < dist[adjNode]) {
-                    dist[adjNode] = d + edgeWeight;
-                    pq.push({dist[adjNode], adjNode});
-                }
-            }
-        }
-        return dist;
-    }
-};
-
-```
-
-### Java: Edge Relaxation
-
-This matches the preceding C++ relaxation method: update the distance before insertion and ignore stale entries on removal. Each adjacency entry contains `[neighbour, weight]`. As in the existing C++ code, the `1_000_000_000` sentinel and integer arithmetic assume all required path costs fit below that sentinel without overflow.
-
-```java
-import java.util.*;
-
-class DijkstraRelaxation {
-    public int[] dijkstra(int V, ArrayList<ArrayList<ArrayList<Integer>>> adj, int S) {
-        PriorityQueue<int[]> pq = new PriorityQueue<>((a, b) -> Integer.compare(a[0], b[0]));
-        int[] dist = new int[V];
-        Arrays.fill(dist, 1_000_000_000);
-        dist[S] = 0;
-        pq.add(new int[]{0, S});
-
-        while (!pq.isEmpty()) {
-            int[] entry = pq.remove();
-            int d = entry[0];
-            int node = entry[1];
-            if (d > dist[node]) continue;
-
-            for (ArrayList<Integer> edge : adj.get(node)) {
-                int adjNode = edge.get(0);
-                int edgeWeight = edge.get(1);
-                if (d + edgeWeight < dist[adjNode]) {
-                    dist[adjNode] = d + edgeWeight;
-                    pq.add(new int[]{dist[adjNode], adjNode});
-                }
-            }
-        }
-        return dist;
-    }
-}
-```
-
-
-
-
-## Relax edge code
-```cpp
-
-class Solution {
-public:
-    vector<int> dijkstra(int V, vector<vector<vector<int>>> &adj, int S) {
-        priority_queue<pair<int, int>, vector<pair<int, int>>, greater<pair<int, int>>> pq;
-        vector<int> dist(V, 1e9);
-
-        dist[S] = 0;
-        pq.push({0, S});
-
-        while (!pq.empty()) {
-            int d = pq.top().first;
-            int node = pq.top().second;
-            pq.pop();
-
-            if (d > dist[node]) continue;
-
-            for (auto &it : adj[node]) {
-                int adjNode = it[0];
-                int edgeWeight = it[1];
-
-                if (d + edgeWeight < dist[adjNode]) {
-                    dist[adjNode] = d + edgeWeight;
-                    pq.push({dist[adjNode], adjNode});
-                }
-            }
-        }
-        return dist;
-    }
-};
-
-```
-
-
-
-### The Stale Entry — Most Asked Interview Question
-
-```cpp
-if (d > dist[u]) continue;
-```
-
-When we updated `dist[3]` from 11 to 10, the old entry `{11, 3}` is **still sitting in the heap**. We cannot remove it. So when it gets popped:
-
-```
-d=11, dist[3]=10
-11 > 10 → this is stale → skip ✅
-
-Without this check:
-we'd reprocess node 3 unnecessarily
-push its neighbours again with wrong distances ❌
-```
-
----
-
-### Why Negative Weights Break Dijkstra
-
-```
-Graph: 0 →(4)→ 1 →(-10)→ 2
-                0 →(2)→ 2
-
-Dijkstra pops 2 with dist=2, marks it FINAL
-Later finds path 0→1→2 = 4+(-10) = -6 which is BETTER
-But node 2 is already finalised — too late ❌
-
-Negative weights = use Bellman Ford instead
-```
-
----
-
-### Complexity
-
-```
-V = vertices, E = edges
-
-Time:  O((V + E) log V)
-         ↑           ↑
-    each node    each edge push
-    popped once  to heap = log V
-
-Space: O(V + E)
-         ↑    ↑
-       dist  heap + adjacency list
-```
-
-
-### Two Valid Approaches
-
-| | Your code | My code |
-|---|---|---|
-| Visited tracking | `vis[]` boolean array | `if(d > dist[u]) continue` |
-| dist update | `res[v] = wt` when popped | `dist[v] = newDist` when pushing |
-| Push condition | `if(!vis[nbr])` | `if(newDist < dist[v])` |
-| Style | visited-based | distance-based |
-
-Both are correct. Both are O((V+E) log V).
-
-
-# Q4. Why `if (d > dist[node]) continue;`??
-
-## Lazy Deletion in Dijkstra's Algorithm
-
-This is a critical optimization known as **"Lazy Deletion."**
-
-
-### 1. The Problem: Duplicate Entries
-Standard C++ `priority_queue` does not support the `decrease_key` operation.
-* **Ideal Dijkstra:** If we find a shorter path to a node already in the queue, we update its value.
-* **Real (C++) Dijkstra:** We cannot update the value inside the heap. Instead, we just push a new pair `{new_dist, node}` into the queue.
-
-**Result:** The Priority Queue ends up containing multiple versions of the same node.
-* **Version 1:** `{10, NodeA}` (Old, worse path)
-* **Version 2:** `{5, NodeA}` (New, better path)
-
-### 2. The Execution Flow
-1.  **Pop Version 2:** The min-heap pops `{5, NodeA}` first (because $5 < 10$).
-2.  **Process:** You relax all neighbors of Node A using distance 5. `dist[NodeA]` is now finalized as 5.
-3.  **Time Passes...**
-4.  **Pop Version 1:** Eventually, the heap pops the "stale" entry `{10, NodeA}`.
-
-### 3. The "Guard Clause"
-**Without the line** `if (d > dist[node]) continue;`:
-* You would take this outdated path (cost 10).
-* You would iterate through all of Node A's neighbors again.
-* You would try to relax edges using a suboptimal distance ($10 + weight$), which is waste of CPU cycles.
-
-**With the Guard Clause:**
-```cpp
-
-
-if (10 > 5) continue;
-```
-
-### Summary
-
-* **Is it for Correctness?** No. Dijkstra will still give the right answer without it (redundant relaxations won't find a shorter path).
-* **Is it for Complexity?** **YES.**
-    * **With Check:** Each node is processed once. Complexity: $O(E \log V)$.
-    * **Without Check:** Each edge pushing to the queue could trigger a process. Complexity degrades towards $O(E \cdot \text{Degree} \cdot \log E)$, which effectively makes it much slower on dense graphs.
-
-> **Senior Tip:** This line converts the "Push duplicate" workaround from a memory leak into a valid $O(E \log V)$ implementation. **Always include it.**
