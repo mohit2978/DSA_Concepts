@@ -63,6 +63,10 @@ Dynamic Programming problems must be systematically approached using the followi
 6. **Tabulation (Bottom-Up)**: Convert recursive calls into iterative loops matching the observed dependencies. Replace base case returns with array assignments / `continue`, and replace function calls with direct array lookups.
 7. **Space Optimization**: If each current state depends only on a fixed window of previous states (e.g., previous 2 or 3 states), replace the entire DP array with pointers/variables.
 
+#### The 7 steps on Fibonacci
+
+![0a steps](svgs/0a_steps.svg)
+
 ---
 
 ## Question 1: LeetCode 509 - Fibonacci Number
@@ -100,7 +104,13 @@ Given $n$, calculate $F(n)$.
 $$F(n) = F(n - 1) + F(n - 2) \quad \text{for } n \ge 2$$
 $$\text{Base Cases: } \text{if } (n \le 1) \text{ return } n$$
 
-![Fibonacci Recursion Tree](./svgs/01_fib_recursion_tree.svg)
+#### Plain recursion tree for fib(5)
+
+![1a tree](svgs/1a_tree.svg)
+
+#### Why recursion is slow: the same calls again and again
+
+![1b repeat](svgs/1b_repeat.svg)
 
 #### Redundant Computation Insight
 As shown in the recursion tree for $F(5)$, identical subproblems such as `fib(2)` are evaluated multiple times from distinct branches.
@@ -190,16 +200,24 @@ class Solution {
 
 ---
 
-### Step 5: Observation & State Dependency
-Tracing the memoization array for $N = 10$:
+#### Memoization dry run
 
-$$\begin{array}{|c|c|c|c|c|c|c|c|c|c|c|c|}
-\hline
-\textbf{Index } n & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 \\
-\hline
-\textbf{dp}[n] & 0 & 1 & 1 & 2 & 3 & 5 & 8 & 13 & 21 & 34 & 55 \\
-\hline
-\end{array}$$
+#### Memoized recursion tree for fib(5)
+
+![1c memo tree](svgs/1c_memo_tree.svg)
+
+#### Memoization: how dp[] fills
+
+![1d memo fill](svgs/1d_memo_fill.svg)
+
+---
+
+### Step 5: Observation & State Dependency
+Tracing the dp array for $N = 10$ (this is also the tabulation dry run):
+
+#### Tabulation dry run: N = 10
+
+![1e tab](svgs/1e_tab.svg)
 
 - Notice that $21 = 13 + 8$ and $5 = 3 + 2$.
 - Every state $dp[n]$ depends directly on the two immediately preceding states: $dp[n - 1]$ and $dp[n - 2]$.
@@ -267,10 +285,12 @@ class Solution {
 
 ### Step 7: Space Optimization (2 Pointers)
 
-#### Pointer Shift Logic & Dry Run for $N = 4$
+#### Pointer Shift Logic
 Since calculating the current Fibonacci number requires only the previous two numbers, storing the entire array of size $N + 1$ is redundant. We maintain two pointers/variables: $n_1$ and $n_2$.
 
-![Fibonacci 2-Pointer Dry Run](./svgs/02_fib_space_optimization_dry_run.svg)
+#### 2-pointer dry run: N = 6
+
+![1f 2ptr](svgs/1f_2ptr.svg)
 
 #### Critical Update Order:
 ```
@@ -279,6 +299,10 @@ n1 = n2;
 n2 = sum;
 ```
 *Note:* `n2 = sum` must be updated **after** `n1 = n2`. If `n2 = sum` is assigned first, the previous value of `n2` required by `n1` is overwritten and lost.
+
+#### Why n1 = n2 must come before n2 = sum
+
+![1g order](svgs/1g_order.svg)
 
 #### Loop Boundaries:
 Loop runs $N$ times ($0 \le i < N$). At loop completion, $n_1$ holds $F(N)$, while $n_2$ holds $F(N + 1)$.
@@ -337,6 +361,14 @@ class Solution {
 - **Space Complexity:** $O(1)$
   - *Reason:* Only three scalar variables (`n1`, `n2`, `sum`) are maintained in memory.
 
+### Edge cases
+
+![1edge cases](svgs/1edge_cases.svg)
+
+### Time and space complexity
+
+![1t tc](svgs/1t_tc.svg)
+
 ---
 
 ## Question 2: LeetCode 1137 - N-th Tribonacci Number
@@ -371,6 +403,10 @@ Given `n`, return the value of $T_n$.
 ### Step 1 & 2: Recurrence Relation
 $$T(n) = T(n - 1) + T(n - 2) + T(n - 3) \quad \text{for } n \ge 3$$
 $$\text{Base Cases: } \text{if } (n == 0 \parallel n == 1) \text{ return } n; \quad \text{if } (n == 2) \text{ return } 1;$$
+
+#### Plain recursion tree for tribonacci(5)
+
+![2a tree](svgs/2a_tree.svg)
 
 ---
 
@@ -464,15 +500,11 @@ class Solution {
 ---
 
 ### Step 5: Observation & State Dependency
-Tracing `dp[]` array for input $n = 7$:
+Tracing `dp[]` for $n = 7$ (tabulation dry run):
 
-$$\begin{array}{|c|c|c|c|c|c|c|c|c|}
-\hline
-\textbf{Index } n & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7 \\
-\hline
-\textbf{dp}[n] & 0 & 1 & 1 & 2 & 4 & 7 & 13 & 24 \\
-\hline
-\end{array}$$
+#### Tabulation dry run: N = 7
+
+![2b tab](svgs/2b_tab.svg)
 
 - Here, $24 = 13 + 7 + 4$.
 - Each state requires the preceding 3 computed values.
@@ -538,10 +570,12 @@ class Solution {
 
 ### Step 7: Space Optimization (3 Pointers)
 
-#### Pointer Transition & Dry Run for $N = 4$
+#### Pointer Transition
 Since every number is the sum of the preceding 3 numbers, we only need 3 variables: $n_1, n_2, n_3$.
 
-![Tribonacci 3-Pointer Dry Run](./svgs/03_tribonacci_pointers_dry_run.svg)
+#### 3-pointer dry run: N = 5
+
+![2c 3ptr](svgs/2c_3ptr.svg)
 
 #### Update Order:
 ```
@@ -598,6 +632,14 @@ class Solution {
 - **Space Complexity:** $O(1)$
   - *Reason:* Only 4 primitive scalar variables are allocated in memory.
 
+### Edge cases
+
+![2edge cases](svgs/2edge_cases.svg)
+
+### Time and space complexity
+
+![2t tc](svgs/2t_tc.svg)
+
 ---
 
 ## Question 3: LeetCode 70 - Climbing Stairs
@@ -635,7 +677,13 @@ From stair step $n$, you have two valid choices:
 Total distinct ways is the sum of both independent options:
 $$f(n) = f(n - 1) + f(n - 2)$$
 
-![Climbing Stairs Recursion & Staircase Choices](./svgs/04_climbing_stairs_tree.svg)
+#### All the ways for n = 4
+
+![3a ways](svgs/3a_ways.svg)
+
+#### Recursion tree: climbStairs(4)  (n = stairs left)
+
+![3b tree](svgs/3b_tree.svg)
 
 #### Base Cases:
 - `if (n == 0) return 1;` $\to$ Reaching the target floor exactly counts as 1 valid combination of steps.
@@ -682,6 +730,10 @@ class Solution {
 In the initial recursion, `if (n < 0) return 0;` was used. However, array indices cannot be negative (`dp[-1]` is invalid).
 - Notice that for $n = 1$, the only valid jump is a 1-step jump to step 0 ($1$ way).
 - If we define the base case directly as `if (n <= 1) return dp[n] = 1;`, calls from any $n \ge 2$ will make recursive sub-calls down to at most $f(0)$, completely avoiding negative indices.
+
+#### Why the memo uses  n <= 1  instead of  n < 0
+
+![3c base](svgs/3c_base.svg)
 
 **C++:**
 ```cpp
@@ -731,15 +783,11 @@ class Solution {
 ---
 
 ### Step 5: Observation & State Dependency
-Printing `dp[]` array for $n = 10$:
+Filling `dp[]` for $n = 8$ (tabulation dry run):
 
-$$\begin{array}{|c|c|c|c|c|c|c|c|c|c|c|c|}
-\hline
-\textbf{Index } n & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 \\
-\hline
-\textbf{dp}[n] & 1 & 1 & 2 & 3 & 5 & 8 & 13 & 21 & 34 & 55 & 89 \\
-\hline
-\end{array}$$
+#### Tabulation dry run: N = 8
+
+![3d tab](svgs/3d_tab.svg)
 
 - This is identical to the Fibonacci sequence, shifted by 1 index ($dp[0] = 1, dp[1] = 1$).
 - Direction: Left to right.
@@ -801,6 +849,10 @@ class Solution {
 ### Step 7: Space Optimization (2 Variables)
 Identical to the Fibonacci optimization, but initialized with $n_1 = 1$ and $n_2 = 1$.
 
+#### 2-variable dry run: N = 5
+
+![3e 2ptr](svgs/3e_2ptr.svg)
+
 **C++:**
 ```cpp
 class Solution {
@@ -839,6 +891,14 @@ class Solution {
   - *Reason:* Single loop executing $N$ times.
 - **Space Complexity:** $O(1)$
   - *Reason:* Only two tracking variables are required.
+
+### Edge cases
+
+![3edge cases](svgs/3edge_cases.svg)
+
+### Time and space complexity
+
+![3t tc](svgs/3t_tc.svg)
 
 ---
 
@@ -883,7 +943,13 @@ Let $N = \text{cost.length}$. The "top of the floor" is index $N$ (one position 
 - For any step $n < N$, stepping on stair $n$ costs $\text{cost}[n]$.
 - Step $n$ can be reached either from $(n - 1)$ or $(n - 2)$.
 
-![Min Cost Climbing Stairs Decision Tree & Dry Run](./svgs/05_min_cost_climbing_stairs_dry_run.svg)
+#### The idea on example 2
+
+![4a idea](svgs/4a_idea.svg)
+
+#### Recursion tree: cost = [10, 15, 20],  f(3) = top
+
+![4b tree](svgs/4b_tree.svg)
 
 #### Mathematical Recurrence:
 $$f(n) = \min(f(n - 1), f(n - 2)) + (n == \text{cost.length} \text{ ? } 0 : \text{cost}[n])$$
@@ -1010,14 +1076,11 @@ class Solution {
 ---
 
 ### Step 5: Observation & State Dependency
-For `cost = [10, 15, 20]`:
-- $dp[0] = \text{cost}[0] = 10$
-- $dp[1] = \text{cost}[1] = 15$
-- $dp[2] = \min(10, 15) + 20 = 10 + 20 = 30$
-- $dp[3] = \min(15, 30) + 0 = 15$
+Filling `dp[]` for example 2 (tabulation dry run). Each cell needs only the two cells on its left, so the calculation flows from index $0$ to $N$.
 
-Array output: `[10, 15, 30, 15]`.
-- Calculation flows from index $0$ to $N$.
+#### Tabulation dry run on example 2
+
+![4c tab](svgs/4c_tab.svg)
 
 ---
 
@@ -1084,24 +1147,9 @@ class Solution {
 - Because $n_1$ and $n_2$ are initialized with `cost[0]` and `cost[1]` before the loop starts, iterations beginning at $n = 0$ must access the upcoming stair at index $(n + 2)$.
 - When $(n + 2) \ge \text{cost.length}$, the top floor is reached and incurs $0$ additional cost.
 
-#### Dry Run for `cost = [10, 15, 20]`:
-1. **Initial:** $n_1 = 10$, $n_2 = 15$.
-2. **Iteration $n = 0$:**
-   - $\text{min\_val} = \min(10, 15) = 10$
-   - $\text{res} = 10 + \text{cost}[0 + 2] = 10 + 20 = 30$
-   - $n_1 = n_2 = 15$
-   - $n_2 = \text{res} = 30$
-3. **Iteration $n = 1$:**
-   - $\text{min\_val} = \min(15, 30) = 15$
-   - $(1 + 2) \ge 3 \implies \text{cost} = 0$, so $\text{res} = 15 + 0 = 15$
-   - $n_1 = n_2 = 30$
-   - $n_2 = \text{res} = 15$
-4. **Iteration $n = 2$:**
-   - $\text{min\_val} = \min(30, 15) = 15$
-   - $(2 + 2) \ge 3 \implies \text{cost} = 0$, so $\text{res} = 15 + 0 = 15$
-   - $n_1 = n_2 = 15$
-   - $n_2 = \text{res} = 15$
-5. **Loop terminates:** Returns $n_1 = 15$.
+#### O(1) space dry run: cost = [10, 15, 20]
+
+![4d 2ptr](svgs/4d_2ptr.svg)
 
 **C++:**
 ```cpp
@@ -1150,6 +1198,14 @@ class Solution {
 - **Space Complexity:** $O(1)$
   - *Reason:* Eliminates array storage and uses only primitive variables.
 
+### Edge cases
+
+![4edge cases](svgs/4edge_cases.svg)
+
+### Time and space complexity
+
+![4t tc](svgs/4t_tc.svg)
+
 ---
 
 ## Homework Problem: Friends Pairing Problem
@@ -1164,6 +1220,10 @@ For the $n^{\text{th}}$ person:
 
 $$f(n) = f(n - 1) + (n - 1) \times f(n - 2)$$
 $$\text{Base Cases: } f(0) = 1, \quad f(1) = 1$$
+
+#### F(3) = 4: look at what friend 3 does
+
+![5a idea](svgs/5a_idea.svg)
 
 ---
 
@@ -1213,3 +1273,17 @@ class Solution {
   - *Reason:* Linear iteration from $2$ to $n$.
 - **Space Complexity:** $O(1)$
   - *Reason:* Uses two scalar variables to track states.
+
+### Dry run
+
+#### Dry run: n = 6
+
+![5b dry](svgs/5b_dry.svg)
+
+### Edge cases
+
+![5edge cases](svgs/5edge_cases.svg)
+
+### Time and space complexity
+
+![5t tc](svgs/5t_tc.svg)
