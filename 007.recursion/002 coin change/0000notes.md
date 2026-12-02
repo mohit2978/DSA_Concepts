@@ -1,76 +1,58 @@
-# Notes
+# Q1. Coin Change: Permutations and Combinations
 
-![alt text](<002coin change_231126_233809.jpg>)
+## Question
 
-![alt text](<002coin change_231126_233809(1).jpg>) ![alt text](<002coin change_231126_233809(2).jpg>) ![alt text](<002coin change_231126_233809(3).jpg>) ![alt text](<002coin change_231126_233809(4).jpg>) ![alt text](<002coin change_231126_233809(5).jpg>) 
+Given an array `coins` of distinct positive values and a `target`, print every way to make the target and return the number of ways. There are four versions:
 
-```java
-/* package codechef; // don't place package name! */
+1. **Permutation, infinite supply:** a coin can be used any number of times, and a different order is a different way.
+2. **Combination, infinite supply:** a coin can be used any number of times, and the order does not matter.
+3. **Permutation, single supply:** every coin can be used at most once, and the order matters.
+4. **Combination, single supply:** every coin can be used at most once, and the order does not matter.
 
-import java.util.*;
-import java.lang.*;
-import java.io.*;
+### Examples
 
-/* Name of the class has to be "Main" only if the class is public. */
-class Codechef
-{
-        public static int coinChangePermutation_IN(int[] coins, int tar, String psf) {
-        if (tar == 0) {
-            System.out.println(psf);
-            return 1;
-        }
+```text
+Input:  coins = {2, 3, 5, 7}, target = 10
 
-        int count = 0;
-        for (int i = 0; i < coins.length; i++) {
-            if (tar - coins[i] >= 0) {
-                count += coinChangePermutation_IN(coins, tar - coins[i], psf + coins[i] + " ");
-            }
-        }
+Permutation, infinite supply  ->  16 ways:
+2 2 2 2 2 | 2 2 3 3 | 2 3 2 3 | 2 3 3 2 | 2 3 5 | 2 5 3 | 3 2 2 3 | 3 2 3 2
+3 2 5 | 3 3 2 2 | 3 5 2 | 3 7 | 5 2 3 | 5 3 2 | 5 5 | 7 3
 
-        return count;
-
-    }
-
-	public static void main (String[] args) throws java.lang.Exception
-	{
-		int[] coins = { 2, 3, 5, 7 };
-        int tar = 10;
-        coinChangePermutation_IN(coins,tar,"");
-
-	}
-}
-
-
-/*
-Output:
-2 2 2 2 2 
-2 2 3 3 
-2 3 2 3 
-2 3 3 2 
-2 3 5 
-2 5 3 
-3 2 2 3 
-3 2 3 2 
-3 2 5 
-3 3 2 2 
-3 5 2 
-3 7 
-5 2 3 
-5 3 2 
-5 5 
-7 3 
-*/
+Combination, infinite supply  ->  5 ways:   2 2 2 2 2 | 2 2 3 3 | 2 3 5 | 5 5 | 3 7
+Permutation, single supply    ->  8 ways:   all orders of 2 3 5 (6) and of 3 7 (2)
+Combination, single supply    ->  2 ways:   2 3 5 | 3 7
 ```
 
-![alt text](<002coin change_231126_233809(6).jpg>) ![alt text](<002coin change_231126_233809(7).jpg>) ![alt text](<002coin change_231126_233809(8).jpg>) ![alt text](<002coin change_231126_233809(9).jpg>) ![alt text](<002coin change_231126_233809(10).jpg>) ![alt text](<002coin change_231126_233809(11).jpg>)
-![alt text](<002coin change_231126_233809(12).jpg>) ![alt text](<002coin change_231126_233809(13).jpg>) ![alt text](<002coin change_231126_233809(14).jpg>) ![alt text](<002coin change_231126_233809(15).jpg>) ![alt text](<002coin change_231126_233809(16).jpg>) ![alt text](<002coin change_231126_233809(17).jpg>) ![alt text](<002coin change_231126_233809(18).jpg>) ![alt text](<002coin change_231126_233809(19).jpg>) ![alt text](<002coin change_231126_233809(20).jpg>) ![alt text](<002coin change_231126_233809(21).jpg>) 
+### Constraints
 
-### All 4
+- All the coin values are distinct and positive
+- `0 <= target`
 
-#### Way-1
+## Explanation
+
+### Permutation or combination?
+
+![1a perm comb](svgs/1a_perm_comb.svg)
+
+### Infinite supply or single supply?
+
+![1b supply](svgs/1b_supply.svg)
+
+### For-loop way: what changes between the four?
+
+![1c forloop](svgs/1c_forloop.svg)
+
+### Subsequence way (pick / not pick)
+
+![1d subseq](svgs/1d_subseq.svg)
+
+### Why does the base case return 1 and we add the answers?
+
+![1e return1](svgs/1e_return1.svg)
+
+## Way 1: for-loop (Java)
 
 ```java
-
     public static int coinChangePermutation_IN(int[] coins, int tar, String psf) {
         if (tar == 0) {
             System.out.println(psf);
@@ -136,14 +118,37 @@ Output:
         }
         return count;
     }
-
-
 ```
-#### way-2 Subset or select non select way
 
+## Detailed Dry Runs (for-loop)
+
+### Dry Run 1: permutation, infinite supply, coins [2,3,5], target 7
+
+![1f perm in](svgs/1f_perm_in.svg)
+
+### Dry Run 2: combination, infinite supply, coins [2,3,5], target 7
+
+![1g comb in](svgs/1g_comb_in.svg)
+
+### Dry Run 3: combination, infinite supply, coins [2,3,5,7], target 10
+
+![1h comb in 10](svgs/1h_comb_in_10.svg)
+
+### Dry Run 4: combination, single supply, coins [2,3,5], target 7
+
+![1i comb sin](svgs/1i_comb_sin.svg)
+
+### Dry Run 5: permutation, single supply, coins [2,3,5], target 7
+
+![1j perm sin](svgs/1j_perm_sin.svg)
+
+### Dry Run 6: combination single supply, coins [2,3,5,7], target 10
+
+![1k comb sin 10](svgs/1k_comb_sin_10.svg)
+
+## Way 2: subsequence, pick or not pick (Java)
 
 ```java
-
     public static int coinChangePermutation_IN_Sub(int[] coins, int tar, int idx, String psf) {
         if (tar == 0 || idx == coins.length) {
             if (tar == 0) {
@@ -217,132 +222,88 @@ Output:
 
         return count;
     }
-
-
 ```
 
-# Recursive Complexity Analysis: Coin Change Variations
+### Subsequence dry run 1: combination, infinite, coins [2,3,5], target 7
 
-When analyzing the time complexity of recursive algorithms like Coin Change, we focus on two primary factors: **Maximum Depth** of the recursion tree and the **Branching Factor** (number of choices at each node).
+![1l sub comb in](svgs/1l_sub_comb_in.svg)
 
-### Key Variables:
-* $N$: Number of available coins.
-* $T$: Target sum.
-* $M$: Value of the smallest coin (determines the maximum depth).
+### Subsequence dry run 2: combination, single, coins [2,3,5], target 7
 
----
+![1m sub comb sin](svgs/1m_sub_comb_sin.svg)
 
-### 1. Permutation (For-Loop) — $O(N^{T/M})$
-In this approach, you are essentially filling "slots" in an ordered sequence.
+### Subsequence dry run 3: permutation, infinite, [2,3], target 5
 
-* **Branching Factor:** At every single step, you loop from $0$ to $N-1$. This means every node in your recursion tree has **$N$ choices**.
-* **Depth:** The longest possible path occurs if you repeatedly pick the smallest coin $M$. The maximum depth is **$T/M$**.
-* **Total Work:** Imagine a tree where every node has $N$ children and is $T/M$ levels deep. The total number of nodes/leaves is $N \times N \times \dots$ repeated $T/M$ times, resulting in $O(N^{T/M})$.
+![1n sub perm in](svgs/1n_sub_perm_in.svg)
 
----
+### Subsequence dry run 4: permutation, single, [2,3], target 5
 
-### 2. Combination (For-Loop) — $O(\text{approx } N^{T/M})$
-This is mathematically similar to the Permutation approach but with heavy structural pruning.
+![1n2 sub perm sin](svgs/1n2_sub_perm_sin.svg)
 
-* **Branching Factor:** You still use a loop, but instead of starting at $0$, you start at the current index `idx`.
-* **Logic:** By only picking coins at or after your current index, you eliminate all "backwards" permutations (e.g., if you pick coin 2, you can never pick coin 1 later in that branch).
-* **Complexity:** While the upper bound is technically still exponential, the actual number of nodes visited is significantly lower. It is closer to the formula for combinations with replacement: $$\binom{N + T/M - 1}{T/M}$$
+### Subsequence dry run 5: permutation, single, [2,3,5], target 7
 
----
+![1n3 sub perm sin7](svgs/1n3_sub_perm_sin7.svg)
 
-### 3. Permutation (Subsequence) — $O(2^{N \times T/M})$
-The subsequence approach usually has a fixed branching factor of **2** (Pick or Don't Pick).
+## Both ways: same and different, time and space complexity
 
-* **The Catch:** In the Permutation Subsequence implementation, every time you "Pick" a coin, you **reset the index back to 0** (e.g., `... tar - val, 0, ...`).
-* **Why so high?:** Because you reset to 0, you aren't just deciding on $N$ coins once. You are potentially deciding on $N$ coins over and over again for every unit of the target sum.
-* **Structure:** This creates a massive binary tree where the "Pick" branch is much more "expensive" than the "Exclude" branch. This leads to a much larger state space than the for-loop version because the `idx` state is constantly restarting.
+### For-loop way and subsequence way: what is the same?
 
----
+![1n4 same](svgs/1n4_same.svg)
 
-### 4. Combination (Subsequence) — $O(2^{N + T/M})$
-This is the core logic used in the **Unbounded Knapsack** problem.
+### For-loop way and subsequence way: what is different?
 
-* **Branching Factor:** Fixed at **2** (Pick or Don't Pick).
-* **Path Length:** * To reach the end of the array, you must "Exclude" **$N$ times**.
-    * To reach the target sum, you can "Pick" at most **$T/M$ times**.
-* **Logic:** Any single path from the root to a leaf can be at most $N + T/M$ steps long. Since it is a binary tree, the total nodes are proportional to $2^{\text{path length}}$. This is significantly more efficient than the Permutation Subsequence because the index never resets; it only stays or moves forward.
+![1n5 diff](svgs/1n5_diff.svg)
 
----
+### The same input, both trees: coins [2,3,5], target 7
 
-### Complexity Summary Table
+![1n6 counts](svgs/1n6_counts.svg)
 
-| Approach | Pattern | Branching Factor | Max Depth | Complexity |
-| :--- | :--- | :--- | :--- | :--- |
-| **For-Loop** | Permutation | $N$ | $T/M$ | $O(N^{T/M})$ |
-| **For-Loop** | Combination | Up to $N$ | $T/M$ | $O(\text{approx } N^{T/M})$ |
-| **Subsequence** | Permutation | 2 | $N \times T/M$ | $O(2^{N \times T/M})$ |
-| **Subsequence** | Combination | 2 | $N + T/M$ | $O(2^{N + T/M})$ |
+### Time complexity, for-loop way
 
+![1n7 tc loop](svgs/1n7_tc_loop.svg)
 
-# Comprehensive Comparison: For-Loop vs. Subsequence Approach
+### Time complexity, subsequence way
 
-The way we structure recursion significantly impacts the "Shape" of the state space tree. Below is a deep dive into the conceptual differences and the time complexity for **Single Use (Sin)** variations.
+![1n8 tc sub](svgs/1n8_tc_sub.svg)
 
----
+### Space complexity, both ways
 
-### 1. Conceptual Comparison
+![1n9 sc](svgs/1n9_sc.svg)
 
-| Feature | For-Loop Approach | Subsequence Approach |
-| :--- | :--- | :--- |
-| **Philosophy** | **"Slot-Based":** We ask, "Which of the $N$ available items should I put in this current position?" | **"Decision-Based":** We look at one specific item and ask, "Do I take this or leave it?" |
-| **Branching Factor** | **Variable ($N$):** A node can have many children (one for each coin in the loop). | **Fixed (2):** A node always has exactly two children (Pick/Don't Pick). |
-| **Tree Depth** | **Shallower:** The depth is limited by how many items fit in the target (or $N$ for single use). | **Deeper:** We must visit every item index, making the depth proportional to $N$. |
-| **DP Mapping** | Usually maps to **1D DP** (e.g., `dp[target]`). | Usually maps to **2D DP** (e.g., `dp[index][target]`). |
+## Bug in the permutation single supply (subsequence)
 
----
+### Bug: permutation, single supply (subsequence)
 
-### 2. Time Complexity (TC) Analysis: Single Use (Sin)
+![1o bug](svgs/1o_bug.svg)
 
-In **Single Use** scenarios, the total number of items $N$ is the primary constraint on the depth of the tree.
+Fixed version:
 
-#### 5. Permutation (For-Loop) — $O(N!)$
-* **Logic:** To fill the 1st slot, you have $N$ choices. Once a coin is used (marked), the 2nd slot has $N-1$ choices, the 3rd has $N-2$, and so on.
-* **Math:** $N \times (N-1) \times (N-2) \dots \times 1 = N!$. This represents all possible orderings of the set.
+```java
+    public static int coinChangePermutation_Sin_Sub(int[] coins, int tar, int idx, String psf) {
+        if (tar == 0 || idx == coins.length) {
+            if (tar == 0) {
+                System.out.println(psf);
+                return 1;
+            }
+            return 0;
+        }
 
-#### 6. Combination (For-Loop) — $O(2^N)$
-* **Logic:** Because you only move forward (`i = idx to N-1`), you are essentially generating all subsets.
-* **Math:** The total number of subsets of a set of size $N$ is $2^N$. Even though it's a loop, the restriction to move forward prunes the $N!$ permutation tree down to a power-set tree.
+        int count = 0;
+        if (coins[idx] > 0 && tar - coins[idx] >= 0) {
+            int val = coins[idx];
+            coins[idx] = -coins[idx];
+            count += coinChangePermutation_Sin_Sub(coins, tar - val, 0, psf + val + " ");
+            coins[idx] = -coins[idx];
+        }
+        count += coinChangePermutation_Sin_Sub(coins, tar, idx + 1, psf);
 
-#### 7. Permutation (Subsequence) — $O(N!)$
-* **Logic:** Even though you are using a "Pick/Don't Pick" structure, the "Pick" branch **resets the index to 0** to look for the next coin. 
-* **Math:** Because you can jump back to any unused coin at any time, you are still exploring all possible permutations. The binary decisions effectively map out the same $N!$ paths as the for-loop approach.
+        return count;
+    }
+```
 
-#### 8. Combination (Subsequence) — $O(2^N)$
-* **Logic:** This is the classic "Subsequence" tree. At each of the $N$ items, you have 2 choices.
-* **Math:** A binary tree where every path is $N$ levels deep has $2^N$ leaf nodes. This is the standard complexity for problems like *Subset Sum* or *0/1 Knapsack*.
+## Memoization
 
----
-
-### 3. Time Complexity (TC) Analysis: Infinite Supply (IN)
-
-In **Infinite Supply** scenarios, the target $T$ and minimum coin value $M$ determine the depth.
-
-| Method | Time Complexity | Explanation |
-| :--- | :--- | :--- |
-| **1. Permutation (Loop)** | $O(N^{T/M})$ | Every level has $N$ choices; max levels = $T/M$. |
-| **2. Combination (Loop)** | $O(\text{approx } N^{T/M})$ | Loop starts at `idx`, pruning the search space, but the upper bound remains exponential. |
-| **3. Permutation (Sub)** | $O(2^{N \times T/M})$ | Resetting index to 0 on every "Pick" creates a massive state space proportional to target. |
-| **4. Combination (Sub)** | $O(2^{N + T/M})$ | The path is bounded: move right $N$ times OR pick $T/M$ times. |
-
----
-
-### Summary Table for Interviews
-
-| Variation | Approach | Supply | Complexity |
-| :--- | :--- | :--- | :--- |
-| **Permutation** | Any | Single | $O(N!)$ |
-| **Combination** | Any | Single | $O(2^N)$ |
-| **Permutation** | For-Loop | Infinite | $O(N^{T/M})$ |
-| **Combination** | Subseq | Infinite | $O(2^{N + T/M})$ |
-
-
-### Memoized approach
-To transform these exponential recursive solutions ($O(2^N)$ or $O(2^{N+T})$) into polynomial time ($O(N \times T)$), we use Memoization.Memoization stores the result of a specific state (idx, target) in a 2D array so that if the recursion visits the same state again, it returns the answer instantly.
+To change an exponential recursion into `O(N x T)`, store the answer of every state `(idx, target)` in a 2D array. If the recursion meets the same state again, it returns the stored answer at once.
 
 ```java
 
@@ -369,121 +330,141 @@ public static int coinChangeCombination_IN_Memo(int[] coins, int tar, int idx, i
 }
 ```
 
-Provided with a goal integer target and an array of unique integer candidates, provide a list of all possible combinations of candidates in which the selected numbers add up to the target. The combinations can be returned in any order.
+### Memoization dry run: coins [2,3,5], target 7
 
+![1w memo](svgs/1w_memo.svg)
 
+### Memoization: why O(N x T)?
+
+![1y memo tc](svgs/1y_memo_tc.svg)
+
+## Edge Cases
+
+![1edge cases](svgs/1edge_cases.svg)
+
+## Time and Space Complexity
+
+### Time complexity: why n^(t/x)?
+
+![1t recurrence](svgs/1t_recurrence.svg)
+
+### Time complexity of all eight
+
+![1u all tc](svgs/1u_all_tc.svg)
+
+### Why do both ways give the same 2^n for subsets?
+
+![1v two n](svgs/1v_two_n.svg)
+
+---
+
+# Q2. Combination Sum (LeetCode 39)
+
+Link--> https://leetcode.com/problems/combination-sum/
+
+## Question
+
+Provided with a goal integer `target` and an array of unique integer `candidates`, provide a list of all possible combinations of candidates in which the selected numbers add up to the target. The combinations can be returned in any order.
 
 A candidate may be selected from the pool an infinite number of times. There are two distinct combinations if the frequency of at least one of the selected figures differs.
 
+The test cases are created so that, for the given input, there are fewer than 150 possible combinations that add up to the target. If there is no possible subsequence, return an empty list.
 
+### Examples
 
-The test cases are created so that, for the given input, there are fewer than 150 possible combinations that add up to the target.
+```text
+Input:  candidates = [2, 3, 5, 4], target = 7
+Output: [ [2, 2, 3], [3, 4], [5, 2] ]
+Explanation: 2 + 2 + 3 = 7 (2 is used two times),  5 + 2 = 7,  3 + 4 = 7.
 
-If there is no possible subsequences then return empty vector.
+Input:  candidates = [2], target = 1
+Output: []
+Explanation: There is no way to choose the candidates to sum up to the target.
+```
 
-Examples:
----
-Input : candidates = [2, 3, 5, 4] , target = 7
+### Constraints
 
-Output : [ [2, 2, 3] , [3, 4] , [5, 2] ]
+- `1 <= candidates.length <= 30`
+- `2 <= candidates[i] <= 40`
+- All elements of `candidates` are distinct.
+- `1 <= target <= 40`
 
-Explanation :
+## Explanation
 
-2 and 3 are candidates, and 2 + 2 + 3 = 7. Note that 2 can be used multiple times.
+It is coin change combination with infinite supply, written in the subsequence way. Instead of counting, every answer is saved in a list.
 
-5 and 2 are candidates, and 5 + 2 = 7.
+### Java: why new ArrayList<>(tres)?
 
-3 and 4 are candidates, and 3 + 4 = 7.
+![2b copy](svgs/2b_copy.svg)
 
-There are total three combinations.
+## Code (Java)
 
----
-
-Input : candidates = [2], target = 1
-
-Output : []
-
-Explanation : There is no way we can choose the candidates to sum up to target.
-
-Constraints:
-----
-1 <= candidates.length <= 30
-2 <= candidates[i] <= 40
-All elements of candidates are distinct.
-1 <= target <= 40
-
-```cpp
+```java
 class Solution {
-    void solve(vector<int>& arr,int i ,vector<vector<int>>& res,vector<int>& tres,int tar){
-        if(i==arr.size() || tar==0 ){
-            if(tar==0){
-                res.push_back(tres);
+    private void solve(int[] arr, int i, List<List<Integer>> res, List<Integer> tres, int tar) {
+        if (i == arr.length || tar == 0) {
+            if (tar == 0) {
+                res.add(new ArrayList<>(tres));   // copy, the list changes later
             }
             return;
         }
-        if(tar>=arr[i]) {
-            tres.push_back(arr[i]);
-            solve(arr,i,res,tres,tar-arr[i]);
-            tres.pop_back();
+        if (tar >= arr[i]) {
+            tres.add(arr[i]);
+            solve(arr, i, res, tres, tar - arr[i]);
+            tres.remove(tres.size() - 1);
         }
-        solve(arr,i+1,res,tres,tar);
+        solve(arr, i + 1, res, tres, tar);
     }
-public:
-    vector<vector<int>> combinationSum(vector<int>& cand, int tar) {
-        vector<vector<int>>res;
-        vector<int> tres;
-        solve(cand,0,res,tres,tar);
+
+    public List<List<Integer>> combinationSum(int[] cand, int tar) {
+        List<List<Integer>> res = new ArrayList<>();
+        solve(cand, 0, res, new ArrayList<>(), tar);
         return res;
-
     }
-};
-```
->Note: Unlike java here no neeed of new array to push in res
-
-Time Complexity:The time complexity is O(N^(T/M + 1)), where N is the number of candidates, T is the target value, and M is the minimum value among the candidates.
-
-Space Complexity:The space complexity is O(T/M), where T is the target value, and M is the minimum value among the candidates. This is primarily due to the maximum depth of the recursion stack.
-
-----
-## Count no of subsets or subsequence having sum K
-
-### Cpp
-```cpp
-#include<bits/stdc++.h>
-using namespace std;
-
-class Solution {
-private:
-
-    int func(int ind, int sum, vector<int> &nums) {
-
-        if (sum == 0) return 1;
-
-        if (sum < 0 || ind == nums.size()) return 0;
-   
-        return func(ind + 1, sum - nums[ind], nums) + func(ind + 1, sum, nums);
-    }
-
-public:
-
-    int countSubsequenceWithTargetSum(vector<int>& nums, int target) {
-        return func(0, target, nums);
-    }
-};
-
-int main() {
-    Solution sol;
-    vector<int> nums = {1, 2, 3, 4, 5};
-    int target = 5;
-    cout << "Number of subsequences with target sum " << target << ": "
-         << sol.countSubsequenceWithTargetSum(nums, target) << endl;
-    return 0;
 }
-
-
 ```
 
-### Java
+## Detailed Dry Runs
+
+### Dry Run: candidates [2,3,5,4], target 7
+
+![2a dry1](svgs/2a_dry1.svg)
+
+## Edge Cases
+
+![2edge cases](svgs/2edge_cases.svg)
+
+## Time and Space Complexity
+
+![2t complexity](svgs/2t_complexity.svg)
+
+---
+
+# Q3. Count Subsequences With Sum K
+
+## Question
+
+Given an array `nums` of positive integers and an integer `k`, count the subsequences (subsets) whose sum is exactly `k`.
+
+### Examples
+
+```text
+Input:  nums = [1, 2, 3, 4, 5], k = 5
+Output: 3
+Explanation: [5], [1, 4] and [2, 3].
+
+Input:  nums = [1, 2, 3], k = 3
+Output: 2
+Explanation: [3] and [1, 2].
+```
+
+### Constraints
+
+- `1 <= nums.length <= 20`
+- `1 <= nums[i] <= 100`
+- `1 <= k <= 2000`
+
+## Code (Java)
 
 ```java
 class Solution {
@@ -506,43 +487,64 @@ class Solution {
 
 ```
 
-### Cehck whether k sum can be reached by subset 
+## Detailed Dry Runs
 
-#### Cpp
-```cpp
-#include <bits/stdc++.h>
-using namespace std;
+### Dry Run 1: nums [1,2,3], k = 3
 
-class Solution {
-private:
-  
-    bool func(int ind, int sum, std::vector<int> &nums) {
+![3a dry1](svgs/3a_dry1.svg)
 
-        if (ind == nums.size()) {
-            return sum == 0;
-        }
-    
-        return func(ind + 1, sum - nums[ind], nums) | func(ind + 1, sum, nums);//see difference in  | in java and cpp
-    }
+### Dry Run 2: nums [2,3,5], k = 5
 
-public:
+![3b dry2](svgs/3b_dry2.svg)
 
-    bool checkSubsequenceSum(std::vector<int>& nums, int target) {
-        return func(0, target, nums)
-    }
-};
+### Careful: the early return  if (sum == k) return 1
 
-// Main function to test the solution
-int main() {
-    Solution sol;
-    std::vector<int> nums = {1, 2, 3, 4};
-    int target = 5;
-    std::cout << sol.checkSubsequenceSum(nums, target); // Expected output: true
-    return 0;
-}
+![3c zero](svgs/3c_zero.svg)
 
+## Edge Cases
+
+![3edge cases](svgs/3edge_cases.svg)
+
+## Time and Space Complexity
+
+![3t complexity](svgs/3t_complexity.svg)
+
+---
+
+# Q4. Check if There Is a Subsequence With Sum K
+
+## Question
+
+Given an array `nums` of positive integers and an integer `k`, return `true` if some subsequence (subset) has sum exactly `k`, otherwise `false`.
+
+### Examples
+
+```text
+Input:  nums = [1, 2, 3, 4], k = 5
+Output: true
+Explanation: [1, 4] or [2, 3].
+
+Input:  nums = [2, 4], k = 5
+Output: false
 ```
-#### Java
+
+### Constraints
+
+- `1 <= nums.length <= 20`
+- `1 <= nums[i] <= 100`
+- `1 <= k <= 2000`
+
+## Explanation
+
+### | or || ?
+
+![4c or](svgs/4c_or.svg)
+
+### Two Java codes
+
+![4d codes](svgs/4d_codes.svg)
+
+## Code 1 (Java)
 
 ```java
 class Solution {
@@ -566,7 +568,7 @@ class Solution {
 }
 ```
 
-#### Java
+## Code 2 (Java)
 
 ```java
 class Solution {
@@ -608,3 +610,27 @@ class Solution {
 }
 
 ```
+
+## Detailed Dry Runs
+
+### Dry Run 1: nums [1,2,3,4], k = 5 (first Java code)
+
+![4a dry1](svgs/4a_dry1.svg)
+
+### Dry Run 2: nums [2,4], k = 5
+
+![4b dry2](svgs/4b_dry2.svg)
+
+## Edge Cases
+
+![4edge cases](svgs/4edge_cases.svg)
+
+## Time and Space Complexity
+
+![4t complexity](svgs/4t_complexity.svg)
+
+---
+
+# Handwritten pages
+
+![alt text](<002coin change_231126_233809.jpg>) ![alt text](<002coin change_231126_233809(1).jpg>) ![alt text](<002coin change_231126_233809(2).jpg>) ![alt text](<002coin change_231126_233809(3).jpg>) ![alt text](<002coin change_231126_233809(4).jpg>) ![alt text](<002coin change_231126_233809(5).jpg>) ![alt text](<002coin change_231126_233809(6).jpg>) ![alt text](<002coin change_231126_233809(7).jpg>) ![alt text](<002coin change_231126_233809(8).jpg>) ![alt text](<002coin change_231126_233809(9).jpg>) ![alt text](<002coin change_231126_233809(10).jpg>) ![alt text](<002coin change_231126_233809(11).jpg>) ![alt text](<002coin change_231126_233809(12).jpg>) ![alt text](<002coin change_231126_233809(13).jpg>) ![alt text](<002coin change_231126_233809(14).jpg>) ![alt text](<002coin change_231126_233809(15).jpg>) ![alt text](<002coin change_231126_233809(16).jpg>) ![alt text](<002coin change_231126_233809(17).jpg>) ![alt text](<002coin change_231126_233809(18).jpg>) ![alt text](<002coin change_231126_233809(19).jpg>) ![alt text](<002coin change_231126_233809(20).jpg>) ![alt text](<002coin change_231126_233809(21).jpg>)

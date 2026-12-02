@@ -5,28 +5,6 @@ Given a rectangular grid, start at `(sr, sc)` and reach `(er, ec)`. A move may b
 
 The base case must be checked before making another recursive call. Once `(sr, sc) == (er, ec)`, the current path is complete. A direction is explored only if its next cell remains inside the grid.
 
-![Maze path dry run](maze-path-dry-run.svg)
-
-### C++
-
-```cpp
-int mazePath(int sr, int sc, int er, int ec, string psf) {
-    if (sr == er && sc == ec) {
-        cout << psf << '\n';
-        return 1;
-    }
-
-    int count = 0;
-    if (sc + 1 <= ec)
-        count += mazePath(sr, sc + 1, er, ec, psf + "h");
-    if (sr + 1 <= er)
-        count += mazePath(sr + 1, sc, er, ec, psf + "v");
-    if (sc + 1 <= ec && sr + 1 <= er)
-        count += mazePath(sr + 1, sc + 1, er, ec, psf + "d");
-
-    return count;
-}
-```
 
 ### Java
 
@@ -50,10 +28,21 @@ int mazePath(int sr, int sc, int er, int ec, string psf) {
 
 ```
 
+## Detailed Dry Runs
 
-**Time complexity:** `O(3^(dr + dc))` as an upper bound, where `dr = er - sr` and `dc = ec - sc`, because a call can create as many as three branches until the destination is reached. The exact work is proportional to the recursion tree and the number of printed paths.
+### Dry Run 1: (0,0) to (1,1)
 
-**Space complexity:** `O(dr + dc)` auxiliary stack space. A path using only horizontal and vertical moves has the maximum recursion depth `dr + dc`; the path strings and printed output require additional output space.
+![1a dry1](svgs/1a_dry1.svg)
+
+### Dry Run 2: (0,0) to (1,2)
+
+![1b dry2](svgs/1b_dry2.svg)
+
+## Time and Space Complexity
+
+### Time and space complexity: why?
+
+![1t complexity](svgs/1t_complexity.svg)
 
 ## Question 2: Print and count maze paths using direction arrays
 
@@ -67,28 +56,6 @@ dirS = {"h", "v", "d"}
 The entry at index `d` in both arrays describes the same move. This makes the recursive loop reusable: changing the allowed directions requires changing the arrays rather than the recursive structure.
 
 Coordinate names can be confusing. In an `(x, y)` plane, horizontal movement changes `x` and vertical movement changes `y`. In a matrix, vertical movement changes the row and horizontal movement changes the column. Thus right is `(row, column + 1)`, left is `(row, column - 1)`, down is `(row + 1, column)`, and up is `(row - 1, column)`.
-
-### C++
-
-```cpp
-int mazePath2(int sr, int sc, int er, int ec,
-              const vector<vector<int>>& dir,
-              const vector<string>& dirS, string psf) {
-    if (sr == er && sc == ec) {
-        cout << psf << '\n';
-        return 1;
-    }
-
-    int count = 0;
-    for (int d = 0; d < static_cast<int>(dir.size()); d++) {
-        int r = sr + dir[d][0];
-        int c = sc + dir[d][1];
-        if (r >= 0 && c >= 0 && r <= er && c <= ec)
-            count += mazePath2(r, c, er, ec, dir, dirS, psf + dirS[d]);
-    }
-    return count;
-}
-```
 
 ### Java
 
@@ -118,19 +85,32 @@ int mazePath2(int sr, int sc, int er, int ec,
 
 ```
 
-**Time complexity:** `O(3^(dr + dc))` as an upper bound for the three forward directions, for the same recursion-tree reason as Question 1.
+## Explanation
 
-**Space complexity:** `O(dr + dc)` auxiliary stack space, excluding the generated path strings and printed output.
+### Direction arrays
+
+![2a dir](svgs/2a_dir.svg)
+
+## Detailed Dry Runs
+
+### Dry Run: (0,0) to (1,1) with direction arrays
+
+![2b dry1](svgs/2b_dry1.svg)
+
+## Time and Space Complexity
+
+### Time and space complexity: why?
+
+![2t complexity](svgs/2t_complexity.svg)
 
 ## Question 3: Print and count maze paths with variable-length jumps
 
 From each cell, allow a horizontal, vertical, or diagonal jump of radius `1, 2, ...` while the landing cell remains inside the grid. Store both the direction and radius in the path, such as `h2`, `v1`, or `d3`.
 
-![Maze jump dry run](maze-jump-dry-run.svg)
 
 For each direction, the inner loop increases the radius. Once a landing cell goes outside the grid, larger radii in that direction will also be invalid, so the loop can stop.
 
-### Existing code
+### Java
 
 ```java
 public static int mazePathJump(int sr, int sc, int er, int ec, int[][] dir, String[] dirS, String psf) {
@@ -158,124 +138,26 @@ public static int mazePathJump(int sr, int sc, int er, int ec, int[][] dir, Stri
 
 ```
 
-### C++
+## Detailed Dry Runs
 
-```cpp
-int mazePathJump(int sr, int sc, int er, int ec,
-                 const vector<vector<int>>& dir,
-                 const vector<string>& dirS, string psf) {
-    if (sr == er && sc == ec) {
-        cout << psf << '\n';
-        return 1;
-    }
+### Dry Run: (0,0) to (1,2) with jumps
 
-    int count = 0;
-    for (int d = 0; d < static_cast<int>(dir.size()); d++) {
-        for (int rad = 1; rad <= max(er, ec); rad++) {
-            int r = sr + rad * dir[d][0];
-            int c = sc + rad * dir[d][1];
-            if (r >= 0 && c >= 0 && r <= er && c <= ec)
-                count += mazePathJump(r, c, er, ec, dir, dirS,
-                                      psf + dirS[d] + to_string(rad));
-            else
-                break;
-        }
-    }
-    return count;
-}
-```
+![3a dry1](svgs/3a_dry1.svg)
 
-### Java
+## Time and Space Complexity
 
-```java
-public static int mazePathJump(int sr, int sc, int er, int ec,
-        int[][] dir, String[] dirS, String psf) {
-    if (sr == er && sc == ec) {
-        System.out.println(psf);
-        return 1;
-    }
+### Time and space complexity: why?
 
-    int count = 0;
-    for (int d = 0; d < dir.length; d++) {
-        for (int rad = 1; rad <= Math.max(er, ec); rad++) {
-            int r = sr + rad * dir[d][0];
-            int c = sc + rad * dir[d][1];
-            if (r >= 0 && c >= 0 && r <= er && c <= ec)
-                count += mazePathJump(r, c, er, ec, dir, dirS,
-                                      psf + dirS[d] + rad);
-            else
-                break;
-        }
-    }
-    return count;
-}
-```
-
-**Time complexity:** exponential in the number of cells in the worst case. Each call can try several radii in three directions, so the complete recursion tree grows with every legal jump sequence. A loose bound is `O((3R)^L)`, where `R = max(er, ec)` and `L` is the maximum number of moves in a path; the actual work is the number of recursive states generated plus the radius checks.
-
-**Space complexity:** `O(dr + dc)` auxiliary recursion space in the worst case because a path made entirely of radius-1 moves is deepest. Generated strings and printed paths use output space.
+![3t complexity](svgs/3t_complexity.svg)
 
 ## Question 4: Print and count flood-fill paths
 
 Starting from `(sr, sc)`, reach `(er, ec)` while moving through any supplied set of directions. Opposite directions may bring the search back to an earlier cell, so every path needs a visited-state mechanism.
 
-![Flood-fill dry run](flood-fill-dry-run.svg)
 
 Mark the current cell before exploring its neighbours and unmark it after all neighbours are processed. This backtracking step is essential: the cell must remain unavailable within the current path, but it must be available to a different path explored later. The destination is handled before marking because that call finishes immediately.
 
 For eight-direction movement, a direction table may contain horizontal, vertical, and diagonal entries such as `{{0,1},{0,-1},{1,0},{-1,0},{1,1},{-1,-1},{1,-1},{-1,1}}`. The name array must use the same order.
-
-### C++
-
-```cpp
-int floodFill(int sr, int sc, int er, int ec, vector<vector<bool>>& vis,
-              const vector<vector<int>>& dir,
-              const vector<string>& dirS, string psf) {
-    if (sr == er && sc == ec) {
-        cout << psf << '\n';
-        return 1;
-    }
-
-    vis[sr][sc] = true;
-    int count = 0;
-    for (int d = 0; d < static_cast<int>(dir.size()); d++) {
-        int r = sr + dir[d][0];
-        int c = sc + dir[d][1];
-        if (r >= 0 && c >= 0 && r <= er && c <= ec && !vis[r][c])
-            count += floodFill(r, c, er, ec, vis, dir, dirS, psf + dirS[d]);
-    }
-    vis[sr][sc] = false;
-    return count;
-}
-
-int floodFillJump(int sr, int sc, int er, int ec,
-                  vector<vector<bool>>& vis,
-                  const vector<vector<int>>& dir,
-                  const vector<string>& dirS, string psf) {
-    if (sr == er && sc == ec) {
-        cout << psf << '\n';
-        return 1;
-    }
-
-    vis[sr][sc] = true;
-    int count = 0;
-    for (int d = 0; d < static_cast<int>(dir.size()); d++) {
-        for (int rad = 1; rad <= max(er, ec); rad++) {
-            int r = sr + rad * dir[d][0];
-            int c = sc + rad * dir[d][1];
-            if (r >= 0 && c >= 0 && r <= er && c <= ec) {
-                if (!vis[r][c])
-                    count += floodFillJump(r, c, er, ec, vis, dir, dirS,
-                                           psf + dirS[d] + to_string(rad));
-            } else {
-                break;
-            }
-        }
-    }
-    vis[sr][sc] = false;
-    return count;
-}
-```
 
 ### Java
 
@@ -332,10 +214,23 @@ int floodFillJump(int sr, int sc, int er, int ec,
 
 ```
 
+## Explanation
 
-**Time complexity:** `O(4^(R*C))` as a loose worst-case bound for four-direction flood fill on an open `R × C` grid. A simple path can include up to `R*C` cells and each call considers four directions. Printing every path also costs time proportional to the total output. With eight directions or jumps, the branching factor is larger.
+### Why mark and unmark?
 
-**Space complexity:** `O(R*C)` for the visited matrix and up to `O(R*C)` recursion-stack depth because one simple path can visit every cell. The printed paths require additional output space.
+![4a why](svgs/4a_why.svg)
+
+## Detailed Dry Runs
+
+### Dry Run: 2 x 3 grid, (0,0) to (1,2), moves r d l u
+
+![4b dry1](svgs/4b_dry1.svg)
+
+## Time and Space Complexity
+
+### Time and space complexity: why?
+
+![4t complexity](svgs/4t_complexity.svg)
 
 ## Question 5: Unique Paths
 
@@ -361,24 +256,8 @@ Explanation:
 
 **Constraints:** `1 <= m, n <= 100`.
 
-![Unique Paths dry run](unique-paths-dry-run.svg)
 
 A direct recursive solution repeats the same subproblems and can exceed the time limit on inputs such as `m = 23`, `n = 12`. Dynamic programming stores the answer for every cell and avoids that repeated work.
-
-### C++
-
-```cpp
-class Solution {
-public:
-    int uniquePaths(int m, int n) {
-        vector<int> dp(n, 1);
-        for (int r = 1; r < m; r++)
-            for (int c = 1; c < n; c++)
-                dp[c] += dp[c - 1];
-        return dp[n - 1];
-    }
-};
-```
 
 ### Java
 
@@ -395,9 +274,27 @@ class Solution {
 }
 ```
 
-**Time complexity:** `O(m*n)` because every grid position is processed once.
+## Explanation
 
-**Space complexity:** `O(n)` because one row of path counts is sufficient.
+### Why plain recursion is too slow: ways to reach (2,2)
+
+![5a rec](svgs/5a_rec.svg)
+
+## Detailed Dry Runs
+
+### Dry Run 1: m = 3, n = 7, answer 28
+
+![5b dry1](svgs/5b_dry1.svg)
+
+### Dry Run 2: m = 3, n = 2, answer 3
+
+![5c dry2](svgs/5c_dry2.svg)
+
+## Time and Space Complexity
+
+### Time and space complexity: why?
+
+![5t complexity](svgs/5t_complexity.svg)
 
 ## Question 6: Unique Paths II
 
@@ -426,31 +323,8 @@ Output: 1
 - `1 <= m, n <= 100`
 - `obstacleGrid[i][j]` is `0` or `1`
 
-![Unique Paths II dry run](unique-paths-obstacles-dry-run.svg)
 
 If the start or destination is blocked, return `0`. Because movement is only right and down, no visited array is required. Marking a cell and later restoring it can model a visited state, but it still repeats subproblems and can time out; dynamic programming is the suitable approach.
-
-### C++
-
-```cpp
-class Solution {
-public:
-    int uniquePathsWithObstacles(vector<vector<int>>& obstacleGrid) {
-        int m = obstacleGrid.size(), n = obstacleGrid[0].size();
-        vector<long long> dp(n, 0);
-        dp[0] = obstacleGrid[0][0] == 0 ? 1 : 0;
-        for (int r = 0; r < m; r++) {
-            for (int c = 0; c < n; c++) {
-                if (obstacleGrid[r][c] == 1)
-                    dp[c] = 0;
-                else if (c > 0)
-                    dp[c] += dp[c - 1];
-            }
-        }
-        return static_cast<int>(dp[n - 1]);
-    }
-};
-```
 
 ### Java
 
@@ -473,9 +347,25 @@ class Solution {
 }
 ```
 
-**Time complexity:** `O(m*n)` because each cell is examined once.
+## Detailed Dry Runs
 
-**Space complexity:** `O(n)` for the one-dimensional dynamic-programming array.
+### Dry Run 1: [[0,0,0],[0,1,0],[0,0,0]], answer 2
+
+![6a dry1](svgs/6a_dry1.svg)
+
+### Dry Run 2: [[0,1],[0,0]], answer 1
+
+![6b dry2](svgs/6b_dry2.svg)
+
+### Dry Run 3: the start is blocked, answer 0
+
+![6c dry3](svgs/6c_dry3.svg)
+
+## Time and Space Complexity
+
+### Time and space complexity: why?
+
+![6t complexity](svgs/6t_complexity.svg)
 
 ## Question 7: Rat in a Maze Problem - I
 
@@ -503,11 +393,10 @@ Explanation: The rat reaches (3,3) using DDRDRR or DRDDRR.
 - `2 <= N <= 5`
 - `0 <= m[i][j] <= 1`
 
-![Rat in a maze dry run](rat-maze-dry-run.svg)
 
 The matrix itself can serve as the visited state. Temporarily change the current open cell from `1` to `0`, explore all moves, and restore it to `1` while backtracking. Trying directions in `D, U, L, R` order produces the required order for this example.
 
-### C++
+### C++ (it sorts the answer, so it is not the same logic as the Java code)
 
 ```cpp
 class Solution {
@@ -589,9 +478,27 @@ class Solution {
 
 ```
 
-**Time complexity:** `O(4^(N*N))` as a loose upper bound because a path can visit at most `N*N` cells and each call considers four moves. The actual work depends on blocked cells and includes writing every returned path.
+## Explanation
 
-**Space complexity:** `O(N*N)` recursion space for the longest simple path. The matrix is reused for visited marking; storing the answers costs `O(L*X)`, where `L` is a path length and `X` is the number of returned paths.
+### Is the output sorted?
+
+![7c sorted](svgs/7c_sorted.svg)
+
+## Detailed Dry Runs
+
+### Dry Run 1: the example, answer DDRDRR DRDDRR
+
+![7a dry1](svgs/7a_dry1.svg)
+
+### Dry Run 2: [[1,1,1],[1,0,1],[1,1,1]]
+
+![7b dry2](svgs/7b_dry2.svg)
+
+## Time and Space Complexity
+
+### Time and space complexity: why?
+
+![7t complexity](svgs/7t_complexity.svg)
 
 ## Question 8: Knight's Tour
 
@@ -607,41 +514,8 @@ Given `n`, the size of a chessboard, and a starting cell `(row, col)`, generate 
 - `0 <= row < n`
 - `0 <= col < n`
 
-![Knight moves](knights-tour-moves.svg)
 
 Place the current move number in the cell, recursively try every safe move, and reset the cell to `0` during backtracking. When the upcoming move number equals `n*n`, place it, print the board, and restore the cell before returning.
-
-### C++
-
-```cpp
-void displayBoard(const vector<vector<int>>& chess) {
-    for (const auto& row : chess) {
-        for (int value : row) cout << value << ' ';
-        cout << '\n';
-    }
-    cout << '\n';
-}
-
-void printKnightsTour(vector<vector<int>>& chess, int r, int c,
-                      int upcomingMove,
-                      const vector<vector<int>>& dir) {
-    int n = chess.size();
-    if (r < 0 || c < 0 || r >= n || c >= n || chess[r][c] != 0)
-        return;
-    if (upcomingMove == n * n) {
-        chess[r][c] = upcomingMove;
-        displayBoard(chess);
-        chess[r][c] = 0;
-        return;
-    }
-
-    chess[r][c] = upcomingMove;
-    for (const auto& move : dir)
-        printKnightsTour(chess, r + move[0], c + move[1],
-                         upcomingMove + 1, dir);
-    chess[r][c] = 0;
-}
-```
 
 ### Java
 
@@ -680,11 +554,23 @@ Use the move order:
 {{-2,1},{-1,2},{1,2},{2,1},{2,-1},{1,-2},{-1,-2},{-2,-1}}
 ```
 
-**Time complexity:** `O(8^(n*n))` as a loose upper bound because each of up to `n*n` placements can consider eight knight moves. Bounds and visited checks prune many branches.
+## Explanation
 
-**Space complexity:** `O(n*n)` for the board and recursion stack because a completed tour contains `n*n` placements.
+### The 8 moves and their order
 
+![8b moves](svgs/8b_moves.svg)
 
+## Detailed Dry Runs
+
+### Dry Run: the first tour from (0,0) on a 5 x 5 board
+
+![8a dry1](svgs/8a_dry1.svg)
+
+## Time and Space Complexity
+
+### Time and space complexity: why?
+
+![8t complexity](svgs/8t_complexity.svg)
 
 ## Question 9: Shortest Source to Destination Path
 
@@ -723,40 +609,8 @@ Explanation: (0,0) -> (0,1) -> (0,2) -> (0,3)
 - `0 <= Y < M`
 - `0 <= A[i][j] <= 1`
 
-![Shortest path dry run](shortest-path-dry-run.svg)
 
 A recursive flood-fill solution can try every simple route, keep the minimum successful length, and restore each cell after visiting it. That approach repeats many states and can exceed the time limit. Breadth-first search explores cells in increasing distance order, so the first visit to `(X, Y)` gives the minimum number of steps. The same traversal can also store a parent and direction for each cell if the route string is required.
-
-### C++
-
-```cpp
-class Solution {
-public:
-    int shortestDistance(int N, int M, vector<vector<int>> A, int X, int Y) {
-        if (A[0][0] == 0 || A[X][Y] == 0) return -1;
-        vector<vector<int>> dist(N, vector<int>(M, -1));
-        queue<pair<int, int>> q;
-        vector<vector<int>> dir{{0,1},{0,-1},{1,0},{-1,0}};
-        q.push({0, 0});
-        dist[0][0] = 0;
-
-        while (!q.empty()) {
-            auto [r, c] = q.front();
-            q.pop();
-            if (r == X && c == Y) return dist[r][c];
-            for (const auto& move : dir) {
-                int nr = r + move[0], nc = c + move[1];
-                if (nr >= 0 && nr < N && nc >= 0 && nc < M &&
-                    A[nr][nc] == 1 && dist[nr][nc] == -1) {
-                    dist[nr][nc] = dist[r][c] + 1;
-                    q.push({nr, nc});
-                }
-            }
-        }
-        return -1;
-    }
-};
-```
 
 ### Java
 
@@ -789,6 +643,25 @@ class Solution {
 }
 ```
 
-**Time complexity:** `O(N*M)` because BFS enqueues each open cell at most once and checks four neighbours.
+## Explanation
 
-**Space complexity:** `O(N*M)` for the distance matrix and queue.
+### Why BFS and not recursion?
+
+![9a why](svgs/9a_why.svg)
+
+## Detailed Dry Runs
+
+### Dry Run 1: example 1, answer 5
+
+![9b dry1](svgs/9b_dry1.svg)
+
+### Dry Run 2: example 2, answer 3
+
+![9c dry2](svgs/9c_dry2.svg)
+
+## Time and Space Complexity
+
+### Time and space complexity: why?
+
+![9t complexity](svgs/9t_complexity.svg)
+
