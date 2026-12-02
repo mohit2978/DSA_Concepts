@@ -21,6 +21,32 @@ If $d$ is a common divisor of $a$ and $b$:
 2. **$d$ divides $(a - b)$**
 3. **$d$ divides $(a \pmod b)$**
 
+### Why it works: animated
+
+### Why does d divide the remainder too?
+
+![1a blocks](svgs/1a_blocks.svg)
+
+### Picture of gcd(48, 18): squares in a rectangle
+
+![1b tiling](svgs/1b_tiling.svg)
+
+### Linear combination: the proof in one line
+
+![1c linear](svgs/1c_linear.svg)
+
+### Subtraction or modulo?
+
+![1d sub mod](svgs/1d_sub_mod.svg)
+
+### Why gcd(b, a % b) and not gcd(a, a % b)?
+
+![1e why b](svgs/1e_why_b.svg)
+
+### No need to swap the bigger number
+
+![1f swap](svgs/1f_swap.svg)
+
 **Analogy**: 
 If you can build two towers of heights $a$ and $b$ using only blocks of height $d$, you can also build the difference of those towers or the remainder using those same blocks. You will never need to "cut" a block.
 
@@ -28,19 +54,31 @@ If you can build two towers of heights $a$ and $b$ using only blocks of height $
 
 ### 2. How it works (Step-by-Step)
 
-Let's find $GCD(48, 18)$ using the logic of the algorithm:
+### Dry Run 1 (recursive): gcd(48, 18)
 
-| Step | Dividend ($b$) | Divisor ($a$) | Remainder ($b \pmod a$) | Logic |
-| :--- | :--- | :--- | :--- | :--- |
-| **1** | 48 | 18 | **12** | $48 = (18 \times 2) + \mathbf{12}$ |
-| **2** | 18 | 12 | **6** | $18 = (12 \times 1) + \mathbf{6}$ |
-| **3** | 12 | 6 | **0** | $12 = (6 \times 2) + \mathbf{0}$ |
+![1g dry1](svgs/1g_dry1.svg)
+
+### Dry Run 2 (recursive): gcd(1071, 462)
+
+![1h dry2](svgs/1h_dry2.svg)
+
+### Dry Run 3: gcd(17, 5), co-prime numbers
+
+![1i dry3](svgs/1i_dry3.svg)
+
+### Dry Run 4 (iterative): gcd(18, 48)
+
+![1j dry4](svgs/1j_dry4.svg)
 
 **The result:** Since the remainder is now **0**, the last divisor used (**6**) is the GCD.
 
 ---
 
 ### 3. Why is it so fast?
+
+### Time complexity: why O(log(min(a, b)))?
+
+![1t tc](svgs/1t_tc.svg)
 
 In every step, the numbers get smaller very quickly. Mathematically, it is proven that the numbers decrease by at least half every two steps. 
 
@@ -127,17 +165,6 @@ If you combine, subtract, or cut these sticks, you are still only working with s
 
 ---
 
-### 5. Algorithmic Summary
-
-| Step | Operation | Result |
-| :--- | :--- | :--- |
-| **Identity** | $GCD(a, b) = GCD(b, a \% b)$ | Mathematically identical divisors. |
-| **Reduction** | $a \rightarrow (a \% b)$ | Numbers shrink rapidly toward zero. |
-| **Convergence** | $GCD(b, \text{smaller})$ | The algorithm "crushes" the problem to find the GCD. |
-
----
-
-
 Now question comes GCD(a,b)=GCD(b,a%b) but why not GCD(a,a%b)?
 
 # Why b is the "Star" of the GCD Algorithm
@@ -201,7 +228,41 @@ Imagine finding the GCD of **10** and **3**:
 -   **Modulo Logic**: An optimized version of subtraction. It is mathematically equivalent but computationally much faster.
 -   **Key Takeaway**: You can think of `a % b` as the **"Ultimate Gap"**—the smallest possible positive gap you can achieve by repeatedly subtracting $b$ from $a$.
 
+### GCD edge cases
+
+### Edge cases
+
+![1edge cases](svgs/1edge_cases.svg)
+
 # LCM
+
+### Why lcm(a, b) = a x b / gcd(a, b)?
+
+![2a why](svgs/2a_why.svg)
+
+### Careful: overflow in n1 * n2
+
+![2b overflow](svgs/2b_overflow.svg)
+
+### Dry Run 1: lcm(12, 18)
+
+![2c dry1](svgs/2c_dry1.svg)
+
+### Dry Run 2: lcm(4, 6)
+
+![2c dry2](svgs/2c_dry2.svg)
+
+### Dry Run 3: lcm(7, 5)
+
+![2c dry3](svgs/2c_dry3.svg)
+
+### Edge cases
+
+![2edge cases](svgs/2edge_cases.svg)
+
+### Time and space complexity
+
+![2t tc](svgs/2t_tc.svg)
 
 ```cpp
 
@@ -218,6 +279,12 @@ public:
 ```
 
 # Isprime
+
+### Why check only up to √n?
+
+![3a sqrt](svgs/3a_sqrt.svg)
+
+
 
 ```cpp
 class Solution{	
@@ -238,6 +305,20 @@ class Solution{
 
 
 
+### Dry runs (simple loop)
+
+### Dry Run 1 (simple loop): n = 97
+
+![3b dry1](svgs/3b_dry1.svg)
+
+### Dry Run 2 (simple loop): n = 91
+
+![3b dry2](svgs/3b_dry2.svg)
+
+### Dry Run 3 (simple loop): n = 25
+
+![3b dry3](svgs/3b_dry3.svg)
+
 ## Perfect
 
 ```cpp
@@ -257,6 +338,22 @@ bool isPrime(int n) {
 
 
 ## How the Optimization Works
+
+### The 6k ± 1 idea
+
+![3c 6k](svgs/3c_6k.svg)
+
+### Dry Run 4 (6k ± 1): n = 97
+
+![3d dry1](svgs/3d_dry1.svg)
+
+### Dry Run 5 (6k ± 1): n = 91
+
+![3d dry2](svgs/3d_dry2.svg)
+
+### Dry Run 6 (6k ± 1): n = 121
+
+![3d dry3](svgs/3d_dry3.svg)
 
 ### The Mathematical Logic
 Every integer can be represented as one of the following for some integer $k$:
@@ -320,27 +417,17 @@ If `n` was divisible by any of these, it would have been caught by the initial `
 
 ---
 
-### Efficiency Summary Table
-
-| $k$ | `i` ($6k-1$) | `i + 2` ($6k+1$) | Numbers Skipped (Already ruled out) |
-| :--- | :--- | :--- | :--- |
-| **1** | 5 | 7 | 6, 8, 9, 10 |
-| **2** | 11 | 13 | 12, 14, 15, 16 |
-| **3** | 17 | 19 | 18, 20, 21, 22 |
-
 ##  When to Use This
 
 * **One-off Primality Checks:** Use this method when you only need to check a few numbers or when the input $n$ is very large (up to $10^{14}$ for a 64-bit `long long`).
 * **Range Checks (Sieve of Eratosthenes):** If you need to check primality for thousands of numbers in a range (e.g., all primes up to $10^6$), use a Sieve. It pre-computes the values so checks become $O(1)$.
 
+### isPrime edge cases
 
+### Edge cases
 
+![3edge cases](svgs/3edge_cases.svg)
 
+### Time complexity
 
-
-
-
-
-
-
-
+![3t tc](svgs/3t_tc.svg)

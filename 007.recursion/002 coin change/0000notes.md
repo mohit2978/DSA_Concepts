@@ -270,6 +270,32 @@ Combination, single supply    ->  2 ways:   2 3 5 | 3 7
 
 ![1n9 sc](svgs/1n9_sc.svg)
 
+## Why two ways, and which problems use which way
+
+### For-loop way: all subsets of [1,2,3]
+
+![1z loop subsets](svgs/1z_loop_subsets.svg)
+
+### Subsequence way: all subsets of [1,2,3]
+
+![1z sub subsets](svgs/1z_sub_subsets.svg)
+
+### Why are there two ways?
+
+![1z why](svgs/1z_why.svg)
+
+### Problems that use the for-loop way
+
+![1z loop problems](svgs/1z_loop_problems.svg)
+
+### Problems that use the subsequence way
+
+![1z sub problems](svgs/1z_sub_problems.svg)
+
+### Which way should I use?
+
+![1z choose](svgs/1z_choose.svg)
+
 ## Bug in the permutation single supply (subsequence)
 
 ### Bug: permutation, single supply (subsequence)
@@ -630,3 +656,7 @@ class Solution {
 ![4t complexity](svgs/4t_complexity.svg)
 
 ---
+
+# Handwritten pages
+
+![alt text](<002coin change_231126_233809.jpg>) ![alt text](<002coin change_231126_233809(1).jpg>) ![alt text](<002coin change_231126_233809(2).jpg>) ![alt text](<002coin change_231126_233809(3).jpg>) ![alt text](<002coin change_231126_233809(4).jpg>) ![alt text](<002coin change_231126_233809(5).jpg>) ![alt text](<002coin change_231126_233809(6).jpg>) ![alt text](<002coin change_231126_233809(7).jpg>) ![alt text](<002coin change_231126_233809(8).jpg>) ![alt text](<002coin change_231126_233809(9).jpg>) ![alt text](<002coin change_231126_233809(10).jpg>) ![alt text](<002coin change_231126_233809(11).jpg>) ![alt text](<002coin change_231126_233809(12).jpg>) ![alt text](<002coin change_231126_233809(13).jpg>) ![alt text](<002coin change_231126_233809(14).jpg>) ![alt text](<002coin change_231126_233809(15).jpg>) ![alt text](<002coin change_231126_233809(16).jpg>) ![alt text](<002coin change_231126_233809(17).jpg>) ![alt text](<002coin change_231126_233809(18).jpg>) ![alt text](<002coin change_231126_233809(19).jpg>) ![alt text](<002coin change_231126_233809(20).jpg>) ![alt text](<002coin change_231126_233809(21).jpg>)

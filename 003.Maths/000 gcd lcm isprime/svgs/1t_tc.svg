@@ -1,0 +1,163 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 529" width="960" height="529" font-family="Excalifont, Virgil, 'Segoe Print', 'Comic Sans MS', cursive" role="img"><title>Time complexity: why O(log(min(a, b)))?</title>
+<rect width="960" height="529" fill="#fffdf7"/>
+<style>.a{animation-duration:19.599999999999998s;animation-timing-function:ease-in-out;animation-iteration-count:infinite}@media (prefers-reduced-motion:reduce){.a{animation:none!important}}@keyframes k1{0.000%,14.286%{transform:translate(0px,0px);opacity:0}14.388%,28.571%{transform:translate(0px,0px);opacity:1}28.622%,42.857%{transform:translate(0px,0px);opacity:1}42.908%,57.143%{transform:translate(0px,0px);opacity:1}57.194%,71.429%{transform:translate(0px,0px);opacity:1}71.480%,100.000%{transform:translate(0px,0px);opacity:1}}#e1{transform:translate(0px,0px);opacity:1;animation-name:k1}@keyframes k2{0.000%,14.286%{transform:translate(0px,0px);opacity:0}14.388%,28.571%{transform:translate(0px,0px);opacity:1}28.673%,42.857%{transform:translate(0px,0px);opacity:0}42.908%,57.143%{transform:translate(0px,0px);opacity:0}57.194%,71.429%{transform:translate(0px,0px);opacity:0}71.480%,100.000%{transform:translate(0px,0px);opacity:0}}#e2{transform:translate(0px,0px);opacity:0;animation-name:k2}@keyframes k3{0.000%,14.286%{transform:translate(0px,0px);opacity:0}14.337%,28.571%{transform:translate(0px,0px);opacity:0}28.673%,42.857%{transform:translate(0px,0px);opacity:1}42.908%,57.143%{transform:translate(0px,0px);opacity:1}57.194%,71.429%{transform:translate(0px,0px);opacity:1}71.480%,100.000%{transform:translate(0px,0px);opacity:1}}#e3{transform:translate(0px,0px);opacity:1;animation-name:k3}@keyframes k4{0.000%,14.286%{transform:translate(0px,0px);opacity:0}14.337%,28.571%{transform:translate(0px,0px);opacity:0}28.673%,42.857%{transform:translate(0px,0px);opacity:1}42.959%,57.143%{transform:translate(0px,0px);opacity:0}57.194%,71.429%{transform:translate(0px,0px);opacity:0}71.480%,100.000%{transform:translate(0px,0px);opacity:0}}#e4{transform:translate(0px,0px);opacity:0;animation-name:k4}@keyframes k5{0.000%,14.286%{transform:translate(0px,0px);opacity:0}14.337%,28.571%{transform:translate(0px,0px);opacity:0}28.622%,42.857%{transform:translate(0px,0px);opacity:0}42.959%,57.143%{transform:translate(0px,0px);opacity:1}57.194%,71.429%{transform:translate(0px,0px);opacity:1}71.480%,100.000%{transform:translate(0px,0px);opacity:1}}#e5{transform:translate(0px,0px);opacity:1;animation-name:k5}@keyframes k6{0.000%,14.286%{transform:translate(0px,0px);opacity:0}14.337%,28.571%{transform:translate(0px,0px);opacity:0}28.622%,42.857%{transform:translate(0px,0px);opacity:0}42.959%,57.143%{transform:translate(0px,0px);opacity:1}57.245%,71.429%{transform:translate(0px,0px);opacity:0}71.480%,100.000%{transform:translate(0px,0px);opacity:0}}#e6{transform:translate(0px,0px);opacity:0;animation-name:k6}@keyframes k7{0.000%,14.286%{transform:translate(0px,0px);opacity:0}14.337%,28.571%{transform:translate(0px,0px);opacity:0}28.622%,42.857%{transform:translate(0px,0px);opacity:0}42.908%,57.143%{transform:translate(0px,0px);opacity:0}57.245%,71.429%{transform:translate(0px,0px);opacity:1}71.480%,100.000%{transform:translate(0px,0px);opacity:1}}#e7{transform:translate(0px,0px);opacity:1;animation-name:k7}@keyframes k8{0.000%,14.286%{transform:translate(0px,0px);opacity:0}14.337%,28.571%{transform:translate(0px,0px);opacity:0}28.622%,42.857%{transform:translate(0px,0px);opacity:0}42.908%,57.143%{transform:translate(0px,0px);opacity:0}57.245%,71.429%{transform:translate(0px,0px);opacity:1}71.531%,100.000%{transform:translate(0px,0px);opacity:0}}#e8{transform:translate(0px,0px);opacity:0;animation-name:k8}@keyframes k9{0.000%,14.286%{transform:translate(0px,0px);opacity:0}14.388%,28.571%{transform:translate(0px,0px);opacity:1}28.673%,42.857%{transform:translate(0px,0px);opacity:0}42.908%,57.143%{transform:translate(0px,0px);opacity:0}57.194%,71.429%{transform:translate(0px,0px);opacity:0}71.480%,100.000%{transform:translate(0px,0px);opacity:0}}#e9{transform:translate(0px,0px);opacity:0;animation-name:k9}@keyframes k10{0.000%,14.286%{transform:translate(0px,0px);opacity:0}14.337%,28.571%{transform:translate(0px,0px);opacity:0}28.673%,42.857%{transform:translate(0px,0px);opacity:1}42.959%,57.143%{transform:translate(0px,0px);opacity:0}57.194%,71.429%{transform:translate(0px,0px);opacity:0}71.480%,100.000%{transform:translate(0px,0px);opacity:0}}#e10{transform:translate(0px,0px);opacity:0;animation-name:k10}@keyframes k11{0.000%,14.286%{transform:translate(0px,0px);opacity:0}14.337%,28.571%{transform:translate(0px,0px);opacity:0}28.622%,42.857%{transform:translate(0px,0px);opacity:0}42.959%,57.143%{transform:translate(0px,0px);opacity:1}57.245%,71.429%{transform:translate(0px,0px);opacity:0}71.480%,100.000%{transform:translate(0px,0px);opacity:0}}#e11{transform:translate(0px,0px);opacity:0;animation-name:k11}@keyframes k12{0.000%,14.286%{transform:translate(0px,0px);opacity:0}14.337%,28.571%{transform:translate(0px,0px);opacity:0}28.622%,42.857%{transform:translate(0px,0px);opacity:0}42.908%,57.143%{transform:translate(0px,0px);opacity:0}57.245%,71.429%{transform:translate(0px,0px);opacity:1}71.531%,100.000%{transform:translate(0px,0px);opacity:0}}#e12{transform:translate(0px,0px);opacity:0;animation-name:k12}@keyframes k13{0.000%,14.286%{transform:translate(0px,0px);opacity:0}14.337%,28.571%{transform:translate(0px,0px);opacity:0}28.622%,42.857%{transform:translate(0px,0px);opacity:0}42.908%,57.143%{transform:translate(0px,0px);opacity:0}57.194%,71.429%{transform:translate(0px,0px);opacity:0}71.531%,100.000%{transform:translate(0px,0px);opacity:1}}#e13{transform:translate(0px,0px);opacity:1;animation-name:k13}@keyframes k14{0.000%,14.286%{transform:translate(0px,0px);opacity:0}14.337%,28.571%{transform:translate(0px,0px);opacity:0}28.622%,42.857%{transform:translate(0px,0px);opacity:0}42.908%,57.143%{transform:translate(0px,0px);opacity:0}57.194%,71.429%{transform:translate(0px,0px);opacity:0}71.480%,100.000%{transform:translate(0px,0px);opacity:0}}#e14{transform:translate(0px,0px);opacity:0;animation-name:k14}@keyframes k15{0.000%,14.286%{transform:translate(0px,0px);opacity:0}14.337%,28.571%{transform:translate(0px,0px);opacity:0}28.622%,42.857%{transform:translate(0px,0px);opacity:0}42.908%,57.143%{transform:translate(0px,0px);opacity:0}57.194%,71.429%{transform:translate(0px,0px);opacity:0}71.531%,100.000%{transform:translate(0px,0px);opacity:1}}#e15{transform:translate(0px,0px);opacity:1;animation-name:k15}@keyframes k16{0.000%,14.286%{transform:translate(0px,0px);opacity:1}14.388%,28.571%{transform:translate(0px,0px);opacity:0}28.622%,42.857%{transform:translate(0px,0px);opacity:0}42.908%,57.143%{transform:translate(0px,0px);opacity:0}57.194%,71.429%{transform:translate(0px,0px);opacity:0}71.480%,100.000%{transform:translate(0px,0px);opacity:0}}#e16{transform:translate(0px,0px);opacity:0;animation-name:k16}@keyframes k17{0.000%,14.286%{transform:translate(0px,0px);opacity:0}14.388%,28.571%{transform:translate(0px,0px);opacity:1}28.673%,42.857%{transform:translate(0px,0px);opacity:0}42.908%,57.143%{transform:translate(0px,0px);opacity:0}57.194%,71.429%{transform:translate(0px,0px);opacity:0}71.480%,100.000%{transform:translate(0px,0px);opacity:0}}#e17{transform:translate(0px,0px);opacity:0;animation-name:k17}@keyframes k18{0.000%,14.286%{transform:translate(0px,0px);opacity:0}14.337%,28.571%{transform:translate(0px,0px);opacity:0}28.673%,42.857%{transform:translate(0px,0px);opacity:1}42.959%,57.143%{transform:translate(0px,0px);opacity:0}57.194%,71.429%{transform:translate(0px,0px);opacity:0}71.480%,100.000%{transform:translate(0px,0px);opacity:0}}#e18{transform:translate(0px,0px);opacity:0;animation-name:k18}@keyframes k19{0.000%,14.286%{transform:translate(0px,0px);opacity:0}14.337%,28.571%{transform:translate(0px,0px);opacity:0}28.622%,42.857%{transform:translate(0px,0px);opacity:0}42.959%,57.143%{transform:translate(0px,0px);opacity:1}57.245%,71.429%{transform:translate(0px,0px);opacity:0}71.480%,100.000%{transform:translate(0px,0px);opacity:0}}#e19{transform:translate(0px,0px);opacity:0;animation-name:k19}@keyframes k20{0.000%,14.286%{transform:translate(0px,0px);opacity:0}14.337%,28.571%{transform:translate(0px,0px);opacity:0}28.622%,42.857%{transform:translate(0px,0px);opacity:0}42.908%,57.143%{transform:translate(0px,0px);opacity:0}57.245%,71.429%{transform:translate(0px,0px);opacity:1}71.531%,100.000%{transform:translate(0px,0px);opacity:0}}#e20{transform:translate(0px,0px);opacity:0;animation-name:k20}@keyframes k21{0.000%,14.286%{transform:translate(0px,0px);opacity:0}14.337%,28.571%{transform:translate(0px,0px);opacity:0}28.622%,42.857%{transform:translate(0px,0px);opacity:0}42.908%,57.143%{transform:translate(0px,0px);opacity:0}57.194%,71.429%{transform:translate(0px,0px);opacity:0}71.531%,100.000%{transform:translate(0px,0px);opacity:1}}#e21{transform:translate(0px,0px);opacity:1;animation-name:k21}@keyframes k22{0.000%,14.286%{transform:translate(0px,0px);opacity:0}14.337%,28.571%{transform:translate(0px,0px);opacity:0}28.622%,42.857%{transform:translate(0px,0px);opacity:0}42.959%,57.143%{transform:translate(0px,0px);opacity:1}57.245%,71.429%{transform:translate(0px,0px);opacity:0}71.480%,100.000%{transform:translate(0px,0px);opacity:0}}#e22{transform:translate(0px,0px);opacity:0;animation-name:k22}@keyframes k23{0.000%,14.286%{transform:translate(430px,513px);opacity:1}15.306%,28.571%{transform:translate(450px,513px);opacity:1}29.592%,42.857%{transform:translate(470px,513px);opacity:1}43.878%,57.143%{transform:translate(490px,513px);opacity:1}58.163%,71.429%{transform:translate(510px,513px);opacity:1}72.449%,100.000%{transform:translate(530px,513px);opacity:1}}#e23{transform:translate(530px,513px);opacity:1;animation-name:k23}</style>
+<text x="480.0" y="42.0" font-size="27" fill="#1e1e1e" text-anchor="middle">Time complexity: why O(log(min(a, b)))?</text>
+<text x="480.0" y="74.0" font-size="16" fill="#868e96" text-anchor="middle"></text>
+<rect x="25" y="90" width="910" height="204" rx="8" fill="#f8fbff"/>
+<path d="M24.9 89.6 Q479.6 89.8 936.0 91.1" fill="none" stroke="#1971c2" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M24.9 91.0 Q480.4 90.1 936.0 89.1" fill="none" stroke="#1971c2" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M935.7 89.6 Q933.8 191.5 934.2 294.1" fill="none" stroke="#1971c2" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M936.2 89.6 Q936.4 191.3 935.1 295.0" fill="none" stroke="#1971c2" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M934.1 293.7 Q478.7 293.9 23.9 294.3" fill="none" stroke="#1971c2" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M933.8 293.4 Q478.1 294.4 24.8 293.4" fill="none" stroke="#1971c2" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M25.2 294.5 Q24.1 193.2 25.8 90.9" fill="none" stroke="#1971c2" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M26.0 293.2 Q24.6 191.9 24.3 90.6" fill="none" stroke="#1971c2" stroke-width="1.8" stroke-linecap="round"/>
+<text x="60.0" y="126.0" font-size="17" fill="#868e96" text-anchor="start">fact</text>
+<text x="420.0" y="126.0" font-size="17" fill="#2f9e44" text-anchor="start">reason</text>
+<g class="a" id="e1">
+<text x="60.0" y="162.0" font-size="16" fill="#1e1e1e" text-anchor="start">after 2 steps, a becomes less than half</text>
+<text x="420.0" y="162.0" font-size="16" fill="#2f9e44" text-anchor="start">if b &lt;= a/2:  a % b &lt; b &lt;= a/2;   else a % b = a - b &lt; a/2</text>
+</g>
+<g class="a" id="e2">
+<rect x="40" y="139" width="882" height="33" rx="8" fill="none"/>
+<path d="M39.6 138.7 Q481.3 138.0 921.7 138.8" fill="none" stroke="#e8590c" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M38.9 138.7 Q480.4 138.3 923.1 139.3" fill="none" stroke="#e8590c" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M922.1 139.1 Q922.8 155.8 922.9 171.8" fill="none" stroke="#e8590c" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M921.1 139.0 Q921.0 155.2 921.7 171.3" fill="none" stroke="#e8590c" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M922.2 173.0 Q480.5 172.0 39.0 173.1" fill="none" stroke="#e8590c" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M921.2 171.8 Q481.0 172.5 39.4 172.0" fill="none" stroke="#e8590c" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M39.1 171.6 Q38.8 157.1 40.2 139.9" fill="none" stroke="#e8590c" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M39.0 172.6 Q40.2 157.2 39.3 140.0" fill="none" stroke="#e8590c" stroke-width="1.8" stroke-linecap="round"/>
+</g>
+<g class="a" id="e3">
+<text x="60.0" y="198.0" font-size="16" fill="#1e1e1e" text-anchor="start">so the numbers halve every 2 steps</text>
+<text x="420.0" y="198.0" font-size="16" fill="#2f9e44" text-anchor="start">about 2 x log2(min) steps</text>
+</g>
+<g class="a" id="e4">
+<rect x="40" y="175" width="882" height="33" rx="8" fill="none"/>
+<path d="M39.5 174.2 Q482.0 174.7 922.4 176.0" fill="none" stroke="#e8590c" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M39.9 176.2 Q482.7 174.6 922.9 174.1" fill="none" stroke="#e8590c" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M923.1 174.1 Q922.2 192.3 921.9 208.9" fill="none" stroke="#e8590c" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M921.9 175.7 Q920.4 193.2 921.8 208.7" fill="none" stroke="#e8590c" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M923.1 208.8 Q482.6 207.8 39.8 208.0" fill="none" stroke="#e8590c" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M921.4 207.0 Q480.8 207.9 39.7 209.0" fill="none" stroke="#e8590c" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M38.8 207.4 Q37.8 191.2 39.1 174.7" fill="none" stroke="#e8590c" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M39.6 208.5 Q41.3 191.8 40.8 174.8" fill="none" stroke="#e8590c" stroke-width="1.8" stroke-linecap="round"/>
+</g>
+<g class="a" id="e5">
+<text x="60.0" y="234.0" font-size="16" fill="#1e1e1e" text-anchor="start">worst case: Fibonacci numbers</text>
+<text x="420.0" y="234.0" font-size="16" fill="#2f9e44" text-anchor="start">gcd(13, 8): 8,5 → 5,3 → 3,2 → 2,1 → 1,0</text>
+</g>
+<g class="a" id="e6">
+<rect x="40" y="211" width="882" height="33" rx="8" fill="none"/>
+<path d="M40.4 210.8 Q480.3 209.8 921.7 211.6" fill="none" stroke="#e8590c" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M40.8 210.4 Q483.1 211.0 922.5 209.8" fill="none" stroke="#e8590c" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M922.7 210.5 Q921.9 226.8 920.9 243.2" fill="none" stroke="#e8590c" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M921.7 212.1 Q923.2 229.1 922.3 243.2" fill="none" stroke="#e8590c" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M921.7 244.4 Q481.1 244.7 39.5 243.0" fill="none" stroke="#e8590c" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M921.7 243.7 Q481.0 245.1 40.5 244.9" fill="none" stroke="#e8590c" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M39.1 243.0 Q38.9 225.4 40.3 210.4" fill="none" stroke="#e8590c" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M40.0 244.1 Q40.1 226.5 40.0 209.9" fill="none" stroke="#e8590c" stroke-width="1.8" stroke-linecap="round"/>
+</g>
+<g class="a" id="e7">
+<text x="60.0" y="270.0" font-size="16" fill="#1e1e1e" text-anchor="start">10^18</text>
+<text x="420.0" y="270.0" font-size="16" fill="#2f9e44" text-anchor="start">fewer than 100 steps</text>
+</g>
+<g class="a" id="e8">
+<rect x="40" y="247" width="882" height="33" rx="8" fill="none"/>
+<path d="M40.2 246.3 Q480.2 247.1 921.7 246.0" fill="none" stroke="#e8590c" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M38.9 246.6 Q481.5 246.4 921.2 247.8" fill="none" stroke="#e8590c" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M922.6 247.0 Q923.6 263.4 921.7 279.0" fill="none" stroke="#e8590c" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M923.1 246.5 Q923.3 262.7 921.2 280.9" fill="none" stroke="#e8590c" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M922.3 280.8 Q481.2 278.9 39.1 279.1" fill="none" stroke="#e8590c" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M921.6 280.2 Q479.6 278.7 40.5 279.6" fill="none" stroke="#e8590c" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M39.4 281.2 Q39.2 263.9 39.4 245.8" fill="none" stroke="#e8590c" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M41.2 280.3 Q39.8 262.9 40.2 247.7" fill="none" stroke="#e8590c" stroke-width="1.8" stroke-linecap="round"/>
+</g>
+<rect x="25" y="309" width="910" height="65" rx="8" fill="#fff9f0"/>
+<path d="M24.8 308.9 Q481.1 308.4 935.1 307.9" fill="none" stroke="#e8590c" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M24.3 309.5 Q481.0 308.4 936.1 309.4" fill="none" stroke="#e8590c" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M934.5 309.8 Q934.0 343.0 933.9 375.1" fill="none" stroke="#e8590c" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M936.1 310.0 Q936.6 341.6 936.1 374.8" fill="none" stroke="#e8590c" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M935.7 373.0 Q481.5 372.7 25.6 374.9" fill="none" stroke="#e8590c" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M934.5 374.6 Q480.4 375.5 25.0 375.1" fill="none" stroke="#e8590c" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M25.3 373.1 Q25.1 342.5 24.4 310.0" fill="none" stroke="#e8590c" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M26.1 375.1 Q25.6 341.2 25.7 309.1" fill="none" stroke="#e8590c" stroke-width="1.8" stroke-linecap="round"/>
+<text x="480.0" y="333.0" font-size="15" fill="#e8590c" text-anchor="middle">step</text>
+<g class="a" id="e9">
+<text x="480.0" y="363.0" font-size="20" fill="#1e1e1e" text-anchor="middle">1 of 4</text>
+</g>
+<g class="a" id="e10">
+<text x="480.0" y="363.0" font-size="20" fill="#1e1e1e" text-anchor="middle">2 of 4</text>
+</g>
+<g class="a" id="e11">
+<text x="480.0" y="363.0" font-size="20" fill="#1e1e1e" text-anchor="middle">3 of 4</text>
+</g>
+<g class="a" id="e12">
+<text x="480.0" y="363.0" font-size="20" fill="#1e1e1e" text-anchor="middle">4 of 4</text>
+</g>
+<g class="a" id="e13">
+<text x="480.0" y="363.0" font-size="20" fill="#1e1e1e" text-anchor="middle">done</text>
+</g>
+<rect x="25" y="389" width="910" height="95" rx="8" fill="#ffffff"/>
+<path d="M24.5 390.0 Q478.4 387.9 934.8 387.9" fill="none" stroke="#1e1e1e" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M25.8 387.9 Q481.0 387.9 935.2 387.9" fill="none" stroke="#1e1e1e" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M933.9 388.7 Q934.2 435.3 935.9 484.5" fill="none" stroke="#1e1e1e" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M934.8 389.9 Q934.7 436.1 935.3 484.7" fill="none" stroke="#1e1e1e" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M935.4 482.8 Q480.1 484.7 25.0 483.8" fill="none" stroke="#1e1e1e" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M934.0 484.7 Q479.5 483.5 24.5 484.1" fill="none" stroke="#1e1e1e" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M25.8 484.8 Q26.7 438.2 25.9 388.7" fill="none" stroke="#1e1e1e" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M24.2 485.0 Q25.4 437.1 25.9 388.1" fill="none" stroke="#1e1e1e" stroke-width="1.8" stroke-linecap="round"/>
+<g class="a" id="e14">
+<rect x="25" y="389" width="910" height="95" rx="8" fill="#fff5f5"/>
+<path d="M25.8 388.9 Q480.9 389.5 934.8 388.4" fill="none" stroke="#e03131" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M25.1 388.2 Q479.8 387.5 934.2 388.2" fill="none" stroke="#e03131" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M933.9 389.8 Q934.4 438.1 936.1 485.0" fill="none" stroke="#e03131" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M935.1 389.4 Q935.3 438.7 934.6 485.1" fill="none" stroke="#e03131" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M933.9 484.9 Q478.8 484.6 26.0 482.8" fill="none" stroke="#e03131" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M935.6 484.9 Q480.2 484.3 25.5 483.6" fill="none" stroke="#e03131" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M26.1 484.0 Q25.9 435.8 26.2 390.0" fill="none" stroke="#e03131" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M23.9 484.8 Q23.6 436.9 23.9 388.0" fill="none" stroke="#e03131" stroke-width="1.8" stroke-linecap="round"/>
+</g>
+<g class="a" id="e15">
+<rect x="25" y="389" width="910" height="95" rx="8" fill="#f4fcf5"/>
+<path d="M24.1 388.5 Q479.4 389.2 936.1 389.5" fill="none" stroke="#2f9e44" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M26.0 389.3 Q479.9 390.5 935.9 389.2" fill="none" stroke="#2f9e44" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M933.8 388.2 Q933.2 435.8 934.7 484.8" fill="none" stroke="#2f9e44" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M935.7 387.8 Q936.3 436.4 934.2 484.5" fill="none" stroke="#2f9e44" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M934.5 483.9 Q480.5 482.6 25.0 483.8" fill="none" stroke="#2f9e44" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M935.4 484.2 Q478.4 483.6 24.2 484.3" fill="none" stroke="#2f9e44" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M23.9 483.2 Q23.4 434.8 24.3 389.1" fill="none" stroke="#2f9e44" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M24.7 483.8 Q24.7 437.3 24.4 389.0" fill="none" stroke="#2f9e44" stroke-width="1.8" stroke-linecap="round"/>
+</g>
+<g class="a" id="e16">
+<text x="45.0" y="426.0" font-size="19" fill="#1e1e1e" text-anchor="start">Time complexity: why O(log(min(a, b)))?</text>
+</g>
+<g class="a" id="e17">
+<text x="45.0" y="426.0" font-size="19" fill="#1e1e1e" text-anchor="start">Remainder rule: a % b &lt; b and a % b &lt;= a - b</text>
+</g>
+<g class="a" id="e18">
+<text x="45.0" y="426.0" font-size="19" fill="#1e1e1e" text-anchor="start">Halving again and again = logarithm</text>
+</g>
+<g class="a" id="e19">
+<text x="45.0" y="426.0" font-size="19" fill="#1e1e1e" text-anchor="start">Each remainder is the Fibonacci number just before</text>
+</g>
+<g class="a" id="e20">
+<text x="45.0" y="426.0" font-size="19" fill="#1e1e1e" text-anchor="start">10^18:   fewer than 100 steps</text>
+</g>
+<g class="a" id="e21">
+<text x="45.0" y="426.0" font-size="19" fill="#1e1e1e" text-anchor="start">Time O(log min(a, b)).   Space: recursive O(log), iterative O(1)</text>
+</g>
+<g class="a" id="e22">
+<text x="45.0" y="464.0" font-size="18" fill="#1971c2" text-anchor="start">the slowest possible case, still logarithmic</text>
+</g>
+<circle cx="430" cy="513" r="4.0" fill="#dee2e6"/>
+<circle cx="450" cy="513" r="4.0" fill="#dee2e6"/>
+<circle cx="470" cy="513" r="4.0" fill="#dee2e6"/>
+<circle cx="490" cy="513" r="4.0" fill="#dee2e6"/>
+<circle cx="510" cy="513" r="4.0" fill="#dee2e6"/>
+<circle cx="530" cy="513" r="4.0" fill="#dee2e6"/>
+<g class="a" id="e23">
+<circle r="6" fill="#e8590c"/>
+</g>
+</svg>

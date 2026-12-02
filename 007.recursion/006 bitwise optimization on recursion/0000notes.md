@@ -1,35 +1,35 @@
-### Comparison Table: Arrays vs. Bitwise Operations
+# Bitwise operators instead of normal operators
 
-Here is the comparison table based on your notes, illustrating how bitwise operations can replace boolean arrays for memory and performance efficiency.
 
-| Feature | Array Operation | Bitwise Operation |
-| :--- | :--- | :--- |
-| **1. Initialize** | `boolean[] arr = new boolean[32];` | `int arr = 0;` |
-| **Description** | Creates an array to store 32 boolean values. | Uses a single integer (32 bits) to store the same data. |
-| **2. Target Index** | `int idx = k;` | `int mask = 1 << k;` |
-| **Description** | Selects the index `k`. | Creates a "mask" by shifting `1` to the `k`-th position. |
-| **3. Set to True** | `arr[idx] = true;` | `arr = arr \| mask;` |
-| **Description** | Sets the value at index `k` to true. | Sets the `k`-th bit to `1` using the **OR** (`\|`) operator. |
-| **4. Set to False** | `arr[idx] = false;` | `arr = arr & ~mask;` |
-| **Description** | Sets the value at index `k` to false. | Sets the `k`-th bit to `0` using **AND** with the negated mask (`~`). |
-| **5. Check Condition**| `if (arr[idx] == true) { ... }` | `if ((arr & mask) != 0) { ... }` |
-| **Description** | Checks if the value at index `k` is true. | Checks if the `k`-th bit is `1` (non-zero result means true). |
+## Normal operators → bitwise operators
+
+![a1 ops](svgs/a1_ops.svg)
+
+## The whole conversion table
+
+![a2 table](svgs/a2_table.svg)
+
+## The XOR toggle: one line to place and to undo
+
+![a3 xor](svgs/a3_xor.svg)
+
+## 1 << (num - 1)  or  1 << num?
+
+![a4 shift](svgs/a4_shift.svg)
 
 ---
 
-### Why use Bitwise over Arrays?
+# Sudoku Solver: from loops to booleans to bits
 
-* **Memory Efficiency:** An array of 32 booleans can take up 32 bytes (or more due to object overhead), while an `int` takes exactly 4 bytes.
-* **Performance:** Bitwise operations are executed directly by the CPU in a single clock cycle, making them significantly faster than array lookups.
-* **Copying/State Management:** You can copy the entire "state" of 32 flags by simply copying one integer, whereas copying an array requires a loop or `System.arraycopy()`.
+## Three ways to ask "is num allowed at (r, c)?"
 
-Now let us seee sudoku solver!!see its previous code first!!
+![b1 three](svgs/b1_three.svg)
 
-![alt text](<006bitwise operation and recursion_231229_130956(20).jpg>) 
-![alt text](<006bitwise operation and recursion_231229_130956(21).jpg>) 
+## Building row[0] from the board
+
+![b2 build](svgs/b2_build.svg)
 
 ## Initial sudoku solver
-
 
 ```java
     private boolean isPossibleToPlaceNumber(char[][] board, int r, int c, int num) {
@@ -95,10 +95,7 @@ Now let us seee sudoku solver!!see its previous code first!!
 
 ```
 
-
-![alt text](<006bitwise operation and recursion_231229_130956(22).jpg>) ![alt text](<006bitwise operation and recursion_231229_130956(23).jpg>) ![alt text](<006bitwise operation and recursion_231229_130956(24).jpg>) ![alt text](<006bitwise operation and recursion_231229_130956(25).jpg>) 
-
-## 2nd code sudoku solver
+## 2nd code sudoku solver (boolean arrays)
 
 ```java
     boolean[][] rows = new boolean[10][10];
@@ -147,7 +144,7 @@ Now let us seee sudoku solver!!see its previous code first!!
 
 ```
 
-## Code  final
+## Code final (bitmasks with |= and &= ~)
 
 ```java
 
@@ -220,48 +217,7 @@ class Solution {
 }
 ```
 
-This is a **Pro-Level Optimization**. By applying the bitwise logic from your notes, we can remove the `isitsafe` loop entirely. 
-
-Instead of scanning the row/column every time (which takes time), we maintain 3 integer arrays that act as "memory" for what numbers are already used.
-
-### The Mapping Strategy
-We replace the boolean checks with bitwise integers as shown in your notes:
-
-* **`rows[9]`**: `rows[r]` stores which numbers are currently present in row $r$.
-* **`cols[9]`**: `cols[c]` stores which numbers are currently present in column $c$.
-* **`grids[3][3]`**: `grids[r/3][c/3]` stores which numbers are in that $3 \times 3$ block.
-
----
-
-### The Bitwise Logic (From your table)
-
-1.  **Target Number `val` (1-9):** We convert this to a bit mask:
-    > `int mask = 1 << (val - 1);`  
-    *(Using 0-8th bits for numbers 1-9).*
-
-2.  **Check if Safe:** Instead of a loop, we check if the bit is **NOT** set in any of our 3 masks:
-    > `if ((rows[r] & mask) == 0 && (cols[c] & mask) == 0 && (grids[r/3][c/3] & mask) == 0)`
-
-3.  **Place Number (Set Bit):**
-    > `rows[r] |= mask;`
-
-4.  **Backtrack (Unset Bit):**
-    > `rows[r] &= ~mask;`
-
----
-
-### Why this is a "Game Changer"
-
-| Feature | Standard `isitsafe` | Bitmasking `isitsafe` |
-| :--- | :--- | :--- |
-| **Complexity** | $O(9)$ (Iterates row, col, and grid) | **$O(1)$** (Direct bitwise check) |
-| **Operations** | ~27 comparisons per call | 3 bitwise `&` operations |
-| **Memory** | Uses no extra memory | Uses only 27 integers total |
-
-Because the `solve` function is called recursively thousands of times, reducing $O(9)$ to $O(1)$ provides a massive performance boost.
-
-
-![alt text](<006bitwise operation and recursion_231229_130956(26).jpg>) ![alt text](<006bitwise operation and recursion_231229_130956(27).jpg>) ![alt text](<006bitwise operation and recursion_231229_130956(28).jpg>) ![alt text](<006bitwise operation and recursion_231229_130956(29).jpg>) ![alt text](<006bitwise operation and recursion_231229_130956(30).jpg>)
+## Bits code with the XOR toggle (^=)
 
 ```java
 
@@ -320,66 +276,38 @@ Because the `solve` function is called recursively thousands of times, reducing 
         sudokuSolver_03_bits(board, list, 0);
     }
 ```
-This code uses the **XOR Toggle Trick** (`^=`), which is a clever variation of the bitwise operations we just discussed. Here is the breakdown of why this specific version is efficient and how it differs from the standard approach:
+
+## Dry run
+
+### Preprocessing: building row[], col[], mat[][] bits from the board
+
+![b5 build](svgs/b5_build.svg)
+
+### Full dry run of sudokuSolver_03_bits (5 empty cells, 2 backtracks)
+
+![b6 full dry](svgs/b6_full_dry.svg)
+
+### Dry run: is num allowed at (0,2)?  3 ANDs
+
+![b3 check](svgs/b3_check.svg)
+
+## Time and space
+
+![b4 tc](svgs/b4_tc.svg)
+
+## Edge cases and bugs
+
+![sedge cases](svgs/sedge_cases.svg)
 
 ---
 
-### 1. The XOR Toggle Trick (`^=`)
-In your previous notes, you saw two distinct steps:
-1.  **Set:** `arr |= mask` (Turn ON)
-2.  **Unset:** `arr &= ~mask` (Turn OFF)
+# N-Queens with bits (and palindrome partitions)
 
-This code replaces both with a single operator: **XOR (`^`)**.
+## Numbering the diagonals
 
-* **Logic:**
-    * $0 \oplus 1 = 1$ (If bit is empty, XOR sets it).
-    * $1 \oplus 1 = 0$ (If bit is set, XOR clears it).
-* **Why it works here:**
-    * You have a safety check `if ((row[r] & mask) == 0)` right before the first toggle. This guarantees the bit is currently `0`.
-    * **Place (Forward):** `row[r] ^= mask` flips `0` to `1`.
-    * **Backtrack (Return):** `row[r] ^= mask` flips `1` back to `0`.
-* **Benefit:** It allows you to write the exact same line of code for both "doing" and "undoing" the move.
+![c1 diag](svgs/c1_diag.svg)
 
----
-
-### 2. Mask Shift (`1 << num`)
-* **Code:** `int mask = 1 << num;`
-* **Difference:** Unlike the previous `1 << (num - 1)` which used bits 0-8, this uses bits **1-9**.
-    * Number 1 uses bit index 1.
-    * Number 9 uses bit index 9.
-* **Effect:** This effectively "wastes" the 0-th bit, but it makes the code slightly cleaner because you don't need to subtract 1 from `num` every time you calculate the mask.
-
----
-
-### 3. Pre-Processing Logic
-The driver function correctly initializes the state:
-1.  **Scan Grid:** It loops through `i` and `j`.
-2.  **Empty Cells:** Adds `.` coordinates to the list.
-3.  **Filled Cells:** Immediately updates the `row`, `col`, and `mat` bitmasks using `^=`.
-4.  **Crucial:** If you didn't do this, the solver would try to place numbers that conflict with the pre-filled clues.
-
----
-
-### Code Walkthrough Example
-Imagine placing number **5** at **(0,0)**:
-1.  **Mask:** `1 << 5` (Binary `...100000`).
-2.  **Check:** `if ((row[0] & mask) == 0)` $\to$ Checks if the 5th bit is OFF.
-3.  **Toggle ON:** `row[0] ^= mask`. Now `row[0]` remembers "5 is used".
-4.  **Recurse:** Try to solve the rest of the board.
-5.  **Toggle OFF:** `row[0] ^= mask`. `row[0]` forgets "5 is used" (Backtracking).
-
----
-
-### Verdict
-This is a **highly optimized competitive programming implementation**. It is faster to type and slightly cleaner than using separate `|` and `& ~` operations, provided you strictly check for safety before toggling.
-
-Would you like me to analyze the time complexity of this specific bitmask version compared to your original version?
-
- ![alt text](<006bitwise operation and recursion_231229_130956(31).jpg>) ![alt text](<006bitwise operation and recursion_231229_130956(32).jpg>) ![alt text](<006bitwise operation and recursion_231229_130956(33).jpg>)
-
-![alt text](<006bitwise operation and recursion_231229_130956(34).jpg>) ![alt text](<006bitwise operation and recursion_231229_130956(35).jpg>) ![alt text](<006bitwise operation and recursion_231229_130956(36).jpg>) ![alt text](<006bitwise operation and recursion_231229_130956(37).jpg>) ![alt text](<006bitwise operation and recursion_231229_130956(38).jpg>) ![alt text](<006bitwise operation and recursion_231229_130956(39).jpg>) ![alt text](<006bitwise operation and recursion_231229_130956(40).jpg>) ![alt text](<006bitwise operation and recursion_231229_130956(41).jpg>) ![alt text](<006bitwise operation and recursion_231229_130956(42).jpg>) ![alt text](<006bitwise operation and recursion_231229_130956(43).jpg>) ![alt text](<006bitwise operation and recursion_231229_130956(44).jpg>) ![alt text](<006bitwise operation and recursion_231229_130956(45).jpg>) ![alt text](<006bitwise operation and recursion_231229_130956(46).jpg>) ![alt text](<006bitwise operation and recursion_231229_130956(47).jpg>) ![alt text](<006bitwise operation and recursion_231229_130956(48).jpg>) ![alt text](<006bitwise operation and recursion_231229_130956(49).jpg>) ![alt text](<006bitwise operation and recursion_231229_130956(50).jpg>) ![alt text](<006bitwise operation and recursion_231229_130956(51).jpg>) ![alt text](<006bitwise operation and recursion_231229_130956(52).jpg>) ![alt text](<006bitwise operation and recursion_231229_130956(53).jpg>) ![alt text](<006bitwise operation and recursion_231229_130956(54).jpg>) 
-
-
+## Code
 
 ```java
 public class l006_Nqueen {
@@ -491,55 +419,7 @@ public class l006_Nqueen {
 
 ```
 
-nqueens3()
-
-This code is an implementation of the **N-Queens problem using Bitmasking** for optimization. This is widely considered the most efficient way to solve N-Queens (often referred to as the "bitwise solution").
-
-Here is a breakdown of the logic, specifically focusing on the math used to track diagonals.
-
----
-
-### 1. The Variables
-* **`floor` (Row $r$):** Represents the current row we are trying to place a Queen in. The recursion moves `floor + 1`, ensuring we place exactly one Queen per row.
-* **`room` (Column $c$):** The loop iterates through columns $0$ to $n-1$.
-
----
-
-### 2. The 4 Safety Checks (Bitmasks)
-Instead of checking the board with loops ($O(N)$), we check 4 integers ($O(1)$) to see if a spot is safe.
-
-#### A. Column Check (`col`)
-* **Formula:** `1 << c`
-* **Logic:** Tracks which columns are occupied. If we place a queen at $(0, 2)$, the 2nd bit of `col` becomes $1$.
-
-#### B. Normal Diagonal (`diag`)
-* **Formula:** `r - c + (n - 1)`
-* **Logic:** For any cell $(r, c)$ on a main diagonal (top-left to bottom-right), the value $r - c$ is constant.
-    * *Example:* $(1, 0), (2, 1), (3, 2) \to 1-0=1, 2-1=1, 3-2=1$.
-* **Why `+ (n - 1)`?** $r - c$ can be negative (e.g., $0 - 3 = -3$). Bit shifts cannot be negative. Adding $n - 1$ shifts the range to be strictly positive (from $0$ to $2n - 2$).
-
-#### C. Anti-Diagonal (`adiag`)
-* **Formula:** `r + c`
-* **Logic:** For any cell on an anti-diagonal (top-right to bottom-left), the value $r + c$ is constant.
-    * *Example:* $(0, 2), (1, 1), (2, 0) \to 0+2=2, 1+1=2, 2+0=2$.
-* **Range:** $0$ to $2n - 2$.
-
-#### D. Row Check (`row`) — Technically Redundant
-* **Formula:** `1 << r`
-* **Note:** Since your recursion moves `floor` to `floor + 1`, you naturally never visit the same row twice. This check doesn't break anything, but you could delete the row logic entirely and the code would still work perfectly.
-
----
-
-### 3. The XOR Toggle (`^=`)
-This code uses the **XOR trick** for Backtracking that we discussed earlier. 
-
-* **Place:** `col ^= (1 << room)` flips the bit from $0$ to $1$.
-* **Backtrack:** `col ^= (1 << room)` flips the bit from $1$ back to $0$.
-
-Because the code checks if the bit is $0$ before entering the recursion, XOR acts as a perfect "on/off" switch.
-
----
-
+## The XOR place / undo pattern
 
 ```java
 
@@ -555,10 +435,21 @@ nqueen_03(n, floor + 1, ...);
 col ^= (1 << c);
 ```
 
-### Summary of Efficiency
+## Dry run
 
-* **Space Complexity:** Uses **$O(1)$** extra space via integers (`col`, `diag`, `adiag`) instead of an $O(N^2)$ board or multiple $O(N)$ boolean arrays. (Note: The recursion stack remains $O(N)$).
-* **Time Complexity:** The safety check is an **instant bitwise AND (`&`)** operation rather than iterating through the board, significantly reducing the constant factor of the $O(N!)$ backtracking search.
+### Dry run: nqueen_03 (one queen per floor), n = 4
+
+![c2 dry](svgs/c2_dry.svg)
+
+## Time and space
+
+![c3 tc](svgs/c3_tc.svg)
+
+## All palindromic partitions (the last two methods of the class)
+
+### Dry run: all palindromic partitions of "pep"
+
+![c4 pal](svgs/c4_pal.svg)
 
 ---
 
@@ -583,6 +474,7 @@ In this way we can color graph using 3 colors at most.
 - $1 \leq N \leq 20$
 - $1 \leq E \leq \frac{N \times (N-1)}{2}$
 - $1 \leq M \leq N$
+
 ## Recursive code
 
 ```cpp
@@ -706,56 +598,18 @@ int main() {
     return 0;
 }
 ```
-### Why is this better?
 
-* **Complexity:** The original `isSafe` took $O(D)$ time where $D$ is the degree of the node (number of neighbors). The bitwise check takes **$O(1)$** time, as the CPU executes a bitwise AND in a single clock cycle.
-* **Memory Locality:** Bitwise operations happen directly in **CPU registers**, which is significantly faster than repeatedly fetching neighbor values from a heap-allocated `vector<vector<int>>`.
+## How the bitwise check works
 
----
+### Dry run: M = 3, edges (0,1) (1,2) (2,3) (3,0) (0,2)
 
-### Constraint Note
-This approach relies on the number of nodes $N$ fitting into a specific integer type:
+![d1 dry](svgs/d1_dry.svg)
 
-* `int` supports $N \le 32$.
-* `long long` supports $N \le 64$.
-* **If $N > 64$:** You would need to use C++'s `std::bitset<100>`. This works exactly the same way but supports arbitrary sizes, though it is slightly slower than a raw `long long`.
+### One AND checks all neighbours
 
+![d2 and](svgs/d2_and.svg)
 
-# Learning Through Code: The Bitmask "Freeze Frame"
-
-It is completely normal to learn better by seeing the code. In fact, most senior engineers prefer reading code over reading documentation because code doesn't lie.
-
-Let's take a **"Freeze Frame"** of exactly what happens inside that bitwise check. This will solidify why it replaces the loop entirely.
-
-### The "Freeze Frame" Visualization
-Imagine we are in the middle of solving the graph.
-
-* **Current Node:** 2
-* **Neighbors of 2:** Node 0 and Node 1.
-* **Binary for Node 0:** `...0001`
-* **Binary for Node 1:** `...0010`
-* **adj[2] Mask:** `...0011` (Neighbors are 0 and 1)
-
-Now, we try to give Node 2 the color **Red** (Index 1).
-* **Who currently has Red?** Let's say Node 0 and Node 5 already have Red.
-* **colorMasks[1]:** `...100001` (Bits 0 and 5 are set)
-
-### The Magic Operation
-The code runs: `if ((adj[node] & colorMasks[c]) == 0)`
-
-Let's do the math:
-
-```text
-  00000011  (adj[2] - The neighbors of Node 2)
-& 00100001  (colorMasks[1] - Nodes that are already Red)
-------------------------------------------------
-  00000001  (Result is NOT zero!)
-```
-
-**Result:** The result is 1 (non-zero).  
-**Meaning:** "Collision detected at bit 0!"
-
-The CPU sees the collision instantly. It knows Node 0 is both a neighbor **AND** already Red. It returns `false` immediately.
+## The loop that was replaced
 
 ```cpp
 // O(Degree) - Loops 2 times for 2 neighbors
@@ -763,6 +617,7 @@ for (int neighbor : adj[node]) {
     if (colors[neighbor] == currentColor) return false;
 }
 ```
+
 we replaced above code with this below code!!
 
 ```cpp
@@ -770,11 +625,15 @@ we replaced above code with this below code!!
 if (adj[node] & colorMasks[c]) return false;
 ```
 
-### When can you use this?
-You can use this **Adjacency Mask** trick whenever:
-* **N is small:** $N \le 64$ (using `long long`).
-* **The graph is dense:** You check connectivity a lot.
-* **The problem is NP-Hard:** Like Graph Coloring, Hamiltonian Path, or Traveling Salesman. These problems are exponential ($O(2^N)$), so shaving the inner loop from $O(N)$ to $O(1)$ makes your code roughly $N$ times faster.
+## Time and space
+
+![d3 tc](svgs/d3_tc.svg)
+
+## Edge cases
+
+![medge cases](svgs/medge_cases.svg)
+
+---
 
 # Q Word Search
 
@@ -805,10 +664,9 @@ Explanation : The word is coloured in yellow.
 - $1 \leq \text{word.length} \leq 15$
 - `board` and `word` consist of only lowercase and uppercase English letters.
 
-Now as `n,m<=6` so `n*m<=36` so i no need of vis array i can use `long long` to track vis 
+Now as `n,m<=6` so `n*m<=36` so i no need of vis array i can use `long long` to track vis
 
-
-
+## Code
 
 ```cpp
 class Solution {
@@ -855,31 +713,26 @@ class Solution {
 };
 ```
 
-## Ai review
+## How the bitmask visited set works
 
-### It is very impressive, but it is also risky.
+### Dry run: "ABCCED" with a bitmask visited set
 
-Here is the "Senior Engineer" assessment of using this specific code in an interview:
+![e1 dry](svgs/e1_dry.svg)
 
-### The "High Risk, High Reward" Strategy
+### The 64-bit trap: 1 << idx vs 1LL << idx
 
-**1. The "Wow" Factor (Why it impresses)**
-* **Space Optimization:** Most candidates allocate a full `vector<vector<bool>> visited` ($O(N \cdot M)$ space). You used a single `long long` integer ($O(1)$ space).
-* **Clean Backtracking:** Passing `vis` by value eliminates the need for manual backtracking (`vis[r][c] = false`). This makes your code significantly shorter and less bug-prone.
+![e2 trap](svgs/e2_trap.svg)
 
-**2. The "Fatal Flaw" (Why it fails)**
-* **The 64-Cell Limit:** Your code will crash or fail if the board is larger than $8 \times 8$ (64 cells).
-* If the interviewer gives you a $10 \times 10$ board, `1LL << 99` will overflow, and your logic breaks.
-* **Standard Constraints:** LeetCode constraints for "Word Search" are usually $N, M \le 6$ (Total $\le 36$), so it works there. But in real life or follow-ups, grids are bigger.
+## Time and space
 
-### The "Senior" Verdict: How to Pitch It
-If you write this, you **MUST** verbally call out the constraint immediately. Don't just write it. Say this:
+![e3 tc](svgs/e3_tc.svg)
 
-> "I can solve this using a standard 2D visited array, but since the constraints here are small ($N \cdot M \le 64$), I will use a **Bitmask Optimization**. This reduces the auxiliary space from $O(N \cdot M)$ to $O(1)$ by storing the visited state in a single 64-bit integer. If the grid were larger, I would revert to the 2D array approach."
+## Edge cases and bugs
 
-### Final Recommendation
-* **For "Word Search I" (Small Grid):** Use your bitmask approach. It shows mastery.
-* **For General DFS (Unknown Grid Size):** Stick to `vector<vector<bool>>`. It is safer and works for any size.
+![wedge cases](svgs/wedge_cases.svg)
 
+---
 
+# Handwritten pages
 
+![alt text](<006bitwise operation and recursion_231229_130956(20).jpg>) ![alt text](<006bitwise operation and recursion_231229_130956(21).jpg>) ![alt text](<006bitwise operation and recursion_231229_130956(22).jpg>) ![alt text](<006bitwise operation and recursion_231229_130956(23).jpg>) ![alt text](<006bitwise operation and recursion_231229_130956(24).jpg>) ![alt text](<006bitwise operation and recursion_231229_130956(25).jpg>) ![alt text](<006bitwise operation and recursion_231229_130956(26).jpg>) ![alt text](<006bitwise operation and recursion_231229_130956(27).jpg>) ![alt text](<006bitwise operation and recursion_231229_130956(28).jpg>) ![alt text](<006bitwise operation and recursion_231229_130956(29).jpg>) ![alt text](<006bitwise operation and recursion_231229_130956(30).jpg>) ![alt text](<006bitwise operation and recursion_231229_130956(31).jpg>) ![alt text](<006bitwise operation and recursion_231229_130956(32).jpg>) ![alt text](<006bitwise operation and recursion_231229_130956(33).jpg>) ![alt text](<006bitwise operation and recursion_231229_130956(34).jpg>) ![alt text](<006bitwise operation and recursion_231229_130956(35).jpg>) ![alt text](<006bitwise operation and recursion_231229_130956(36).jpg>) ![alt text](<006bitwise operation and recursion_231229_130956(37).jpg>) ![alt text](<006bitwise operation and recursion_231229_130956(38).jpg>) ![alt text](<006bitwise operation and recursion_231229_130956(39).jpg>) ![alt text](<006bitwise operation and recursion_231229_130956(40).jpg>) ![alt text](<006bitwise operation and recursion_231229_130956(41).jpg>) ![alt text](<006bitwise operation and recursion_231229_130956(42).jpg>) ![alt text](<006bitwise operation and recursion_231229_130956(43).jpg>) ![alt text](<006bitwise operation and recursion_231229_130956(44).jpg>) ![alt text](<006bitwise operation and recursion_231229_130956(45).jpg>) ![alt text](<006bitwise operation and recursion_231229_130956(46).jpg>) ![alt text](<006bitwise operation and recursion_231229_130956(47).jpg>) ![alt text](<006bitwise operation and recursion_231229_130956(48).jpg>) ![alt text](<006bitwise operation and recursion_231229_130956(49).jpg>) ![alt text](<006bitwise operation and recursion_231229_130956(50).jpg>) ![alt text](<006bitwise operation and recursion_231229_130956(51).jpg>) ![alt text](<006bitwise operation and recursion_231229_130956(52).jpg>) ![alt text](<006bitwise operation and recursion_231229_130956(53).jpg>) ![alt text](<006bitwise operation and recursion_231229_130956(54).jpg>)

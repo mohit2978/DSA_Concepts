@@ -12,39 +12,15 @@ Converting a number from one base to another is a very important type of questio
 - LeetCode 405 — Convert a Number to Hexadecimal
 - LeetCode 1017 — Convert to Base -2 (a trickier negative-base variant)
 
-**C++ Code:**
+#### Animated explanation
 
-```cpp
-#include <string>
-#include <algorithm>
-#include <cctype>
-using namespace std;
+##### Decimal → base: why reverse?
 
+![1a to base](svgs/1a_to_base.svg)
 
-string decimalToBase(long long n, int base) {
-    if (n == 0) return "0";
-    bool neg = n < 0;
-    if (neg) n = -n;
-    string digits = "0123456789ABCDEF";
-    string res;
-    while (n > 0) {
-        res += digits[n % base];
-        n /= base;
-    }
-    reverse(res.begin(), res.end());
-    return neg ? "-" + res : res;
-}
+##### Base → decimal: result = result x base + digit
 
-// Any base string to decimal
-long long baseToDecimal(string s, int base) {
-    long long result = 0;
-    for (char c : s) {
-        int digit = isdigit(c) ? c - '0' : (toupper(c) - 'A' + 10);
-        result = result * base + digit;
-    }
-    return result;
-}
-```
+![1b to dec](svgs/1b_to_dec.svg)
 
 **Java Code:**
 
@@ -81,6 +57,28 @@ public class BaseConversion {
 - **Time:** `O(log_B(N))` for `decimalToBase` — this means "log of N, base B" (NOT "log of B"). Each iteration divides `n` by `B`, so after `k` iterations `n ≈ N / B^k`; the loop stops once that reaches `0`, i.e. when `B^k ≈ N`, which gives `k = log(N) / log(B) = log_B(N)`. This is exactly the number of digits `N` has when written in base `B` — it still grows with `N` (a bigger number needs more digit-divisions), while a bigger `B` just means each digit "holds more", so fewer digits/iterations are needed for the same `N`. `baseToDecimal` is `O(L)`, where `L` is the length of the input string (one pass over the digits).
 - **Space:** `O(log_B(N))` for the result string built by `decimalToBase` (that's how many digits it holds, same reasoning as above); `O(1)` extra space for `baseToDecimal` besides the output.
 
+#### Dry runs
+
+##### Dry Run 1: decimalToBase(255, 16)
+
+![1c dry1](svgs/1c_dry1.svg)
+
+##### Dry Run 2: decimalToBase(100, 7)
+
+![1d dry2](svgs/1d_dry2.svg)
+
+##### Dry Run 3: baseToDecimal("1A", 16)
+
+![1e dry3](svgs/1e_dry3.svg)
+
+#### Edge cases
+
+![1edge cases](svgs/1edge_cases.svg)
+
+#### Time and space complexity (animated)
+
+![1t complexity](svgs/1t_complexity.svg)
+
 ## 2. Is a Number Prime?
 
 **Example:** `N = 36`
@@ -97,7 +95,7 @@ Factor pairs of 36 (each pair multiplies to 36):
 
 Plotting these factors on a number line and drawing arcs between each pair that multiplies to 36 shows something important: every factor is either **≤ √36 (=6)** or **≥ √36**, and they pair up symmetrically around √N.
 
-![Factor pairs of 36 plotted on a number line, symmetric around √36 = 6](img-factor-pairs-number-line.svg)
+![2a pairs](svgs/2a_pairs.svg)
 
 **Observation:** all factors are either to the left of √N or to the right of √N — the factors split into two symmetric halves around √N.
 
@@ -120,19 +118,11 @@ for (i = 1 to N) loop
 - LeetCode 204 — Count Primes (uses the sieve, see section 3)
 - LeetCode 762 — Prime Number of Set Bits in Binary Representation
 
-**C++ Code:**
+#### Animated explanation
 
-```cpp
-bool isPrime(int n) {
-    if (n < 2) return false;
-    if (n == 2) return true;
-    if (n % 2 == 0) return false;
-    for (long long i = 3; i * i <= n; i += 2) {
-        if (n % i == 0) return false;
-    }
-    return true;
-}
-```
+##### Why skip even numbers?
+
+![2b odd](svgs/2b_odd.svg)
 
 **Java Code:**
 
@@ -152,6 +142,28 @@ static boolean isPrime(int n) {
 - **Time:** `O(√N)` — the loop only needs to test divisors up to `√N` (see the factor-pairing explanation above: any factor pair has one member `≤ √N`), and skipping even numbers just halves the constant, not the asymptotic bound.
 - **Space:** `O(1)` — only a few scalar variables are used, no extra data structure grows with `N`.
 
+#### Dry runs
+
+##### Dry Run 1: isPrime(97)
+
+![2c dry1](svgs/2c_dry1.svg)
+
+##### Dry Run 2: isPrime(91)
+
+![2c dry2](svgs/2c_dry2.svg)
+
+##### Dry Run 3: isPrime(49)
+
+![2c dry3](svgs/2c_dry3.svg)
+
+#### Edge cases
+
+![2edge cases](svgs/2edge_cases.svg)
+
+#### Time and space complexity (animated)
+
+![2t complexity](svgs/2t_complexity.svg)
+
 ## 3. Sieve of Eratosthenes
 
 Checking primality of every number individually (`O(N√N)` for a range) is wasteful. A better approach is the **Sieve of Eratosthenes**.
@@ -167,7 +179,7 @@ Checking primality of every number individually (`O(N√N)` for a range) is wast
 
 Final sieve for N = 18 (✓ = prime, ✗ = composite):
 
-![Sieve of Eratosthenes final state for N=18, T=prime, F=not prime](img-sieve-of-eratosthenes.svg)
+![3a sieve](svgs/3a_sieve.svg)
 
 **Do we need to check the whole array to find the next prime to sieve?**
 
@@ -196,26 +208,11 @@ for (int i = 2; i <= √n; i++)
 - GFG — Sieve of Eratosthenes
 - LeetCode 2761 — Prime Pairs With Target Sum (uses a precomputed sieve)
 
-**C++ Code:**
+#### Animated explanation
 
-```cpp
-#include <vector>
-using namespace std;
+##### Why start at i x i and stop at √n?
 
-vector<bool> sieveOfEratosthenes(int n) {
-    vector<bool> isPrime(n + 1, true);
-    isPrime[0] = false;
-    if (n >= 1) isPrime[1] = false;
-    for (int i = 2; (long long) i * i <= n; i++) {
-        if (isPrime[i]) {
-            for (int j = i * i; j <= n; j += i) {   // start marking from i*i
-                isPrime[j] = false;
-            }
-        }
-    }
-    return isPrime;
-}
-```
+![3b why](svgs/3b_why.svg)
 
 **Java Code:**
 
@@ -239,6 +236,14 @@ static boolean[] sieveOfEratosthenes(int n) {
 **Complexity:**
 - **Time:** `O(N log log N)` — the outer loop runs to `√N`, and for each prime `i` the inner loop marks its multiples, which happens `N/i` times. Summing `N/p` over all primes `p ≤ N` converges to `N log log N` by a known result about the sum of reciprocals of primes.
 - **Space:** `O(N)` — the boolean array of size `N+1` that stores the primality of every number up to `N` dominates the memory usage.
+
+#### Edge cases
+
+![3edge cases](svgs/3edge_cases.svg)
+
+#### Time and space complexity (animated)
+
+![3t complexity](svgs/3t_complexity.svg)
 
 ## 4. Prime Factorization of N
 
@@ -301,24 +306,15 @@ Loop bound is `2` to `√N` because all prime factors of the *reduced* N will sh
 - LeetCode 2521 — Distinct Prime Factors of Product of Array
 - LeetCode 1492 — The kth Factor of n
 
-**C++ Code:**
+#### Animated explanation
 
-```cpp
-#include <vector>
-using namespace std;
+##### Division method: n = 360
 
-vector<int> primeFactors(int n) {
-    vector<int> factors;
-    for (int i = 2; (long long) i * i <= n; i++) {
-        while (n % i == 0) {
-            factors.push_back(i);
-            n /= i;
-        }
-    }
-    if (n > 1) factors.push_back(n);   // remaining n itself is prime
-    return factors;
-}
-```
+![4a idea](svgs/4a_idea.svg)
+
+##### Why only up to √n, and the n > 1 line
+
+![4b last](svgs/4b_last.svg)
 
 **Java Code:**
 
@@ -340,6 +336,28 @@ static List<Integer> primeFactors(int n) {
 - **Time:** `O(√N)` in the worst case (N is prime, so the loop runs fully with no divisions happening) — same reasoning as section 2's factor-pairing argument. On average it's much faster (`O(log_k N)`, as explained above), since each division shrinks N.
 - **Space:** `O(log N)` — the output list holds at most `log2 N` prime factors (since the smallest possible prime factor is `2`, and each division at least halves `N`).
 
+#### Dry runs
+
+##### Dry Run 1: primeFactors(18)
+
+![4c dry1](svgs/4c_dry1.svg)
+
+##### Dry Run 2: primeFactors(97)
+
+![4c dry2](svgs/4c_dry2.svg)
+
+##### Dry Run 3: primeFactors(512)
+
+![4c dry3](svgs/4c_dry3.svg)
+
+#### Edge cases
+
+![4edge cases](svgs/4edge_cases.svg)
+
+#### Time and space complexity (animated)
+
+![4t complexity](svgs/4t_complexity.svg)
+
 ## 5. nCr and Pascal's Triangle
 
 ```
@@ -359,36 +377,15 @@ nCr = --------
 - LeetCode 119 — Pascal's Triangle II (only the `n`th row, O(n) space)
 - GFG — nCr (multiple approaches, including Pascal's Triangle and modular inverse)
 
-**C++ Code:**
+#### Animated explanation
 
-```cpp
-#include <vector>
-using namespace std;
+##### Pascal's triangle: up-left + up
 
-// Build the full Pascal's Triangle up to numRows
-vector<vector<int>> generatePascal(int numRows) {
-    vector<vector<int>> triangle(numRows);
-    for (int i = 0; i < numRows; i++) {
-        triangle[i].resize(i + 1);
-        triangle[i][0] = triangle[i][i] = 1;
-        for (int j = 1; j < i; j++) {
-            triangle[i][j] = triangle[i - 1][j - 1] + triangle[i - 1][j];
-        }
-    }
-    return triangle;
-}
+![5a pascal](svgs/5a_pascal.svg)
 
-// Direct nCr using the multiplicative formula (avoids factorial overflow)
-long long nCr(int n, int r) {
-    if (r < 0 || r > n) return 0;
-    if (r > n - r) r = n - r;      // nCr == nC(n-r), pick smaller side
-    long long res = 1;
-    for (int i = 0; i < r; i++) {
-        res = res * (n - i) / (i + 1);
-    }
-    return res;
-}
-```
+##### Why nCr = (n-1)C(r-1) + (n-1)Cr?
+
+![5b why](svgs/5b_why.svg)
 
 **Java Code:**
 
@@ -422,6 +419,24 @@ static long nCr(int n, int r) {
 - **Time:** `generatePascal` is `O(numRows²)` — row `i` has `i+1` entries, and summing `1+2+...+numRows` gives `O(numRows²)` total cells filled. `nCr` is `O(r)` — the loop runs `r` times (after picking the smaller of `r` and `n-r`).
 - **Space:** `generatePascal` is `O(numRows²)` — that's exactly how many integers the returned triangle stores. `nCr` is `O(1)` extra space — just an accumulator.
 
+#### Dry runs
+
+##### Dry Run 1: nCr(10, 3)
+
+![5c dry1](svgs/5c_dry1.svg)
+
+##### Dry Run 2: nCr(6, 4)
+
+![5c dry2](svgs/5c_dry2.svg)
+
+#### Edge cases
+
+![5edge cases](svgs/5edge_cases.svg)
+
+#### Time and space complexity (animated)
+
+![5t complexity](svgs/5t_complexity.svg)
+
 ## 6. Euclid's Algorithm (GCD of two numbers)
 
 ```
@@ -448,30 +463,11 @@ So `gcd(8, 12) = 4`.
 - LeetCode 914 — X of a Kind in a Deck of Cards (uses GCD across counts)
 - GFG — LCM and GCD of two numbers (`lcm(a,b) = (a*b) / gcd(a,b)`)
 
-**C++ Code:**
+#### Animated explanation
 
-```cpp
-// Iterative
-int gcdIterative(int a, int b) {
-    while (b != 0) {
-        int rem = a % b;
-        a = b;
-        b = rem;
-    }
-    return a;
-}
+##### Why gcd(a, b) = gcd(b, a % b)?
 
-// Recursive
-int gcdRecursive(int a, int b) {
-    if (b == 0) return a;
-    return gcdRecursive(b, a % b);
-}
-
-// LCM built on top of GCD
-long long lcm(int a, int b) {
-    return (long long) a / gcdIterative(a, b) * b;
-}
-```
+![6c why](svgs/6c_why.svg)
 
 **Java Code:**
 
@@ -501,6 +497,24 @@ static long lcm(int a, int b) {
 **Complexity:**
 - **Time:** `O(log(min(a, b)))` for both the iterative and recursive versions — as explained above, the smaller of the two numbers shrinks roughly geometrically (by at least half every two steps, in the worst Fibonacci-like case) with each `%` operation.
 - **Space:** `gcdIterative` is `O(1)` — only a few variables. `gcdRecursive` is `O(log(min(a, b)))` — that's how deep the call stack goes, since each call reduces the problem size the same way the iterative loop does.
+
+#### Dry runs
+
+##### Dry Run 1 (iterative): gcd(8, 12)
+
+![6a dry1](svgs/6a_dry1.svg)
+
+##### Dry Run 2 (recursive): gcd(48, 18)
+
+![6b dry2](svgs/6b_dry2.svg)
+
+#### Edge cases
+
+![6edge cases](svgs/6edge_cases.svg)
+
+#### Time and space complexity (animated)
+
+![6t complexity](svgs/6t_complexity.svg)
 
 ## 7. Binary Exponentiation
 
@@ -540,41 +554,11 @@ return res;
 - LeetCode 372 — Super Pow (exponent given as an array of digits, combined with modular exponentiation)
 - GFG — Modular Exponentiation (same idea, with `% MOD` after every multiplication)
 
-**C++ Code:**
+#### Animated explanation
 
-```cpp
-// Iterative
-long long binPow(long long a, long long b) {
-    long long res = 1;
-    while (b > 0) {
-        if (b & 1) res = res * a;
-        a = a * a;
-        b >>= 1;
-    }
-    return res;
-}
+##### 3^13:  13 = 1101 in binary = 8 + 4 + 1
 
-// Recursive
-long long binPowRecursive(long long a, long long b) {
-    if (b == 0) return 1;
-    long long half = binPowRecursive(a, b / 2);
-    long long result = half * half;
-    if (b % 2 == 1) result *= a;
-    return result;
-}
-
-// Modular version (common in competitive programming)
-long long binPowMod(long long a, long long b, long long mod) {
-    a %= mod;
-    long long res = 1;
-    while (b > 0) {
-        if (b & 1) res = (res * a) % mod;
-        a = (a * a) % mod;
-        b >>= 1;
-    }
-    return res;
-}
-```
+![7a bits](svgs/7a_bits.svg)
 
 **Java Code:**
 
@@ -615,6 +599,24 @@ static long binPowMod(long a, long b, long mod) {
 **Complexity:**
 - **Time:** `O(log b)` for all three versions (iterative, recursive, modular) — the exponent `b` is halved on every step/call, so the number of steps is logarithmic, as explained in the walkthrough above.
 - **Space:** `binPow` and `binPowMod` are `O(1)` (iterative, just a few variables). `binPowRecursive` is `O(log b)` — that's the recursion depth, since each call halves `b` before recursing.
+
+#### Dry runs
+
+##### Dry Run 1 (recursive): binPowRecursive(2, 10)
+
+![7b dry1](svgs/7b_dry1.svg)
+
+##### Dry Run 2: binPowMod(2, 10, 1000)
+
+![7c dry2](svgs/7c_dry2.svg)
+
+#### Edge cases
+
+![7edge cases](svgs/7edge_cases.svg)
+
+#### Time and space complexity (animated)
+
+![7t complexity](svgs/7t_complexity.svg)
 
 ## 8. Catalan Numbers
 
@@ -661,23 +663,15 @@ Note that `dp[i]*dp[j]` and `dp[j]*dp[i]` are actually two separate additions in
 
 **Practice Question (core formula):** GFG — Catalan Numbers
 
-**C++ Code (DP, generic `catalan(n)`):**
+#### Animated explanation
 
-```cpp
-#include <vector>
-using namespace std;
+##### Catalan DP: dp[j] x dp[i - 1 - j]
 
-long long catalan(int n) {
-    vector<long long> dp(n + 1, 0);
-    dp[0] = dp[1] = 1;
-    for (int i = 2; i <= n; i++) {
-        for (int j = 0; j < i; j++) {
-            dp[i] += dp[j] * dp[i - 1 - j];
-        }
-    }
-    return dp[n];
-}
-```
+![8a dp](svgs/8a_dp.svg)
+
+##### Where the series shows up
+
+![8b apps](svgs/8b_apps.svg)
 
 **Java Code (DP, generic `catalan(n)`):**
 
@@ -711,38 +705,6 @@ n=3:  ((())), (()()), (())(), ()(()), ()()()  -> 5 ways
 Printing/listing all balanced parenthesis combinations is done via **backtracking**, which is an `O(2^N)` approach. But if you only need to **count** the number of balanced parenthesizations (not list them), use the Catalan number formula directly — don't use the backtracking approach just to count.
 
 **Practice Question:** LeetCode 22 — Generate Parentheses
-
-**C++ Code (backtracking — to actually list them):**
-
-```cpp
-#include <vector>
-#include <string>
-using namespace std;
-
-void backtrack(vector<string>& result, string& current, int open, int close, int n) {
-    if ((int) current.size() == 2 * n) {
-        result.push_back(current);
-        return;
-    }
-    if (open < n) {
-        current.push_back('(');
-        backtrack(result, current, open + 1, close, n);
-        current.pop_back();
-    }
-    if (close < open) {
-        current.push_back(')');
-        backtrack(result, current, open, close + 1, n);
-        current.pop_back();
-    }
-}
-
-vector<string> generateParenthesis(int n) {
-    vector<string> result;
-    string current;
-    backtrack(result, current, 0, 0, n);
-    return result;
-}
-```
 
 **Java Code (backtracking — to actually list them):**
 
@@ -796,7 +758,7 @@ This follows the Catalan number series — must remember. This is essentially th
 
 **4) A rooted binary tree with 1 root node, where each node has either 0 or 2 children** — how many distinct rooted binary trees exist with `n` internal nodes?
 
-![Rooted binary trees with 0, 1, 2 and 3 internal nodes, counts follow the Catalan sequence](img-rooted-binary-trees.svg)
+![8c trees](svgs/8c_trees.svg)
 
 **Counts:** `n=0 → 1`, `n=1 → 1`, `n=2 → 2`, `n=3 → 5` — this is exactly the Catalan number sequence, `Cn`. Since the count only depends on `n`, you can just call `catalan(n)` from the DP code above.
 
@@ -804,11 +766,25 @@ This follows the Catalan number series — must remember. This is essentially th
 
 **6) Number of ways to reach from bottom-left to top-right of an `N x N` matrix without crossing the main diagonal**, always moving toward the top/right = `Cn`.
 
-![Grid diagonal paths for N=1, N=2 and N=3, counts follow the Catalan sequence](img-catalan-grid-paths.svg)
+![8d grid](svgs/8d_grid.svg)
 
 The path must always stay on or below the diagonal (never cross above it): `N=1 → 1` way, `N=2 → 2` ways, `N=3 → 5` ways — again the Catalan sequence, `Cn`. (This is the classic "monotonic lattice paths that don't cross the diagonal" problem, equivalent to `Cn`.)
 
 **7) The series can also appear as `2, 4, 10, ...`**, which is just `2 x C1, 2 x C2, 2 x C5` — i.e. a **multiple of the Catalan number series**. Always check if a given series is a scaled version of the Catalan sequence.
+
+#### Dry runs
+
+##### Dry Run: generateParenthesis(2)
+
+![8e paren](svgs/8e_paren.svg)
+
+#### Edge cases
+
+![8edge cases](svgs/8edge_cases.svg)
+
+#### Time and space complexity (animated)
+
+![8t complexity](svgs/8t_complexity.svg)
 
 ## 9. Bit Manipulation
 
@@ -816,17 +792,11 @@ An `int` is `32` bits (remember this), and a `long` is `64` bits.
 
 ### Q: Check if a number is a power of 2
 
+![9a pow2](svgs/9a_pow2.svg)
+
 **Explanation:** a power of 2 has exactly **one** bit set (e.g. `8 = 1000`). `n & (n-1)` clears the lowest set bit — if `n` was a power of 2, this leaves `0`.
 
 **Practice Question:** LeetCode 231 — Power of Two
-
-**C++ Code:**
-
-```cpp
-bool isPowerOfTwo(int n) {
-    return n > 0 && (n & (n - 1)) == 0;
-}
-```
 
 **Java Code:**
 
@@ -846,19 +816,6 @@ static boolean isPowerOfTwo(int n) {
 
 **Practice Question:** LeetCode 191 — Number of 1 Bits / LeetCode 338 — Counting Bits
 
-**C++ Code:**
-
-```cpp
-int countSetBits(int n) {
-    int count = 0;
-    while (n != 0) {
-        n &= (n - 1);   // clears the lowest set bit
-        count++;
-    }
-    return count;
-}
-```
-
 **Java Code:**
 
 ```java
@@ -877,17 +834,13 @@ static int countSetBits(int n) {
 - **Time:** `O(k)`, where `k` is the number of set bits in `n` (bounded above by `O(32)` = `O(1)` for a 32-bit int) — Brian Kernighan's trick does one iteration per `1` bit, not per total bit, so it's faster than the naive "check every bit position" approach which is always `O(32)`.
 - **Space:** `O(1)` — just a counter variable.
 
+#### Dry run
+
+![9b count](svgs/9b_count.svg)
+
 ### Q: Check if the `i`th bit is set or not
 
 **Explanation:** shift `1` left by `i` positions to build a mask with only bit `i` set, then `&` it with `n`. If the result is non-zero, bit `i` was set.
-
-**C++ Code:**
-
-```cpp
-bool isBitSet(int n, int i) {
-    return (n & (1 << i)) != 0;
-}
-```
 
 **Java Code:**
 
@@ -901,31 +854,15 @@ static boolean isBitSet(int n, int i) {
 - **Time:** `O(1)` — a single shift and a single AND operation.
 - **Space:** `O(1)` — no extra memory used.
 
+#### Dry run
+
+![9c isbit](svgs/9c_isbit.svg)
+
 ### Q: Generate all subsets using bit masking
 
 **Explanation:** a set of `N` elements has `2^N` subsets. Each subset can be represented by an `N`-bit number (a "mask") from `0` to `2^N - 1`, where bit `i` being `1` means "include element `i`" and `0` means "exclude it". Looping over all masks and, for each, checking every bit takes `O(N x 2^N)`.
 
 **Practice Question:** LeetCode 78 — Subsets
-
-**C++ Code (bitmask, `O(N x 2^N)`):**
-
-```cpp
-#include <vector>
-using namespace std;
-
-vector<vector<int>> subsetsBitmask(vector<int>& nums) {
-    int n = nums.size();
-    vector<vector<int>> result;
-    for (int mask = 0; mask < (1 << n); mask++) {
-        vector<int> subset;
-        for (int i = 0; i < n; i++) {
-            if (mask & (1 << i)) subset.push_back(nums[i]);
-        }
-        result.push_back(subset);
-    }
-    return result;
-}
-```
 
 **Java Code (bitmask, `O(N x 2^N)`):**
 
@@ -948,24 +885,11 @@ static List<List<Integer>> subsetsBitmask(int[] nums) {
 - **Time:** `O(N x 2^N)` — there are `2^N` masks, and for each mask we scan all `N` bits to decide inclusion/exclusion.
 - **Space:** `O(N x 2^N)` — the output holds `2^N` subsets, each up to size `N` in the worst case (not counting the final output, extra working space is `O(N)` per subset being built).
 
+#### Dry run
+
+![9d mask](svgs/9d_mask.svg)
+
 **Recursive code for generating subsets → `O(2^N)`** (each element is either included or excluded, so the recursion tree has `2^N` leaves):
-
-**C++ Code:**
-
-```cpp
-void generateSubsets(vector<int>& nums, int idx, vector<int>& current, vector<vector<int>>& result) {
-    if (idx == (int) nums.size()) {
-        result.push_back(current);
-        return;
-    }
-    // exclude nums[idx]
-    generateSubsets(nums, idx + 1, current, result);
-    // include nums[idx]
-    current.push_back(nums[idx]);
-    generateSubsets(nums, idx + 1, current, result);
-    current.pop_back();
-}
-```
 
 **Java Code:**
 
@@ -988,6 +912,10 @@ static void generateSubsets(int[] nums, int idx, List<Integer> current, List<Lis
 - **Time:** `O(2^N)` — the recursion tree has exactly `2^N` leaves (one per subset), since each of the `N` elements independently doubles the number of branches (include / exclude).
 - **Space:** `O(N)` for the recursion depth and the `current` buffer, plus `O(2^N x N)` to store the full output (`2^N` subsets, each up to `N` elements).
 
+#### Dry run
+
+![9e rec](svgs/9e_rec.svg)
+
 ### Q: Largest power of 2 ≤ N?
 
 ```
@@ -1004,22 +932,6 @@ Let `n = log2(N) + 1`, then `2^(n-1)` is our answer (the largest power of 2 ≤ 
 **Example:** `N = 9` → `n = 4` → `2^(n-1) = 2^3 = 8` (largest power of 2 ≤ 9).
 
 **Practice Question:** LeetCode 191 (related bit tricks) / GFG — Highest power of 2 less than or equal to given number
-
-**C++ Code:**
-
-```cpp
-// O(log N) by trying successive powers
-int largestPowerOf2(int n) {
-    int power = 0;
-    while ((1 << (power + 1)) <= n) power++;
-    return 1 << power;
-}
-
-// O(1)-ish using a built-in bit-scan (isolates the MSB directly)
-int largestPowerOf2Fast(int n) {
-    return 1 << (31 - __builtin_clz(n));
-}
-```
 
 **Java Code:**
 
@@ -1040,6 +952,10 @@ static int largestPowerOf2Fast(int n) {
 **Complexity:**
 - **Time:** `largestPowerOf2` is `O(log N)` — the loop tries each successive power of 2 up to `N`, and there are `log2 N` of them. `largestPowerOf2Fast` is `O(1)` — the bit-scan/`highestOneBit` intrinsic finds the most significant set bit directly in hardware, in constant time.
 - **Space:** `O(1)` for both — only scalar variables used.
+
+#### Dry run
+
+![9f largest](svgs/9f_largest.svg)
 
 ### Q: XOR of numbers 1 to N
 
@@ -1069,6 +985,10 @@ static int largestPowerOf2Fast(int n) {
 8 -> 1000                          -> 1^2^3^4^5^6^7^8
 ```
 
+#### Animated pattern
+
+![9g xor](svgs/9g_xor.svg)
+
 **How to remember the table (1, 2, 3, 4 pattern):**
 
 - `1 → 1` — just remember this directly.
@@ -1077,19 +997,6 @@ static int largestPowerOf2Fast(int n) {
 - `4 (i.e. N%4==0) → N` — since `0 ^ N = N`, XOR-ing zero with N just gives back N.
 
 **Practice Question:** GFG — XOR from 1 to N / LeetCode 1486 — XOR Operation in an Array (related XOR-range reasoning)
-
-**C++ Code:**
-
-```cpp
-int xorUpToN(int n) {
-    switch (n % 4) {
-        case 0: return n;
-        case 1: return 1;
-        case 2: return n + 1;
-        default: return 0;   // case 3
-    }
-}
-```
 
 **Java Code:**
 
@@ -1108,32 +1015,25 @@ static int xorUpToN(int n) {
 - **Time:** `O(1)` — the `N % 4` pattern replaces the naive `O(N)` loop with a single modulo and a lookup, since the answer only depends on `N mod 4`.
 - **Space:** `O(1)` — no extra memory used.
 
+### Bit manipulation: edge cases
+
+![9edge cases](svgs/9edge_cases.svg)
+
+### Bit manipulation: time and space complexity
+
+![9t complexity](svgs/9t_complexity.svg)
+
 ## 10. Reference: LeetCode 96 — Unique Binary Search Trees
 
 > Given an integer `n`, return the number of structurally unique BSTs with exactly `n` nodes of unique values from `1` to `n`. Example: `n=3 → 5` (this is `C3`, the Catalan number — see section 8, application 3).
 
 **Explanation:** for each value `k` from `1` to `n` chosen as the root, everything smaller than `k` forms the left subtree and everything larger forms the right subtree. The number of unique BSTs with `k` as root = `(number of unique left subtrees) x (number of unique right subtrees)` = `dp[k-1] * dp[n-k]`. Summing this over every possible root `k` gives the Catalan recurrence from section 8.
 
-**C++ Code:**
+#### Animated explanation
 
-```cpp
-class Solution {
-public:
-    int numTrees(int n) {
-        vector<int> dp(n + 1, 0);
-        dp[0] = dp[1] = 1;
-        for (int idx = 2; idx <= n; idx++) {
-            int i = 0, j = idx - 1;
-            while (i < idx) {
-                dp[idx] += dp[i] * dp[j];
-                i++;
-                j--;
-            }
-        }
-        return dp[n];
-    }
-};
-```
+##### Unique BSTs with keys 1, 2, 3
+
+![10a roots](svgs/10a_roots.svg)
 
 **Java Code:**
 
@@ -1160,3 +1060,17 @@ class Solution {
 - **Space:** `O(n)` — the `dp` array of size `n+1` is the only memory that scales with `n`.
 
 This is exactly the Catalan number DP recurrence from section 8.
+
+#### Dry runs
+
+##### Dry Run: numTrees(4)
+
+![10b dry](svgs/10b_dry.svg)
+
+#### Edge cases
+
+![10edge cases](svgs/10edge_cases.svg)
+
+#### Time and space complexity (animated)
+
+![10t complexity](svgs/10t_complexity.svg)
