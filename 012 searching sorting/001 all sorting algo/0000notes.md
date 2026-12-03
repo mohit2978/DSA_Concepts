@@ -1,12 +1,9 @@
-# Notes
-![alt text](<001_ss231229_225958 (1).jpg>)
-![alt text](<001_ss231229_225958 (1)(1).jpg>) ![alt text](<001_ss231229_225958 (1)(2).jpg>) ![alt text](<001_ss231229_225958 (1)(3).jpg>) ![alt text](<001_ss231229_225958 (1)(4).jpg>) ![alt text](<001_ss231229_225958 (1)(5).jpg>) ![alt text](<001_ss231229_225958 (1)(6).jpg>) ![alt text](<001_ss231229_225958 (1)(7).jpg>) ![alt text](<001_ss231229_225958 (1)(8).jpg>) ![alt text](<001_ss231229_225958 (1)(9).jpg>)
 
+## 1. Selection sort
 
+**Idea:** for every index `i`, find the smallest element in `a[i..n-1]` (index `min`) and swap it to position `i`. After step `i`, the first `i + 1` elements are in their final places.
 
-
-
-## Selection sort 
+**Time:** O(n²) in every case (the `j` loop always runs). **Space:** O(1). At most n - 1 swaps. Not stable.
 
 ```cpp
 class Solution {
@@ -28,7 +25,16 @@ public:
 };
 
 ```
-## Bubble sort 
+
+#### Dry run: selection sort on [29, 10, 14, 37, 13, 5]
+
+![s1 selection](svgs/s1_selection.svg)
+
+## 2. Bubble sort
+
+**Idea:** compare neighbours `j` and `j + 1` and swap them if the left one is bigger. After pass `i`, the largest element of the unsorted part has moved to index `n - 1 - i`. If a whole pass makes no swap, the array is sorted and the loop breaks.
+
+**Time:** O(n²) worst / average, O(n) best (already sorted, thanks to `swapped`). **Space:** O(1). Stable.
 
 ```cpp
 class Solution {
@@ -49,7 +55,16 @@ public:
 };
 
 ```
-## Insertion sort
+
+#### Dry run: bubble sort on [5, 1, 4, 2, 8]
+
+![s2 bubble](svgs/s2_bubble.svg)
+
+## 3. Insertion sort
+
+**Idea:** `a[0..i-1]` is always sorted. Take `a[i]` and swap it left (`j` from `i - 1` down) while the left neighbour is bigger; stop as soon as it is not.
+
+**Time:** O(n²) worst / average, O(n) best (already sorted: every inner loop breaks at once). **Space:** O(1). Stable.
 
 ```cpp
 class Solution {
@@ -67,7 +82,15 @@ public:
 
 ```
 
-## Merge sort
+#### Dry run: insertion sort on [12, 11, 13, 5, 6]
+
+![s3 insertion](svgs/s3_insertion.svg)
+
+## 4. Merge sort
+
+**Idea:** divide the array into two halves at `mid = (lo + hi) / 2` until each part has one element, then merge the sorted halves with two pointers `left` and `right` into `temp`, and copy `temp` back.
+
+**Time:** O(n log n) in every case (log n levels, O(n) merging per level). **Space:** O(n) for `temp` + O(log n) recursion stack. Stable (`<=` takes the left element first).
 
 ```cpp
 
@@ -109,7 +132,17 @@ public:
 
 ```
 
-## Quick Sort
+#### Dry run: merge sort on [38, 27, 43, 3, 9, 82, 10]
+
+![s4 merge](svgs/s4_merge.svg)
+
+## 5. Quick sort
+
+**Idea:** pick the last element as the `pivot`, move every element `<= pivot` to the front (`j` = next place for a small element, `i` scans), so the pivot lands at index `p = j - 1`, then sort both sides.
+
+**Time:** O(n log n) average, O(n²) worst (already sorted input with the last element as pivot). **Space:** O(log n) average stack, O(n) worst. Not stable.
+
+> **Note on this code (it is correct, all random tests pass):** `i` and `j` start at `0` instead of `l`, so every partition re-scans `a[0..l-1]` (those elements are all smaller, so they swap with themselves); and the right call is `sortQuick(arr, p, r)` instead of `p + 1`, so the pivot is included again. Both only add extra work.
 
 ```cpp
 class Solution {
@@ -145,7 +178,15 @@ public:
 
 ```
 
-## Heap sort
+#### Dry run: quick sort on [10, 80, 30, 90, 40, 50, 70]
+
+![s5 quick](svgs/s5_quick.svg)
+
+## 6. Heap sort
+
+**Idea:** view the array as a complete binary tree (children of `i` are `2i + 1` and `2i + 2`). Phase 1: build a max-heap by calling `downheapify` from `n/2 - 1` down to `0`. Phase 2: swap the root (largest) with the last element of the heap, shrink the heap size by one, and `downheapify` the root again.
+
+**Time:** O(n log n) (build heap O(n) + n deletions of O(log n)). **Space:** O(1) extra (O(log n) for the recursive `downheapify`). Not stable.
 
 ```cpp
 class Solution {
@@ -175,6 +216,10 @@ public:
     }
 };
 ```
+
+#### Dry run: heap sort on [4, 10, 3, 5, 1, 8, 7]
+
+![s6 heap](svgs/s6_heap.svg)
 
 for all other details see 012.hashamp Heap/000 questions/001 Hashmap Heap Creation/003 heap implemenatation notes/000notes.md
 
@@ -223,14 +268,13 @@ Most nodes are at the bottom of the tree. In this approach, the nodes at the bot
 | **Top-Down** | $0$ to $n-1$ | $O(N \log N)$ | Treating it like $N$ separate insertions. |
 | **Bottom-Up** | $n/2 - 1$ to $0$ | **$O(N)$** | Leaves are skipped; higher density of nodes do less work. |
 
-
 # Mathematical Analysis of Build Heap Complexity
 
 The difference in complexity arises from **where the most work is done**. In a binary tree, most nodes are at the bottom. 
 
 ---
 
-## 1. Bottom-Up Approach ($O(N)$)
+### (a) Bottom-Up Approach ($O(N)$)
 This is the method where we start from $n/2$ and use `down-heapify`.
 
 ### The Logic
@@ -253,7 +297,7 @@ $$W = \frac{N}{2} \cdot 2 = O(N)$$
 
 ---
 
-## 2. Top-Down Approach ($O(N \log N)$)
+### (b) Top-Down Approach ($O(N \log N)$)
 This is the method where we treat the array as $N$ successive insertions using `up-heapify`.
 
 ### The Logic
@@ -284,8 +328,6 @@ $$W \approx (N \cdot \log N)$$
 | **Leaf Work** | **Zero work** (most nodes) | **Max work** (most nodes) |
 | **Total Work** | $O(N)$ | $O(N \log N)$ |
 | **Efficiency** | Highly Optimized | Sub-optimal for building |
-
-
 
 ## Basic Heap code 
 
@@ -341,8 +383,6 @@ class Heap {
     
 };
 
-
-
 int main() {
     Heap* h1 = new Heap();
     int n;
@@ -372,7 +412,11 @@ int main() {
 }
 
 ```
-### Count sort
+## 7. Count sort
+
+**Idea:** count how many times each value appears (`count[value - min]`), turn the counts into prefix sums (so `count[k]` = last position + 1 for that value), then walk the array **from the back** and place each element at `count[...] - 1`. Walking backwards keeps equal values in their original order (stable).
+
+**Time:** O(n + k) where k = max - min + 1. **Space:** O(n + k). Good only when the value range k is small.
 
 ```cpp
 #include <bits/stdc++.h>
@@ -422,15 +466,21 @@ int main() {
 }
 ```
 
+#### Dry run: count sort on [7, 8, 9, 5, 5, 5, 6, 8, 8, 8, 9, 7, 6]
+
+![s7 count](svgs/s7_count.svg)
+
 Output 5 5 5 6 6 7 7 8 8 8 8 9 9 
 
 
-![alt text](image.png)
 
-## Radix sort 
+## 8. Radix sort
+
+**Idea:** sort by the ones digit, then the tens digit, then the hundreds digit, ... each time with a **stable** counting sort on that digit (`digit = a[i] / exp % 10`). Because each pass is stable, the order from the earlier digits is kept for equal digits.
+
+**Time:** O(d × (n + 10)) where d = number of digits of the maximum. **Space:** O(n + 10). Works for non-negative integers.
 
 ![alt text](image-1.png)
-
 
 ![alt text](image-2.png)
 
@@ -505,8 +555,9 @@ int main() {
 
 ```
 
-![alt text](image-3.png)
+#### Dry run: radix sort on [170, 45, 75, 90, 802, 24, 2, 66]
 
+![s8 radix](svgs/s8_radix.svg)
 
 
 
@@ -559,7 +610,6 @@ $$Total\ Time = O(d \cdot (n + k))$$
 * **Efficiency:** If the number of digits $d$ is small (constant), Radix Sort can appear to perform in linear $O(n)$ time.
 * **Dependency:** The complexity is heavily dependent on the word size of the integers being sorted.
 
-
 # Why Radix Sort is Less Popular Than Merge Sort
 
 Although Radix Sort can achieve $O(n)$ performance when the number of digits $d$ is small, it faces several limitations that make **Merge Sort** a more robust choice for standard libraries.
@@ -590,7 +640,6 @@ The time complexity of Radix Sort is $O(d \cdot n)$.
 * For 64-bit integers, $d$ can be up to 20 (for base 10).
 * For Merge Sort, $\log n$ only reaches 20 when $n$ is roughly 1,000,000.
 * **The Result:** For many practical array sizes, $d$ is actually larger than or equal to $\log n$, meaning Radix Sort loses its mathematical advantage while keeping its architectural disadvantages.
-
 
 # The $d$ vs. $\log n$ Paradox
 

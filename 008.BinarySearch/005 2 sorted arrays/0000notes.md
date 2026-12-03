@@ -214,7 +214,6 @@ class Solution {
 | Merge | `O(n + m)` | `O(n + m)` |
 | Binary search on the cut | `O(log(min(n, m)))` | `O(1)` |
 
-![alt text](<006 youtube median of sorted arrays_231231_184214.jpg>) ![alt text](<006 youtube median of sorted arrays_231231_184214(1).jpg>) ![alt text](<006 youtube median of sorted arrays_231231_184214(2).jpg>) ![alt text](<006 youtube median of sorted arrays_231231_184214(3).jpg>) ![alt text](<006 youtube median of sorted arrays_231231_184214(4).jpg>) ![alt text](<006 youtube median of sorted arrays_231231_184214(5).jpg>) ![alt text](<006 youtube median of sorted arrays_231231_184214(6).jpg>) ![alt text](<006 youtube median of sorted arrays_231231_184214(7).jpg>) ![alt text](<006 youtube median of sorted arrays_231231_184214(8).jpg>) ![alt text](<006 youtube median of sorted arrays_231231_184214(9).jpg>) ![alt text](<006 youtube median of sorted arrays_231231_184214(10).jpg>) ![alt text](<006 youtube median of sorted arrays_231231_184214(11).jpg>) ![alt text](<006 youtube median of sorted arrays_231231_184214(12).jpg>) ![alt text](<006 youtube median of sorted arrays_231231_184214(13).jpg>)
 
 ---
 
@@ -402,4 +401,3 @@ class Solution {
 | Merge | `O(n + m)`, or `O(k)` if we stop early | `O(n + m)` |
 | Binary search on the cut | `O(log(min(n, m)))` | `O(1)` |
 
-![alt text](<006 youtube median of sorted arrays_231231_184214(14).jpg>) ![alt text](<006 youtube median of sorted arrays_231231_184214(15).jpg>) ![alt text](<006 youtube median of sorted arrays_231231_184214(16).jpg>) ![alt text](<006 youtube median of sorted arrays_231231_184214(17).jpg>)
