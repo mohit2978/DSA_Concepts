@@ -35,6 +35,14 @@ Each activity has a specific number of **merit points** associated with it for e
 
 ---
 
+## Explanation
+
+`dp[i][a]` = best total up to day `i` when activity `a` is done on day `i`. Yesterday must be a different activity, so `dp[i][a] = points[i][a] + max(dp[i-1][b])` over the two other activities `b`. The answer is the max of the last row.
+
+#### Tabulation dry run: 5 days, 3 activities
+
+![n1 tab](svgs/n1_tab.svg)
+
 ## Mysolution 
 
 ```cpp
@@ -55,11 +63,148 @@ public:
     }
 };
 ```
-# Q2 Minimum failing path sum 2
-![alt text](<003matrix dp_260207_165630_0.png>) 
-![alt text](<003matrix dp_260207_165630_1.png>)
+## Better approach: O(1) space
 
-# Q3 Cherry Pickup II
+Row `i` only needs row `i - 1`, so 3 variables are enough.
+
+```cpp
+class Solution {
+public:
+    int ninjaTraining(vector<vector<int>>& mat) {
+        // only yesterday's 3 values are needed
+        int a = mat[0][0], b = mat[0][1], c = mat[0][2];
+        for (int i = 1; i < (int)mat.size(); i++) {
+            int na = mat[i][0] + max(b, c);
+            int nb = mat[i][1] + max(a, c);
+            int nc = mat[i][2] + max(a, b);
+            a = na; b = nb; c = nc;
+        }
+        return max({a, b, c});
+    }
+};
+```
+
+#### Better approach: O(1) space (3 variables)
+
+![n2 space](svgs/n2_space.svg)
+
+## Time and space complexity
+
+#### Time and space complexity
+
+![n3 tc](svgs/n3_tc.svg)
+
+## Edge cases
+
+![n edge cases](svgs/nedge_cases.svg)
+
+---
+
+# Q2 Minimum falling path sum II (LeetCode 1289)
+
+Link--> https://leetcode.com/problems/minimum-falling-path-sum-ii/
+
+## Question
+
+Given an `n x n` integer matrix `grid`, return the minimum sum of a **falling path with non-zero shifts**: a choice of exactly one element from each row such that no two elements chosen in adjacent rows are in the same column.
+
+```text
+Input:  grid = [[1,2,3],[4,5,6],[7,8,9]]
+Output: 13
+Explanation: the falling path with the smallest sum is [1,5,7].
+
+Input:  grid = [[7]]
+Output: 7
+```
+
+### Constraints
+
+- `n == grid.length == grid[i].length`
+- `1 <= n <= 200`
+- `-99 <= grid[i][j] <= 99`
+
+## Explanation
+
+`dp[i][j]` = smallest sum of a path ending at `(i, j)` = `grid[i][j] + min(dp[i-1][k])` over every column `k != j`. The answer is the min of the last row.
+
+## My solution (Java)
+
+A simple formula once seen. I first thought the approach would be O(nⁿ) (try every path), but it is just O(n³): n × n cells, each looking at n cells above.
+
+```java
+class Solution {
+
+    public int minFallingPathSum(int[][] grid) {
+        int n=grid.length;
+        int[][] dp=new int [n][n];
+        for(int j=0;j<n;j++) dp[0][j]=grid[0][j];
+        for(int i=1;i<n;i++){
+            for(int j=0;j<n;j++){
+                int tmp=Integer.MAX_VALUE;
+                for(int k=0;k<n;k++){
+                    if(k!=j)tmp=Math.min(tmp,grid[i][j]+dp[i-1][k]);
+                }
+                dp[i][j]=tmp;
+            }
+        }
+        int res=Integer.MAX_VALUE;
+        for(int j=0;j<n;j++){
+            res=Math.min(res,dp[n-1][j]);
+        }
+        return res;
+    }
+}
+```
+
+#### Tabulation dry run (my code) on a 4 × 4 grid
+
+![f1 tab](svgs/f1_tab.svg)
+
+## Better approach: O(n²) with the two smallest values
+
+For a row, only the smallest value of the previous row matters, except in the column where that smallest value sits; there the second smallest is used.
+
+```java
+class Solution {
+    public int minFallingPathSum(int[][] grid) {
+        int n = grid.length;
+        // only the smallest and second smallest of the previous row matter
+        int min1 = 0, min2 = 0, minCol = -1;          // "row -1" is all zeros
+        for (int i = 0; i < n; i++) {
+            int nMin1 = Integer.MAX_VALUE, nMin2 = Integer.MAX_VALUE, nCol = -1;
+            for (int j = 0; j < n; j++) {
+                // same column as the previous minimum -> use the second minimum
+                int val = grid[i][j] + (j == minCol ? min2 : min1);
+                if (val < nMin1) { nMin2 = nMin1; nMin1 = val; nCol = j; }
+                else if (val < nMin2) nMin2 = val;
+            }
+            min1 = nMin1; min2 = nMin2; minCol = nCol;
+        }
+        return min1;
+    }
+}
+```
+
+#### Better approach: keep min1 and min2 of the previous row
+
+![f2 min2](svgs/f2_min2.svg)
+
+## Time and space complexity
+
+#### Time and space complexity
+
+![f3 tc](svgs/f3_tc.svg)
+
+## Edge cases
+
+![f edge cases](svgs/fedge_cases.svg)
+
+---
+ 
+
+# Q3 Cherry Pickup II (LeetCode 1463)
+
+Link--> https://leetcode.com/problems/cherry-pickup-ii/
 
 You are given a `rows x cols` matrix `grid` representing a field of cherries where `grid[i][j]` represents the number of cherries that you can collect from the `(i, j)` cell.
 
@@ -97,9 +242,15 @@ Total of cherries: 17 + 11 = 28.
 * `2 <= rows, cols <= 70`
 * `0 <= grid[i][j] <= 100`
 
+## Explanation
+
 Q--> for this can i do first i go for first robot and then for 2nd robot , i will make cherry 0 after moving 1st robot so that 2nd robot get 0 for that cherry??
 
-# Why "Independent Pass" (Greedy) Fails: A Concrete Proof
+## Why "Independent Pass" (Greedy) Fails
+
+#### Why moving the robots one after the other fails
+
+![c1 greedy](svgs/c1_greedy.svg)
 
 Here is the exact mathematical proof of why the "Independent Pass" (Greedy) fails, using a concrete grid.
 
@@ -175,7 +326,6 @@ By doing independent passes, you left **40 cherries** on the table. Robot 1 taki
 
 This is why you must use `dp[row][col_robot1][col_robot2]` to calculate every possible combination of their movements at the exact same time. You have to force Robot 1 to take a personal sacrifice (taking 50 instead of 111) so the team wins.
 
-
 ### The Correct Mental Model: "Simultaneous Movement"
 The trick to this problem is realizing that since both robots move down one row at a time, they are always on the same row.
 Instead of moving Robot 1 to the bottom and then starting Robot 2, you must move them row by row, at the exact same time.
@@ -203,6 +353,9 @@ If you try to do Robot 1 -> Update Grid -> Robot 2, you are essentially guessing
 
 You must explore their universes together using `dp[r][c1][c2]`.
 
+#### Tabulation dry run on example 2 (5 × 7 grid)
+
+![c2 tab](svgs/c2_tab.svg)
 
 ## Recursive solution 
 
@@ -308,7 +461,6 @@ Right now, you check `isitsafe` before making the recursive call. This is totall
 Instead, you can push the safety check to the very top of the helper function and return a "poison" value (a massive negative number). This immediately kills any invalid recursive branches without needing an `if` statement around your calls.
 
 Here is how a Senior would slightly refactor your helper function for maximum cleanliness:
-
 
 ```cpp
 int helper(vector<vector<int>>& mat, int r, int c1, int c2, int n, int m, vector<vector<vector<int>>> &dp) {
@@ -501,6 +653,15 @@ Look at the journey you just took for this problem:
 
 **This is exactly how DP is meant to be learned.**
 
+## Time and space complexity
 
+#### Time and space complexity
 
+![c3 tc](svgs/c3_tc.svg)
+
+## Edge cases
+
+![c edge cases](svgs/cedge_cases.svg)
+
+---
 

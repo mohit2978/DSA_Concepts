@@ -29,7 +29,14 @@ You may hold at most one share at a time, so a stock must be sold before it can 
 - $0 \le arr[i] \le 10^4$
 - $0 \le k \le 100$
 
-![alt text](<Dp on stocks 3 and 4_260825_162740 (2).png>)
+## Explanation
+
+This is Stock III with `k` in place of 2: put `k` as the starting value of `cap`. Selling ends a trade (`cap - 1`); with `cap == 0` nothing more can be earned.
+
+#### How k changes the answer
+
+![k1 idea](svgs/k1_idea.svg)
+
 ## Recursion
 
 ### C++
@@ -260,6 +267,10 @@ class Solution {
 }
 ```
 
+#### Tabulation dry run: arr = [3, 2, 6, 5, 0, 3], k = 2
+
+![k2 tab](svgs/k2_tab.svg)
+
 ## Space Optimized
 
 ### C++
@@ -333,6 +344,78 @@ class Solution {
 }
 ```
 
+## Better approach: buy[j] / sell[j] arrays
+
+`buy[j]` / `sell[j]` = best money in hand after the j-th buy / sell so far. The j-th buy is paid from the profit of the first j-1 trades (`sell[j-1] - price`). O(n × k) time and O(k) space. If `k >= n/2`, the limit can never be reached, so the Stock II greedy (sum of all rises) gives the answer in O(n).
+
+### C++
+
+```cpp
+class Solution {
+public:
+    int stockBuySell(vector<int> &arr, int n, int k) {
+        if (n == 0 || k == 0) return 0;
+        // k >= n/2: the limit never bites, so take every rise (Stock II greedy)
+        if (k >= n / 2) {
+            int profit = 0;
+            for (int i = 1; i < n; i++) profit += max(0, arr[i] - arr[i - 1]);
+            return profit;
+        }
+        // buy[j] / sell[j] = best money in hand after the j-th buy / sell
+        vector<int> buy(k + 1, INT_MIN), sell(k + 1, 0);
+        for (int i = 0; i < n; i++) {
+            for (int j = 1; j <= k; j++) {
+                buy[j]  = max(buy[j], sell[j - 1] - arr[i]);
+                sell[j] = max(sell[j], buy[j] + arr[i]);
+            }
+        }
+        return sell[k];
+    }
+};
+```
+
+### Java
+
+```java
+class Solution {
+    public int stockBuySell(int[] arr, int n, int k) {
+        if (n == 0 || k == 0) return 0;
+        // k >= n/2: the limit never bites, so take every rise (Stock II greedy)
+        if (k >= n / 2) {
+            int profit = 0;
+            for (int i = 1; i < n; i++) profit += Math.max(0, arr[i] - arr[i - 1]);
+            return profit;
+        }
+        // buy[j] / sell[j] = best money in hand after the j-th buy / sell
+        int[] buy = new int[k + 1], sell = new int[k + 1];
+        java.util.Arrays.fill(buy, Integer.MIN_VALUE);
+        for (int i = 0; i < n; i++) {
+            for (int j = 1; j <= k; j++) {
+                buy[j]  = Math.max(buy[j], sell[j - 1] - arr[i]);
+                sell[j] = Math.max(sell[j], buy[j] + arr[i]);
+            }
+        }
+        return sell[k];
+    }
+}
+```
+
+#### Better approach: buy[j] / sell[j] arrays
+
+![k3 new](svgs/k3_new.svg)
+
+## Time and space complexity
+
+#### Time and space complexity
+
+![k4 tc](svgs/k4_tc.svg)
+
+## Edge cases
+
+![k edge cases](svgs/kedge_cases.svg)
+
+---
+
 # Q5 Best Time to Buy and Sell Stock with Transaction Fees
 
 [View question on takeUforward](https://takeuforward.org/plus/dsa/problems/best-time-to-buy-and-sell-stock-with-cooldown-and-transaction-fees?subject=dsa&approach=optimal)
@@ -362,6 +445,14 @@ Only one share may be held at a time, so the stock must be sold before it can be
 
 - $1 \le n \le 10^5$
 - $0 \le arr[i], fee \le 10^4$
+
+## Explanation
+
+Stock II with one change: a sale gives `arr[ind] - fee`. Because every trade costs a fee, joining two small trades into one bigger trade can be better.
+
+#### Why the fee changes the best trades
+
+![f1 idea](svgs/f1_idea.svg)
 
 ## Memoization
 
@@ -435,6 +526,10 @@ class Solution {
 }
 ```
 
+#### Tabulation dry run: [1, 3, 2, 8, 4, 9], fee = 2
+
+![f2 tab](svgs/f2_tab.svg)
+
 ## Space Optimized
 
 ### Java
@@ -464,6 +559,59 @@ class Solution {
 }
 ```
 
+## Better approach: cash and hold
+
+Two running values, left to right: `cash` (no share) and `hold` (holding a share). Selling moves hold → cash and pays the fee; buying moves cash → hold. O(n) time, O(1) space.
+
+### Java
+
+```java
+class Solution {
+    public int stockBuySell(int[] arr, int n, int fee) {
+        // cash = best money with no share,  hold = best money holding one share
+        int cash = 0, hold = Integer.MIN_VALUE / 2;
+        for (int i = 0; i < n; i++) {
+            cash = Math.max(cash, hold + arr[i] - fee);  // sell today (pay fee)
+            hold = Math.max(hold, cash - arr[i]);        // buy today
+        }
+        return cash;
+    }
+}
+```
+
+### C++
+
+```cpp
+class Solution {
+public:
+    int stockBuySell(vector<int> &arr, int n, int fee) {
+        // cash = best money with no share,  hold = best money holding one share
+        int cash = 0, hold = INT_MIN / 2;
+        for (int i = 0; i < n; i++) {
+            cash = max(cash, hold + arr[i] - fee);  // sell today (pay fee)
+            hold = max(hold, cash - arr[i]);        // buy today
+        }
+        return cash;
+    }
+};
+```
+
+#### Better approach: cash and hold
+
+![f3 new](svgs/f3_new.svg)
+
+## Time and space complexity
+
+#### Time and space complexity
+
+![f4 tc](svgs/f4_tc.svg)
+
+## Edge cases
+
+![f edge cases](svgs/fedge_cases.svg)
+
+---
+
 # Q6 Best Time to Buy and Sell Stock with Cooldown
 
 [View question on LeetCode](https://leetcode.com/problems/best-time-to-buy-and-sell-stock-with-cooldown/description/)
@@ -488,6 +636,14 @@ Only one share may be held at a time, so the stock must be sold before it can be
 
 - $1 \le prices.length \le 5000$
 - $0 \le prices[i] \le 1000$
+
+## Explanation
+
+A third state `cooldown`: after selling on day `ind`, day `ind + 1` starts with `cooldown = 1`, where the only move is to skip (go to `cooldown = 0`). Buying is allowed only when `cooldown = 0`.
+
+#### The cooldown rule on the graph
+
+![c1 idea](svgs/c1_idea.svg)
 
 ## Memoization
 
@@ -570,6 +726,10 @@ class Solution {
 }
 ```
 
+#### Tabulation dry run: prices = [1, 2, 3, 0, 2]
+
+![c2 tab](svgs/c2_tab.svg)
+
 ## Space Optimized
 
 ### Java
@@ -602,12 +762,58 @@ class Solution {
 }
 ```
 
+## Better approach: hold, sold, rest
 
+Three running values: `hold` (holding a share), `sold` (sold today, so tomorrow is a cooldown), `rest` (no share and free to buy). A buy may only come from `rest`. O(n) time, O(1) space.
 
+### Java
 
+```java
+class Solution {
+    public int maxProfit(int[] prices) {
+        // hold = holding a share, sold = sold today, rest = free (no share, no cooldown)
+        int hold = Integer.MIN_VALUE / 2, sold = 0, rest = 0;
+        for (int p : prices) {
+            int prevSold = sold;
+            sold = hold + p;                    // sell today
+            hold = Math.max(hold, rest - p);    // keep, or buy (only from rest)
+            rest = Math.max(rest, prevSold);    // yesterday's sale ends its cooldown
+        }
+        return Math.max(sold, rest);
+    }
+}
+```
 
+### C++
 
+```cpp
+class Solution {
+public:
+    int maxProfit(vector<int>& prices) {
+        // hold = holding a share, sold = sold today, rest = free (no share, no cooldown)
+        int hold = INT_MIN / 2, sold = 0, rest = 0;
+        for (int p : prices) {
+            int prevSold = sold;
+            sold = hold + p;               // sell today
+            hold = max(hold, rest - p);    // keep, or buy (only from rest)
+            rest = max(rest, prevSold);    // yesterday's sale ends its cooldown
+        }
+        return max(sold, rest);
+    }
+};
+```
 
+#### Better approach: hold, sold, rest
 
+![c3 new](svgs/c3_new.svg)
 
+## Time and space complexity
+
+#### Time and space complexity
+
+![c4 tc](svgs/c4_tc.svg)
+
+## Edge cases
+
+![c edge cases](svgs/cedge_cases.svg)
 

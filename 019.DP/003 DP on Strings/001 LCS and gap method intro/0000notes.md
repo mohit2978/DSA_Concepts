@@ -1,95 +1,50 @@
-# Notes
-![alt text](<004 dp on string_231121_163402.jpg>)
-![alt text](<004 dp on string_231121_163402(1).jpg>) ![alt text](<004 dp on string_231121_163402(2).jpg>)
+# The Gap Method (Interval DP)
 
-# The Gap Method (Diagonal / Interval DP)
+## What it is
 
-The **Gap Method** is a specific way of filling a Dynamic Programming table where you solve for all substrings of length 1 (gap 0), then length 2 (gap 1), then length 3 (gap 2), and so on.
+In **interval DP** the state `dp[i][j]` is the answer for the **window** `s[i..j]` of **one** string or array (`i` = start, `j` = end). A window can only be solved after the smaller windows inside it are solved.
 
-The Gap Method is a specialized technique for Interval Dynamic Programming. Unlike standard DP, which often moves from left to right (like a prefix), the Gap Method focuses on a range that starts small and expands outward.
+The **gap method** fills the table in order of window size: `gap = j - i = 0` (length 1, the main diagonal), then `gap = 1` (length 2), then `gap = 2`, and so on until `gap = n - 1`, the top-right cell `dp[0][n-1]`, which is the answer.
 
-## When to use the Gap Method
+| Gap | Window length | Windows (i to j) |
+| :--- | :--- | :--- |
+| **0** | 1 character | `[0,0], [1,1], [2,2]` |
+| **1** | 2 characters | `[0,1], [1,2], [2,3]` |
+| **2** | 3 characters | `[0,2], [1,3], [2,4]` |
 
-You should use the Gap Method when the problem depends on a specific **range or interval $[i, j]$** within a single sequence, rather than a relationship between two different strings. It is specifically useful for:
+#### Gap method: fill diagonal by diagonal (cell = the window s[i..j])
 
-### 1. Palindrome Problems
-* **Longest Palindromic Subsequence**
-* **Longest Palindromic Substring**
-* **Minimum Insertions to make a palindrome**
-* *Logic:* These depend on whether the characters at the boundaries ($i$ and $j$) match and the state of the inner substring $[i+1, j-1]$.
+![a1 gap fill](svgs/a1_gap_fill.svg)
 
-### 2. Optimal Strategy Games
-* **Predict the Winner**
-* **Stone Game**
-* *Logic:* Used when players can pick elements from either end of an array, changing the available range $[i, j]$ for the next turn.
+## Why not the normal row-by-row order?
 
-### 3. Matrix Chain Multiplication
-* Finding the most efficient way to multiply a sequence of matrices.
-* *Logic:* The cost to multiply a chain from index $i$ to $j$ depends on splitting the range at some $k$ and calculating costs for $[i, k]$ and $[k+1, j]$.
+A window `[i, j]` needs smaller windows such as `[i+1, j-1]`, `[i+1, j]` and `[i, j-1]`. They are in rows **below** row `i`, so filling row 0 first reads cells that are not ready yet.
 
-### 4. Optimal Binary Search Tree
-* Constructing a BST with the minimum search cost.
-* *Logic:* The answer for a large range $[i, j]$ depends on smaller "inner" ranges like $[i+1, j-1]$ or $[i+1, j]$ after choosing a root.
+#### Why row 0 first does NOT work here
 
----
+![a2 row fails](svgs/a2_row_fails.svg)
 
-## Visualizing the Table Fill
+## How to decide from the memoized code
 
+Turn every recursive call of the memo function into an arrow on the dp grid. The fill order must compute the start of every arrow before its end. If every call makes the **window shorter**, filling by window length (gap) is always correct.
 
+#### How to decide from the memo code: draw the calls as arrows
 
-Unlike standard row-by-row tabulation, the Gap Method fills the matrix **diagonally**, starting from the main diagonal (where $i=j$) and moving toward the top-right corner.
+![a3 decide](svgs/a3_decide.svg)
 
-# Understanding the Gap Method (Interval DP)
+#### Checklist: read the memoized code, then pick the fill order
 
-The **Gap Method** is a specialized technique for **Interval Dynamic Programming**. Unlike standard DP, which often moves from left to right (like a prefix), the Gap Method focuses on a **range** that starts small and expands outward.
+![a4 checklist](svgs/a4_checklist.svg)
 
----
+### Typical gap-method problems
 
-### 1. The Core Philosophy: "Inside-Out"
-In most DP problems (like LCS), you compare two separate strings. However, in interval problems, you are analyzing **one string** and calculating properties of its internal segments.
+- **Palindromes:** longest palindromic subsequence / substring, minimum insertions to make a palindrome (depend on `[i+1, j-1]`).
+- **Games taking from either end:** Predict the Winner, Stone Game (depend on `[i+1, j]` and `[i, j-1]`).
+- **Split at k:** Matrix Chain Multiplication, Burst Balloons, Optimal BST (depend on `[i, k]` and `[k+1, j]`).
 
-* **Smallest Unit:** A single character at index $i$ (a range of length 1).
-* **Expansion:** To calculate a property for the range $[3, 7]$, you typically need the result from its "inner" sub-range $[4, 6]$.
+> Filling rows from the bottom (`i = n-1` down to `0`, `j` from `i` up) also works for these problems, because the arrows only point down and left. The gap order works for every interval recurrence and matches "smaller window first", so it is the standard choice.
 
-
-
----
-
-### 2. Why use a "Gap"?
-In a 2D matrix `dp[i][j]`, `i` represents the start index and `j` represents the end index.
-
-* **The Dependency Problem:** If you fill the matrix row-by-row, you might try to calculate `dp[0][5]` (a large range) before you have computed `dp[1][4]` (its inner sub-range).
-* **The Gap Solution:** The Gap Method ensures you calculate all substrings of length 1, then length 2, then length 3, etc. This guarantees that when you solve for any range, all its **smaller inner sub-ranges** are already solved and stored in the table.
-
-
-
----
-
-###  Detailed Use Cases
-
-#### A. Palindrome Problems
-Palindromes are inherently symmetrical. To check if $S[i \dots j]$ is a palindrome:
-1.  Check if $S[i] == S[j]$.
-2.  If they match, check the "inner" range $S[i+1 \dots j-1]$.
-*Since the inner range is always smaller, the Gap Method handles this dependency perfectly.*
-
-#### B. Optimal Strategy Games (e.g., Stone Game / Predict the Winner)
-In these games, players pick numbers from either the **left end (i)** or the **right end (j)**.
-* If you pick $i$, the next player inherits the range $[i+1, j]$.
-* If you pick $j$, the next player inherits the range $[i, j-1]$.
-*To find the best move for $[i, j]$, you must have already computed the best moves for the smaller intervals $[i+1, j]$ and $[i, j-1]$.*
-
-#### C. Matrix Chain Multiplication
-To find the minimum cost to multiply a sequence of matrices from index $i$ to $j$, you must split the range at every possible point $k$:
-* `Cost(i, j) = min(Cost(i, k) + Cost(k+1, j) + multiplication_cost)`
-*The segments $[i, k]$ and $[k+1, j]$ are always smaller "gaps" than the total range $[i, j]$.*
-
-
-
----
-
-###  Code Structure
-The "Gap" represents the distance between $i$ and $j$ ($j = i + gap$).
+### Gap loop template
 
 ```cpp
 for (int gap = 0; gap < n; gap++) {             // Gap size increases (0, 1, 2...)
@@ -104,69 +59,52 @@ for (int gap = 0; gap < n; gap++) {             // Gap size increases (0, 1, 2..
 }
 ```
 
-
-# Understanding Range-Based (Interval) DP
-
-In the context of Dynamic Programming, **"Range Based"** (or Interval Based) means that the state of your problem is defined by a **start index ($i$)** and an **end index ($j$)** within the same string or array.
-
-When we say a problem is range-based, we are saying: *"To find the answer for the segment from $i$ to $j$, I must first know the answers for the smaller segments inside it."*
-
 ---
 
-### 1. The "Range" vs. the "Prefix"
-To understand range-based DP, it helps to compare it to standard linear DP:
+# Q1. Longest Palindromic Subsequence (LeetCode 516)
 
-* **Prefix-Based (Simple DP):** You solve for `dp[i]`, which represents the answer from $0$ to $i$. You only move in one direction (left to right).
-    * *Example:* Fibonacci, House Robber.
-* **Range-Based (Interval DP):** You solve for `dp[i][j]`, which represents the answer for the specific "window" or "chunk" starting at $i$ and ending at $j$.
-    * *Example:* Longest Palindromic Subsequence.
+Link--> https://leetcode.com/problems/longest-palindromic-subsequence/
 
+## Question
 
+Given a string `s`, find the length of the longest **palindromic subsequence** in `s`. A subsequence keeps the order of characters but may skip some.
 
----
+```text
+Input:  s = "bbbab"
+Output: 4
+Explanation: one possible longest palindromic subsequence is "bbbb".
 
-### 2. What defines the "Range" in your LPS code?
-In your `lps(s, i, j, dp)` function, the **range** is the substring defined by the indices $i$ and $j$.
+Input:  s = "cbbd"
+Output: 2
+Explanation: one possible longest palindromic subsequence is "bb".
+```
 
-* **Shrinking the Range:** When characters match (`s[i] == s[j]`), you move the boundaries **inward** to a smaller range: `(i+1, j-1)`.
-* **Splitting the Range:** When they don't match, you try two different sub-ranges:
-    1. The range excluding the first character: `(i+1, j)`
-    2. The range excluding the last character: `(i, j-1)`
+### Constraints
 
----
+- `1 <= s.length <= 1000`
+- `s` consists only of lowercase English letters.
 
-### 3. Why the "Gap" is the "Size" of the Range
-When we use the Gap Method, the **"Gap"** is literally the distance between $i$ and $j$, which corresponds to the **length of the range minus one**.
+## Explanation
 
-| Gap Value | Range Length | Examples ($i$ to $j$) |
-| :--- | :--- | :--- |
-| **0** | 1 character | `[0,0], [1,1], [2,2]` |
-| **1** | 2 characters | `[0,1], [1,2], [2,3]` |
-| **2** | 3 characters | `[0,2], [1,3], [2,4]` |
+#### The two cases of LPS on the window s[i..j]
 
-**Range-based logic** dictates that you cannot solve a range of length 3 until you have finished all ranges of length 1 and 2. This is why we iterate using the gap.
+![b1 idea](svgs/b1_idea.svg)
 
+## Approach 1: Recursion
 
+The plain recursion is the memo code below **without the dp lines**: `lps(i, j)` calls `lps(i+1, j-1)` on a match, else `lps(i+1, j)` and `lps(i, j-1)`.
 
----
+#### Recursion tree: s = "abcd" (all mismatches = worst case)
 
-### 4. Visualizing the Range Expansion
-Imagine the string `"CHARACTER"`. Range-based DP processes it like this:
-1. **Length 1:** "C", "H", "A", "R"... (All solved)
-2. **Length 2:** "CH", "HA", "AC", "CR"... (All solved)
-3. **Length 3:** "CHA", "HAC", "ACR"... (All solved)
-4. ...and so on until it solves the full range "CHARACTER".
+![b2 tree](svgs/b2_tree.svg)
 
+#### Recursion: time and space
 
+![b3 rec tc](svgs/b3_rec_tc.svg)
 
----
+## Approach 2: Memoization
 
-### Summary
-**"Range-based"** means the subproblems are **sub-segments** of the original input. You solve the problem by starting with the smallest possible segments (single elements) and merging them to form larger and larger segments until you cover the entire range from $0$ to $n-1$.
-
-### Lps
-
-#### memoization
+### Java
 
 ```java
 
@@ -192,7 +130,7 @@ class Solution {
 
 ```
 
-##### Cpp
+### C++
 
 ```cpp
 
@@ -221,7 +159,21 @@ class Solution{
 
 ```
 
-#### Tabulation
+#### Memoized recursion tree: s = "abcd"
+
+![b4 memo tree](svgs/b4_memo_tree.svg)
+
+#### Memoization: how dp fills on s = "acbdab"
+
+![b5 memo fill](svgs/b5_memo_fill.svg)
+
+#### Memoization: time and space
+
+![b6 memo tc](svgs/b6_memo_tc.svg)
+
+## Approach 3: Tabulation (gap method)
+
+The memo calls are `lps(i+1, j-1)`, `lps(i+1, j)`, `lps(i, j-1)`: every call is a shorter window of the same string, so we fill by gap.
 
 ```java
 
@@ -260,17 +212,49 @@ class Solution {
     }
 }
 ```
-![alt text](<004 dp on string_231121_163402(3).jpg>) 
-![alt text](<004 dp on string_231121_163402(4).jpg>) 
- # Longest Common Subsequence (LCS) Formula
 
-The **Longest Common Subsequence** of two strings is calculated using a 2D Dynamic Programming table. For two strings $S1$ (length $n$) and $S2$ (length $m$), the value $dp[i][j]$ represents the length of the LCS of the prefix $S1[0 \dots i-1]$ and $S2[0 \dots j-1]$.
+#### Tabulation (gap method) on s = "acbdab"
 
+![b7 tab](svgs/b7_tab.svg)
 
+#### Tabulation: time and space
 
+![b8 tab tc](svgs/b8_tab_tc.svg)
 
+## Edge cases
 
-The recurrence relation is defined as follows:
+![b edge cases](svgs/bedge_cases.svg)
+
+---
+
+# Q2. Longest Common Subsequence (LeetCode 1143)
+
+Link--> https://leetcode.com/problems/longest-common-subsequence/
+
+## Question
+
+Given two strings `text1` and `text2`, return the length of their longest **common subsequence**. If there is none, return 0.
+
+```text
+Input:  text1 = "abcde", text2 = "ace"
+Output: 3
+Explanation: the longest common subsequence is "ace".
+
+Input:  text1 = "abc", text2 = "abc"
+Output: 3
+
+Input:  text1 = "abc", text2 = "def"
+Output: 0
+```
+
+### Constraints
+
+- `1 <= text1.length, text2.length <= 1000`
+- Both strings consist only of lowercase English letters.
+
+## Explanation
+
+For the shifted table, `dp[i][j]` = LCS of the first `i` characters of `S1` and the first `j` characters of `S2`:
 
 $$
 dp[i][j] = 
@@ -281,25 +265,25 @@ dp[i][j] =
 \end{cases}
 $$
 
----
+> **Note on Redundancy:** We do not include $dp[i-1][j-1]$ in the `max()` because $dp[i-1][j]$ and $dp[i][j-1]$ already consider that diagonal value in their own calculations.
 
+#### LCS: compare the LAST characters
 
+![c1 idea](svgs/c1_idea.svg)
 
-> **Note on Redundancy:** We do not include $dp[i-1][j-1]$ in the `max()` because $dp[i-1][j]$ and $dp[i][j-1]$ already consider that diagonal value in their own calculations. Thus, $dp[i-1][j-1]$ is already "covered."
+## Approach 1: Recursion
 
+The plain recursion is the memo code below without the dp lines.
 
+#### Recursion tree: s1 = "abc", s2 = "db"
 
----
+![c2 tree](svgs/c2_tree.svg)
 
-### Complexity Analysis
-* **Time Complexity:** $O(n \times m)$ — Every cell in the matrix is computed once.
-* **Space Complexity:** $O(n \times m)$ — A 2D array is used to store all states.
+#### Recursion: time and space
 
----
+![c3 rec tc](svgs/c3_rec_tc.svg)
 
-
-
-##  LCS Memoization
+## Approach 2: Memoization
 
 ```cpp
 class Solution {
@@ -325,9 +309,19 @@ class Solution {
 
 ```
 
-## Tabulation
+#### Memoization: how dp fills (s1 = "abcde", s2 = "ace")
 
-isse tabulation mai dikkat aaegi ab ind1-1,ind2-1 alag se handle krna pdega so no 
+![c4 memo fill](svgs/c4_memo_fill.svg)
+
+#### Memoization: time and space
+
+![c5 memo tc](svgs/c5_memo_tc.svg)
+
+## Approach 3: Tabulation
+
+### First try (wrong): same indices as the memo
+
+This version reads `dp[ind1-1][ind2-1]` when `ind1` or `ind2` is 0, which is index -1: out of bounds.
 
 ```cpp
 class Solution {
@@ -354,7 +348,14 @@ class Solution {
 
 
 ```
-instead make  dp array of string.size()+1, in recusrion avoid less than zero vali condition as tabulation mai handle krna difficult rehta usko 
+
+#### Why the first tabulation breaks, and the index shift
+
+![c6 wrong tab](svgs/c6_wrong_tab.svg)
+
+### Correct version: dp of size (n+1) × (m+1)
+
+Shift every index by one. Row 0 and column 0 stand for the empty string (value 0), so the `< 0` check of the recursion is not needed anymore. The calls `f(i-1, j-1)`, `f(i, j-1)`, `f(i-1, j)` work on prefixes of **two different strings**, so this is **not** gap method: fill row by row.
 
 ```cpp
 class Solution {
@@ -386,14 +387,44 @@ class Solution {
 
 ```
 
+#### Tabulation (index shift) on s1 = "abcde", s2 = "ace"
 
-![alt text](Scanned_20260101-2121.jpg)
+![c7 tab](svgs/c7_tab.svg)
 
-![alt text](Scanned_20260101-2134.jpg)
+#### Tabulation: time and space
 
-### LCS of 3 strings
+![c8 tab tc](svgs/c8_tab_tc.svg)
+
+## Edge cases
+
+![c edge cases](svgs/cedge_cases.svg)
+
+---
+
+# Q3. LCS of 3 Strings
 
 Link--> https://www.geeksforgeeks.org/problems/lcs-of-three-strings0028/1
+
+## Question
+
+Given three strings `s1`, `s2` and `s3`, find the length of the longest subsequence that is common to **all three**.
+
+```text
+Input:  s1 = "geeks", s2 = "geeksfor", s3 = "geeksforgeeks"
+Output: 5
+Explanation: "geeks" is common to all three.
+
+Input:  s1 = "abcd", s2 = "efgh", s3 = "ijkl"
+Output: 0
+```
+
+### Constraints
+
+- `1 <= s1.length, s2.length, s3.length <= 100`
+
+## Code (tabulation)
+
+Same as LCS, with one more index: a match needs all three characters equal (go diagonal in all three), otherwise drop one character from one of the strings.
 
 ```cpp
 class Solution {
@@ -430,221 +461,86 @@ class Solution {
 
 ```
 
-![alt text](<004 dp on string_231121_163402(8).jpg>)
- ![alt text](<004 dp on string_231121_163402(9).jpg>) 
- ![alt text](<004 dp on string_231121_163402(10).jpg>) 
- ![alt text](<004 dp on string_231121_163402(11).jpg>) 
- ![alt text](<004 dp on string_231121_163402(12).jpg>) 
+## Dry run
 
-## Intermediate i and j Example
+#### Dry run: s1 = "abc", s2 = "ac", s3 = "bc" (one layer at a time)
 
-### Setup
+![d1 dry](svgs/d1_dry.svg)
 
-```
-s1 = "abcd"
-s2 = "aec"
+## Time and space complexity
 
-converting s1 → s2
-```
+#### Time and space complexity
 
-**Build the table first:**
+![d2 tc](svgs/d2_tc.svg)
 
-```
-      ""   a    e    c
-""  [  0    1    2    3 ]
-a   [  1    ?    ?    ?  ]
-b   [  2    ?    ?    ?  ]
-c   [  3    ?    ?    ?  ]
-d   [  4    ?    ?    ?  ]
-```
+## Edge cases
 
-**Fill known cells:**
-
-```
-      ""   a    e    c
-""  [  0    1    2    3 ]
-a   [  1    0    1    2 ]   a==a → dp[1][1]=dp[0][0]=0
-b   [  2    1    1    2 ]
-c   [  3    2    2    1 ]
-d   [  4    3    3    2 ]
-```
+![d edge cases](svgs/dedge_cases.svg)
 
 ---
 
-### Focus on i=2, j=2 — `s1[1]='b'` vs `s2[1]='e'`
+# Q4. Edit Distance (LeetCode 72)
 
-```
-s1 processed so far = "ab"  (i=2)
-s2 processed so far = "ae"  (j=2)
+Link--> https://leetcode.com/problems/edit-distance/
 
-s1[i-1] = s1[1] = 'b'
-s2[j-1] = s2[1] = 'e'
+## Question
 
-'b' != 'e' → mismatch → use the formula
-```
+Given two strings `word1` and `word2`, return the minimum number of operations to convert `word1` into `word2`. Allowed operations: **insert** a character, **delete** a character, **replace** a character.
 
----
+```text
+Input:  word1 = "horse", word2 = "ros"
+Output: 3
+Explanation: horse → rorse (replace h with r) → rose (remove r) → ros (remove e)
 
-### What Each Cell Around (i=2,j=2) Contains
-
-```
-      ""   a    e    c
-""  [  0    1    2    3 ]
-a   [  1    0    1    2 ]
-b   [  2    1   (?)   ? ]
-              ↑
-         we are filling this
-
-neighbours:
-  dp[i-1][j-1] = dp[1][1] = 0   ← diagonal (REPLACE)
-  dp[i-1][j]   = dp[1][2] = 1   ← above    (DELETE)
-  dp[i][j-1]   = dp[2][1] = 1   ← left     (INSERT)
+Input:  word1 = "intention", word2 = "execution"
+Output: 5
 ```
 
----
+### Constraints
 
-### REPLACE — `dp[i-1][j-1] + 1 = 0 + 1 = 1`
+- `0 <= word1.length, word2.length <= 500`
+- Both strings consist of lowercase English letters.
 
-```
-dp[1][1] = 0 means:
-  "ab" prefix → "a" prefix
-  converting "a" to "a" costs 0 ✅
+## What edit distance means
 
-Now we are at:
-  s1[1] = 'b'
-  s2[1] = 'e'
+The **edit distance** between two words is the **smallest number of single-character edits** needed to turn `word1` into `word2`. We only ever change `word1`; `word2` is the fixed target. Each edit costs 1:
 
-REPLACE 'b' WITH 'e':
-  s1 = "a b c d"
-           ↑
-           replace 'b' with 'e'
-  s1 becomes "a e c d"
-              ↑ ↑
-              now "ae" matches "ae" ✅
+- **Insert:** put one new character at any position. The word gets 1 longer (`"cat"` → `"cart"`).
+- **Delete:** remove one character. The word gets 1 shorter (`"cart"` → `"cat"`).
+- **Replace:** change one character into a different one. The length stays the same (`"cat"` → `"bat"`).
 
-cost = dp[1][1] + 1
-     = 0        + 1
-     = 1
+#### What insert, delete and replace do
 
-Meaning:
-  it took 0 ops to match "a"→"a"
-  + 1 op to replace 'b' with 'e'
-  = 1 total op to match "ab"→"ae"
-```
+![e0a ops](svgs/e0a_ops.svg)
 
----
+Many sequences of edits reach `word2`. The edit distance is the shortest one:
 
-### DELETE — `dp[i-1][j] + 1 = 1 + 1 = 2`
+#### Example: "horse" → "ros" step by step
 
-```
-dp[1][2] = 1 means:
-  converting "a" to "ae" costs 1
-  (insert 'e' into "a" → "ae")
+![e0b horse](svgs/e0b_horse.svg)
 
-Now DELETE s1[1] = 'b':
-  s1 = "a b c d"
-           ↑
-           delete 'b'
-  s1 becomes "a c d"
+#### Each operation = one neighbour cell in dp
 
-  'b' was useless — didn't help match "ae"
-  throw it away
+The dp looks only at the **last characters** of the two prefixes. Each operation fixes the last position in a different way and leaves a smaller problem, which is a neighbour cell:
 
-cost = dp[1][2] + 1
-     = 1        + 1
-     = 2
+| Operation | What happens to the strings | Smaller problem left |
+| :--- | :--- | :--- |
+| match (last chars equal) | nothing to do | `dp[i-1][j-1]` (free) |
+| replace | last char of `s1` becomes last char of `s2`, both are done | `dp[i-1][j-1] + 1` (diagonal) |
+| delete | throw away the last char of `s1`, `s2` still needs all `j` chars | `dp[i-1][j] + 1` (up) |
+| insert | add `s2`'s last char at the end of `s1`, that char of `s2` is done | `dp[i][j-1] + 1` (left) |
 
-Meaning:
-  it took 1 op to match "a"→"ae"
-  + 1 op to delete 'b' from s1
-  = 2 total ops to match "ab"→"ae"
+![e0c moves](svgs/e0c_moves.svg)
 
-Why expensive here?
-  deleting 'b' doesn't help
-  we still need the 'e' from s2
-  so we paid for BOTH insert 'e' AND delete 'b'
-```
+## Explanation
 
----
+`dp[i][j]` = minimum operations to turn the first `i` chars of `s1` into the first `j` chars of `s2`. Row 0 = insert `j` characters, column 0 = delete `i` characters. On a match the cell copies the diagonal. On a mismatch it is `1 + min(diagonal (replace), up (delete), left (insert))`.
 
-### INSERT — `dp[i][j-1] + 1 = 1 + 1 = 2`
+#### One cell in detail: replace, delete, insert
 
-```
-dp[2][1] = 1 means:
-  converting "ab" to "a" costs 1
-  (delete 'b' from "ab" → "a")
+![e1 cell](svgs/e1_cell.svg)
 
-Now INSERT s2[1] = 'e' into s1:
-  s1 = "a b c d"
-         ↑
-         insert 'e' here
-  s1 becomes "a e b c d"
-              ↑ ↑
-              now "ae" matches s2's "ae" ✅
-
-cost = dp[2][1] + 1
-     = 1        + 1
-     = 2
-
-Meaning:
-  it took 1 op to match "ab"→"a"
-  + 1 op to insert 'e' into s1
-  = 2 total ops to match "ab"→"ae"
-```
-
----
-
-### Decision at (i=2, j=2)
-
-```
-REPLACE: 0 + 1 = 1  ← MINIMUM ✅
-DELETE:  1 + 1 = 2
-INSERT:  1 + 1 = 2
-
-dp[2][2] = 1
-
-Operation chosen: REPLACE 'b' with 'e'
-```
-
----
-
-### All Three Visualised Together
-
-```
-s1 = "a b c d"
-s2 = "a e c"
-
-at i=2 (processed "ab"), j=2 (need "ae"):
-
-REPLACE 'b'→'e':          DELETE 'b':            INSERT 'e':
-─────────────────          ────────────────        ──────────────────
-"a b" → "a e"             "a b" → "a"            "a b" → "a e b"
-    ↑       ↑                  ↑                         ↑
-  swap b    to e            remove b              insert e between a and b
-
-already matched "a"→"a"   already matched "a"→"ae"  already matched "ab"→"a"
-cost so far = 0            cost so far = 1            cost so far = 1
-+ 1 replace = 1 ✅         + 1 delete  = 2 ❌         + 1 insert  = 2 ❌
-```
-
----
-
-### Summary for This Cell
-
-```
-i=2, j=2
-s1[1]='b', s2[1]='e'  → mismatch
-
-                 came from        meaning
-                 ──────────────────────────────────────
-REPLACE (+1):   dp[1][1]=0  →  "a"→"a" then replace b→e   = 1
-DELETE  (+1):   dp[1][2]=1  →  "a"→"ae" then delete b      = 2
-INSERT  (+1):   dp[2][1]=1  →  "ab"→"a" then insert e      = 2
-
-minimum = 1 → REPLACE wins
-dp[2][2] = 1 ✅
-```
-
+## Code (tabulation)
 
 ```cpp
 class Solution {
@@ -678,13 +574,312 @@ class Solution {
 
 ```
 
- ![alt text](<004 dp on string_231121_163402(13).jpg>) 
- 
- 
- 
- ![alt text](<004 dp on string_231121_163402(15).jpg>) ![alt text](<004 dp on string_231121_163402(16).jpg>) ![alt text](<004 dp on string_231121_163402(17).jpg>) ![alt text](<004 dp on string_231121_163402(18).jpg>) ![alt text](<004 dp on string_231121_163402(19).jpg>) 
+## Dry run
 
-## Tabulation
+#### Tabulation dry run: "abcd" → "aec"
+
+![e2 tab](svgs/e2_tab.svg)
+
+## Time and space complexity
+
+#### Time and space complexity
+
+![e3 tc](svgs/e3_tc.svg)
+
+## Edge cases
+
+![e edge cases](svgs/eedge_cases.svg)
+
+# Q5. One Edit Distance (LeetCode 161)
+
+Link--> https://leetcode.com/problems/one-edit-distance/
+
+## Question
+
+Given two strings `s` and `t`, return `true` if they are both **one edit distance apart**, otherwise return `false`. A string `s` is one distance apart from `t` if you can:
+
+- insert **exactly one** character into `s` to get `t`,
+- delete **exactly one** character from `s` to get `t`, or
+- replace **exactly one** character of `s` with **a different character** to get `t`.
+
+```text
+Input:  s = "ab", t = "acb"
+Output: true
+Explanation: we can insert 'c' into s to get t.
+
+Input:  s = "", t = ""
+Output: false
+Explanation: we cannot get t from s by only one step.
+```
+
+### Constraints
+
+- `0 <= s.length, t.length <= 10^4`
+- `s` and `t` consist of lowercase letters, uppercase letters, and digits.
+
+## Approach 1: Edit distance, then check `res == 1`
+
+Compute the full edit distance with memoization (same recursion as Q4) and return whether it is exactly 1. `n` and `m` are lengths, so the last characters are `s1[n-1]` and `s2[m-1]`.
+
+```java
+class Solution {
+    public int minDist_memo(String s1, String s2,int n,int m,int[][] dp){
+        if(n==0||m==0){
+            return dp[n][m]=(n==0)?m:n;
+        }
+        if(dp[n][m]!=-1) return dp[n][m];
+        if(s1.charAt(n-1)==s2.charAt(m-1)){
+            return dp[n][m]=minDist_memo(s1,s2,n-1,m-1,dp);
+        }
+        else{
+            int a1=minDist_memo(s1,s2,n-1,m-1,dp);
+            int a2=minDist_memo(s1,s2,n,m-1,dp);
+            int a3=minDist_memo(s1,s2,n-1,m,dp);
+
+            return dp[n][m]=Math.min(a1,Math.min(a2,a3))+1;
+        }
+    }
+    public boolean isOneEditDistance(String s1, String s2) {
+        int n=s1.length();
+        int m=s2.length();
+        int[][] dp=new int[n+1][m+1];
+        for(int[] arr:dp){
+            Arrays.fill(arr,-1);
+        }
+        int res= minDist_memo(s1,s2,n,m,dp);
+        if(res==1) return true;
+        else return false;
+    }
+}
+```
+
+#### Approach 1 dry run: edit distance memo on "ab" → "acb"
+
+![o1 memo](svgs/o1_memo.svg)
+
+## Approach 2: One pass, O(N)
+
+We do not need the exact distance, only "is it exactly 1?":
+
+1. Make `s` the shorter string. If the lengths differ by more than 1, return `false`.
+2. Walk with `i` while `s[i] == t[i]`.
+3. At the first difference: same length → it must be a **replace**, so the rest `s[i+1..]` and `t[i+1..]` must be equal. `t` longer → it must be an **insert** of `t[i]`, so `s[i..]` must equal `t[i+1..]`.
+4. No difference at all → true only if `t` has exactly one extra character at the end (equal strings are 0 edits, not 1).
+
+```java
+class Solution {
+  public boolean isOneEditDistance(String s, String t) {
+    int ns = s.length();
+    int nt = t.length();
+
+    // Ensure that s is shorter than t.
+    if (ns > nt)
+      return isOneEditDistance(t, s);
+
+    // The strings are NOT one edit away distance
+    // if the length diff is more than 1.
+    if (nt - ns > 1)
+      return false;
+
+    for (int i = 0; i < ns; i++)
+      if (s.charAt(i) != t.charAt(i))
+        // if strings have the same length
+        if (ns == nt)
+          return s.substring(i + 1).equals(t.substring(i + 1));
+        // if strings have different lengths
+        else
+          return s.substring(i).equals(t.substring(i + 1));
+
+    // If there is no diffs on ns distance
+    // the strings are one edit away only if
+    // t has one more character.
+    return (ns + 1 == nt);
+  }
+}
+```
+
+## Dry runs (one pass)
+
+#### O(N) scan:  "ab" vs "acb"
+
+![o2a insert](svgs/o2a_insert.svg)
+
+#### O(N) scan:  "abcd" vs "abxd"
+
+![o2b replace](svgs/o2b_replace.svg)
+
+#### O(N) scan:  "abc" vs "abc"
+
+![o2c false](svgs/o2c_false.svg)
+
+#### O(N) scan:  "ab" vs "abcd"
+
+![o2d far](svgs/o2d_far.svg)
+
+## Time and space complexity
+
+#### Time and space complexity
+
+![o3 tc](svgs/o3_tc.svg)
+
+## Edge cases
+
+![o edge cases](svgs/oedge_cases.svg)
+
+---
+
+# Q6. Delete Operation for Two Strings (LeetCode 583)
+
+Link--> https://leetcode.com/problems/delete-operation-for-two-strings/
+
+## Question
+
+Given two strings `word1` and `word2`, return the minimum number of **steps** required to make `word1` and `word2` the same. In one step, you can delete exactly one character in **either** string.
+
+```text
+Input:  word1 = "sea", word2 = "eat"
+Output: 2
+Explanation: one step to make "sea" into "ea" and another step to make "eat" into "ea".
+
+Input:  word1 = "leetcode", word2 = "etco"
+Output: 4
+```
+
+### Constraints
+
+- `1 <= word1.length, word2.length <= 500`
+- `word1` and `word2` consist of only lowercase English letters.
+
+## Explanation
+
+#### What the question asks:  "sea" and "eat"
+
+![w1 idea](svgs/w1_idea.svg)
+
+## Approach 1: Memoization (deletions only)
+
+- **Base case:** if `s1` is empty, every char of `s2` must be deleted: `s2.length()` steps. If `s2` is empty, delete all of `s1`: `s1.length()` steps.
+- **Last chars equal:** keep both, solve `(n-1, m-1)`.
+- **Not equal:** we do not know which side to delete from, so try both: `min(f(n, m-1), f(n-1, m)) + 1`.
+
+```java
+class Solution {
+    public int minDist_memo(String s1, String s2,int n,int m,int[][] dp){
+        if(n==0||m==0){
+            return dp[n][m]=(n==0)?m:n;
+        }
+        if(dp[n][m]!=-1) return dp[n][m];
+        if(s1.charAt(n-1)==s2.charAt(m-1))
+            return      dp[n][m]=minDist_memo(s1,s2,n-1,m-1,dp);
+        else{
+            int a1=minDist_memo(s1,s2,n,m-1,dp);
+            int a2=minDist_memo(s1,s2,n-1,m,dp);
+            return dp[n][m]=Math.min(a1,a2)+1;
+        }
+    }
+    public int minDistance(String s1, String s2) {
+        int n=s1.length();
+        int m=s2.length();
+        int[][] dp=new int[n+1][m+1];
+        for(int[]d:dp){
+            Arrays.fill(d,-1);
+        }
+        return minDist_memo(s1,s2,n,m,dp);
+    }
+}
+```
+
+#### Approach 1 dry run (memo):  "sea" and "eat"
+
+![w2 memo](svgs/w2_memo.svg)
+
+## Approach 2: Using LCS
+
+Find the LCS of the two strings. Every character that is not in the LCS must be deleted from its string, so the answer is `n + m - 2 × LCS`. This is faster in practice than approach 1.
+
+```java
+class Solution {
+    public int lcs(String s1,String s2,int n,int m,int[][]dp){
+        if(n==0||m==0){
+            return dp[n][m]=0;
+        }
+        if(dp[n][m]!=-1) return dp[n][m];
+        if(s1.charAt(n-1)==s2.charAt(m-1))
+            dp[n][m]=lcs(s1,s2,n-1,m-1,dp)+1;
+        else
+            dp[n][m]=Math.max(lcs(s1,s2,n-1,m,dp),lcs(s1,s2,n,m-1,dp));
+
+        return dp[n][m];
+    }
+
+    public int minDistance(String s1, String s2) {
+        int n=s1.length();
+        int m=s2.length();
+        int[][] dp=new int[n+1][m+1];
+        for(int[]d:dp){
+            Arrays.fill(d,-1);
+        }
+        int res=lcs(s1,s2,n,m,dp);
+        return n+m-2*res;
+    }
+}
+```
+
+#### Approach 2: answer = n + m - 2 × LCS
+
+![w3 lcs](svgs/w3_lcs.svg)
+
+## Follow-up: different costs
+
+If insert costs `c1`, delete costs `c2` and replace costs `c3`, the same recursion works with the costs added:
+
+#### Follow-up: different cost for each operation
+
+![w4 costs](svgs/w4_costs.svg)
+
+## Time and space complexity
+
+#### Time and space complexity
+
+![w5 tc](svgs/w5_tc.svg)
+
+## Edge cases
+
+![w edge cases](svgs/wedge_cases.svg)
+
+---
+
+# Q7. Minimum Number of Deletions and Insertions
+
+Link--> https://www.geeksforgeeks.org/problems/minimum-number-of-deletions-and-insertions0209/1
+
+## Question
+
+Given two strings `s1` and `s2`, find the minimum number of operations to convert `s1` into `s2`, where an operation is **inserting** or **deleting** one character.
+
+```text
+Input:  s1 = "heap", s2 = "pea"
+Output: 3
+Explanation: delete h and p, then insert p at the front.
+
+Input:  s1 = "geeksforgeeks", s2 = "geeks"
+Output: 8
+Explanation: delete 8 characters.
+```
+
+### Constraints
+
+- `1 <= s1.length, s2.length <= 1000`
+
+## Explanation
+
+Edit distance **without** the replace option, so the diagonal is used only on a match.
+
+#### Why it equals n + m - 2 × LCS
+
+![f2 lcs](svgs/f2_lcs.svg)
+
+## Code (tabulation)
 
 ```cpp
 class Solution {
@@ -718,6 +913,24 @@ class Solution {
 };
 ```
 
+## Dry run
+
+#### Tabulation dry run: "heap" → "pea"
+
+![f1 tab](svgs/f1_tab.svg)
+
+## Time and space complexity
+
+#### Time and space complexity
+
+![f3 tc](svgs/f3_tc.svg)
+
+## Edge cases
+
+![f edge cases](svgs/fedge_cases.svg)
+
+---
+
 # Comparison: Sliding Window vs. Interval DP
 
 While both **Interval DP** and **Sliding Window** involve looking at "ranges" or "segments" of data, they are fundamentally different tools used for different categories of problems.
@@ -747,6 +960,10 @@ Use this when you are looking for a **contiguous** block that satisfies a constr
 
 
 
+#### Sliding window: expand j, shrink i
+
+![s1 sliding](svgs/s1_sliding.svg)
+
 ---
 
 ### 3. When to use Interval DP
@@ -758,6 +975,10 @@ Use this when the problem asks for an **optimal value** (Min, Max, or Total coun
 * **Burst Balloons:** The value of the last balloon depends on what happened in the sub-intervals before it.
 
 
+
+#### Pointer movement: linear vs diagonal
+
+![s2 compare](svgs/s2_compare.svg)
 
 ---
 
@@ -789,9 +1010,15 @@ We store a 2D table `dp[i][j]` where every possible pair of $i$ and $j$ represen
 ### Why you can't use Sliding Window for Palindromic Subsequence
 In a **Subsequence**, the characters do not have to be next to each other. Sliding window only looks at contiguous blocks (Substrings). Because a subsequence can "skip" over characters, you need to store the results of all previous sub-ranges to decide if the current characters at $i$ and $j$ can be added to an existing sequence.
 
+#### Why sliding window cannot solve a subsequence problem
+
+![s3 subseq](svgs/s3_subseq.svg)
+
+---
+
 # The "One Entity" Rule of Interval DP
 
-Your observation is exactly right: **Interval DP is defined by boundaries ($i$ and $j$) within a single object.** In problems like **LCS**, the indices $i$ and $j$ refer to two completely different strings. In **Interval DP**, both $i$ and $j$ refer to the **same** string or array, creating a "window" that looks inward.
+**Interval DP is defined by boundaries ($i$ and $j$) within a single object.** In problems like **LCS**, the indices $i$ and $j$ refer to two completely different strings. In **Interval DP**, both $i$ and $j$ refer to the **same** string or array, creating a "window" that looks inward.
 
 ---
 
@@ -816,6 +1043,10 @@ The Gap Method relies on the fact that as a gap increases, it encompasses smalle
 
 
 
+#### Two strings: the grid holds prefixes, not windows
+
+![s4 lcs](svgs/s4_lcs.svg)
+
 ---
 
 ### 3. The Only Exception: The "Palindrome Trick"
@@ -826,6 +1057,10 @@ To find the **Longest Palindromic Subsequence** of String $S$:
 2.  **LCS Way:** Use standard 2D DP on String $S$ and its reverse $S^R$. 
 
 In the second method, you are treating the reversed string as a "second entity," allowing you to use simple row-by-row DP instead of the Gap Method.
+
+#### The palindrome trick: LPS(s) = LCS(s, reverse(s))
+
+![s5 trick](svgs/s5_trick.svg)
 
 ---
 
@@ -841,7 +1076,12 @@ In the second method, you are treating the reversed string as a "second entity,"
 
 
 
+#### Summary: which tool, which order?
+
+![s6 summary](svgs/s6_summary.svg)
+
 ---
 
 ### Conclusion
 **Interval DP is about the relationship between two points in the same space.** Because two different strings do not share a common "inner range," the Gap Method and Interval DP logic are reserved for single-entity problems.
+

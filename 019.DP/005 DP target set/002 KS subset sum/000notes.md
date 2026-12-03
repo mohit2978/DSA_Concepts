@@ -1,12 +1,32 @@
+# Q1. 0/1 Knapsack
 
-# O/1 KS
+Link--> https://www.geeksforgeeks.org/problems/0-1-knapsack-problem0945/1
 
- ![alt text](<009 target set_231121_163402(16).jpg>) ![alt text](<009 target set_231121_163402(17).jpg>) ![alt text](<009 target set_231121_163402(18).jpg>) ![alt text](<009 target set_231121_163402(19).jpg>) ![alt text](<009 target set_231121_163402(20).jpg>)
+## Question
 
-### Recursion
+Given two integer arrays `val[0..N-1]` and `wt[0..N-1]` (values and weights of N items) and a knapsack capacity `W`, find the maximum total value of a subset of items whose total weight is at most `W`. An item cannot be broken: either pick the whole item or leave it (0/1 property).
+
+```text
+Input:  N = 3, W = 4, values = [1, 2, 3], weight = [4, 5, 1]
+Output: 3
+
+Input:  N = 3, W = 3, values = [1, 2, 3], weight = [4, 5, 6]
+Output: 0
+```
+
+### Constraints
+
+- `1 <= N, W <= 1000`
+- `1 <= wt[i], v[i] <= 1000`
+- Expected time O(N × W), space O(N × W)
+
+## Explanation
+
+For every item: **skip** it (`f(i-1, W)`) or, if it fits, **take** it (`val[i] + f(i-1, W - wt[i])`), and keep the max. Taking moves to `i - 1` because each item exists only once.
+
+## Recursion
 
 ```cpp
-
 
 #include <bits/stdc++.h>
 using namespace std;
@@ -36,7 +56,8 @@ public:
 };
 ```
 
-### Memoization
+## Memoization
+
 ```cpp
 #include <bits/stdc++.h>
 using namespace std;
@@ -67,11 +88,9 @@ public:
 };
 ```
 
+## Tabulation with an (n+1) × (W+1) table
 
-
-## We have extra base cases but to avoid that we use (n+1)(W+1) dp array 
-
-This is much intuitive
+The extra row 0 means "no items", so no manual base case is needed.
 
 ```cpp
 #include <vector>
@@ -119,43 +138,15 @@ public:
 };
 ```
 
+#### 0/1 knapsack tabulation (W = 7)
 
-## Space Optimization — 0/1 Knapsack
+![k1 tab](svgs/k1_tab.svg)
 
-### Why Space Can Be Optimized
+## Space optimization
 
-```
-dp[i][j] only depends on:
-  dp[i-1][j]         ← directly above
-  dp[i-1][j-wt[i-1]] ← above and to the left
+`dp[i][j]` only reads the row above (`dp[i-1][j]` and `dp[i-1][j - wt]`), so one 1D row is enough. But the direction of the `j` loop matters:
 
-We only ever look at the PREVIOUS row
-Current row never looks at itself
-→ we don't need the entire 2D table
-→ just keep ONE row (previous row)
-```
-
----
-
-### The Key Insight
-
-```
-2D table:
-      0    1    2    3    4    5   (capacity j)
-i=0 [ 0    0    0    0    0    0 ]  ← previous row
-i=1 [ 0    ?    ?    ?    ?    ? ]  ← current row
-      ↑              ↑
-   dp[i][j]     uses dp[i-1][j]
-                and  dp[i-1][j-wt]
-
-After filling row i=1:
-  row i=0 is NEVER needed again
-  throw it away, reuse the space
-```
-
----
-
-### Naive 1D Attempt — Why Forward Loop Fails
+### Naive 1D attempt: forward loop (wrong for 0/1)
 
 ```cpp
 // WRONG for 0/1 knapsack
@@ -167,26 +158,7 @@ for (int i = 1; i <= n; i++) {
 }
 ```
 
-```
-Problem:
-  when we compute dp[j]
-  dp[j - wt[i-1]] might already be UPDATED in this iteration
-  meaning we used item i TWICE → unbounded knapsack behavior ❌
-
-Example:
-  wt=[2], val=[3], W=4
-
-  Forward loop:
-  j=2: dp[2] = max(0, 3+dp[0]) = 3   ← item 0 used once
-  j=4: dp[4] = max(0, 3+dp[2]) = 6   ← dp[2] already updated!
-                                         item 0 used TWICE ❌
-
-  Correct answer = 3 (can only use item once)
-```
-
----
-
-### Fix — Reverse Loop
+### Fix: reverse loop
 
 ```cpp
 // CORRECT for 0/1 knapsack
@@ -197,27 +169,13 @@ for (int i = 1; i <= n; i++) {
 }
 ```
 
-```
-Why reverse works:
-  when we compute dp[j]
-  dp[j - wt[i-1]] has NOT been updated yet in this iteration
-  (we're going right to left, j-wt is always to the LEFT)
-  so we're reading from PREVIOUS iteration = previous row ✅
+Going right to left, `dp[j - wt]` (on the left) is still the OLD value from the previous item, so the item is counted once. Going left to right it was already updated, so the same item is counted again: that is unbounded knapsack behaviour.
 
-Example:
-  wt=[2], val=[3], W=4
+#### Space optimization: why the 1D loop must go right to left
 
-  Reverse loop:
-  j=4: dp[4] = max(0, 3+dp[2]) = 3   ← dp[2] still 0 (old) ✅
-  j=3: dp[3] = max(0, 3+dp[1]) = 3   ← dp[1] still 0 (old) ✅
-  j=2: dp[2] = max(0, 3+dp[0]) = 3   ← dp[0] still 0 (old) ✅
+![k2 1d](svgs/k2_1d.svg)
 
-  Correct answer = 3 ✅
-```
-
----
-
-### The Optimized Code
+### The optimized code
 
 ```cpp
 int knapsack01(vector<int>& wt, vector<int>& val, int n, int W) {
@@ -238,107 +196,7 @@ int knapsack01(vector<int>& wt, vector<int>& val, int n, int W) {
 }
 ```
 
-
----
-
-### 2D vs 1D Comparison
-
-```
-items: wt=[1,3,4,5], val=[1,4,5,7], W=7
-
-2D table:
-      0  1  2  3  4  5  6  7
-i=0 [ 0  0  0  0  0  0  0  0 ]
-i=1 [ 0  1  1  1  1  1  1  1 ]
-i=2 [ 0  1  1  4  5  5  5  5 ]
-i=3 [ 0  1  1  4  5  6  6  9 ]
-i=4 [ 0  1  1  4  5  7  8  9 ]
-
-1D array progression:
-init: [0  0  0  0  0  0  0  0]
-i=1:  [0  1  1  1  1  1  1  1]
-i=2:  [0  1  1  4  5  5  5  5]
-i=3:  [0  1  1  4  5  6  6  9]
-i=4:  [0  1  1  4  5  7  8  9]
-
-IDENTICAL row by row ✅
-```
-
----
-
-### 0/1 vs Unbounded — The One Difference
-
-```
-0/1 Knapsack:       Unbounded Knapsack:
-  each item once      each item unlimited times
-
-for(j = W to wt):   for(j = wt to W):
-  REVERSE loop          FORWARD loop
-
-Reverse → reads old values → item used once   ✅
-Forward → reads new values → item used again  ✅
-```
-
----
-
-
-Great observation! Let me explain clearly.
-
----
-
-### What Unbounded Knapsack Means
-
-```
-0/1 Knapsack:      each item can be used AT MOST ONCE
-Unbounded Knapsack: each item can be used ANY NUMBER of times
-```
-
----
-
-### The Forward Loop Accidentally Does Unbounded
-
-```
-wt=[2], val=[3], W=4
-
-dp = [0, 0, 0, 0, 0]   initially
-
-i=1 (wt=2, val=3), FORWARD loop j=2 to 4:
-
-j=2: dp[2] = max(dp[2], val + dp[2-2])
-           = max(0,     3   + dp[0])
-           = max(0,     3   + 0)
-           = 3
-     dp = [0, 0, 3, 0, 0]
-
-j=3: dp[3] = max(dp[3], val + dp[3-2])
-           = max(0,     3   + dp[1])
-           = max(0,     3   + 0)
-           = 3
-     dp = [0, 0, 3, 3, 0]
-
-j=4: dp[4] = max(dp[4], val + dp[4-2])
-           = max(0,     3   + dp[2])
-           = max(0,     3   + 3)     ← dp[2]=3 ALREADY UPDATED!
-           = 6
-     dp = [0, 0, 3, 3, 6]
-```
-
-**What just happened?**
-
-```
-dp[2] = 3 means "used item once at capacity 2"
-dp[4] used dp[2] which was UPDATED in THIS iteration
-     = "used item once at cap 2" + "use item again at cap 4"
-     = item used TWICE ❌
-
-This is EXACTLY unbounded knapsack behavior:
-  "I can use same item again and again"
-  dp[4] = 6 = using wt=2,val=3 item TWICE
-```
-
----
-
-### Unbounded Knapsack Intentionally Does This
+### Unbounded knapsack uses the forward loop on purpose
 
 ```cpp
 // Unbounded Knapsack — FORWARD loop intentional
@@ -349,108 +207,47 @@ for (int j = wt; j <= W; j++) {
 // reading UPDATED values = reusing same item ✅ for unbounded
 ```
 
-```
-j=2: dp[2] = 3    (used item once)
-j=4: dp[4] = 6    (used item twice) ← CORRECT for unbounded!
-j=6: dp[6] = 9    (used item three times) ← CORRECT for unbounded!
-```
+- 0/1 knapsack: `j` from `W` down to `wt`.
+- Unbounded knapsack: `j` from `wt` up to `W`.
+
+## Time and space complexity
+
+#### Time and space complexity
+
+![k3 tc](svgs/k3_tc.svg)
+
+## Edge cases
+
+![k edge cases](svgs/kedge_cases.svg)
 
 ---
 
-### Reverse Loop Prevents This
+# Q2. Unbounded Knapsack (Knapsack with Duplicate Items)
 
-```
-wt=[2], val=[3], W=4
+Link--> https://www.geeksforgeeks.org/problems/knapsack-with-duplicate-items4201/1
 
-REVERSE loop j=4 to 2:
+## Question
 
-j=4: dp[4] = max(dp[4], val + dp[4-2])
-           = max(0,     3   + dp[2])
-           = max(0,     3   + 0)     ← dp[2] NOT YET updated ✅
-           = 3
+Given N items with weights `wt[]` and values `val[]` and a knapsack with weight limit `W`, fill the knapsack to get the maximum profit. **Each item can be taken any number of times.**
 
-j=3: dp[3] = max(dp[3], val + dp[3-2])
-           = max(0,     3   + dp[1])
-           = max(0,     3   + 0)
-           = 3
+```text
+Input:  N = 2, W = 3, val = [1, 1], wt = [2, 1]
+Output: 3
+Explanation: pick the 2nd element three times.
 
-j=2: dp[2] = max(dp[2], val + dp[2-2])
-           = max(0,     3   + dp[0])
-           = max(0,     3   + 0)
-           = 3
-
-dp = [0, 0, 3, 3, 3]
-
-answer = dp[4] = 3 ✅ item used only once
+Input:  N = 4, W = 8, val = [1, 4, 5, 7], wt = [1, 3, 4, 5]
+Output: 11
+Explanation: pick the 2nd and 4th elements.
 ```
 
----
+### Constraints
 
-### Side by Side
-
-```
-Same item: wt=2, val=3, W=4
-
-FORWARD (unbounded behavior):        REVERSE (0/1 behavior):
-j=2: dp[2] = 3  (used once)         j=4: dp[4] = 3  (reads old dp[2]=0)
-j=4: dp[4] = 6  (used TWICE ❌)     j=2: dp[2] = 3  (reads old dp[0]=0)
-
-reads NEW dp[2]=3                    reads OLD dp[2]=0
-= current row value                  = previous row value
-= item reused ❌                     = item used once ✅
-```
-
----
-
-### The Core Reason
-
-```
-FORWARD loop:
-  when computing dp[j]
-  dp[j-wt] is to the LEFT
-  already computed in THIS iteration
-  = CURRENT row value
-  = same item already counted
-  = unbounded behavior ❌
-
-REVERSE loop:
-  when computing dp[j]
-  dp[j-wt] is to the LEFT
-  NOT yet computed in THIS iteration
-  = PREVIOUS row value (old value)
-  = same item NOT yet counted
-  = 0/1 behavior ✅
-```
-
----
-
-### One Line Summary
-
-```
-Forward → reads updated values → item counted again → unbounded
-Reverse → reads old values     → item counted once  → 0/1
-
-The ONLY difference between 0/1 and unbounded
-1D space optimized versions is:
-  j from W  downto wt  → 0/1 knapsack
-  j from wt upto   W   → unbounded knapsack
-```
-
-### Complexity
-
-| | 2D Version | 1D Optimized |
-|---|---|---|
-| Time | O(n × W) | O(n × W) |
-| Space | O(n × W) | O(W) |
-
-Space reduced from O(n×W) to O(W) — same time complexity.
-
-
-
-
-![alt text](<009 target set_231121_163402(21).jpg>) ![alt text](<009 target set_231121_163402(22).jpg>)
+- `1 <= N, W <= 1000`
+- `1 <= val[i], wt[i] <= 100`
 
 ## Memoization
+
+After taking an item, stay at the same index `i` (it may be taken again); do not move forward.
 
 ```cpp
 class Solution
@@ -475,15 +272,11 @@ class Solution
        }
 };
 
-
 ```
- bs jha select kia hai vha bhi aage mt bdna!!
-
 
 ## Tabulation
 
-This tbaulation has nothing to do with above memoized approach!! 
-This is just change made in 0-1 KS (n+1)(W+1) tabualtion approach!!
+This is the 0/1 (n+1)(W+1) tabulation with one change: `include` reads `dp[i][j - wt[i-1]]` (same row) instead of `dp[i-1][...]`.
 
 ```cpp
 class Solution {
@@ -515,11 +308,47 @@ class Solution {
 };
 ```
 
-## Subset sum
+#### Unbounded knapsack tabulation (W = 8)
 
-![alt text](<009 target set_231121_163402.jpg>)
+![u1 tab](svgs/u1_tab.svg)
 
-### Recursion
+## Time and space complexity
+
+#### Time and space complexity
+
+![u2 tc](svgs/u2_tc.svg)
+
+## Edge cases
+
+![u edge cases](svgs/uedge_cases.svg)
+
+---
+
+# Q3. Subset Sum
+
+Link--> https://www.geeksforgeeks.org/problems/subset-sum-problem-1611555638/1
+
+## Question
+
+Given an array of non-negative integers and a value `sum`, determine whether there is a subset with sum equal to `sum`.
+
+```text
+Input:  arr = [3, 34, 4, 12, 5, 2], sum = 9
+Output: 1 (true)
+Explanation: 4 + 3 + 2 = 9.
+
+Input:  arr = [3, 34, 4, 12, 5, 2], sum = 30
+Output: 0 (false)
+```
+
+### Constraints
+
+- `1 <= N <= 100`
+- `1 <= arr[i] <= 100`
+- `1 <= sum <= 10^5`
+
+## Recursion
+
 ```cpp
 #include <bits/stdc++.h>
 using namespace std;
@@ -548,7 +377,7 @@ public:
 
 ```
 
-### Memoization
+## Memoization
 
 ```cpp
 #include <bits/stdc++.h>
@@ -578,7 +407,9 @@ public:
 };
 ```
 
-## Tabulation 
+## Tabulation
+
+Remember this tabulation: it is reused in many later problems.
 
 ```cpp
 #include <bits/stdc++.h>
@@ -630,10 +461,12 @@ int main() {
     return 0;
 }
 ```
-Remember tabulation of this problem it can be used in many other problems!!
 
+#### Subset sum tabulation: arr = [1, 2, 3, 4], target = 4
 
-## Tabulation using 0-1 KS approach
+![s1 tab](svgs/s1_tab.svg)
+
+## Tabulation using the 0/1 knapsack (n+1)(sum+1) approach
 
 ```cpp
 class Solution {
@@ -668,7 +501,33 @@ class Solution {
 };
 ```
 
-## Count subset with sum K
+## Time and space complexity
+
+#### Time and space complexity
+
+![s2 tc](svgs/s2_tc.svg)
+
+## Edge cases
+
+![s edge cases](svgs/sedge_cases.svg)
+
+---
+
+# Q4. Count subsets with sum K (Perfect Sum)
+
+Link--> https://www.geeksforgeeks.org/problems/perfect-sum-problem5633/1
+
+## Question
+
+Given an array `arr` of non-negative integers and a target `K`, count the subsets whose sum is `K` (answer modulo `10^9 + 7`).
+
+```text
+Input:  arr = [2, 3, 5, 6, 8, 10], K = 10
+Output: 3
+Explanation: {2, 8}, {10}, {2, 3, 5}.
+```
+
+## Code
 
 ```cpp
 class Solution{
@@ -695,12 +554,53 @@ class Solution{
 
 ```
 
+#### Memoization dry run: arr = [1, 2, 3], K = 3
 
+![c1 memo](svgs/c1_memo.svg)
 
+> **Bug found by testing:** with zeros in the array this code undercounts (357 of 3000 random tests with zeros were wrong), e.g. `[1, 0, 0]`, `K = 1` gives 1 instead of 4, because `tar == 0` stops the recursion before the zeros are seen. The fixed base case is in Q8 ("right code").
 
+#### The zero trap in this code
 
-![alt text](<009 target set_231121_163402(7).jpg>) ![alt text](<009 target set_231121_163402(8).jpg>) 
+![c2 zero](svgs/c2_zero.svg)
 
+## Edge cases
+
+![c edge cases](svgs/cedge_cases.svg)
+
+---
+
+# Q5. Partition Equal Subset Sum (LeetCode 416)
+
+Link--> https://leetcode.com/problems/partition-equal-subset-sum/
+
+## Question
+
+Given a non-empty array `nums` of positive integers, find if it can be partitioned into two subsets with equal sums.
+
+```text
+Input:  nums = [1, 5, 11, 5]
+Output: true
+Explanation: [1, 5, 5] and [11].
+
+Input:  nums = [1, 2, 3, 5]
+Output: false
+```
+
+### Constraints
+
+- `1 <= nums.length <= 200`
+- `1 <= nums[i] <= 100`
+
+## Explanation
+
+`S1 + S2 = total` and `S1 = S2` → each part is `total / 2`. If the total is odd → false; otherwise run subset sum with target `total / 2`.
+
+#### Equal partition = subset sum with target sum / 2
+
+![e1 idea](svgs/e1_idea.svg)
+
+## Code
 
 ```cpp
 class Solution {
@@ -734,12 +634,309 @@ class Solution {
 
 ```
 
+## Memoization (Java, from the pages)
 
+`idx` counts how many numbers are still allowed (1-based), so `idx == 0` means no numbers left.
 
+```java
+class Solution {
 
-![alt text](<009 target set_231121_163402(9).jpg>) ![alt text](<009 target set_231121_163402(10).jpg>) 
+    static int isSubsetSum_memo(int N, int arr[], int tar,int[][] dp,int idx){
+        if(tar==0||idx==0){
+            if(tar==0) return dp[idx][tar]=1;
+            return dp[idx][tar]=0;
+        }
+        if(dp[idx][tar]!=-1) return dp[idx][tar];
+        int count=0;
+        if(tar-arr[idx-1]>=0){
+            count+=isSubsetSum_memo(N,arr,tar-arr[idx-1],dp,idx-1);
+        }
+        count+=isSubsetSum_memo(N,arr,tar,dp,idx-1);
 
-# Partition a set into two subsets with minimum absolute sum difference
+        return dp[idx][tar]=count;
+
+    }
+    public boolean canPartition(int[] nums) {
+        int sum=0;
+        for(int el:nums){
+            sum+=el;
+        }
+        if(sum%2!=0) return false;
+        int[][]dp=new int[nums.length+1][sum+1];
+        for(int[] d:dp){
+            Arrays.fill(d,-1);
+        }
+        return isSubsetSum_memo(nums.length, nums,sum/2,dp,nums.length)!=0?true:false;
+    }
+}
+```
+
+## Tabulation (Java, from the pages)
+
+Runs faster, even though it fills the whole dp table.
+
+```java
+static Boolean isSubsetSum(int N, int arr[], int sum){
+    boolean[][]dp=new boolean[arr.length+1][sum+1];
+    for(int idx=0;idx<=N;idx++){
+        for(int tar=0;tar<=sum;tar++){
+            if(tar==0||idx==0){
+                if(tar==0)
+                    dp[idx][tar]=true;
+                else
+                    dp[idx][tar]=false;
+                continue;
+            }
+
+            boolean res=false;
+            if(tar-arr[idx-1]>=0){
+                res=res|dp[idx-1][tar-arr[idx-1]];
+            }
+            res=res|dp[idx-1][tar];
+
+            dp[idx][tar]=res;
+        }
+    }
+
+    return dp[N][sum];
+
+}
+public boolean canPartition(int[] nums) {
+    int sum=0;
+    for(int el:nums){
+        sum+=el;
+    }
+    if(sum%2!=0) return false;
+
+    return isSubsetSum(nums.length, nums,sum/2);
+}
+```
+
+#### Tabulation dry run (Java code): nums = [1, 5, 11, 5], target 11
+
+![e2 tab](svgs/e2_tab.svg)
+
+---
+
+# Q6. Partition to K Equal Sum Subsets (LeetCode 698)
+
+Link--> https://leetcode.com/problems/partition-to-k-equal-sum-subsets/
+
+## Question
+
+Given an integer array `nums` and an integer `k`, return `true` if it is possible to divide this array into `k` non-empty subsets whose sums are all equal.
+
+```text
+Input:  nums = [4,3,2,3,5,2,1], k = 4
+Output: true
+Explanation: it can be divided into 4 subsets (5), (1, 4), (2, 3), (2, 3) with equal sums.
+
+Input:  nums = [1,2,3,4], k = 3
+Output: false
+```
+
+### Constraints
+
+- `1 <= k <= nums.length <= 16`
+- `1 <= nums[i] <= 10^4`
+- The frequency of each element is in the range `[1, 4]`.
+
+## Explanation
+
+For 2 equal subsets: `S1 = S2 = S` and `S1 + S2 = sum`, so `S = sum / 2`. With `k` subsets: `k × S = sum`, so the **target of every subset is `sum / k`**.
+
+It is not enough to find one subset with that sum and trust the rest: the choice of the first subset changes what is left (e.g. `{3, 7, 4, 2, 4, 2, 4, 2}`, `k = 4`, target 7). So every set is built with backtracking, and a used number must never be used again (a visited array, or negate the number).
+
+Quick checks first: `sum % k != 0` or `max element > sum / k` → false.
+
+#### What the question asks
+
+![k1 idea](svgs/k1_idea.svg)
+
+## My first code (wrong)
+
+```java
+class Solution {
+    private boolean partition_subset(int[] arr,int sum){
+        if(sum==0) return true;
+        for(int i=0;i<arr.length;i++){
+            if(arr[i]>0&&sum-arr[i]>=0){
+                arr[i]=-arr[i];
+                boolean res=partition_subset(arr,sum-arr[i]);
+                if(res==false) arr[i]=-arr[i];
+                else return true;
+            }
+        }
+        return false;
+    }
+    public boolean canPartitionKSubsets(int[] nums, int k) {
+        int sum=0;
+        for(int el:nums){
+            sum+=el;
+        }
+        if(sum%k!=0) return false;
+        sum=sum/k;
+        boolean res=true;
+        for(int i=0;i<k;i++){
+            res=res&partition_subset(nums,sum);
+        }
+        return res;
+    }
+}
+```
+
+Bug: `arr[i]` is negated **before** `sum - arr[i]` is computed, so `sum - (-x) = sum + x`: the sum grows instead of shrinking. Fix: save `val = arr[i]` first.
+
+## My second code (still wrong)
+
+Now `val` is saved and the scan starts from `idx`, but each of the `k` sets is found separately and greedily: once set 1 is fixed it is never changed. On `[1,1,1,1,2,2,2,2]`, `k = 4` it makes `{1,1,1}`, then `{1,2}`, and gets stuck, but `{1,2}` four times is the answer.
+
+```java
+class Solution {
+    private boolean partition_subset(int[] arr,int sum,int idx){
+        if(sum==0) return true;
+        for(int i=idx;i<arr.length;i++){
+            if(arr[i]>0&&sum-arr[i]>=0){
+
+                int val=arr[i];
+                arr[i]=-arr[i];
+                boolean res=partition_subset(arr,sum-val,i+1);
+                if(res==false) arr[i]=val;
+                else return true;
+            }
+        }
+
+        return false;
+    }
+    public boolean canPartitionKSubsets(int[] nums, int k) {
+        int sum=0;
+        int maxel=0;
+        for(int el:nums){
+            sum+=el;
+            maxel=Math.max(el,maxel);
+        }
+        if(sum%k!=0||maxel>sum/k) return false;
+        sum=sum/k;
+        boolean res=true;
+        for(int i=0;i<k;i++){
+            boolean tem=partition_subset(nums,sum,0);
+            res=res&&tem;
+
+        }
+        return res;
+    }
+}
+```
+
+#### Why my greedy code fails
+
+![k2 wrong](svgs/k2_wrong.svg)
+
+## Sir's code (correct)
+
+`sumSF` = sum of the current set so far. When `sumSF == tar` the current set is complete, so recurse with `k - 1`, starting again from index 0 with `sumSF = 0`. Only `k == 0` returns true.
+
+```java
+// 698
+public boolean canPartitionKSubsets(int[] arr, int k, int idx, int sumSF, int tar, boolean[] vis) {
+    if (k == 0)
+        return true;
+    if (sumSF > tar)
+        return false;
+    if (sumSF == tar) {
+        return canPartitionKSubsets(arr, k - 1, 0, 0, tar, vis);
+    }
+
+    boolean res = false;
+    for (int i = idx; i < arr.length; i++) {
+        if (vis[i])
+            continue;
+        vis[i] = true;
+        res = res || canPartitionKSubsets(arr, k, i + 1, sumSF + arr[i], tar, vis);
+        vis[i] = false;
+    }
+
+    return res;
+
+}
+
+public boolean canPartitionKSubsets(int[] arr, int k) {
+    int n = arr.length;
+    int sum = 0;
+    int maxEle = 0;
+    for (int ele : arr) {
+        sum += ele;
+        maxEle = Math.max(maxEle, ele);
+    }
+
+    if (sum % k != 0 || maxEle > sum / k)
+        return false;
+    boolean[] vis = new boolean[n];
+
+    return canPartitionKSubsets(arr, k, 0, 0, sum / k, vis);
+}
+```
+
+## My modified code (accepted)
+
+Same idea with my negation trick: `osum` (the original target) is passed along, because when `sum` reaches 0 the next set must start again with the full target, and that value would otherwise be lost. Sir counts up from 0 to the target; my code counts down from the target to 0.
+
+```java
+class Solution {
+    private boolean partition_subset(int[] arr,int osum,int sum,int idx,int k){
+        if(k==0) return true;
+        if(sum==0) return partition_subset(arr,osum,osum,0,k-1);
+        boolean res=false;
+        for(int i=idx;i<arr.length;i++){
+            if(arr[i]>0&&sum-arr[i]>=0){
+
+                int val=arr[i];
+                arr[i]=-arr[i];
+                res=res||partition_subset(arr,osum,sum-val,i+1,k);
+                arr[i]=val;
+
+            }
+        }
+
+        return res;
+    }
+    public boolean canPartitionKSubsets(int[] nums, int k) {
+        int sum=0;
+        int maxel=0;
+        for(int el:nums){
+            sum+=el;
+            maxel=Math.max(el,maxel);
+        }
+        if(sum%k!=0||maxel>sum/k) return false;
+        sum=sum/k;
+        return partition_subset(nums,sum,sum,0,k);
+    }
+}
+```
+
+#### Dry run of the accepted code: [2, 1, 1, 2, 3, 3], k = 3
+
+![k3 dry](svgs/k3_dry.svg)
+
+This was a different kind of recursion (backtracking over k sets). There are more ways to solve it, e.g. a bitmask DP, which come in a later level.
+
+#### Checking the codes from the pages
+
+![k4 check](svgs/k4_check.svg)
+
+## Time and space complexity
+
+#### Time and space complexity
+
+![k5 tc](svgs/k5_tc.svg)
+
+## Edge cases
+
+![z edge cases](svgs/zedge_cases.svg)
+
+---
+
+# Q7. Partition a set into two subsets with minimum absolute sum difference
 
 ### Problem Statement
 Given an array `arr` of `n` integers, partition the array into two subsets such that the absolute difference between their sums is minimized.
@@ -755,6 +952,16 @@ Explanation: The array can be partitioned as [1, 7, 5] and [14], with an absolut
 ### Constraints
 - $1 \leq n \cdot \text{sum of array elements} \leq 10^6$
 - $0 < \text{arr}[i] \leq 10^4$
+
+## Explanation
+
+If one part has sum `s1`, the other has `total - s1`, so the difference is `total - 2 × s1`. Find every possible subset sum `s1 <= total / 2` and take the largest one.
+
+#### Min difference: check every s1 from 0 to sum / 2
+
+![m1 idea](svgs/m1_idea.svg)
+
+## Code
 
 ```cpp
 class Solution {
@@ -793,28 +1000,19 @@ class Solution {
 };
 
 ```
-Why i have this 
+
+### Why call subsetSum for every i?
+
+Top-down DP is lazy: one call `subsetSum(arr, sum, 0, dp)` only fills the states on its own path, so many cells stay `-1` (never asked) even when that sum is possible. Calling it for every `i` from 0 to sum/2 makes sure every needed cell is filled.
+
 ```cpp
  for (int i = 0; i <= target / 2; i++) {
             subsetSum(arr, i, 0, dp);
         }
 ```
 
-### The "Lazy" Nature of Recursion (Memoization)
+A cleaner version checks the return value directly:
 
-If we call `subsetSum(arr, sum, 0, dp)` once.
-
-**Problem:** Top-Down DP (Recursion) is **"lazy."** It only computes the states necessary to find if `sum` is possible. It does **not** explore every possible subset sum.
-
-**Example:**
-* If you have `[1, 10]` and `sum = 11`.
-* The recursion checks `11 - 1 = 10`, then `10 - 10 = 0`. It finds a path.
-* It **never** checks if `sum = 5` is possible because the path to 11 never required asking *"Can I make 5?"*.
-
-**Consequence:** Your DP table will have `-1` (unvisited) for many valid sums that just weren't part of the path to the total sum.
-
-
-It will be accepted in interviews but AI suggested 
 ```cpp
 
 int isSubsetSum(vector<int> arr, int target) {
@@ -837,7 +1035,18 @@ int isSubsetSum(vector<int> arr, int target) {
     return minDiff;
 }
 ```
-# Count partitions with given difference
+
+#### Why call subsetSum for every i (lazy memoization)
+
+![m2 lazy](svgs/m2_lazy.svg)
+
+## Edge cases
+
+![m edge cases](svgs/medge_cases.svg)
+
+---
+
+# Q8. Count partitions with given difference
 
 ### Problem Statement
 Given an array `arr` of `n` integers and an integer `diff`, count the number of ways to partition the array into two subsets $S_1$ and $S_2$ such that:
@@ -875,9 +1084,17 @@ Explanation: The subsets are:
 - $1 \leq n \leq 200$
 - $0 \leq d \leq 10^4$
 - $0 \leq \text{arr}[i] \leq 50$
-### solution
 
-#### Wrong code
+## Explanation
+
+`S1 - S2 = diff` and `S1 + S2 = sum` → `S1 = (sum + diff) / 2`. So count the subsets with sum `(sum + diff) / 2`.
+
+#### Count partitions = count subsets with sum (sum + diff) / 2
+
+![p1 idea](svgs/p1_idea.svg)
+
+## Wrong code
+
 ```cpp
 #include <bits/stdc++.h>
 using namespace std;
@@ -909,31 +1126,14 @@ class Solution {
     }
 };
 ```
-### This code has 2 logical bugs that will cause it to fail on standard test cases (especially those involving zeros or odd sums).
 
-Here is the breakdown of the errors and the corrected code.
+### The 2 bugs
 
----
+1. **Zeros:** the base case stops at `tar == 0`, so zeros after that point are never counted (each zero can be in either part and doubles the count). Fix: stop only at `i == arr.size()`.
+2. **Odd sum:** `(sum + diff) / 2` truncates. If `(sum + diff)` is odd (or `diff > sum`), the answer is 0.
 
-### 1. The "Zeros" Trap (Critical Bug)
-**Your base case is:** `if (i == arr.size() || tar == 0)`
+## Right code
 
-* **The Bug:** You stop as soon as `tar == 0`.
-* **The Scenario:** Imagine `arr = [0, 0, 1]` and `target = 1`.
-    * If you pick `1`, target becomes `0`. Your code returns `1` immediately.
-    * It misses the fact that you can also include the zeros! (e.g., `{1}`, `{0,1}`, `{0,0,1}`, etc.).
-* **The Fix:** Do not stop when `tar == 0`. You must traverse the entire array (`i == n`) to ensure you count all combinations of zeros.
-
----
-
-### 2. The "Odd Sum" Check (Wrong Answer)
-**You calculate** `tar = (sum + diff) / 2`.
-
-* **The Bug:** Integer division truncates.
-* **The Scenario:** Sum = 10, Diff = 3. $(10+3)/2$ becomes 6. But mathematically, $2 \cdot S_1 = 13$, which is impossible for integers.
-* **The Fix:** You must check if `((sum + diff) % 2 != 0)` and return `0`.
-
-#### Right code
 ```cpp
 #include <bits/stdc++.h>
 using namespace std;
@@ -967,11 +1167,45 @@ class Solution {
 };
 ```
 
-# Target sum
+## Edge cases
 
-![alt text](<009 target set_231121_163402(11).jpg>)
+![p edge cases](svgs/pedge_cases.svg)
 
-Same as above question
+---
+
+# Q9. Target Sum (LeetCode 494)
+
+Link--> https://leetcode.com/problems/target-sum/
+
+## Question
+
+Given an integer array `nums` and an integer `target`, put `+` or `-` before every number and concatenate them into an expression. Return the number of expressions that evaluate to `target`.
+
+```text
+Input:  nums = [1, 1, 1, 1, 1], target = 3
+Output: 5
+Explanation: -1 + 1 + 1 + 1 + 1 = 3, and the "-" can be on any of the 5 ones.
+
+Input:  nums = [1], target = 1
+Output: 1
+```
+
+### Constraints
+
+- `1 <= nums.length <= 20`
+- `0 <= nums[i] <= 1000`
+- `0 <= sum(nums[i]) <= 1000`
+- `-1000 <= target <= 1000`
+
+## Explanation
+
+The `+` numbers form a group P and the `-` numbers a group N: `P - N = target`, `P + N = sum`. This is exactly Q8 with `diff = target`.
+
+#### Target sum = count partitions with difference target
+
+![t1 idea](svgs/t1_idea.svg)
+
+## Code
 
 ```cpp
 class Solution {
@@ -1007,29 +1241,18 @@ class Solution {
 };
 
 ```
-### The "Negative Target" Crash
 
-* **The Bug:** In LeetCode 494, the target can be negative (e.g., `target = -10`).
-* **The Math:** If `target` is negative, `sum + target` might be negative.
+### The negative target crash
 
-**Example:**
-* `arr = [1]`, `target = -5`.
-* `sum = 1`.
-* `tar = (1 + (-5)) / 2 = -2`.
+If `target` is negative, `(sum + target) / 2` can be negative and `vector<int>(tar + 1)` fails. Return 0 when `abs(target) > sum` before building the table.
 
-* **The Crash:** You initialize `vector<int>(tar + 1)`. If `tar` is negative, this throws a `std::length_error` or crash.
-* **The Fix:** You must check if `sum + diff < 0` (or equivalently `abs(target) > sum`) and return `0`.
+## Edge cases
 
-Now let us see rajneesh way!!
-
- ![alt text](<009 target set_231121_163402(12).jpg>) ![alt text](<009 target set_231121_163402(13).jpg>) ![alt text](<009 target set_231121_163402(14).jpg>) 
-
-# Lc 322 seen in prev lec
-## Minimum Coins
-
-
+![t edge cases](svgs/tedge_cases.svg)
 
 ---
+
+# Q10. Minimum Coins (LeetCode 322)
 
 ### **Problem Statement**
 Given an integer array of `coins` representing coins of different denominations and an integer `amount` representing a total amount of money.
@@ -1061,7 +1284,8 @@ Since we can't combine the coin 2 and 5 to make the amount 3, the output is -1.
 - $1 \leq n \leq 100$
 - $1 \leq \text{coins}[i], \text{amount} \leq 10^3$
 
-using subsetsum Function
+## Code (subset-sum style, coins reused: stay at i after taking one)
+
 ```cpp
 class Solution {
     int subsetSum(vector<int>& arr, int tar, int i, vector<vector<int>>& dp) {
@@ -1089,7 +1313,40 @@ class Solution {
 	}
 };
 ```
-## LC 518
+
+#### Memoization dry run: coins = [1, 2, 5], amount = 7
+
+![q1 memo](svgs/q1_memo.svg)
+
+#### Min coins vs number of ways (LC 518)
+
+![q2 vs](svgs/q2_vs.svg)
+
+## Edge cases
+
+![q edge cases](svgs/qedge_cases.svg)
+
+---
+
+# Q11. Coin Change II (LeetCode 518)
+
+Link--> https://leetcode.com/problems/coin-change-ii/
+
+## Question
+
+Given coins of different denominations (unlimited supply) and an amount, return the number of **combinations** that make up that amount.
+
+```text
+Input:  amount = 5, coins = [1, 2, 5]
+Output: 4
+Explanation: 5 = 5, 2 + 2 + 1, 2 + 1 + 1 + 1, 1 + 1 + 1 + 1 + 1.
+```
+
+#### Coin change II: what we count
+
+![w1 idea](svgs/w1_idea.svg)
+
+## Code
 
 ```cpp
 class Solution {
@@ -1121,14 +1378,51 @@ class Solution {
 
 ```
 
+## Edge cases
 
- ![alt text](<009 target set_231121_163402(25).jpg>) ![alt text](<009 target set_231121_163402(26).jpg>) ![alt text](<009 target set_231121_163402(27).jpg>) ![alt text](<009 target set_231121_163402(28).jpg>) ![alt text](<009 target set_231121_163402(29).jpg>) 
- 
- ## Rod cutting
+![w edge cases](svgs/wedge_cases.svg)
 
- ![alt text](<009 target set_231121_163402(30).jpg>)
+---
 
-Here cust have vlaue like KS unbounded !! We need to fill N but cust value !!! price[0] has cut value 1!! We need to tell maximum price we can get!!!
+# Q12. Rod Cutting
+
+Link--> https://www.geeksforgeeks.org/problems/rod-cutting0840/1
+
+## Question
+
+Given a rod of length `N` inches and an array `price[]` where `price[i]` is the price of a piece of length `i + 1`, find the maximum value obtainable by cutting up the rod and selling the pieces.
+
+```text
+Input:  N = 8, price = [1, 5, 8, 9, 10, 17, 17, 20]
+Output: 22
+Explanation: cut into pieces of length 2 and 6: 5 + 17 = 22.
+
+Input:  N = 8, price = [3, 5, 8, 9, 10, 17, 17, 20]
+Output: 24
+Explanation: 8 pieces of length 1: 8 × 3 = 24.
+```
+
+### Constraints
+
+- `1 <= N <= 1000`
+- `1 <= price[i] <= 10^5`
+- Expected time O(N²), space O(N)
+
+## What the question wants
+
+#### What the question asks: cut the rod, sell the pieces
+
+![r1 rod](svgs/r1_rod.svg)
+
+#### All the ways to cut a rod of length 4
+
+![r2 ways](svgs/r2_ways.svg)
+
+It is unbounded knapsack: a piece length is the item weight, its price is the value, the rod length is the capacity, and a length can be used again and again.
+
+## Memoization (Java) with a cuts[] array
+
+`cuts[i] = i + 1` is the length of piece `i`.
 
 ```java
 class Solution {
@@ -1163,9 +1457,10 @@ class Solution {
 
 ```
 
-Above we have made a cuts[i] array but thta can be reduced if we we (n+1)(W+1) KS type!! as there index will denoted the cut[i] value!!
+## Tabulation with (n+1)(n+1): no cuts[] needed
 
- When i submitted again size was also not given as parameter!!!
+The row index `i` itself is the piece length, so `cuts[]` is not needed (the problem later stopped passing `size`).
+
 ```cpp
 class Solution {
   public:
@@ -1195,3 +1490,20 @@ class Solution {
     }
 };
 ```
+
+#### Tabulation dry run: price = [1, 5, 8, 9], N = 4
+
+![r3 tab](svgs/r3_tab.svg)
+
+## Time and space complexity
+
+#### Time and space complexity
+
+![r4 tc](svgs/r4_tc.svg)
+
+## Edge cases
+
+![r edge cases](svgs/redge_cases.svg)
+
+
+
