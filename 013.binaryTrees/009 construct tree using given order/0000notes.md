@@ -60,7 +60,7 @@ Walking through the index math used by the existing `construct` function below:
 ### Approach 1: Using a HashMap for O(1) lookups
 
 
-![alt text](004_construct_tree_using_given_order(1).jpg) ![alt text](004_construct_tree_using_given_order(2).jpg) ![alt text](004_construct_tree_using_given_order(3).jpg) ![alt text](004_construct_tree_using_given_order(4).jpg) ![alt text](004_construct_tree_using_given_order(5).jpg) ![alt text](004_construct_tree_using_given_order(6).jpg) ![alt text](004_construct_tree_using_given_order(7).jpg) 
+
 
 ```java
 
@@ -124,7 +124,7 @@ class Solution {
         }
         return -1;
     }
-    private TreeNode construct(int[] pre,int preSt,int preEd,int[] in,int inSt,int inEd,HashMap<Integer,Integer>map){
+    private TreeNode construct(int[] pre,int preSt,int preEd,int[] in,int inSt,int inEd){
         if(preSt>preEd|| inSt>inEd) return null;
         if(preSt==preEd){
             return new TreeNode(pre[preSt]);
@@ -141,10 +141,7 @@ class Solution {
         return root;
     }
     public TreeNode buildTree(int[] preorder, int[] inorder) {
-         HashMap<Integer,Integer>map=new HashMap<>();
-        for(int i=0;i<inorder.length;i++){
-            map.put(inorder[i],i);
-        }
+         
         return construct(preorder,0,preorder.length-1,inorder,0,inorder.length-1,map);
     }
 }
@@ -272,36 +269,7 @@ class Solution {
 
 ```
 
-**C++** (same logic, added since only Java existed):
-```cpp
-class Solution {
-    TreeNode* construct(vector<int>& post, int postSt, int postEd, vector<int>& in, int inSt, int inEd, unordered_map<int, int>& map) {
-        if (postSt > postEd || inSt > inEd) return nullptr;
-        if (postSt == postEd) {
-            return new TreeNode(post[postSt]);
-        }
-        int postrootel = post[postEd];
-        TreeNode* root = new TreeNode(postrootel);
-        int inrootelidx = map[postrootel];
-        int noleftsideel = inrootelidx - inSt;
-        int postLeftEd = postSt + noleftsideel - 1;
-        TreeNode* leftNode = construct(post, postSt, postLeftEd, in, inSt, inrootelidx - 1, map);
-        TreeNode* rightNode = construct(post, postLeftEd + 1, postEd - 1, in, inrootelidx + 1, inEd, map);
-        root->left = leftNode;
-        root->right = rightNode;
-        return root;
-    }
 
-public:
-    TreeNode* buildTree(vector<int>& inorder, vector<int>& postorder) {
-        unordered_map<int, int> map;
-        for (int i = 0; i < (int)inorder.size(); i++) {
-            map[inorder[i]] = i;
-        }
-        return construct(postorder, 0, postorder.size() - 1, inorder, 0, inorder.size() - 1, map);
-    }
-};
-```
 
 ### Dry run 1
 
@@ -475,25 +443,7 @@ class Solution {
 }
 ```
 
-**C++:**
-```cpp
-class Solution {
-    void post(Node* root, vector<int>& res) {
-        if (root == nullptr) return;
-        for (auto child : root->children) {
-            post(child, res);
-        }
-        res.push_back(root->val);
-    }
 
-public:
-    vector<int> postorder(Node* root) {
-        vector<int> res;
-        post(root, res);
-        return res;
-    }
-};
-```
 
 ### Dry run
 

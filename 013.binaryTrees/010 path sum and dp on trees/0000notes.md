@@ -733,7 +733,6 @@ class Solution {
 - **Time: `O(n * h)`**, because a node is visited once for each of its ancestors (and itself). It is `O(n^2)` for a skewed tree and `O(n log n)` for a balanced tree.
 - **Space: `O(h)`** for the recursion stack.
 
-![alt text](<005path sum _240401_000608(16).jpg>) ![alt text](<005path sum _240401_000608(17).jpg>)
 
 ---
 
@@ -795,7 +794,6 @@ class Solution {
 - **Time: `O(n)`.**
 - **Space: `O(h)`.**
 
-![alt text](<005path sum _240401_000608(18).jpg>) ![alt text](<005path sum _240401_000608(19).jpg>)
 
 ---
 
