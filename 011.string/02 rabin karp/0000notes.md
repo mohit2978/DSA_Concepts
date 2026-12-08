@@ -1,3 +1,20 @@
+# Rabin-Karp: find a pattern in a text
+
+**Question.** Given a text `txt` and a pattern `pat` (lowercase letters), return every index in `txt` where `pat` starts. Overlapping matches count. The code below returns 0-based indexes.
+
+**Example 1:** `txt = "abcdefgh"`, `pat = "cde"` → `[2]`
+
+**Example 2:** `txt = "aabaacaadaabaaba"`, `pat = "aaba"` → `[0, 9, 12]`
+
+**Example 3:** `txt = "aaaa"`, `pat = "aa"` → `[0, 1, 2]` (matches can overlap)
+
+**Constraints (usual for this problem):**
+
+- `1 <= pat.length <= txt.length <= 10^5`
+- Both strings contain only lowercase English letters.
+
+**Brute force** compares `pat` at every index, which takes O(n · m). Rabin-Karp gives each window a number (its hash) and compares numbers instead of strings. Moving the window one step updates that number in O(1).
+
 
 ### Rolling Hash Overview
 
@@ -58,7 +75,7 @@ vector<int> search(string pat, string txt) {
             if (txt.substr(i, n) == pat) ans.push_back(i);
         }
 
-        if (i < m - n) {
+        if (i < m - n) {//i+n<m
             // Standard Rolling: Remove leading, shift, add trailing
             hashText = (p * (hashText - (txt[i] - 'a' + 1) * h) + (txt[i + n] - 'a' + 1)) % mod;
             if (hashText < 0) hashText += mod;
@@ -92,6 +109,11 @@ i=2 hahspat= p* (p*a+b)+c= p*p*a +p*b +c
 suppose text is defg so  hashText=p*p*d+p*e+f
 
 now we want to remove d hashtext- p*p*d  so that p*p* d is in h 
+
+
+The animation below runs the initial-hash loop on `"cde"` and shows where `h = p^(n-1)` comes from.
+
+![How the hash is built](svgs/rk_build.svg)
 
 ### Verification: Your Derivation is Correct
 
@@ -137,76 +159,63 @@ This matches the formula for **"efg"** perfectly.
 * **Highest Power:** $p^{m-1} = p^2$
 * **Value of `h`:** $p^2$
 
-### Rabin-Karp Dry Run: "abcdefgh" vs "cde"
 
-#### 1. The Hash Function Used
-We are using the **Polynomial Rolling Hash**.
+The same four steps, animated on place-value boxes (`"abc"` → `"bcd"`):
 
-* **Formula:** $H = (C_0 \cdot P^{m-1} + C_1 \cdot P^{m-2} + \dots + C_{m-1} \cdot P^0) \pmod M$
-* **Physics:** Treat the string like a number in base $P$.
-    * 'a' = 1, 'b' = 2, 'c' = 3, 'd' = 4, 'e' = 5 ...
-    * **Base ($P$):** 31
-    * **Modulo ($M$):** Ignored for simplicity (assume values don't overflow).
+![One roll](svgs/rk_roll.svg)
 
-#### 2. The Setup
-* **Text (`txt`):** `"abcdefgh"` ($N=8$)
-* **Pattern (`pat`):** `"cde"` ($M=3$)
-* **Multiplier (`h`):** $P^{M-1} = 31^{3-1} = 31^2 = \mathbf{961}$.
+### Dry run: "abcdefgh" vs "cde"
 
----
+Each frame shows:
 
-#### 3. Step-by-Step Dry Run
+- the window (blue box);
+- `i`, where the window starts;
+- `i + n`, the letter coming in;
+- the exact roll arithmetic from the code.
 
-**Step A: Calculate Initial Hashes**
+![Dry run abcdefgh](svgs/rk_dry.svg)
 
-* **Pattern Hash (`pat`: "cde"):**
-    * Calculation: $3 \cdot 31^2 + 4 \cdot 31^1 + 5 \cdot 31^0$
-    * Math: $3(961) + 4(31) + 5 = 2883 + 124 + 5$
-    * **`hashPat` = 3012**
+### Dry run on a long string: "aabaacaadaabaaba" vs "aaba"
 
-* **First Text Window (`txt[0...2]`: "abc"):**
-    * Calculation: $1 \cdot 31^2 + 2 \cdot 31^1 + 3 \cdot 31^0$
-    * Math: $1(961) + 2(31) + 3 = 961 + 62 + 3$
-    * **`hashText` = 1026**
+- There are 13 windows and 3 matches (indexes 0, 9 and 12).
+- The letters are compared only when the two hashes are equal, here 3 times.
+- Every other window is rejected by one number comparison.
 
----
+![Dry run long string](svgs/rk_long.svg)
 
-**Step B: The Sliding Loop**
+### Why the letter check and `if (hashText < 0) hashText += mod` are needed
 
-* **Iteration `i = 0` (Window: "abc")**
-    1.  **Compare:** Is `hashText` (1026) == `hashPat` (3012)? **No.**
-    2.  **Roll (Move Window Right):**
-        * We need to move from **"abc"** $\to$ **"bcd"**.
-        * **Remove Leading ('a'=1):** $1026 - (1 \cdot 961) = 65$
-        * **Shift Left (Multiply by 31):** $65 \cdot 31 = 2015$
-        * **Add Trailing ('d'=4):** $2015 + 4 = 2019$
-        * **New `hashText` = 2019**
+- **Collision.** `% mod` squeezes huge numbers into the range `0 .. mod-1`, so two different strings can end up with the same hash.
+  - With `mod = 1e9+7` this is very rare, but it can happen.
+  - That is why the code checks `txt.substr(i, n) == pat` before saving the index.
+- **Negative hash.** `hashText - out · h` can go below 0.
+  - In C++, `%` keeps the sign of the left side, so the result can be negative, for example `-7 % 13 = -7`.
+  - Adding `mod` once brings it back into the range: `-7 + 13 = 6`.
 
-* **Iteration `i = 1` (Window: "bcd")**
-    1.  **Compare:** Is `hashText` (2019) == `hashPat` (3012)? **No.**
-    2.  **Roll (Move Window Right):**
-        * We need to move from **"bcd"** $\to$ **"cde"**.
-        * **Remove Leading ('b'=2):** $2019 - (2 \cdot 961) = 2019 - 1922 = 97$
-        * **Shift Left (Multiply by 31):** $97 \cdot 31 = 3007$
-        * **Add Trailing ('e'=5):** $3007 + 5 = 3012$
-        * **New `hashText` = 3012**
+The animation uses a tiny `mod = 13` so that both things happen in a short string:
 
-* **Iteration `i = 2` (Window: "cde")**
-    1.  **Compare:** Is `hashText` (3012) == `hashPat` (3012)? **YES!**
-    2.  **Verify:** `txt.substr(2, 3)` is "cde". Matches `pat`.
-    3.  **Result:** Found match at **index 2**.
+- window `"dca"` at index 4 has the same hash (12) as `"abc"`, but the letters differ, so it is rejected;
+- several rolls go negative and are fixed with `+ mod`;
+- the real match is at index 6.
 
----
+![Collision and negative hash](svgs/rk_collision.svg)
 
-#### Summary of the "Rolling" Physics
-Notice how we transformed "abc" (1026) to "bcd" (2019) using only math, without re-scanning the string.
+### Time and space
 
-1.  **Current Value:** `[1, 2, 3]` (base 31)
-2.  **Subtract High:** `[0, 2, 3]`
-3.  **Shift Left:** `[2, 3, 0]`
-4.  **Add Low:** `[2, 3, 4]`
+Here `m` = text length and `n` = pattern length, as in the code.
 
-This $O(1)$ update is why Rabin-Karp is fast.
+- **Time:**
+  - O(n) to build `h` and the two first hashes.
+  - O(m - n + 1) windows, each rolled and compared in O(1).
+  - O(n) for the letter check, which runs only when the hashes are equal.
+- **Average:** O(m + n).
+- **Worst case:** O(m · n), when almost every window is checked letter by letter, e.g. `txt = "aaaa…a"`, `pat = "aaa"`, where every window really matches, or when there are many collisions.
+- **Space:** O(1) extra (a few `long long` variables), plus the answer list. `txt.substr(i, n)` makes a temporary string of length n, only when the hashes match.
+
+### Edge cases
+
+![Edge cases](svgs/rkedge_cases.svg)
+
 
 Rabin Karp and z are good !! Rabin karp use kro !!
 
