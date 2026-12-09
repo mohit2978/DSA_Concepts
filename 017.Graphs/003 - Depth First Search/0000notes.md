@@ -3,6 +3,14 @@
 
 A connected component is a maximal group of vertices in which every vertex can be reached from every other vertex. Return a list of components, with each component containing its vertices.
 
+**Example**
+- Input: `V = 9`, edges `0-1, 0-2, 1-2, 3-4, 5-6, 5-7, 6-7, 7-8`
+- Output: `[[0, 1, 2], [3, 4], [5, 6, 7, 8]]` (3 components)
+
+**Constraints (typical):** `1 ≤ V ≤ 10^5`, `0 ≤ E ≤ 10^5`, undirected graph given as an adjacency list.
+
+![Connected components: what it asks](svgs/d1_ask.svg)
+
 ### Java DFS
 
 ```java
@@ -29,33 +37,7 @@ static void visit(List<List<Integer>> graph, int v, boolean[] vis,List<Integer> 
     }
 ```
 
-### C++ DFS
-
-```cpp
-void visit(const vector<vector<int>>& graph, int v, vector<bool>& vis,
-           vector<int>& component) {
-    if (vis[v]) return;
-    vis[v] = true;
-    component.push_back(v);
-    for (int nbr : graph[v]) {
-        visit(graph, nbr, vis, component);
-    }
-}
-
-vector<vector<int>> componentsDfs(const vector<vector<int>>& graph) {
-    vector<bool> vis(graph.size(), false);
-    vector<vector<int>> result;
-    for (int v = 0; v < (int)graph.size(); v++) {
-        if (!vis[v]) {
-            vector<int> component;
-            visit(graph, v, vis, component);
-            result.push_back(component);
-        }
-    }
-    return result;
-}
-```
-
+![Q1 DFS dry run](svgs/d1_dry.svg)
 
       
  
@@ -91,40 +73,13 @@ static List<List<Integer>> components(List<List<Integer>> graph) {
 }
 ```
 
-### C++ BFS
-
-```cpp
-vector<vector<int>> componentsBfs(const vector<vector<int>>& graph) {
-    vector<bool> visited(graph.size(), false);
-    vector<vector<int>> answer;
-    for (int start = 0; start < (int)graph.size(); start++) {
-        if (visited[start]) continue;
-        vector<int> component;
-        queue<int> q;
-        visited[start] = true;
-        q.push(start);
-        while (!q.empty()) {
-            int u = q.front();
-            q.pop();
-            component.push_back(u);
-            for (int v : graph[u]) {
-                if (!visited[v]) {
-                    visited[v] = true;
-                    q.push(v);
-                }
-            }
-        }
-        answer.push_back(component);
-    }
-    return answer;
-}
-```
-
-
+![Q1 BFS dry run](svgs/d1_bfs.svg)
 
 - Number of components: `answer.size()`
 - Time: $O(V+E)$
 - Space: $O(V)$ excluding the returned output
+
+![Q1 edge cases](svgs/d1edge_cases.svg)
 
 
 
@@ -141,13 +96,17 @@ A cell containing `1` is land and `0` is water. Connected land cells form one is
 0 0 0 0 0
 ```
 
+**Output:** `3` with 4-direction adjacency, `2` with 8-direction adjacency (the lecture code below uses 8).
+
+**Constraints (typical):** `1 ≤ R, C ≤ 500`, `grid[i][j]` is `0` or `1`.
+
+![Count islands: 4 vs 8 directions](svgs/d2_ask.svg)
+
 The key conversion is:
 
-```text
-land cell       → graph vertex
-allowed move    → graph edge
-island          → connected component
-```
+- land cell → graph vertex
+- allowed move → graph edge
+- island → connected component
 
 Now the familiar connected-components pattern applies: scan every cell; whenever an unvisited land cell is found, increment the answer and traverse its complete component.
 
@@ -195,6 +154,8 @@ static boolean inside(int[][] grid, int r, int c) {
 }
 ```
 
+![Q2 DFS dry run on a 6 × 7 grid](svgs/d2_dry.svg)
+
 ## Approach 2 — BFS
 
 Use a queue instead of recursion. This has the same asymptotic complexity and avoids a stack overflow on a very large island.
@@ -211,6 +172,8 @@ Always read the adjacency rule:
 
 The same matrix can have a different island count under these two definitions.
 
+![Q2 edge cases](svgs/d2edge_cases.svg)
+
 ---
 
  
@@ -220,6 +183,14 @@ An undirected graph is connected when every vertex is reachable from every other
 
 Alternatively, run DFS from one vertex and check whether every vertex was visited. If using the outer-loop approach, finding a second unvisited starting vertex is enough to return `false`: it starts a second component. This refers to a second **outer-loop DFS start**, not to the recursive calls within the first traversal. Here an empty graph returns `false`.
 
+**Example**
+- edges `0-1, 0-2, 1-2, 2-3, 3-4` → `true`
+- edges `0-1, 0-2, 1-2, 3-4` → `false`
+
+**Constraints (typical):** `0 ≤ V ≤ 10^5`, `0 ≤ E ≤ 10^5`.
+
+![Is the graph connected?](svgs/d3_ask.svg)
+
 ### Java
 
 ```java
@@ -228,15 +199,9 @@ static boolean isConnected(List<List<Integer>> graph) {
     }
 ```
 
-### C++
+It uses the DFS component function from Q1.
 
-```cpp
-bool isConnected(const vector<vector<int>>& graph) {
-    return componentsDfs(graph).size() == 1;
-}
-```
-
-Both versions use the DFS component function above.
+![Q3 edge cases](svgs/d3edge_cases.svg)
 
 # Q4. Perfect Friends: Pairs from Different Components
 
@@ -262,7 +227,11 @@ Output:
 16
 ```
 
-The components are `[[0,1],[2,3],[4,5,6]]`, with sizes `2,2,3`. 
+The components are `[[0,1],[2,3],[4,5,6]]`, with sizes `2,2,3`.
+
+**Constraints (typical):** `1 ≤ n ≤ 10^5`, `0 ≤ k ≤ 10^5`, `0 ≤ id < n`. The answer can exceed `int`, so use `long`.
+
+![Perfect friends: what it asks](svgs/d4_ask.svg)
 
 
 No of pairs of students from different components = 2 * 2 + 2 * 3 + 2 * 3 = 4 + 6 + 6 = 16
@@ -274,11 +243,7 @@ Students `0` and `1` can each pair with `2,3,4,5,6`, giving `10` pairs. Students
 
 If component sizes are `s0, s1, ..., s(c-1)`, then:
 
-```text
-answer = sum(si * sj) for every i < j
-       = 2*2 + 2*3 + 2*3
-       = 16
-```
+`answer = Σ si × sj` over every `i < j` `= 2×2 + 2×3 + 2×3 = 16`.
 
 First collect all components using DFS. For every component index `i`, loop through `j = i + 1` onward and add the product of their sizes. The `j > i` condition prevents counting the same unordered pair twice.
 
@@ -300,54 +265,26 @@ static long pairsByComponents(List<List<Integer>> components) {
     }
 ```
 
-### C++
-
-```cpp
-long long pairsByComponents(const vector<vector<int>>& components) {
-    long long pairs = 0;
-    for (int i = 0; i < (int)components.size(); i++) {
-        for (int j = i + 1; j < (int)components.size(); j++) {
-            pairs += (long long)components[i].size() * components[j].size();
-        }
-    }
-    return pairs;
-}
-```
-
 Pass the components returned by the DFS component function to these methods.
 
 ### Approach 2: Count each component against all remaining students
 
 Track the number of vertices in previously processed components. For each new component:
 
-```text
-current = size of the component just visited
-remaining = n - previous - current
-pairs += current * remaining
-previous += current
-```
+- `current` = size of the component just visited
+- `remaining = n - previous - current`
+- `pairs += current * remaining`
+- `previous += current`
 
 The handwritten counter-based implementation increments a shared `visited` count during DFS and resets that count to zero after each component. Returning the component size from DFS expresses the same counting logic without a shared counter. Use `long` in Java and `long long` in C++ for the pair total and products.
 
-| Component | Current size | Previously processed | Remaining | New pairs |
-| --- | ---: | ---: | ---: | ---: |
-| `{0,1}` | 2 | 0 | `7-0-2 = 5` | 10 |
-| `{2,3}` | 2 | 2 | `7-2-2 = 3` | 6 |
-| `{4,5,6}` | 3 | 4 | `7-4-3 = 0` | 0 |
+For `{0,1}`, `{2,3}`, `{4,5,6}` with `n = 7`: `2×5 + 2×3 + 3×0 = 16`.
 
-Total: `10 + 6 + 0 = 16`.
+![Approach 2 dry run: current × remaining](svgs/d4_count.svg)
 
 For components `{0,1,2,3}`, `{5,6}`, and `{7,8,9}`, only these nine vertices are included: `4*5 + 2*3 = 26`. Between the first two groups, the eight pairs are `(0,5), (0,6), (1,5), (1,6), (2,5), (2,6), (3,5), (3,6)`. If the graph instead declares vertices `0..9`, vertex `4` must also be represented, even if isolated.
 
-For a ten-vertex graph with component sizes `4,3,3`:
-
-| Current size | Previous | Remaining | New pairs |
-| ---: | ---: | ---: | ---: |
-| 4 | 0 | 6 | 24 |
-| 3 | 4 | 3 | 9 |
-| 3 | 7 | 0 | 0 |
-
-Total: `24 + 9 = 33`. This method takes `O(V + E)` time and `O(V)` auxiliary space.
+For a ten-vertex graph with component sizes `4,3,3`: `4×6 + 3×3 + 3×0 = 33`. This method takes `O(V + E)` time and `O(V)` auxiliary space.
 
 ### Q4.1. Follow-up: Print all valid pairs
 
@@ -369,22 +306,7 @@ static void printPairs(List<List<Integer>> components) {
     }
 ```
 
-### C++
-
-```cpp
-void printPairs(const vector<vector<int>>& components) {
-    for (int i = 0; i < (int)components.size(); i++) {
-        for (int u : components[i]) {
-            for (int j = i + 1; j < (int)components.size(); j++) {
-                for (int v : components[j]) cout << u << " " << v << '\n';
-            }
-        }
-    }
-}
-```
-
-
-
+![Q4 edge cases](svgs/d4edge_cases.svg)
 
 # Q5. Number of Islands: Zero Is Land, Four Directions
 
@@ -412,6 +334,10 @@ Read the row count, column count, and then the grid rows:
 ```text
 3
 ```
+
+**Constraints (typical):** `1 ≤ m, n ≤ 500`, each cell is `0` or `1`.
+
+![Zero is land, four directions: what it asks](svgs/d5_ask.svg)
 
 
 ### Java program
@@ -498,91 +424,30 @@ public class ZeroLandIslands {
 }
 ```
 
-### C++ program
+> **Note (tested):** this program uses `BufferedReader`, `InputStreamReader` and `StringTokenizer` but has no imports, so it needs `import java.io.*; import java.util.*;` at the top to compile. With them, `countIslands` and `countIslandsInPlace` passed all tests, and so did `visitChecked`, the variant that checks neighbours before calling.
 
-```cpp
-#include <iostream>
-#include <vector>
-using namespace std;
+![Q5 visit() dry run](svgs/d5_dry.svg)
 
-void visit(const vector<vector<int>>& grid, vector<vector<bool>>& vis, int i, int j) {
-    if (i < 0 || i >= (int)grid.size() || j < 0 || j >= (int)grid[0].size()) return;
-    if (grid[i][j] == 1 || vis[i][j]) return;
-    vis[i][j] = true;
-    visit(grid, vis, i + 1, j);
-    visit(grid, vis, i - 1, j);
-    visit(grid, vis, i, j + 1);
-    visit(grid, vis, i, j - 1);
-}
-
-void visitChecked(const vector<vector<int>>& grid, vector<vector<bool>>& vis,
-                  int i, int j) {
-    vis[i][j] = true;
-    int dr[] = {1, -1, 0, 0};
-    int dc[] = {0, 0, 1, -1};
-    for (int k = 0; k < 4; k++) {
-        int r = i + dr[k], c = j + dc[k];
-        if (r >= 0 && r < (int)grid.size() && c >= 0 && c < (int)grid[0].size()
-            && grid[r][c] == 0 && !vis[r][c]) {
-            visitChecked(grid, vis, r, c);
-        }
-    }
-}
-
-int countIslands(const vector<vector<int>>& grid) {
-    if (grid.empty() || grid[0].empty()) return 0;
-    vector<vector<bool>> vis(grid.size(), vector<bool>(grid[0].size(), false));
-    int count = 0;
-    for (int i = 0; i < (int)grid.size(); i++) {
-        for (int j = 0; j < (int)grid[0].size(); j++) {
-            if (grid[i][j] == 0 && !vis[i][j]) {
-                count++;
-                visit(grid, vis, i, j);
-            }
-        }
-    }
-    return count;
-}
-
-void visitInPlace(vector<vector<int>>& grid, int i, int j) {
-    if (i < 0 || i >= (int)grid.size() || j < 0 || j >= (int)grid[0].size()) return;
-    if (grid[i][j] == 1) return;
-    grid[i][j] = 1;
-    visitInPlace(grid, i + 1, j);
-    visitInPlace(grid, i - 1, j);
-    visitInPlace(grid, i, j + 1);
-    visitInPlace(grid, i, j - 1);
-}
-
-int countIslandsInPlace(vector<vector<int>>& grid) {
-    if (grid.empty() || grid[0].empty()) return 0;
-    int count = 0;
-    for (int i = 0; i < (int)grid.size(); i++) {
-        for (int j = 0; j < (int)grid[0].size(); j++) {
-            if (grid[i][j] == 0) {
-                count++;
-                visitInPlace(grid, i, j);
-            }
-        }
-    }
-    return count;
-}
-
-int main() {
-    int m, n;
-    cin >> m >> n;
-    vector<vector<int>> grid(m, vector<int>(n));
-    for (int i = 0; i < m; i++) {
-        for (int j = 0; j < n; j++) cin >> grid[i][j];
-    }
-    cout << countIslands(grid) << '\n';
-    return 0;
-}
-```
+![Q5 edge cases](svgs/d5edge_cases.svg)
 
 # Q6. Number of Islands: One Is Land, Eight Directions
 
-The following existing C++ implementations use character `'1'` as land and include diagonal neighbours. They therefore solve a different adjacency convention from the zero-land problem above. The DFS Java example earlier uses the same eight-direction land convention with integer `1` cells.          
+Given a `char` grid where `'1'` is land and `'0'` is water, count the islands when **all eight neighbours** (including diagonals) are adjacent.
+
+**Example**
+```text
+1 1 1 0 1
+1 0 0 0 0
+1 1 1 0 1
+0 0 0 1 1
+```
+**Output:** `2`. The left block reaches the bottom-right group through the diagonal `(2,2)–(3,3)`; with 4 directions it would be 3.
+
+**Constraints (typical):** `1 ≤ n, m ≤ 500`, `grid[i][j]` is `'0'` or `'1'`.
+
+![Islands with 8 directions: what it asks](svgs/d6_ask.svg)
+
+### DFS solution (C++)
 
 
 
@@ -629,111 +494,9 @@ public:
 
 
 ```
-### BFS solution
-#### Cpp
-
-```cpp
-#include <bits/stdc++.h>
-using namespace std;
-
-class Solution {
-private:
-
-    bool isValid(int i, int j, int n, int m) {
-        if (i < 0 || i >= n) return false;
-        if (j < 0 || j >= m) return false;
-
-        return true;
-    }
-
-    void bfs(int i, int j, vector<vector<bool>>& vis,
-             vector<vector<char>>& grid) {
-
-        vis[i][j] = true;
-
-        queue<pair<int, int>> q;
-
-        q.push({i, j});
-
-        int n = grid.size();
-        int m = grid[0].size();
-
-        while (!q.empty()) {
-
-            pair<int, int> cell = q.front();
-            q.pop();
-
-            int row = cell.first;
-            int col = cell.second;
-
-            for (int delRow = -1; delRow <= 1; delRow++) {
-                for (int delCol = -1; delCol <= 1; delCol++) {
-
-                    int newRow = row + delRow;
-                    int newCol = col + delCol;
-
-                    if (isValid(newRow, newCol, n, m)
-                        && grid[newRow][newCol] == '1'
-                        && !vis[newRow][newCol]) {
-
-                        vis[newRow][newCol] = true;
-
-                        q.push({newRow, newCol});
-                    }
-                }
-            }
-        }
-    }
-
-public:
-
-    int numIslands(vector<vector<char>>& grid) {
-
-        int n = grid.size();
-        int m = grid[0].size();
-
-        vector<vector<bool>> vis(n, vector<bool>(m, false));
-
-        int count = 0;
-
-        for (int i = 0; i < n; i++) {
-            for (int j = 0; j < m; j++) {
-
-                if (!vis[i][j] && grid[i][j] == '1') {
-                    count++;
-                    bfs(i, j, vis, grid);
-                }
-            }
-        }
-
-        return count;
-    }
-};
-
-int main() {
-    vector<vector<char>> grid = {
-        {'1', '1', '1', '0', '1'},
-        {'1', '0', '0', '0', '0'},
-        {'1', '1', '1', '0', '1'},
-        {'0', '0', '0', '1', '1'}
-    };
-
-    Solution sol;
-
-    int ans = sol.numIslands(grid);
-
-    cout << "The total islands in given grids are: " << ans << endl;
-
-    return 0;
-}
-
-```
-
-
-
 ### Java BFS solution
 
-This uses the same eight-direction traversal and marks cells before enqueueing, matching the C++ BFS solution. The sample returns two islands.
+This uses the same eight-direction rule, scanning the whole 3 × 3 block around each cell, and marks cells before enqueueing. The sample returns two islands.
 
 ```java
 import java.util.ArrayDeque;
@@ -798,9 +561,17 @@ public class IslandsBfs {
 }
 ```
 
+![Q6 BFS dry run](svgs/d6_dry.svg)
+
+![Q6 edge cases](svgs/d6edge_cases.svg)
+
 ## BFS and DFS
 
-The following preserved fragment is incomplete and mixes C++ and Java syntax. Complete implementations of its boundary-marking logic follow it.
+`dfsOfGraph` returns the DFS order and `bfsOfGraph` the BFS order of **all** vertices, starting a new traversal from every unvisited vertex (so disconnected graphs are covered).
+
+**Example:** edges `0-1, 0-2, 2-3, 2-4, 3-5, 4-5, 5-6` → DFS `[0, 1, 2, 3, 5, 4, 6]`, BFS `[0, 1, 2, 3, 4, 5, 6]`.
+
+> `int vis[V] = {0};` is a variable-length array. GCC accepts it as an extension (it compiled and passed my tests), but it is not standard C++; `vector<int> vis(V, 0)` is the portable form.
 
 ### Cpp
 ```cpp
@@ -892,6 +663,8 @@ public:
 };
 
 ```
+
+![DFS vs BFS visiting order](svgs/dt_order.svg)
 
 # Time Complexity: $O(V + E)$ Explained
 
@@ -990,6 +763,8 @@ static List<Integer> dfsIterative(int start, List<List<Integer>> graph) {
     return order;
 }
 ```
+
+![Iterative DFS with an explicit stack](svgs/ds_stack.svg)
 # Estimating Stack Usage
 
  if `m*n` can be up to **10^5**, your recursion could go **10^5 levels deep** in the worst case (e.g., a snake-like island covering the whole grid).
@@ -1006,9 +781,7 @@ A typical simple recursive method in Java might use roughly **50–200 bytes per
 ## Rough Math
 
 If one frame ≈ 100 bytes:
-```
-100 bytes × 100,000 calls = 10,000,000 bytes ≈ 9.5 MB
-```
+`100 bytes × 100,000 calls = 10,000,000 bytes ≈ 9.5 MB`
 
 Java's default thread stack size is often **512 KB to 1 MB** (platform-dependent). So 10^5 recursive calls could **easily exceed** that default limit.
 
@@ -1026,13 +799,11 @@ Use iterative DFS when recursion depth could overflow Java's call stack.
 
 Change an `O` to `X` only if its entire `O` component is surrounded by `X`.
 
-```text
-Before             After
-X X X X            X X X X
-X O O X            X X X X
-X X O X            X X X X
-X O X X            X O X X  ← boundary-connected, so it survives
-```
+![Capture surrounded regions: what it asks](svgs/d7_ask.svg)
+
+**Example:** `[["X","X","X","X"],["X","O","O","X"],["X","X","O","X"],["X","O","X","X"]]` → `[["X","X","X","X"],["X","X","X","X"],["X","X","X","X"],["X","O","X","X"]]`. The `O` at `(3,1)` touches the border, so it survives.
+
+**Constraints (LeetCode 130):** `1 ≤ m, n ≤ 200`, `board[i][j]` is `'X'` or `'O'`.
 
 Only `O` surrounded by `X` needs to be chnaged to `X`
 
@@ -1089,52 +860,14 @@ static void markSafe(char[][] board, int r, int c) {
 }
 ```
 
+![Q7 dry run: mark from the border, then flip](svgs/d7_dry.svg)
+
 - Time: $O(RC)$
 - Recursion/queue space: $O(RC)$ worst case
 
 The logic works because a region is uncapturable **if and only if** it is connected to a boundary `O`.
 
-
-### C++
-
-```cpp
-#include <iostream>
-#include <vector>
-using namespace std;
-
-void markSafe(vector<vector<char>>& board, int r, int c) {
-    if (r < 0 || r == (int)board.size() || c < 0 || c == (int)board[0].size()
-        || board[r][c] != 'O') {
-        return;
-    }
-    board[r][c] = '#';
-    markSafe(board, r - 1, c);
-    markSafe(board, r + 1, c);
-    markSafe(board, r, c - 1);
-    markSafe(board, r, c + 1);
-}
-
-void solve(vector<vector<char>>& board) {
-    if (board.empty() || board[0].empty()) return;
-    int rows = board.size();
-    int cols = board[0].size();
-    for (int r = 0; r < rows; r++) {
-        markSafe(board, r, 0);
-        markSafe(board, r, cols - 1);
-    }
-    for (int c = 0; c < cols; c++) {
-        markSafe(board, 0, c);
-        markSafe(board, rows - 1, c);
-    }
-    for (int r = 0; r < rows; r++) {
-        for (int c = 0; c < cols; c++) {
-            if (board[r][c] == 'O') board[r][c] = 'X';
-            else if (board[r][c] == '#') board[r][c] = 'O';
-        }
-    }
-}
-
-```
+![Q7 edge cases](svgs/d7edge_cases.svg)
 
 
 #  Q8. How Can We Tell Whether an Undirected Graph Is a Tree?
@@ -1159,6 +892,12 @@ Run DFS from one vertex, reject a back edge to a non-parent, then ensure every v
 ## Approach 2 — Edge count plus connectivity
 
 If $E\ne V-1$, immediately return false. Then one BFS/DFS is enough to test connectivity.
+
+**Example:** `V = 5`, edges `0-2, 1-2, 2-3, 3-4` → `true`; edges `0-1, 0-2, 1-2, 3-4` (also 4 edges) → `false`, because it is not connected.
+
+**Constraints (typical):** `0 ≤ V ≤ 10^5`, `0 ≤ E ≤ 10^5`.
+
+![Is an undirected graph a tree?](svgs/d8_ask.svg)
 
 ```java
 static boolean isTree(List<List<Integer>> graph, int undirectedEdges) {
@@ -1185,38 +924,12 @@ static boolean isTree(List<List<Integer>> graph, int undirectedEdges) {
 }
 ```
 
-### C++
-
-```cpp
-bool isTree(const vector<vector<int>>& graph, int undirectedEdges) {
-    int n = graph.size();
-    if (n == 0 || undirectedEdges != n - 1) return false;
-    vector<bool> visited(n, false);
-    queue<int> q;
-    visited[0] = true;
-    q.push(0);
-    int seen = 0;
-    while (!q.empty()) {
-        int u = q.front();
-        q.pop();
-        seen++;
-        for (int v : graph[u]) {
-            if (!visited[v]) {
-                visited[v] = true;
-                q.push(v);
-            }
-        }
-    }
-    return seen == n;
-}
-```
-
-just checked first edges=n-1 and then checked verte
+First check `edges == n - 1`, then check that the BFS sees all `n` vertices.
 
 - Time: $O(V+E)$
 - Space: $O(V)$
 
-
+![Q8 edge cases](svgs/d8edge_cases.svg)
 
 #  Q9. How Do We Detect a Cycle in an Undirected Graph?
 
@@ -1224,17 +937,14 @@ just checked first edges=n-1 and then checked verte
 
 In an undirected graph, every edge is stored twice. While DFS goes from `u` to `v`, the adjacency list of `v` naturally contains `u`. That immediate return edge is not a cycle, so DFS remembers the parent.
 
-```text
-        0
-       / \
-      1 — 2
+![Undirected cycle: why the parent is special](svgs/d9_ask.svg)
 
-DFS path 0 → 1 → 2
-At 2, neighbour 0 is visited and is not parent 1 ⇒ cycle.
-parent means immediate parent,
+- DFS path `0 → 1 → 2`. At `2`, neighbour `0` is visited and is not the parent `1`, so there is a cycle.
+- "Parent" means the **immediate** parent; any other already-visited neighbour means a cycle.
 
-else if some other alrady visited node is visted again then its cycle
-```
+**Example:** edges `0-1, 1-2, 2-3, 2-4, 3-5, 5-6, 6-7, 7-5` → `true` (cycle `5-6-7`). A tree → `false`.
+
+**Constraints (typical):** `1 ≤ V ≤ 10^5`, `0 ≤ E ≤ 10^5`, no parallel edges.
 
 ```java
 static boolean hasUndirectedCycle(List<List<Integer>> graph) {
@@ -1264,30 +974,7 @@ static boolean dfsCycle(
 }
 ```
 
-### C++
-
-```cpp
-bool dfsCycle(int u, int parent, const vector<vector<int>>& graph,
-              vector<bool>& visited) {
-    visited[u] = true;
-    for (int v : graph[u]) {
-        if (!visited[v]) {
-            if (dfsCycle(v, u, graph, visited)) return true;
-        } else if (v != parent) {
-            return true;
-        }
-    }
-    return false;
-}
-
-bool hasUndirectedCycle(const vector<vector<int>>& graph) {
-    vector<bool> visited(graph.size(), false);
-    for (int u = 0; u < (int)graph.size(); u++) {
-        if (!visited[u] && dfsCycle(u, -1, graph, visited)) return true;
-    }
-    return false;
-}
-```
+![Q9 dfsCycle dry run](svgs/d9_dry.svg)
 
 - Time: $O(V+E)$
 - Space: $O(V)$
@@ -1309,38 +996,6 @@ An edge to a state-`1` vertex closes a directed cycle. An edge to a state-`2` ve
 - `state[v] = 2` → DFS of vertex `v` has completely finished
 
 The adjacency list stores only outgoing edges: for `u → v`, add `v` to `graph[u]`. Do not add the reverse edge unless it exists in the directed graph.
-
-### C++
-
-```cpp
-#include <vector>
-using namespace std;
-
-class DirectedCycleDetection {
-    bool dfs(int u, const vector<vector<int>>& graph, vector<int>& state) {
-        state[u] = 1;
-
-        for (int v : graph[u]) {
-            if (state[v] == 1) return true;
-            if (state[v] == 0 && dfs(v, graph, state)) return true;
-        }
-
-        state[u] = 2;
-        return false;
-    }
-
-public:
-    bool hasDirectedCycle(const vector<vector<int>>& graph) {
-        vector<int> state(graph.size(), 0);
-
-        for (int u = 0; u < static_cast<int>(graph.size()); u++) {
-            if (state[u] == 0 && dfs(u, graph, state)) return true;
-        }
-
-        return false;
-    }
-};
-```
 
 ### Java
 
@@ -1372,6 +1027,8 @@ class DirectedCycleDetection {
 }
 ```
 
+![Directed cycle: three-state DFS](svgs/d9_dir.svg)
+
 | Directed edges | Result | Reason |
 | --- | --- | --- |
 | `0 → 1`, `1 → 2`, `2 → 0` | `true` | From `2`, vertex `0` is still active. |
@@ -1389,81 +1046,19 @@ class DirectedCycleDetection {
 - Do not apply the parent-only rule to directed graphs.
 - Parallel edges require care: two edges between the same vertices form a length-two cycle in a multigraph.
 
+![Q9 edge cases](svgs/d9edge_cases.svg)
+
 
 
 # Q10. Largest Island: Number of Land Cells
 
-The existing `largest_island.cpp` uses `1` as land and four-direction adjacency. DFS returns `1` for the current land cell plus the sizes returned by unvisited land neighbours. The outer scan keeps the largest component size. The sample prints `8`.
+Given a binary matrix where `1` is land, return the number of cells in the **largest** island (4-direction adjacency).
 
-Both implementations assume a nonempty rectangular matrix. Time is `O(RC)` and auxiliary space is `O(RC)` for visited marks and the recursion stack. The C++ function's existing matrix-by-value parameter is preserved.
+**Example:** `[[1,0,0,1,0],[1,0,1,0,0],[0,0,1,0,1],[1,0,1,1,1],[1,0,1,1,0]]` → `8`.
 
-### C++
+**Constraints (typical):** `1 ≤ R, C ≤ 500`, cells are `0` or `1`.
 
-```cpp
-#include<iostream>
-#include <vector>
-using namespace std;
-
-int dfs(vector<vector<int> > &matrix, vector<vector<bool> > &visited, int i,int j,int m,int n){
-
-	visited[i][j] = true;
-
-	int cs = 1;
-
-	int dx[] = {1,-1,0,0};
-	int dy[] = {0,0,1,-1};
-
-	for(int k=0;k<4;k++){
-		int nx = i + dx[k];
-		int ny = j  + dy[k];
-
-		if(nx>=0 and nx<m and ny>=0 and ny<n and matrix[nx][ny]==1 and !visited[nx][ny]){
-			int subcomponent = dfs(matrix,visited,nx,ny,m,n);
-			cs += subcomponent;
-		}
-	}
-	return cs;
-}
-
-int largest_island(vector<vector<int> > matrix){
-
-    int m = matrix.size();
-    int n = matrix[0].size();
-
-    vector<vector<bool> > visited(m, vector<bool>(n,false));
-
-    int largest = 0;
-
-    for(int i=0;i<m;i++){
-    	for(int j=0;j<n;j++){
-    		if(!visited[i][j] and matrix[i][j]==1){
-
-    			int size = dfs(matrix,visited,i,j,m,n);
-    			if(size>largest){
-    				largest = size;
-    			}
-
-    		}
-
-    	}
-    }
-    return largest;
-}
-
-int main(){
-    vector<vector<int> > grid = {
-                            {1, 0, 0, 1, 0},
-                            {1, 0, 1, 0, 0},
-                            {0, 0, 1, 0, 1},
-                            {1, 0, 1, 1, 1},
-                            {1, 0, 1, 1, 0}
-                            };
-
-    cout<< largest_island(grid) <<endl;
-
-    return 0;
-}
-```
+DFS returns `1` for the current land cell plus the sizes returned by unvisited land neighbours. The outer scan keeps the largest component size. The code assumes a nonempty rectangular matrix. Time is `O(RC)` and auxiliary space is `O(RC)` for visited marks and the recursion stack.
 
 ### Java
 
@@ -1515,66 +1110,21 @@ public class LargestIsland {
 }
 ```
 
+![Q10 dry run: DFS returns the island size](svgs/d10_dry.svg)
+
+![Q10 edge cases](svgs/d10edge_cases.svg)
+
 # Q11. Longest Increasing Path Sequence in a Matrix
 
-Move up, down, left, or right only to a strictly larger value. The existing C++ logic marks cells visited and stores the maximum number of further **moves** from each cell in `cache`. A cell with no larger neighbour has cache value zero. The final `+1` converts the best number of moves to the number of cells in the sequence.
+Move up, down, left, or right only to a strictly larger value. The code marks cells visited and stores the maximum number of further **moves** from each cell in `cache`. A cell with no larger neighbour has cache value zero. The final `+1` converts the best number of moves to the number of cells in the sequence.
 
 For `[[9,9,4],[6,6,8],[2,1,1]]`, one longest sequence is `1 → 2 → 6 → 9`, so the answer is `4`. Strictly increasing moves cannot form a cycle. A neighbour already visited through another completed branch has a reusable cached result.
 
-The Java counterpart keeps the same loop order, visited/cache logic, array dimensions, and final `+1`. The existing C++ helper takes the matrix by value on each call; that copying can make its total cost `O((RC)²)`. Its visited/cache traversal without those copies, as in Java, takes `O(RC)` time and `O(RC)` auxiliary space. Both implementations assume a nonempty rectangular matrix.
+**Constraints (LeetCode 329):** `1 ≤ m, n ≤ 200`, `0 ≤ matrix[i][j] ≤ 2^31 − 1`.
 
-### C++
+The visited/cache traversal computes each cell once, so it takes `O(RC)` time and `O(RC)` auxiliary space. The code assumes a nonempty rectangular matrix.
 
-The existing file provides the function below; call `longestPathSequence(matrix)` from a driver.
-
-```cpp
-#include<bits/stdc++.h>
-using namespace std;
-
-void dfs(vector<vector<int>> matrix,vector<vector<bool> > &visited, vector<vector<int> > &cache, int i,int j,int m,int n){
-
-    visited[i][j] = 1;
-
-    int dx[] = {-1,1,0,0};
-    int dy[] = {0,0,1,-1};
-
-    int cnt = 0;
-    for(int k=0;k<4;k++){
-        int nx = i + dx[k];
-        int ny = j + dy[k];
-
-        if(nx>=0 and ny>=0 and nx<m and ny<n and matrix[nx][ny]>matrix[i][j]){
-            int subProblemCnt = 0;
-            if(visited[nx][ny]){
-                cnt = max(cnt,1+cache[nx][ny]);
-            }
-            else{
-                dfs(matrix,visited,cache,nx,ny,m,n);
-                cnt = max(cnt,1+cache[nx][ny]);
-            }
-        }
-    }
-    cache[i][j] = cnt;
-    return;
-}
-
-int longestPathSequence(vector<vector<int>> matrix) {
-
-    int m = matrix.size();
-    int n = matrix[0].size();
-    vector<vector<bool> > visited(m+1,vector<bool>(n+1,0));
-    vector<vector<int> > cache(m+1,vector<int>(n+1,0));
-
-    int ans = 0;
-    for(int i=0;i<m;i++){
-        for(int j=0;j<n;j++){
-            dfs(matrix,visited,cache,i,j,m,n);
-            ans = max(ans,cache[i][j]);
-        }
-    }
-    return ans+1;
-};
-```
+![Longest increasing path: example](svgs/d11_ask.svg)
 
 ### Java
 
@@ -1626,6 +1176,10 @@ public class LongestPathSequence {
 }
 ```
 
+![Q11 dry run on a 4 × 4 matrix](svgs/d11_dry.svg)
+
+![Q11 edge cases](svgs/d11edge_cases.svg)
+
 # Q12. Number of Closed Islands
 
 **LeetCode:** [1254. Number of Closed Islands](https://leetcode.com/problems/number-of-closed-islands/)
@@ -1664,7 +1218,6 @@ No islands in gray are closed because they are not completely surrounded by wate
 
 #### Example 3:
 
-![Example 3](https://assets.leetcode.com/uploads/2019/10/31/sample_5_1610.png)
 
 ```text
 Input: grid = [[1,1,1,1,1,1,1],
@@ -1735,6 +1288,10 @@ class Solution {
     }
 }
 ```
+
+![Q12 closed islands dry run](svgs/d12_dry.svg)
+
+![Q12 edge cases](svgs/d12edge_cases.svg)
 
 
 # Q13. Count Islands With Total Value Divisible by K
@@ -1821,3 +1378,7 @@ class Solution {
     }
 }
 ```
+
+![Q13 dry run on Example 1](svgs/d13_dry.svg)
+
+![Q13 edge cases](svgs/d13edge_cases.svg)

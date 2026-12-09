@@ -5,13 +5,15 @@
 
 ## 1. BFS Foundations & Traversal Mechanics
 
-![BFS Level Order Traversal](01_bfs_traversal_and_levels.svg)
+![BFS level by level](svgs/b0_levels.svg)
 
 ### 1.1 Core Principles
 1. **FIFO Queue Order:** BFS explores vertices in increasing order of their distance from the source vertex.
 2. **Shortest Path Property:** In unweighted graphs (where each edge has cost 1), the first time a node is reached and enqueued, the recorded distance is the **globally shortest distance**.
 3. **Queue Monotonicity:** Distance labels of elements currently residing in the queue never decrease: if the queue contains distances $d$, new elements added will have distance $d$ or $d + 1$.
 4. **Visited Marking Rule:** Always mark a vertex as `visited = true` **immediately upon ENQUEUEING** (not when dequeueing). Marking upon dequeueing permits duplicate insertions of the same node, leading to exponential queue blowup!
+
+![Mark visited on enqueue, not on dequeue](svgs/b0_mark.svg)
 
 ---
 
@@ -24,7 +26,7 @@ You are also given a time threshold `t`.
 
 Find the **total count of people who have been infected on or before time $t$**.
 
-![Spread of Infection BFS](07_spread_of_infection_bfs.svg)
+![Spread of infection: what it asks](svgs/b1_ask.svg)
 
 ---
 
@@ -35,13 +37,13 @@ Find the **total count of people who have been infected on or before time $t$**.
 Input: V = 7, E = 8, 
        edges = [[0, 1], [1, 2], [2, 3], [0, 3], [3, 4], [4, 5], [5, 6], [4, 6]], 
        src = 6, t = 3
-Output: 5
+Output: 4
 Explanation:
 - Day 1: Person 6 is infected (count = 1).
 - Day 2: People 4 and 5 are infected (count = 3).
-- Day 3: People 3 and 2 are infected (count = 5).
-- Day 4: People 0 and 1 would be infected, but day 4 > time threshold t = 3.
-Total infected people within t = 3 is 5.
+- Day 3: Person 3 is infected (count = 4). (2 is not a contact of 4 or 5.)
+- Day 4: People 0 and 2 would be infected, but day 4 > time threshold t = 3.
+Total infected people within t = 3 is 4.
 ```
 
 #### Constraints
@@ -52,83 +54,7 @@ Total infected people within t = 3 is 5.
 
 ---
 
-### 2.3 Complete C++ Implementation
-
-```cpp
-#include <iostream>
-#include <vector>
-#include <queue>
-
-using namespace std;
-
-struct Person {
-    int id;
-    int time;
-};
-
-class Solution {
-public:
-    int spreadOfInfection(int V, vector<vector<int>>& adj, int src, int t) {
-        // visited array stores the time at which each person was infected (0 = uninfected)
-        vector<int> visited(V, 0);
-        queue<Person> q;
-
-        // Initialize with patient zero (source) at time 1
-        q.push({src, 1});
-        visited[src] = 1;
-        int infectedCount = 0;
-
-        while (!q.empty()) {
-            Person curr = q.front();
-            q.pop();
-
-            // If the infection time exceeds the threshold, stop counting
-            if (curr.time > t) {
-                break;
-            }
-
-            infectedCount++;
-
-            // Spread infection to all uninfected direct neighbors
-            for (int nbr : adj[curr.id]) {
-                if (visited[nbr] == 0) {
-                    visited[nbr] = curr.time + 1; // Mark visited with discovery time
-                    q.push({nbr, curr.time + 1});
-                }
-            }
-        }
-
-        return infectedCount;
-    }
-};
-
-int main() {
-    int V = 7;
-    vector<vector<int>> adj(V);
-    auto addEdge = [&](int u, int v) {
-        adj[u].push_back(v);
-        adj[v].push_back(u);
-    };
-
-    addEdge(0, 1);
-    addEdge(1, 2);
-    addEdge(2, 3);
-    addEdge(0, 3);
-    addEdge(3, 4);
-    addEdge(4, 5);
-    addEdge(5, 6);
-    addEdge(4, 6);
-
-    Solution sol;
-    int src = 6, t = 3;
-    cout << "Total Infected People: " << sol.spreadOfInfection(V, adj, src, t) << endl;
-    return 0;
-}
-```
-
----
-
-### 2.4 Complete Java Implementation
+### 2.3 Complete Java Implementation
 
 ```java
 import java.util.*;
@@ -178,6 +104,17 @@ class Solution {
 
 ---
 
+### 2.4 Dry Run
+
+![Q1 code dry run on Example 1](svgs/b1_dry0.svg)
+
+On a bigger graph (12 people, `src = 0`, `t = 4`):
+
+![Q1 dry run on a bigger graph](svgs/b1_dry.svg)
+
+* Each popped person is counted only if their day is `≤ t`.
+* The first pop with `time > t` breaks the loop. BFS pops in day order, so everything still in the queue is even later.
+
 ### 2.5 Complexity Analysis
 
 - **Time Complexity:** $\mathcal{O}(V + E)$
@@ -185,6 +122,7 @@ class Solution {
 - **Space Complexity:** $\mathcal{O}(V)$
   - `visited[]` array of size $V$ and queue storing at most $\mathcal{O}(V)$ elements.
 
+![Q1 edge cases](svgs/b1edge_cases.svg)
 ---
 
 ## 3. Q2: Breadth First Search & Shortest Path Reconstruction on Unweighted Graph
@@ -192,110 +130,40 @@ class Solution {
 ### 3.1 Problem Description
 Given an undirected graph with $V$ vertices and an adjacency list, compute the shortest path distance from a given `source` vertex to all other vertices. Furthermore, reconstruct and print the exact shortest path from `source` to any target `destination`.
 
-![BFS Shortest Path Dry Run](02_single_source_shortest_path_dryrun.svg)
+![Single-source shortest path: what it asks](svgs/b2_ask.svg)
 
 ---
 
-### 3.2 Complete C++ Implementation
+### 3.2 Examples & Constraints
 
-```cpp
-#include <iostream>
-#include <vector>
-#include <queue>
-#include <algorithm>
-
-using namespace std;
-
-class Graph {
-    int V;
-    vector<vector<int>> adj;
-
-public:
-    Graph(int v) : V(v), adj(v) {}
-
-    void addEdge(int u, int v, bool undirected = true) {
-        adj[u].push_back(v);
-        if (undirected) {
-            adj[v].push_back(u);
-        }
-    }
-
-    void bfsShortestPath(int source, int dest = -1) {
-        queue<int> q;
-        vector<bool> visited(V, false);
-        vector<int> dist(V, -1);
-        vector<int> parent(V, -1);
-
-        // 1. Initialize Source
-        q.push(source);
-        visited[source] = true;
-        dist[source] = 0;
-        parent[source] = source;
-
-        // 2. BFS Traversal
-        while (!q.empty()) {
-            int u = q.front();
-            q.pop();
-
-            for (int v : adj[u]) {
-                if (!visited[v]) {
-                    visited[v] = true;
-                    dist[v] = dist[u] + 1;
-                    parent[v] = u;
-                    q.push(v);
-                }
-            }
-        }
-
-        // 3. Print All Shortest Distances
-        cout << "Shortest distances from source " << source << ":\n";
-        for (int i = 0; i < V; i++) {
-            cout << "Node " << i << " -> Distance: " << dist[i] << "\n";
-        }
-
-        // 4. Reconstruct Path to Destination if requested
-        if (dest != -1) {
-            if (!visited[dest]) {
-                cout << "Destination " << dest << " is unreachable from " << source << "\n";
-                return;
-            }
-
-            vector<int> path;
-            int curr = dest;
-            while (curr != source) {
-                path.push_back(curr);
-                curr = parent[curr];
-            }
-            path.push_back(source);
-            reverse(path.begin(), path.end());
-
-            cout << "Shortest Path to " << dest << ": ";
-            for (size_t i = 0; i < path.size(); i++) {
-                cout << path[i] << (i + 1 < path.size() ? " -> " : "\n");
-            }
-        }
-    }
-};
-
-int main() {
-    Graph g(7);
-    g.addEdge(0, 1);
-    g.addEdge(1, 2);
-    g.addEdge(2, 3);
-    g.addEdge(3, 5);
-    g.addEdge(5, 6);
-    g.addEdge(4, 5);
-    g.addEdge(0, 4);
-    g.addEdge(3, 4);
-
-    g.bfsShortestPath(1, 6);
-    return 0;
-}
+#### Example 1
+```text
+Input: V = 7,
+       edges = [[0, 1], [1, 2], [2, 3], [3, 5], [5, 6], [4, 5], [0, 4], [3, 4]],
+       source = 1, dest = 6
+Output: dist = [1, 0, 1, 2, 2, 3, 4]
+        Shortest Path: [1, 0, 4, 5, 6]
+Explanation: 6 is 4 edges away from 1. Following parent[] back from 6
+gives 6 → 5 → 4 → 0 → 1, which reversed is the path above.
+(1 → 2 → 3 → 5 → 6 is also 4 edges; BFS prints the one it discovered first.)
 ```
 
+#### Example 2
+```text
+Input: V = 4, edges = [[0, 1], [1, 2]], source = 0, dest = 3
+Output: dist = [0, 1, 2, -1]
+        Destination 3 is unreachable.
+```
+
+#### Constraints
+- $1 \le V \le 10^5$
+- $0 \le E \le 10^5$
+- $0 \le \text{source} < V$, and `dest` is a vertex or `-1` (no path wanted)
+- The graph is undirected and unweighted (every edge costs 1).
+
 ---
 
-### 2.3 Complete Java Implementation
+### 3.3 Complete Java Implementation
 
 ```java
 import java.util.*;
@@ -376,7 +244,11 @@ class GraphShortestPath {
 
 ---
 
-### 2.4 Complexity Analysis (Single-Source BFS)
+### 3.4 Dry Run
+
+![Q2 code dry run](svgs/b2_dry.svg)
+
+### 3.5 Complexity Analysis (Single-Source BFS)
 
 - **Time Complexity:** $\mathcal{O}(V + E)$
   - *Vertices Processing:* Each node enters and leaves the queue exactly once $\implies \mathcal{O}(V)$.
@@ -389,6 +261,7 @@ class GraphShortestPath {
   - *State Arrays:* `visited[]`, `dist[]`, and `parent[]` arrays each consume $\mathcal{O}(V)$ memory.
   - *Queue Storage:* At most $\mathcal{O}(V)$ elements in the FIFO queue at peak wavefront width.
 
+![Q2 edge cases](svgs/b2edge_cases.svg)
 ---
 
 ## 4. Q3: Shortest Distance in a Binary Maze
@@ -398,7 +271,7 @@ Given an $n \times m$ binary matrix `grid` where `1` represents an open path and
 
 If the destination is unreachable, return `-1`.
 
-![Binary Maze BFS Dry Run](03_binary_maze_bfs_dryrun.svg)
+![Binary maze: what it asks](svgs/b3_ask.svg)
 
 ---
 
@@ -495,6 +368,8 @@ public:
 };
 ```
 
+![Q3 Approach 1 dry run](svgs/b3_rev.svg)
+
 #### Q: Why can we start from Destination/Source in Maze, but in Rotting Oranges we must start from all Rotten Oranges?
 
 * **Maze Problem (Single-Source):** You are a single entity. You start at one specific point and want to reach one specific point. Because all edges are undirected, distance $A \to B \equiv B \to A$.
@@ -510,67 +385,6 @@ public:
 ---
 
 ### 4.4 Approach 2 — Standard 2D BFS (Mark on Enqueue)
-
-#### C++ Implementation
-```cpp
-#include <vector>
-#include <queue>
-
-using namespace std;
-
-class Solution {
-public:
-    int shortestPath(vector<vector<int>>& grid, pair<int, int> source, pair<int, int> destination) {
-        int n = grid.size();
-        int m = grid[0].size();
-
-        // Edge case: blocked endpoints
-        if (grid[source.first][source.second] == 0 || grid[destination.first][destination.second] == 0) {
-            return -1;
-        }
-
-        // Edge case: source is destination
-        if (source.first == destination.first && source.second == destination.second) {
-            return 0;
-        }
-
-        int dr[4] = {-1, 1, 0, 0};
-        int dc[4] = {0, 0, -1, 1};
-
-        queue<pair<pair<int, int>, int>> q;
-        vector<vector<bool>> visited(n, vector<bool>(m, false));
-
-        // Mark immediately on enqueue
-        q.push({{source.first, source.second}, 0});
-        visited[source.first][source.second] = true;
-
-        while (!q.empty()) {
-            auto curr = q.front();
-            q.pop();
-
-            int r = curr.first.first;
-            int c = curr.first.second;
-            int d = curr.second;
-
-            if (r == destination.first && c == destination.second) {
-                return d;
-            }
-
-            for (int k = 0; k < 4; k++) {
-                int nr = r + dr[k];
-                int nc = c + dc[k];
-
-                if (nr >= 0 && nr < n && nc >= 0 && nc < m && grid[nr][nc] == 1 && !visited[nr][nc]) {
-                    visited[nr][nc] = true; // Mark on enqueue
-                    q.push({{nr, nc}, d + 1});
-                }
-            }
-        }
-
-        return -1;
-    }
-};
-```
 
 #### Java Implementation
 ```java
@@ -624,6 +438,12 @@ class Solution {
 
 ---
 
+#### Dry Run on a bigger maze
+
+![Q3 Approach 2 dry run on a 6 × 7 maze](svgs/b3_dry.svg)
+
+---
+
 ### 4.5 Complexity Analysis & Edge Cases
 
 - **Time Complexity:** $\mathcal{O}(N \times M)$
@@ -631,6 +451,7 @@ class Solution {
 - **Space Complexity:** $\mathcal{O}(N \times M)$
   - For the 2D `visited` matrix and queue storing at most $\mathcal{O}(N \times M)$ cells.
 
+![Q3 edge cases](svgs/b3edge_cases.svg)
 ---
 
 ## 5. Q4 LeetCode 994: Rotting Oranges (Multi-Source BFS)
@@ -645,7 +466,9 @@ Every minute, any fresh orange that is 4-directionally adjacent to a rotten oran
 
 Return the **minimum number of minutes that must elapse until no cell has a fresh orange**. If this is impossible, return `-1`.
 
-![Rotting Oranges Multi-Source BFS](04_multi_source_bfs_rotting_oranges.svg)
+![Rotting oranges: Example 1 minute by minute](svgs/b4_ask.svg)
+
+![Rotting oranges: Example 2](svgs/b4_ask2.svg)
 
 ---
 
@@ -679,76 +502,7 @@ Explanation: The orange in the bottom left corner (row 2, column 0) is never rot
 
 ---
 
-### 5.3 Complete C++ Implementation (LeetCode 994)
-
-```cpp
-#include <vector>
-#include <queue>
-
-using namespace std;
-
-class Solution {
-public:
-    int orangesRotting(vector<vector<int>>& grid) {
-        int m = grid.size();
-        int n = grid[0].size();
-
-        queue<pair<int, int>> q;
-        int freshCount = 0;
-
-        // 1. Multi-source initialization: Enqueue ALL rotten oranges at t = 0
-        for (int i = 0; i < m; i++) {
-            for (int j = 0; j < n; j++) {
-                if (grid[i][j] == 2) {
-                    q.push({i, j});
-                } else if (grid[i][j] == 1) {
-                    freshCount++;
-                }
-            }
-        }
-
-        // If there are no fresh oranges, 0 minutes needed
-        if (freshCount == 0) return 0;
-
-        int minutes = 0;
-        int dr[4] = {-1, 1, 0, 0};
-        int dc[4] = {0, 0, -1, 1};
-
-        // 2. BFS Level-Order Wavefront Expansion
-        while (!q.empty()) {
-            int levelSize = q.size();
-            bool rottedAnyThisMinute = false;
-
-            for (int k = 0; k < levelSize; k++) {
-                auto [r, c] = q.front();
-                q.pop();
-
-                for (int d = 0; d < 4; d++) {
-                    int nr = r + dr[d];
-                    int nc = c + dc[d];
-
-                    if (nr >= 0 && nr < m && nc >= 0 && nc < n && grid[nr][nc] == 1) {
-                        grid[nr][nc] = 2; // Rot the fresh orange (marks visited)
-                        freshCount--;
-                        rottedAnyThisMinute = true;
-                        q.push({nr, nc});
-                    }
-                }
-            }
-
-            if (rottedAnyThisMinute) {
-                minutes++;
-            }
-        }
-
-        return freshCount == 0 ? minutes : -1;
-    }
-};
-```
-
----
-
-### 5.4 Complete Java Implementation (LeetCode 994)
+### 5.3 Complete Java Implementation (LeetCode 994)
 
 ```java
 import java.util.*;
@@ -810,6 +564,10 @@ class Solution {
 
 ---
 
+### 5.4 Dry Run on a bigger grid
+
+![Q4 dry run on a 5 × 6 grid](svgs/b4_dry.svg)
+
 ### 5.5 Complexity Analysis
 
 - **Time Complexity:** $\mathcal{O}(M \times N)$
@@ -817,6 +575,7 @@ class Solution {
 - **Space Complexity:** $\mathcal{O}(M \times N)$
   - The queue holds at most $\mathcal{O}(M \times N)$ cells simultaneously. In-place modification of `grid` avoids extra visited matrix overhead.
 
+![Q4 edge cases](svgs/b4edge_cases.svg)
 ---
 
 ## 6. Q5 LeetCode 909: Snakes and Ladders (Jump Graph Modeling)
@@ -830,7 +589,7 @@ You start at square $1$. On each turn from square `curr`, you choose a destinati
 
 Return the **least number of moves** required to reach square $n^2$. If it is not possible, return `-1`.
 
-![Snakes and Ladders BFS](05_snakes_and_ladders_bfs.svg)
+![Snakes and ladders: what it asks](svgs/b5_ask.svg)
 
 ---
 
@@ -845,11 +604,11 @@ Input: board = [[-1,-1,-1,-1,-1,-1],
                 [-1,-1,-1,-1,-1,-1],
                 [-1,15,-1,-1,-1,-1]]
 Output: 4
-Explanation:
-- Move 1: Roll 2 to square 3, take ladder to square 15.
-- Move 2: Roll 2 to square 17, take ladder to square 13. (or square 35)
-- Move 3: Reach square 35.
-- Move 4: Roll to square 36 (target).
+Explanation: the board has a ladder 2 → 15, a snake 17 → 13 and a ladder 14 → 35.
+- Move 1: from 1 roll to square 2, take the ladder to square 15.
+- Move 2: from 15 roll to square 17, take the snake to square 13.
+- Move 3: from 13 roll to square 14, take the ladder to square 35.
+- Move 4: from 35 roll to square 36 (target).
 ```
 
 #### Constraints
@@ -860,64 +619,9 @@ Explanation:
 
 ---
 
-### 6.3 Complete C++ Implementation (LeetCode 909)
+### 6.3 Square number → (row, col)
 
-```cpp
-#include <vector>
-#include <queue>
-
-using namespace std;
-
-class Solution {
-public:
-    pair<int, int> getCoordinates(int square, int n) {
-        int r = (square - 1) / n;
-        int c = (square - 1) % n;
-
-        int row = (n - 1) - r;
-        int col = (r % 2 == 0) ? c : (n - 1 - c); // Alternating Boustrophedon direction
-
-        return {row, col};
-    }
-
-    int snakesAndLadders(vector<vector<int>>& board) {
-        int n = board.size();
-        int target = n * n;
-
-        queue<pair<int, int>> q; // {square, moves}
-        vector<bool> visited(target + 1, false);
-
-        q.push({1, 0});
-        visited[1] = true;
-
-        while (!q.empty()) {
-            auto [curr, moves] = q.front();
-            q.pop();
-
-            if (curr == target) {
-                return moves;
-            }
-
-            // Simulate rolling 1 to 6 on die
-            for (int dice = 1; dice <= 6 && curr + dice <= target; dice++) {
-                int nextSquare = curr + dice;
-                auto [r, c] = getCoordinates(nextSquare, n);
-
-                int finalSquare = (board[r][c] != -1) ? board[r][c] : nextSquare;
-
-                if (!visited[finalSquare]) {
-                    visited[finalSquare] = true; // Mark visited on enqueue
-                    q.push({finalSquare, moves + 1});
-                }
-            }
-        }
-
-        return -1;
-    }
-};
-```
-
----
+![getCoordinates: square to row and col](svgs/b5_coord.svg)
 
 ### 6.4 Complete Java Implementation (LeetCode 909)
 
@@ -975,13 +679,18 @@ class Solution {
 
 ---
 
-### 6.5 Complexity Analysis
+### 6.5 Dry Run
+
+![Q5 BFS dry run on the example board](svgs/b5_dry.svg)
+
+### 6.6 Complexity Analysis
 
 - **Time Complexity:** $\mathcal{O}(N^2)$
   - There are $N^2$ squares. Each square is visited at most once, and from each square we explore at most 6 dice transitions $\implies \mathcal{O}(6 \times N^2) = \mathcal{O}(N^2)$.
 - **Space Complexity:** $\mathcal{O}(N^2)$
   - The `visited` array and BFS queue each take $\mathcal{O}(N^2)$ memory.
 
+![Q5 edge cases](svgs/b5edge_cases.svg)
 ---
 
 ## 7. Q6 LeetCode 127: Word Ladder (Shortest Transformation Sequence)
@@ -994,7 +703,7 @@ A **transformation sequence** from word `beginWord` to word `endWord` using a di
 
 Return the **number of words** in the **shortest transformation sequence**, or `0` if no such sequence exists.
 
-![Word Ladder BFS](06_word_ladder_bfs.svg)
+![Word ladder: what it asks](svgs/b6_ask.svg)
 
 ---
 
@@ -1025,68 +734,7 @@ Explanation: The endWord "cog" is not in wordList, therefore there is no valid t
 
 ---
 
-### 7.3 Complete C++ Implementation (LeetCode 127)
-
-```cpp
-#include <string>
-#include <vector>
-#include <queue>
-#include <unordered_set>
-
-using namespace std;
-
-class Solution {
-public:
-    int ladderLength(string beginWord, string endWord, vector<string>& wordList) {
-        unordered_set<string> wordSet(wordList.begin(), wordList.end());
-
-        // If endWord is not in wordList, transformation is impossible
-        if (wordSet.find(endWord) == wordSet.end()) {
-            return 0;
-        }
-
-        queue<pair<string, int>> q; // {word, level}
-        q.push({beginWord, 1});
-
-        // Remove beginWord if present to avoid cycle
-        wordSet.erase(beginWord);
-
-        while (!q.empty()) {
-            auto curr = q.front();
-            q.pop();
-
-            string word = curr.first;
-            int level = curr.second;
-
-            if (word == endWord) {
-                return level;
-            }
-
-            // Try changing each character from 'a' to 'z'
-            for (size_t i = 0; i < word.length(); i++) {
-                char originalChar = word[i];
-
-                for (char ch = 'a'; ch <= 'z'; ch++) {
-                    word[i] = ch;
-
-                    // If transformed word is in the dictionary
-                    if (wordSet.find(word) != wordSet.end()) {
-                        q.push({word, level + 1});
-                        wordSet.erase(word); // Mark visited by removing from set
-                    }
-                }
-                word[i] = originalChar; // Backtrack character
-            }
-        }
-
-        return 0;
-    }
-};
-```
-
----
-
-### 7.4 Complete Java Implementation (LeetCode 127)
+### 7.3 Complete Java Implementation (LeetCode 127)
 
 ```java
 import java.util.*;
@@ -1141,6 +789,10 @@ class Solution {
 
 ---
 
+### 7.4 Dry Run — Example 1
+
+![Q6 Java dry run](svgs/b6_dry.svg)
+
 ### 7.5 Complexity Analysis
 
 - **Time Complexity:** $\mathcal{O}(N \times L \times 26)$
@@ -1151,3 +803,4 @@ class Solution {
 - **Space Complexity:** $\mathcal{O}(N \times L)$
   - The `HashSet` stores $N$ words of length $L$, and the BFS queue stores at most $N$ strings.
 
+![Q6 edge cases](svgs/b6edge_cases.svg)

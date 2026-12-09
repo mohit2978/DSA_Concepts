@@ -62,16 +62,28 @@ public:
 
 >Note: use union by size in OA and interview rounds!!as more intuitive
 
+### Complete dry run of the DSU code above
+
+Both runs use the same operations on `n = 8`: `union(0,1)`, `union(2,3)`, `union(0,2)`, `union(4,5)`, `union(6,7)`, `union(4,6)`, `union(1,7)`, then `findPar(0)` (path compression) and `find(3, 5)`.
+
+![Complete DSU dry run with union by rank](svgs/u0_rank.svg)
+
+* Every `union` first climbs to the two **roots** with `findPar`, and only a root's pointer ever changes.
+* `rank` grows **only** when two equal ranks meet (`0+0 → 1`, `1+1 → 2`, `2+2 → 3`).
+* `findPar(0)` walks `0 → 1 → 3 → 7` and then points `0` and `1` straight at the root `7`.
+
+![Same operations with union by size](svgs/u0_size.svg)
+
+* With union by size, the smaller set always goes under the bigger one, and `sz[root]` is the exact component size.
+
 
 ## What is DSU (Disjoint Set Union)?
 
 You have two disjoint sets:
 
-```text
-S1 = { 1, 2, 3 }        S2 = { 3, 4, 5 }
+`S1 = {1, 2, 3}` and `S2 = {4, 5}` → `S1 ∪ S2 = {1, 2, 3, 4, 5}`. This operation is the **"Union"**. **"Find"** tells you which set an element belongs to.
 
-S1 ∪ S2 = { 1, 2, 3, 4, 5 }     ← this operation is the "Union"
-```
+![What is DSU: sets as trees, find and union](svgs/u0_what.svg)
 
 To understand this we do **Kruskal's Algorithm**. *(For MST we mostly use Prim's; Kruskal was never done in Level 1, so we do Kruskal now.)*
 
@@ -83,62 +95,25 @@ To understand this we do **Kruskal's Algorithm**. *(For MST we mostly use Prim's
 
 ## Q1. Kruskal's Algorithm (MST using DSU)
 
-![Kruskal's Algorithm dry run](img-kruskal-dsu-dryrun.svg)
+![Kruskal's algorithm: the graph, its MST and the PQ](svgs/u1_ask.svg)
 
 ### The graph and its edges
 
-```text
-Edges (u - v @ weight):
-  0-3 @ 40      3-4 @ 2
-  0-1 @ 10      4-5 @ 3
-  1-2 @ 10      4-6 @ 8
-  2-3 @ 10      5-6 @ 3
-```
+Edges (u - v @ weight): `0-3 @ 40`, `0-1 @ 10`, `1-2 @ 10`, `2-3 @ 10`, `3-4 @ 2`, `4-5 @ 3`, `4-6 @ 8`, `5-6 @ 3`.
 
-Put every edge into a **PriorityQueue sorted by weight**, then pop them one at a time:
-
-```text
-PQ (sorted ascending):
-  3-4 @ 2
-  4-5 @ 3
-  5-6 @ 3
-  4-6 @ 8
-  0-1 @ 10
-  1-2 @ 10
-  2-3 @ 10
-  0-3 @ 40
-```
+Put every edge into a **PriorityQueue sorted by weight**, then pop them one at a time. The sorted order is `3-4 @ 2`, `4-5 @ 3`, `5-6 @ 3`, `4-6 @ 8`, `0-1 @ 10`, `1-2 @ 10`, `2-3 @ 10`, `0-3 @ 40` (last frame of the SVG above).
 
 ### Dry run — walking the sets (tree view)
 
-Initially every vertex is its own set:
+Initially every vertex is its own set: `{0} {1} {2} {3} {4} {5} {6}`.
 
-```text
-{0}  {1}  {2}  {3}  {4}  {5}  {6}
-```
+![Kruskal dry run as trees](svgs/u1_tree.svg)
 
 **1. Remove `3-4 @ 2`.** 3 and 4 are in different sets → **union(3, 4)**. We get this edge in the required MST.
 
-```text
-{0} {1} {2} {5} {6}      3
-                         └── 4
-```
-
 **2. Remove `4-5 @ 3`.** `Par(4) → 3`, `Par(5) → 5`. Different sets, so we need to do union. Obviously the *smaller* tree gets reported under the bigger one, so **5 becomes a child of 3**.
 
-```text
-{0} {1} {2} {6}          3
-                        ┌┴┐
-                        4 5
-```
-
 **3. Remove `5-6 @ 3`.** `Par(5) = 3`, `Par(6) = 6` → so we do union. **6 is added to 3** with **no change in the rank of 3**.
-
-```text
-{0} {1} {2}              3
-                       ┌──┼──┐
-                       4  5  6
-```
 
 **4. Remove `4-6 @ 8`.** `Par(4) = 3` and `Par(6) = 3`.
 
@@ -150,24 +125,10 @@ Initially every vertex is its own set:
 
 **6. Remove `1-2 @ 10`.** `Par(1) = 0`, `Par(2) = 2` → union. **2 is added to set 0.**
 
-```text
-        0                3
-       ┌┴┐             ┌──┼──┐
-       1  2            4  5  6
-```
-
 **7. Remove `2-3 @ 10`.** `Par(2) = 0`, `Par(3) = 3` → union.
 
 > *"Ab rank dono same hai toh bade no. ko chote mai add kar do. Also rank of 0 will be increased, as equal-rank wale add hone se rank badhta hai."*
 > → Now both ranks are the same, so attach the bigger-numbered root under the smaller one, and since it was an **equal-rank** merge, the rank of `0` goes up (to 2).
-
-```text
-              0
-          ┌───┼───┬───┐
-          1   2   3
-                ┌─┼─┐
-                4 5 6
-```
 
 **8. Remove `0-3 @ 40`.** Both now belong to the same set, so **don't add it**.
 
@@ -177,24 +138,9 @@ Initially every vertex is its own set:
 
 ### The same dry run on the `par[]` / `rank[]` arrays
 
-This is the identical example, just tracked as arrays instead of pictures. *(Note: on an equal-rank tie either root may become the parent — this array pass happens to pick the opposite direction from the tree pass above for the very first union. Both are valid.)*
+This is the identical example, run through the Java / C++ code exactly, with each edge popped as `u-v`. *(On an equal-rank tie the code does `par[x] = y`, so for `3-4` it puts 3 under 4, while the tree pass above put 4 under 3. Either root may become the parent, and both are valid. The total is still 38.)*
 
-```text
-index:      0   1   2   3   4   5   6
-par   :     0   1   2   3   4   5   6
-rank  :     0   0   0   0   0   0   0
-```
-
-| Edge popped | findPar(u), findPar(v) | Decision | `par[]` after | `rank[]` after |
-| :--- | :--- | :--- | :--- | :--- |
-| `3-4 @ 2` | 3, 4 — different, ranks equal | union → `par[4]=3`, `rank[3]++` | `0 1 2 3 3 5 6` | `0 0 0 1 0 0 0` |
-| `4-5 @ 3` | 3, 5 — `rank[5]=0 < rank[3]=1` | union → `par[5]=3` | `0 1 2 3 3 3 6` | `0 0 0 1 0 0 0` |
-| `5-6 @ 3` | 3, 6 — `rank[6]=0 < rank[3]=1` | union → `par[6]=3` | `0 1 2 3 3 3 3` | `0 0 0 1 0 0 0` |
-| `4-6 @ 8` | `findPar(4)=3`, `findPar(6)=3` | **same → skip** (cycle) | unchanged | unchanged |
-| `0-1 @ 10` | 0, 1 — different, ranks equal | union → `par[0]=1`, `rank[1]++` | `1 1 2 3 3 3 3` | `0 1 0 1 0 0 0` |
-| `1-2 @ 10` | 1, 2 — `rank[2]=0 < rank[1]=1` | union → `par[2]=1` | `1 1 1 3 3 3 3` | `0 1 0 1 0 0 0` |
-| `2-3 @ 10` | `findPar(2)=1`, `findPar(3)=3` — ranks equal (1 == 1) | union → `par[1]=3`, `rank[3]++` | `1 3 1 3 3 3 3` | `0 1 0 2 0 0 0` |
-| `0-3 @ 40` | `findPar(0)`: 0→1→3 = 3, `findPar(3)=3` | **same → skip** (cycle) | unchanged | unchanged |
+![Kruskal code dry run with par and rank arrays](svgs/u1_code.svg)
 
 Now we don't have anything in the PQ, so **stop**.
 
@@ -207,25 +153,14 @@ Rank is **not** the height and **not** the size — **rank is something differen
 * *"Chote bande ke add hone se rank nahi badhta; equal-wale bande ke add hone se rank badhta hai."*
   → Attaching a **shorter** tree does **not** raise the rank. Attaching an **equal-rank** tree **does** raise it by 1.
 
+![Union by rank: when the rank grows](svgs/u1_rank.svg)
 ### Path Compression — what `findPar(x)` really does
 
 There is something we call **Path Compression**, which happens while we do `findPar(x)`.
 
-```text
-Before:                 After findPar(1):
+![Path compression in findPar](svgs/u1_pc.svg)
 
-      3                       3
-   ┌──┼──┬──┐            ┌──┬─┼─┬──┬──┐
-   0  4  5  6            0  4 5  6  1
-  ┌┴┐                   ┌┘
-  1 2                   2
-```
-
-We ask `findPar(1)`:
-
-```text
-findPar(1) → findPar(0) → 3
-```
+We ask `findPar(1)`: `findPar(1) → findPar(0) → 3`.
 
 Now **1 is directly attached to 3**, because on the way back out of the recursion `findPar(0)` returned 3 and we wrote it into `par[1]`.
 
@@ -233,11 +168,7 @@ Now **1 is directly attached to 3**, because on the way back out of the recursio
 
 ### Path Compression — what it buys you
 
-```text
-Path compression se kya hua?           TC of 1 find  →  O(α)
-                                       TC of n finds →  O(nα)
-                                                           └→ Ackermann Constant(α), for N = 10^600 it is still 4
-```
+*Path compression se kya hua?* TC of 1 find → `O(α)`, and of n finds → `O(nα)`. `α` is the inverse Ackermann function; even for `N = 10^600` it is still 4.
 
 | | 1 find | n finds |
 | :--- | :--- | :--- |
@@ -246,10 +177,7 @@ Path compression se kya hua?           TC of 1 find  →  O(α)
 
 ### The two DSU optimisations
 
-```text
-DSU two algorithms ──┬──→ find()  ──→ Path Compression
-                     └──→ union() ──→ by Rank
-```
+DSU has two algorithms: `find()` is optimised by **Path Compression**, and `union()` is optimised **by Rank**.
 
 * **Application of DSU is Kruskal's algorithm.** DSU is used in graphs but is **very different from graphs** and is **independent apart from graphs**.
 * `find()` is the same as `findPar()`.
@@ -257,10 +185,9 @@ DSU two algorithms ──┬──→ find()  ──→ Path Compression
 
 ### When to use Kruskal vs Prim's, and when DSU at all?
 
-```text
-More edges  →  use Prim's        ┐  although both have
-Less edges  →  use Kruskal       ┘  the same TC
-```
+* More edges → use **Prim's**.
+* Fewer edges → use **Kruskal**.
+* Both have about the same TC.
 
 > **DSU kab use kare?**
 > DFS/BFS is used when the **graph is already built** beforehand.
@@ -407,16 +334,12 @@ void kruskal(vector<vector<Edge>>& graph) {
 
 **Complexity (Q1 — Kruskal using DSU):**
 
-```text
-PQ addition of Edges  ⟹  O(E log E)
-Rest (union, find)    ⟹  O(1)
-
-O(E log E)  ⟹  O(E log V)
-```
+PQ addition of edges → `O(E log E)`. The rest (union, find) → `O(1)` each. So `O(E log E)` = `O(E log V)`.
 
 * **Time — `O(E log E)` = `O(E log V)`.** The `log` comes **entirely from the priority queue**, not from the DSU. Pushing all `E` edges into the heap costs `E log E`, and popping them all costs the same. Since `E ≤ V²`, `log E ≤ log V² = 2 log V`, so `O(E log E) = O(E log V)`. Every `find` and `union` after that is amortised `O(α(N)) ≈ O(1)`, so the `E` DSU operations contribute only `O(E)` — completely dominated by the sort/heap.
 * **Space — `O(V + E)`.** The priority queue holds all `E` edges, and the DSU holds `par[]` + `rank[]` of size `V`. Iterative outer loop, but `find()` is recursive, so add an `O(log V)` recursion stack in the worst case (which path compression keeps tiny in practice).
 
+![Q1 edge cases](svgs/u1edge_cases.svg)
 ---
 
 
@@ -431,7 +354,7 @@ Given an undirected graph with **V** nodes and **E** edges. The task is to check
 
 **Note:** Solve the problem using **disjoint set union (dsu)**.
 
-![Detect Cycle using DSU examples](img-detect-cycle-dsu-examples.svg)
+![Detect cycle using DSU: the two examples](svgs/u2_ask.svg)
 
 ### Example 1
 
@@ -507,6 +430,8 @@ class Solution
 }
 
 ```
+> **Bug (tested):** the Java above does **not compile**. Its `union` calls `findPar(u)`, but this class only has `find`. The corrected and submitted version is further below.
+
 ## Is connected code only but have union by size too Cpp code
 
 ```cpp
@@ -630,6 +555,11 @@ class Solution {
 > *"Andar hi dekhte hai, we as structure change hoga toh iska dry run union hone par..."*
 > → The reason is that the parent found once at the top goes **stale**: every `d.union(...)` inside the inner loop can change the root of `i`, so `srcPar` must be recomputed for each neighbour, otherwise `union` gets handed a non-root and the tree can grow into a chain.
 
+![The hoisted find(i) bug: srcPar goes stale](svgs/u2_stale.svg)
+
+* On the 4-cycle `0-2, 0-3, 1-2, 1-3` the hoisted version silently returns **0**: the stale `srcPar = 1` is no longer a root, so `1 ≠ 0` and the cycle check fails.
+* On other inputs, for example `V = 5` with edges `0-2, 0-4, 1-2, 1-3, 1-4, 2-3`, a union between non-roots makes `par[]` loop back on itself. `find` then recurses forever, and that is the **Stack Overflow**.
+
 ### Dry run for Q2
 
 **Input:**
@@ -664,44 +594,22 @@ class Solution {
 6 --> 1 2 3 4 5
 ```
 
-**Initial DSU:**
+**Code dry run** (same adjacency order as above):
 
-```text
-index:   0  1  2  3  4  5  6
-par  :   0  1  2  3  4  5  6
-rank :   0  0  0  0  0  0  0
-```
+![Q2 code dry run on 7 nodes and 14 edges](svgs/u2_dry.svg)
 
-**Step 1 — `i = 0`, neighbour `v = 2`:**
+* `0-2` and `0-5` put 2 and 5 under 0.
+* `1-2` puts 1 under 0 as well.
+* `1-3` puts 3 under 0.
+* At `i = 1, v = 5`, both `find(1)` and `find(5)` are 0, so the code returns **1**.
 
-```text
-srcPar  = find(0) = 0
-destPar = find(2) = 2
-v > i  →  2 > 0  ✔    srcPar == destPar ?  NO
-so do union(0, 2)  →  par[2] = 0 ,  rank[0]++ = 1
-```
-
-**Step 2 — `i = 0`, neighbour `v = 5`:**
-
-```text
-srcPar  = 0        destPar = find(5) = 5
-v > i  →  5 > 0  ✔    not equal
-so do union(0, 5)  →  rank[0] = 1 > rank[5] = 0
-                   →  par[5] = 0
-```
-
-**Step 3 — `i = 1`, neighbour `v = 2`:**
-
-```text
-destPar = find(2)  →  par[2] = 0  →  find(0) = 0
-```
-
-…and so on. *(This is the version that still throws Stack Overflow if you hoist the `find(i)` out of the inner loop.)*
+*(This is the version that still throws Stack Overflow if you hoist the `find(i)` out of the inner loop.)*
 
 ### The `if (v > i)` guard — why it is there
 
 The graph is **undirected**, so every edge appears **twice** in the adjacency list (once as `u → v` and once as `v → u`). Without a guard, the second copy of an edge would look like "both endpoints are already in the same set" and be reported as a false cycle. The condition `v > i` makes sure each undirected edge is *checked* exactly once — from the smaller endpoint to the larger one.
 
+![Q2 on example 2: why the v > i guard](svgs/u2_dry2.svg)
 ### C++ code for Q2 (was missing — same logic as the Java above)
 
 ```cpp
@@ -758,6 +666,7 @@ public:
 * **Time — `O(V + E)`** (technically `O((V + E) · α(V))`, but `α(V) ≤ 4` for any `V` that fits in a computer, so it is treated as linear). You walk every adjacency list exactly once — that is `V` list headers plus `2E` entries — and each entry costs two `find`s and at most one `union`, all amortised `O(α)` thanks to **path compression + union by rank together**. Drop either optimisation and each operation degrades to `O(log V)`, making the whole thing `O((V+E) log V)`.
 * **Space — `O(V)`.** Just `par[]` and `rank[]`, both of size `V`. There is no queue, no visited array and no auxiliary graph copy — this is exactly why DSU beats a BFS/DFS cycle check on memory. The only hidden cost is the recursion inside `find()`, which path compression keeps at `O(log V)` at worst and effectively `O(1)` after the first few calls.
 
+![Q2 edge cases](svgs/u2edge_cases.svg)
 ### Union by Rank vs. Union by Size
 
 Both are optimization strategies to keep the Disjoint Set Union (DSU) trees **flat**.
@@ -816,20 +725,16 @@ if (size[u] < size[v]) {
 | **Usefulness** | Just for efficiency | Efficiency + Component Size Info |
 | **Code Simplicity** | Medium (requires 3 branches) | High (requires 2 branches) |
 
+![Union by rank vs union by size on the same two trees](svgs/u2_rs.svg)
 
 ---
 
 ## Static graph vs Dynamic graph — the real reason DSU exists
 
-![Static vs Dynamic graph](img-static-vs-dynamic-graph.svg)
+![Static vs dynamic graph](svgs/u_sd.svg)
 
-```text
-Graph STATIC   →  BFS
-                  DFS      ⟹  O(V + E)
-
-Graph DYNAMIC  →  vertices/edges are being added one by one,
-                  and you have to answer a query after each one
-```
+* **Static graph** → BFS / DFS once, `O(V + E)`.
+* **Dynamic graph** → vertices or edges are added one by one, and you must answer a query after each one.
 
 **Number of components** — *"poochh rahe hai toh hum use DSU!!"* → if they keep asking you the number of components while the graph is still being built, use DSU.
 
@@ -837,12 +742,9 @@ Example: `{0,1,2}`, `{3,4}`, `{5,6}` are 3 components. Now add the edges `1-3` a
 
 > **If we use BFS/DFS on adding every edge then TC = `O(E(V+E))`, but if you use Disjoint Set then TC → `O(E)`.**
 
-```text
-union       →  O(1)
-n find()    →  n        so 1 find() on avg  →  O(1)      ⟹ so DSU overall O(1)
-
-For every edge we do union, find, so TC → O(E)
-```
+* `union` → `O(1)`.
+* `n` finds → `O(n)`, so one `find()` on average → `O(1)`.
+* For every edge we do one union and one find, so TC → `O(E)`.
 
 Let's see a question on this, on **Pepcoding**.
 
@@ -850,7 +752,7 @@ Let's see a question on this, on **Pepcoding**.
 
 ## Q3. Number of Islands II (dynamic island counting)
 
-![Number of Islands II dry run](img-number-of-islands-ii-dryrun.svg)
+![Number of Islands II: what it asks](svgs/u3_ask.svg)
 
 ### The problem
 
@@ -866,13 +768,7 @@ You are given an `n × m` matrix which is **initially all 0** (all water), and a
 2 1
 ```
 
-Initially the whole matrix is 0. Label the 9 cells `a` … `i`:
-
-```text
-a b c
-d e f
-g h i
-```
+Initially the whole matrix is 0. Label the 9 cells `a … i` row by row (see the SVG above).
 
 * `0,0` — put a 1 there → **number of islands becomes 1**
 * `0,1` — put a 1 there, and now the number of islands is…
@@ -890,10 +786,8 @@ g h i
 
 This question does **not** give you a grid, only `n`, `m` and the queries. *(Solution from Subhash's video on YouTube.)*
 
-```text
-DFS on every query  →  O(q × (n × m))
-DSU                 →  O(q + (n × m))
-```
+* DFS on every query → `O(q × (n × m))`.
+* DSU → `O(q + (n × m))`.
 
 > Without DSU any other approach is one of these: if the island size / island count / island is the thing you want, you *can* do it with DFS, but the TC goes way up and the other approach can be **very complex**.
 
@@ -901,18 +795,11 @@ DSU                 →  O(q + (n × m))
 
 *"Ab dekho"* — flatten the 2D matrix into 1D:
 
-```text
-pos = r × col.length + c
-```
+`pos = r × col.length + c`
 
 For a `3 × 5` grid the cells become the 1D indices `0 … 14`:
 
-```text
-       c=0  c=1  c=2  c=3  c=4
-r=0     0    1    2    3    4
-r=1     5    6    7    8    9
-r=2    10   11   12   13   14
-```
+![DSU of a 2D grid: pos = r × m + c](svgs/u3_flat.svg)
 
 Queries: `(0,3)`, `(1,2)`, `(0,2)`, `(1,4)`, `(2,3)`, `(1,3)`.
 
@@ -935,12 +822,7 @@ Queries: `(0,3)`, `(1,2)`, `(0,2)`, `(1,4)`, `(2,3)`, `(1,3)`.
 * Then look **right**: there is 3, so **union** and `count--`.
 * **New `count = 1`.**
 
-```text
-       ↗   ↑
-       2   3        both now hang off 7
-        ↘ ↙
-         7
-```
+Both 2 and 3 now hang off 7.
 
 **Query `(1,4)` → `1×5 + 4 = 9`.** `count = 2`. Nobody beside it.
 
@@ -948,20 +830,14 @@ Queries: `(0,3)`, `(1,2)`, `(0,2)`, `(1,4)`, `(2,3)`, `(1,3)`.
 
 **Query `(1,3)` → `1×5 + 3 = 8`.** Make a set for 8, so `count++` → `count = 4`. Now check the neighbours:
 
-```text
-left cell 7 & cell 8:   par(7) = 7 , par(8) = 8   →  different, so union(7, 8)  &  count--
-upper cell 3:           par(3) = 7 , par(8) = 7   →  SAME, so no union & no count--
-right cell 9:           par(9) = 9 , par(8) = 7   →  different, so union & count--
-lower cell 13:          par(13) = 13, par(8) = 7  →  different, so union & count--
-```
+* **Left cell 7 and cell 8:** `par(7) = 7`, `par(8) = 8` → different, so `union(7, 8)` and `count--`.
+* **Upper cell 3:** `par(3) = 7`, `par(8) = 7` → **same**, so no union and no `count--`.
+* **Right cell 9:** `par(9) = 9`, `par(8) = 7` → different, so union and `count--`.
+* **Lower cell 13:** `par(13) = 13`, `par(8) = 7` → different, so union and `count--`.
 
-Final tree:
+Final tree: **7 is the root, with children 2, 3, 8, 9 and 13.** The code checks the neighbours in the order up, down, right, left, so its dry run below meets them in that order. The result is the same.
 
-```text
-            7
-       ┌──┬─┼─┬──┐
-       2  3 8 9  13
-```
+![Q3 code dry run on the 3 × 5 grid](svgs/u3_dry.svg)
 
 **Answer for the 6 queries: `[1, 2, 1, 2, 3, 1]`.**
 
@@ -1068,11 +944,12 @@ for (int di = 0; di < dir.length; di++) {
 **Bug 1 — the stale parent.** *"Ye andar daalo, as union ke baad `find(pos)` bhi update ho sakta. Isliye pichle question mein bhi andar lena bada tha, warna wo hi chale."*
 → Move `find(pos)` **inside** the loop, because after a `union` the parent of `pos` **can change**. This is the *same* bug as in the previous question.
 
+![Bug 1: find(pos) hoisted out of the loop](svgs/u3_bug.svg)
 **Bug 2 — the bounds check.** Checking `newpos >= 0 && newpos < n*m` is **not** enough:
 
 > Suppose the number of columns = 5. Now if we go to `(0, 6)`, then `newpos = 0×5 + 6 = 6`, which tells us it's valid — **but it's not**. So put the check on `newr` and `newc` here.
 
-*(A column overflow wraps around into the next row, which the flat index can never detect.)*
+*(A column overflow wraps around into the next row, which the flat index can never detect. See the last frame of the "pos = r × m + c" SVG above.)*
 
 ### C++ Code for Q3 (was missing — same logic as the Java above)
 
@@ -1158,6 +1035,7 @@ public:
 * **Space — `O(n·m)`.** `par[]` and `rank[]` are each `n·m` entries. The answer list adds `O(q)`. Note you never actually materialise the grid itself — the DSU *is* the grid.
 * **Why `count` is maintained incrementally:** a fresh `makeset` is by definition a new island, so `count++`. Each successful `union` destroys exactly one island (two merge into one), so `count--`. A neighbour already in the same set merges nothing, so it must **not** decrement — that single `if (p1 != p2)` guard is the whole correctness of the algorithm.
 
+![Q3 edge cases](svgs/u3edge_cases.svg)
 ---
 
 > **Number of Islands 2 submitted on each & every platform. Isme galti baar-baar nikalti hamesha.**
@@ -1199,60 +1077,16 @@ Return *an edge that can be removed so that the resulting graph is a tree of `n`
 * There are no repeated edges.
 * The given graph is connected.
 
-![Redundant Connection dry run](img-redundant-connection-dryrun.svg)
+![Redundant Connection: what it asks](svgs/u4_ask.svg)
 
 ### Dry run on Example 2 — `edges = [[1,2],[2,3],[3,4],[1,4],[1,5]]`
 
-**At `1-2`:**
+![Q4 code dry run on example 2](svgs/u4_dry.svg)
 
-```text
-par[1] = -1
-par[2] = -1     →  so inko set bana lo (makeset both)
-
-find(1) , find(2)  →  union(1, 2) if dono ka parent same nahi
-```
-
-```text
-   1
-   └── 2
-```
-
-**At `2-3`:**
-
-```text
-par[2] = 1      (already in a set)
-par[3] = -1     →  so 3 ko set bana lo
-
-& then union(1, 3) as dono ka parent same nahi
-```
-
-```text
-      1
-     ┌┴┐
-     2 3
-```
-
-**At `3-4`:**
-
-> 4 abhi set mein hi nahi hai, as `par = -1`, so usko pehle set banao. And then dono ka find karo:
-
-```text
-find(3) = 1        find(4) = 4        →  so do union
-```
-
-```text
-       1
-    ┌──┼──┐
-    2  3  4
-```
-
-**Now at `1-4`:**
-
-> 1 aur 4 ke set hai toh:
-
-```text
-find(1) = 1        find(4) = 1        →  SAME  →  cycle
-```
+* **At `1-2`:** `par[1] = -1` and `par[2] = -1`, so make sets for both. Then `find(1)` and `find(2)` differ, so union them.
+* **At `2-3`:** 2 is already in a set, and 3 gets `makeset`. Then union, since the two parents are not the same.
+* **At `3-4`:** *"4 abhi set mein hi nahi hai, as `par = -1`, so usko pehle set banao."* Then `find(3) ≠ find(4)`, so union.
+* **At `1-4`:** *"1 aur 4 ke set hai toh"*, and `find(1) == find(4)` → **SAME → cycle**.
 
 **So isko remove kar do — answer = `[1, 4]`.** *(We never even reach `[1,5]`.)*
 
@@ -1337,13 +1171,10 @@ class Solution {
 
 ### Why DSU and not BFS/DFS here?
 
-```text
-AP, Dijkstra, BFS        ⟩  Ek se min Path
-Total cost minimise      ⟩  Prim's, Kruskal
-Connected or not,        ⟩
-Is cyclic,               ⟩  Static Graph  →  DFS / BFS
-  "     "     "          ⟩  Dynamic Graph →  DSU
-```
+* **Min path from one source** → BFS, Dijkstra, etc.
+* **Minimise the total cost** → Prim's, Kruskal.
+* **Connected or not / is it cyclic, on a static graph** → DFS / BFS.
+* **The same questions on a dynamic graph** → DSU.
 
 > **Pichle question mein last wale cheez edges jo cycle banayenge — BFS/DFS se karte, we add each edge & then see `isCyclic()` there or not. But TC → `O(E(V+E))`, so we use DSU.**
 
@@ -1417,6 +1248,7 @@ public:
 * **Space — `O(n)`.** `par[]` + `rank[]` sized `n+1` (nodes are labelled `1..n`, so index 0 is wasted). No adjacency list is built at all — the DSU replaces it entirely, which is why the memory beats most graph-building solutions.
 * **Why lazy `makeset` (`par[i] = -1`) matters:** it lets `getparent(v) == -1` act as an "is this node known yet?" test without a separate `visited` array — the same trick reused in Q3 and Q6.
 
+![Q4 edge cases](svgs/u4edge_cases.svg)
 ---
 
 > **Think about DSU in a directed graph & Kahn's algo for cycle. & also think about LeetCode 685. Let's do it in the next class.**
@@ -1457,6 +1289,8 @@ Given the grid `grid` represented as a string array, return *the number of regio
 
 > **You have to tell the number of Areas / regions because of the `/`'s.**
 
+![Regions cut by slashes: the three examples](svgs/u5_ask.svg)
+
 ### Approach 1 (from the LeetCode discussion) — "DFS on upscaled grid"
 
 > *votrubac, Dec 16, 2018:* We can upscale the input grid to an `[n*3][n*3]` grid and draw "lines" there. Then we can paint empty regions using DFS and count them. Note that an `[n*2][n*2]` grid does **not** work as "lines" are too thick to identify empty areas correctly.
@@ -1466,6 +1300,7 @@ Given the grid `grid` represented as a string array, return *the number of regio
 *"Kisi ka code hai — usne `'\'` ya `'/'` ki jagah 1 daal ke number of connected components chale diye."*
 → Somebody's solution: replace each `'/'` or `'\'` by 1s in the upscaled grid and then just count the connected components.
 
+![Approach 1: upscale to 3n × 3n and count regions](svgs/u5_up.svg)
 ```cpp
 public:
     void dfs(vector<vector<int>> &arr, int i, int j){
@@ -1542,40 +1377,23 @@ public int regionsBySlashes(String[] grid) {
 
 *"Let's say a more theme problem: slashes."*
 
-![Regions Cut By Slashes — the DSU cell model](img-regions-cut-by-slashes-model.svg)
+![The DSU model: 4 triangles per cell](svgs/u5_model.svg)
 
-**Assume 1 cell is divided into 4 parts like this:**
-
-```text
-        ┌─────────┐
-        │ \   a  /│
-        │  \    / │
-        │ d  \/  b│
-        │    /\   │
-        │  /    \ │
-        │/   c   \│
-        └─────────┘
-
-a = top (0)   b = right (1)   c = bottom (2)   d = left (3)
-```
+**Assume 1 cell is divided into 4 parts** by its two diagonals: `a` = top (0), `b` = right (1), `c` = bottom (2), `d` = left (3). The first frame of the SVG above shows this.
 
 **Numbering:** for a `3 × 3` grid, `3 × 3 × 4 = 36 cells` — or **36 sets** in the DSU. The global index of a triangle is:
 
-```text
-cellIndex = r * n + c
-p1 = 4 * cellIndex       (a — top)
-p2 = 4 * cellIndex + 1   (b — right)
-p3 = 4 * cellIndex + 2   (c — bottom)
-p4 = 4 * cellIndex + 3   (d — left)
-```
+* `cellIndex = r * n + c`
+* `p1 = 4 * cellIndex` (a, top)
+* `p2 = 4 * cellIndex + 1` (b, right)
+* `p3 = 4 * cellIndex + 2` (c, bottom)
+* `p4 = 4 * cellIndex + 3` (d, left)
 
 **Union rules inside a cell:**
 
-```text
-If '/'    then do  union(a, d)  &  union(b, c)
-If '\'    then do  union(d, c)  &  union(a, b)
-If empty  then     union(a, b, c, d)   — all four merge
-```
+* If `'/'`, do `union(a, d)` and `union(b, c)`.
+* If `'\'`, do `union(d, c)` and `union(a, b)`.
+* If empty, `union(a, b, c, d)`: all four merge.
 
 **Worked example** — see cell 0 has a `/` (parts `0,1,2,3`), so we do `union(0, 3)` and `union(1, 2)`.
 
@@ -1585,14 +1403,12 @@ And then on the 3rd column we have a `/`, so `union(11, 8)` and `union(10, 9)`.
 
 **Union rules across neighbouring cells** — *"Ab side wale se union karte hai."* Merge the two triangles that touch along the shared border:
 
-```text
-If we go {0, -1}  (left)   →  do union(d, h)   where h = 4*newpos + 1
-If      {-1, 0}  (upper)   →  do union(a, b')  where b' = 4*newpos + 2
-If      { 1, 0}  (neeche)  →  do union(c, g)   where g = 4*newpos + 0
-If      { 0, 1}  (right)   →  do union(b, f)   where f = 4*newpos + 3
+* **Left `{0, -1}`** → `union(d, h)`, where `h = 4*newpos + 1`.
+* **Upper `{-1, 0}`** → `union(a, b')`, where `b' = 4*newpos + 2`.
+* **Neeche (down) `{1, 0}`** → `union(c, g)`, where `g = 4*newpos + 0`.
+* **Right `{0, 1}`** → `union(b, f)`, where `f = 4*newpos + 3`.
 
-newpos = newr * n + newc      ← n = col length
-```
+Here `newpos = newr * n + newc`, where `n` is the column length. The last frame of the model SVG shows the up and left merges.
 
 **Counting the answer:** *"At least do count all nodes having parent as itself in DSU — that will tell the number of sets."*
 
@@ -1704,9 +1520,9 @@ class Solution {
 > * *"Humare 0th cell ⟹ p1, merge hoga upper wale ke 2 se, so `4 * upperbox + 2`."*
 > * *"Humara 3rd cell left-side wale ke 1 se merge hoga, so `union(p4, leftcell)`."*
 
-```text
-Submission:  Runtime 9 ms  Beats 67.47%   Memory 43.6 MB  Beats 19.58%
-```
+**Submission:** Runtime 9 ms (beats 67.47%), Memory 43.6 MB (beats 19.58%).
+
+![Q5 DSU code dry run](svgs/u5_dry.svg)
 
 ### C++ Code for Q5 (was missing — same logic as the Java above)
 
@@ -1807,6 +1623,7 @@ public:
 * **Space — `O(n²)`.** The DSU holds `4n²` entries in `par[]` and `rank[]`. That is 4× more nodes than the grid has cells, but still asymptotically the same — and notably **less** than the upscaled-DFS approach, which allocates a `3n × 3n = 9n²` integer grid **plus** an `O(n²)` recursion stack.
 * **Why 4 triangles and not 2 or 3:** a `/` and a `\` cut a cell along *different* diagonals, so you need a partition fine enough that both cuts are representable. Two halves cannot express both diagonals; four quadrants can, and each quadrant touches exactly one of the cell's four borders — which is what makes the neighbour-merge rules a clean one-liner each.
 
+![Q5 edge cases](svgs/u5edge_cases.svg)
 ---
 
 Now let's see another question.
@@ -1817,7 +1634,7 @@ Now let's see another question.
 
 Two sentences are given — **tell whether they are similar or not**, based on a list of word pairs that are declared similar. Similarity is **transitive**: if `a` is similar to `b` and `b` is similar to `c`, then `a` is similar to `c`.
 
-![Sentence Similarity II dry run](img-sentence-similarity-ii-dryrun.svg)
+![Sentence Similarity II: what it asks](svgs/u6_ask.svg)
 
 ### Sample Input
 
@@ -1840,23 +1657,9 @@ true
 
 ### Dry run
 
-From the pairs we build these groups:
+From the pairs we build the groups `{treat, catch, like}`, `{train, fight}` and `{miss, lost}`, then line up the two sentences word by word (same index):
 
-```text
-treat = catch          train = fight          miss = lost
-     ↓ (like = catch)
-treat = catch = like
-```
-
-So the sets are `{treat, catch, like}`, `{train, fight}` and `{miss, lost}`.
-
-Now line up the two sentences word by word (same index):
-
-```text
-treat  fight  miss
- ‖       ‖      ‖
-like   train  lost
-```
+![Q6 code dry run: a DSU of words](svgs/u6_dry.svg)
 
 Every column is inside one set, so **based on this information tell whether the sentence is similar or not → `true`**.
 
@@ -1880,26 +1683,13 @@ like hate
 hate love
 ```
 
-Grouping:
+Grouping: `anime = naruto = edtech = pepcoding` and `like = hate = love`.
 
-```text
-anime = naruto = edtech = pepcoding
-like  = hate   = love
-```
-
-```text
-        1                    3
-      ┌─┘                  ┌─┘
-      2                    4        (par(1) = 1 ,  par(4) = 3  →  union(1, 3))
-```
+![Second example: i like naruto vs i love pepcoding](svgs/u6_ex2.svg)
 
 Comparing `i like naruto` with `i love pepcoding`: `i == i` ✔, `like`/`love` same set ✔, `naruto`/`pepcoding` same set ✔ → **true**.
 
-If instead the pairs were `anime naruto`, `edtech pepcoding`, `anime pepcoding`, `like hate`, `hate anime`, then **everything collapses into one group**:
-
-```text
-anime = naruto = edtech = pepcoding = hate = like
-```
+If instead the pairs were `anime naruto`, `edtech pepcoding`, `anime pepcoding`, `like hate`, `hate anime`, then **everything collapses into one group**: `anime = naruto = edtech = pepcoding = hate = like`.
 
 ### Cases you forget
 
@@ -2075,43 +1865,4 @@ public:
 * **Space — `O(P · L)`.** The two hash maps hold at most `2P` distinct words, each storing a string key of length `L`. There is no array of size `n` here because the "universe" isn't numbered — that is exactly the problem the `HashMap<String, String>` is solving.
 * **Why `HashMap` instead of `int[]`:** a classic DSU needs its elements to be `0 … n-1` so they can index an array. Words have no such numbering, so the map *is* the numbering. An equivalent trick is to first assign each distinct word an integer id and then use a normal `int[]` DSU — same complexity, one extra pass.
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+![Q6 edge cases](svgs/u6edge_cases.svg)

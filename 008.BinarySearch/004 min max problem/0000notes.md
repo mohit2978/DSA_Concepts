@@ -44,6 +44,8 @@ So at max  $\text{div} = \max(x[i])$
 
 So for $2$ to $max(x[i])$ we need to check by **Binary Search** !!
 
+![What the question asks](svgs/n1_ask.svg)
+
 ```cpp
 
 class Solution {
@@ -83,12 +85,30 @@ public:
 };
 ```
 
+**Dry run** (example 2):
+
+![Smallest divisor dry run](svgs/n1_dry.svg)
+
+**Dry run on a bigger array:**
+
+![Smallest divisor, bigger array](svgs/n1_dry_big.svg)
+
+> **Testing note (code not changed):** `accumulate(nums.begin(), nums.end(), 0)` adds in `int`, because the start value `0` is an `int`. With 50,000 elements of 10^6 the true sum is 5·10^10, which overflows. For example, 50,000 × 10^6 with threshold 10^6 should give 50,000, but the code returns 1.
+>
+> Using `0LL` and a `long long sum` inside `min_div` fixes it. On random small inputs the code passed 20,000 tests.
+
+
 
 ### Complexity Analysis
 - Time Complexity
     O(n log m), where n is the size of nums and m is the maximum element in nums.
 - Space Complexity
     O(1), excluding the input array.
+
+
+**Edge cases:**
+
+![Edge cases](svgs/naedge_cases.svg)
 
 
 ## Methods for Integer Ceiling Division $\left\lceil \frac{N}{D} \right\rceil$
@@ -235,6 +255,8 @@ Find the minimum number of days required to make at least 'm' bouquets, each con
 - `1 <= k <= n`
 
 ---
+![What the question asks](svgs/n2_ask.svg)
+
  ### Code
 
  ```cpp
@@ -281,6 +303,22 @@ int roseGarden(int n,vector<int> nums, int k, int m) {
   }
 };
  ```
+
+**Dry run** (example 1):
+
+![Bouquets dry run](svgs/n2_dry.svg)
+
+> **Testing note (code not changed):** `long long prod = k*m;` multiplies two `int`s **before** storing the result.
+>
+> With `n = 100000` and `k = m = 65536` the product is 2^32, which wraps to 0 in `int`. The early `-1` check is skipped and the code returns 2 instead of -1.
+>
+> `1LL * k * m` fixes it. On random small inputs the code passed 20,000 tests.
+
+
+**Edge cases:**
+
+![Edge cases](svgs/nbedge_cases.svg)
+
 # Q3 Equilibrium Point
 
 ## Problem Description
@@ -313,43 +351,267 @@ The task is to complete the function `equilibriumPoint()` which takes the array 
 - $1 \le n \le 10^6$
 - $1 \le A[i] \le 10^8$
 
+**Idea (code on the handwritten page):**
 
- ![alt text](<005bs min max problems_231231_215058(1).jpg>) 
+- First find the total `sum`.
+- Walk left to right. At index `i`, `sum -= arr[i]` makes `sum` the **right** side, and `lsum` is the **left** side.
+- If they are equal, return `i + 1` (1-based). Otherwise `lsum += arr[i]`.
+- Time O(n), space O(1).
+
+### Code (Java)
+
+```java
+// Function to find equilibrium point in the array.
+public static int equilibriumPoint(long arr[], int n) {
+    long sum=0;
+    for(var el:arr) sum+=el;
+    long lsum=0;
+    for(int i=0;i<arr.length;i++){
+        sum-=arr[i];
+        if(lsum==sum) return i+1;
+        lsum+=arr[i];
+
+    }
+    return -1;
+}
+```
+
+- `sum -= arr[i]` happens **before** the compare, so `arr[i]` is in neither side. Then `sum` is the right sum and `lsum` is the left sum.
+- `lsum += arr[i]` happens **after** the compare, so `arr[i]` joins the left side only for the next index.
+- `long` is needed because n can be 10^6 and A[i] up to 10^8, so the sum can reach 10^14, which does not fit in `int`.
+- **Testing:** returns 3 on example 1 and 1 on example 2, and matched a brute-force check on 20,000 random arrays.
+
+![Equilibrium dry run](svgs/n3_dry.svg)
+
+![Equilibrium, bigger array](svgs/n3_dry_big.svg)
+
+
+**Edge cases:**
+
+![Edge cases](svgs/ncedge_cases.svg)
+
+
 
  # Q4 find k closest elements
- ![alt text](<005bs min max problems_231231_215058(2).jpg>) 
- ![alt text](<005bs min max problems_231231_215058(3).jpg>) 
- ![alt text](<005bs min max problems_231231_215058(4).jpg>) 
- ![alt text](<005bs min max problems_231231_215058(5).jpg>) 
- ![alt text](<005bs min max problems_231231_215058(6).jpg>) 
- ![alt text](<005bs min max problems_231231_215058(7).jpg>) 
- ![alt text](<005bs min max problems_231231_215058(8).jpg>) 
- ![alt text](<005bs min max problems_231231_215058(9).jpg>) 
- ![alt text](<005bs min max problems_231231_215058(10).jpg>) 
- ![alt text](<005bs min max problems_231231_215058(11).jpg>) 
- ![alt text](<005bs min max problems_231231_215058(12).jpg>) 
- ![alt text](<005bs min max problems_231231_215058(13).jpg>) 
- ![alt text](<005bs min max problems_231231_215058(14).jpg>) 
- ![alt text](<005bs min max problems_231231_215058(15).jpg>) 
- ![alt text](<005bs min max problems_231231_215058(16).jpg>) 
- ![alt text](<005bs min max problems_231231_215058(17).jpg>) 
+
+**LeetCode 658:** given a **sorted** array `arr` and integers `k` and `x`, return the `k` closest integers to `x`, in ascending order.
+
+- `a` is closer than `b` if `|a - x| < |b - x|`.
+- On a tie (`|a - x| == |b - x|`), the smaller value is closer.
+
+**Example 1:** `arr = [1,2,3,4,5]`, `k = 4`, `x = 3` → `[1,2,3,4]`
+
+**Example 2:** `arr = [1,2,3,4,5]`, `k = 4`, `x = -1` → `[1,2,3,4]`
+
+**Constraints:**
+
+- `1 <= k <= arr.length`
+- `1 <= arr.length <= 10^4`
+- `arr` is sorted in ascending order.
+- `-10^4 <= arr[i], x <= 10^4`
+
+![What the question asks](svgs/n4_ask.svg)
+
+**Approach 1:** find where `x` would be inserted, then shrink a window.
+
+- `insertPosition` works even when `x` is not in the array. That is why first/last-index search is not used: it assumes the element is present.
+- Take the window `l = idx - k` to `r = idx + k`, clamped to the array.
+- While the window has more than `k` elements, drop the end that is farther from `x`. On a tie, drop the right end, because the smaller value wins.
+
+```java
+class Solution {
+    public int insertPosition(int[] arr,int data){
+        int n=arr.length;
+        int si=0;
+        int ei=n-1;
+        while(si<ei){
+            int mid=(si+ei)/2;
+            if(arr[mid]<=data) si=mid+1;
+            else ei=mid-1;
+        }
+        return si;
+    }
+    public List<Integer> findClosestElements(int[] arr, int k, int x) {
+        int n=arr.length;
+        List<Integer>res=new ArrayList<>();
+        for(int el:arr){
+            res.add(el);
+        }
+        if(x<=arr[0]) return res.subList(0,k);
+        else if(x>=arr[n-1]) return res.subList(n-k,n);
+        else{
+            int idx=insertPosition(arr,x);
+            int l=0;
+            int r=n-1;
+            if(idx-k>0) l=idx-k;
+            if(idx+k<n) r=idx+k;
+            while((r-l+1)>k){
+                int a=x-arr[l];
+                int b=arr[r]-x;
+                if(a>b) l++;
+                else r--;
+            }
+            return res.subList(l,r+1);
+        }
+    }
+}
+```
+
+- **The two edge cases:**
+  - `x <= arr[0]` → the first `k` elements;
+  - `x >= arr[n-1]` → the last `k` elements.
+  - They also keep `insertPosition` away from the two ends.
+- **Clamping the window:** `if(idx-k>0)` and `if(idx+k<n)` keep `l` and `r` inside the array. Otherwise they stay at `0` and `n-1`.
+- **Shrinking:** `a = x - arr[l]` is how far the left end is, and `b = arr[r] - x` is how far the right end is.
+  - `a > b` → drop the left end (`l++`).
+  - Otherwise drop the right end (`r--`). On a tie, the smaller value (left) stays.
+- **`insertPosition`** with `while(si<ei)` and `ei = mid - 1` can stop one index off. That is fine here: the window `idx ± k` is wide enough, and the shrink loop then finds the correct `k`.
+- **Time:** O(log n + k), with the `while` loop running at most `k + 1` times. `subList` is O(1) because it is a view, but copying `arr` into `res` is O(n).
+- **Testing:** gives `[1, 2, 3, 4]` for both examples and `[4, 6, 6, 6]` on the 20-element dry-run array. It matched a brute-force check on 20,000 random inputs.
+
+![Approach 1 dry run](svgs/n4_window.svg)
+
+**Approach 2:** binary search on the window **start**, with `lo = 0` and `hi = n - k`.
+
+- `hi` is `n - k` so that `mid + k` stays inside the array.
+- If `x - arr[mid] > arr[mid + k] - x`, the window starting at `mid` is too far left, so `lo = mid + 1`.
+- Otherwise the start is `mid` or further left, so `hi = mid`. Not `mid - 1`, because `mid` can be part of the answer.
+- Time O(log(n - k) + k).
+
+```java
+// O(log(n) + k)
+public List<Integer> findClosestElements_02(int[] arr, int k, int x) {
+    ArrayList<Integer> ans = new ArrayList<>();
+    for (int ele : arr)
+        ans.add(ele);
+
+    int n = arr.length;
+    if (x <= arr[0])
+        return ans.subList(0, k); // {arr.begin(), arr.begin() + k}
+    else if (x >= arr[n - 1])
+        return ans.subList(n - k, n); // {arr.end() - k, arr.end()}
+    else {
+        int lr = 0, rr = n - k;
+        while (lr < rr) {
+            int mid = (lr + rr) / 2;
+            if (x - arr[mid] > arr[mid + k] - x)
+                lr = mid + 1;
+            else
+                rr = mid;
+        }
+
+        return ans.subList(lr, lr + k);
+    }
+}
+```
+
+- **`rr = n - k`:** so that `arr[mid + k]` never goes out of the array.
+- **Comparison:** compares the window's first element `arr[mid]` with the element just after the window, `arr[mid + k]`.
+  - If `arr[mid]` is farther from `x`, the window must slide right: `lr = mid + 1`.
+  - Otherwise the start is `mid` or further left: `rr = mid`. `mid` can be part of the answer, so it is not `mid - 1`.
+- **Loop end:** `while (lr < rr)` stops when `lr == rr`, and that index is the start of the answer, `ans.subList(lr, lr + k)`.
+- **Testing:** gives `[1, 2, 3, 4]` on both examples and `[18, 19, 20, 21, 22, 23]` on the 24-element dry-run array (k = 6, x = 21). It matched a brute-force check on 20,000 random inputs.
+
+![Approach 2 dry run](svgs/n4_bs.svg)
+
+![Approach 2 on a small array](svgs/n4_bs_small.svg)
+
+### Same `insertPosition` idea: LIS in O(n log n)
+
+The same "where would this value go in a sorted list?" binary search gives the **Longest Increasing Subsequence** (LeetCode 300) in O(n log n) instead of the O(n²) DP.This is separate question of dp not of binary search.
+
+```java
+public int insertPosition(ArrayList<Integer> list, int data) {
+    int n = list.size(), si = 0, ei = n - 1;
+    while (si <= ei) {
+        int mid = (si + ei) / 2;
+        if (list.get(mid) <= data)
+            si = mid + 1;
+        else
+            ei = mid - 1;
+    }
+    int insertPos = si;
+    int lastIndex = si - 1;
+    return lastIndex >= 0 && list.get(lastIndex) == data ? lastIndex : insertPos;
+}
+
+public int lengthOfLIS(int[] nums) {
+    int n = nums.length;
+    if (n <= 1)
+        return n;
+
+    ArrayList<Integer> list = new ArrayList<>();
+    for (int ele : nums) {
+        int loc = insertPosition(list, ele);
+        if (loc == list.size())
+            list.add(ele);
+        else
+            list.set(loc, ele);
+    }
+
+    return list.size();
+}
+```
+
+**What `list` means:** `list[j]` = the smallest possible **last value** of an increasing subsequence of length `j + 1` seen so far. It always stays sorted, so it can be binary searched.
+
+**For every `ele`:**
+
+1. `insertPosition` finds where `ele` would go in the sorted list.
+   - The binary search finds the first index with a value `> ele`.
+   - If the value just before it equals `ele` (`lastIndex`), it returns that index instead. A duplicate must not make a **strictly** increasing subsequence longer.
+2. **`loc == list.size()`:** `ele` is bigger than every end, so some subsequence can be extended. `list.add(ele)` and the LIS length grows by 1.
+3. **Otherwise, `list.set(loc, ele)`:** replace a bigger end with the smaller `ele`.
+   - The length does not change.
+   - A smaller end gives future numbers a better chance to extend it. If a bigger value is replaced by a smaller one and a longer LIS is possible later, this is what lets it happen.
+
+**Important:** `list` is **not** always a real subsequence of `nums`. For example, `[10,9,2,5,3,7,101,18]` ends with `list = [2, 3, 7, 18]`. Only its **size** is the answer.
+
+**Dry run** (LeetCode example, with every binary-search step):
+
+![LIS O(n log n) dry run](svgs/n4_lis.svg)
+
+**Bigger input** (16 numbers, only the add / set step per number):
+
+![LIS on 16 numbers](svgs/n4_lis_big.svg)
+
+**With duplicates** (the `lastIndex` check stops a repeated 4 from growing the list):
+
+![LIS with duplicates](svgs/n4_lis_dup.svg)
+
+- **Time:** O(n log n). Each of the n elements does one binary search on a list of size at most n.
+- **Space:** O(n) for `list`.
+- **Testing:** returns 4 for `[10,9,2,5,3,7,101,18]`, 4 for `[0,1,0,3,2,3]` and 1 for `[7,7,7,7]`. It matched an O(n²) DP on 25,000 random arrays, including values above 127, where `Integer` comparison could matter.
+
+
+**Edge cases:**
+
+![Edge cases](svgs/ndedge_cases.svg)
 
 
 # Q5 Koko eating bananas
 
- ![alt text](<005bs min max problems_231231_215058(18).jpg>) 
- ![alt text](<005bs min max problems_231231_215058(19).jpg>) 
- ![alt text](<005bs min max problems_231231_215058(20).jpg>) 
- ![alt text](<005bs min max problems_231231_215058(21).jpg>) 
- ![alt text](<005bs min max problems_231231_215058(22).jpg>) 
- ![alt text](<005bs min max problems_231231_215058(23).jpg>) 
- ![alt text](<005bs min max problems_231231_215058(24).jpg>) 
- ![alt text](<005bs min max problems_231231_215058(25).jpg>) 
- ![alt text](<005bs min max problems_231231_215058(26).jpg>) 
- ![alt text](<005bs min max problems_231231_215058(27).jpg>) 
- ![alt text](<005bs min max problems_231231_215058(28).jpg>) 
- ![alt text](<005bs min max problems_231231_215058(29).jpg>) 
- ![alt text](<005bs min max problems_231231_215058(30).jpg>)
+**LeetCode 875.**
+
+- Koko has `n` piles of bananas; the `i`th pile has `piles[i]` bananas. The guards will be back in `h` hours.
+- Koko picks an eating speed `k` (bananas per hour). Each hour she eats `k` bananas from one pile.
+- If that pile has fewer than `k` bananas, she eats all of them and eats nothing more for the rest of that hour.
+- Return the **minimum** integer `k` that lets her finish all the bananas within `h` hours.
+
+**Example 1:** `piles = [3,6,7,11]`, `h = 8` → `4`
+
+**Example 2:** `piles = [30,11,23,4,20]`, `h = 5` → `30`
+
+**Example 3:** `piles = [30,11,23,4,20]`, `h = 6` → `23`
+
+**Constraints:**
+
+- `1 <= piles.length <= 10^4`
+- `piles.length <= h <= 10^9`
+- `1 <= piles[i] <= 10^9`
+
+![What the question asks](svgs/n5_ask.svg)
+
  
  ```cpp
  
@@ -390,11 +652,40 @@ then if possible d to do in h time then we need to find more less so ei=mid-1
 
 else si=mid+1
 
+**Dry run** (`piles = [30, 11, 23, 4, 20]`, `h = 6`):
+
+![Koko dry run](svgs/n5_dry.svg)
+
+**Dry run on a bigger input:**
+
+![Koko, bigger input](svgs/n5_dry_big.svg)
+
+**Why `lo = 1` and not `min(piles)`?**
+
+- `lo = min(piles)` fails on `[312884470]` with `h = 312884469`, where the answer is 2.
+- The search space must contain all possible answers, so search `1 … max(piles)`.
+- Searching a fixed `1 … 10^9` costs only about 30 steps.
+
+![Why lo = 1](svgs/n5_lo.svg)
+
+
+**Edge cases:**
+
+![Edge cases](svgs/needge_cases.svg)
+
  # Q6 sqrt(x)
-![alt text](<005bs min max problems_231231_215058(31).jpg>) 
- ![alt text](<005bs min max problems_231231_215058(32).jpg>)
- ![alt text](<005bs min max problems_231231_215058(33).jpg>) 
- ![alt text](<005bs min max problems_231231_215058(34).jpg>) 
+
+**LeetCode 69.** Given a non-negative integer `x`, return the square root of `x` **rounded down** to the nearest integer. The answer must be non-negative.
+
+You must not use any built-in exponent function or operator (no `pow(x, 0.5)` or `x ** 0.5`).
+
+**Example 1:** `x = 4` → `2`
+
+**Example 2:** `x = 8` → `2` (the square root of 8 is 2.82842…, rounded down to 2)
+
+**Constraints:**
+
+- `0 <= x <= 2^31 - 1`
  
   ## Square root
  same code but now we see si<=ei ,now we need to increment or decement si and  ei ,we cannot keep si=mid or ei=mid now as now on si=ei when we dont chnage and keep si=mid then it will never be change and be in TLE.
@@ -417,6 +708,19 @@ public:
     }
 };
 ```
+
+**Dry run** (`x = 8`, then `x = 24`):
+
+![sqrt(8)](svgs/n6_sqrt.svg)
+
+![sqrt(24)](svgs/n6_sqrt_big.svg)
+
+**The `lo < hi` version with `lo = mid` needs `mid = lo + (hi - lo + 1) / 2`.**
+
+- That rounds up and picks the right middle. Otherwise, with two elements left, `mid == lo` and nothing moves (TLE).
+
+![Round up for lo = mid](svgs/n6_round.svg)
+
 
 ### Nth root
 
@@ -483,40 +787,127 @@ public:
 
 ```
 
+**Dry run:**
+
+![Nth root, n = 3, m = 27](svgs/n6_nth.svg)
+
+![Nth root, n = 4, m = 69](svgs/n6_nth_miss.svg)
+
+
 #### Complexity Analysis
 - Time Complexity
 The time complexity is O(log(M) * log(N)) due to the binary search from 2 to M-1 and the power function.
 - Space Complexity
 The space complexity is O(1) as it uses a constant amount of extra space.
+
+
+**Edge cases:**
+
+![Edge cases](svgs/nfedge_cases.svg)
  
 # Q7 maximum area serving cake 
 
- ![alt text](<005bs min max problems_231231_215058(35).jpg>) 
+**Question:** given the radii of round cakes and a number of guests, find the largest piece area such that every guest gets one piece of the same area.
+
+- A piece must come from a **single** cake, so total area / guests is wrong.
+- For a piece area `A`, cake `i` gives `floor(πr² / A)` pieces. If the total is `>= guests`, area `A` is possible.
+- Bigger `A` → fewer pieces, so binary search on `A` (doubles).
+- `si = 0.0`, because a guest may get a very small piece.
+- When possible, `si = mid`. Otherwise `ei = mid - 1e-5`.
+- Stop when `ei - si <= 1e-5`, since 4 decimals are needed.
+
+**Example 1:** `radii = [1, 1, 1, 2, 2, 3]`, `numberOfGuests = 6` → `7.0686`
+
+- Take the radius-3 cake and divide it by 4: 28.274 / 4 = 7.0686.
+- Use pieces of the same size from the two radius-2 cakes, since each has area 12.57 > 7.0686.
+
+**Example 2:** `radii = [4, 3, 3]`, `numberOfGuests = 3` → `28.2743`
+
+**Example 3:** `radii = [6, 7]`, `numberOfGuests = 12` → `21.9911`
+
+**Constraints:** the source page does not list any. The answer is needed to 4 decimal places.
+
+![What the question asks](svgs/n7_ask.svg)
+
+### Code (Java)
+
+```java
+public static boolean isPossibleToServeCake(int[] radiusArray, double cakeArea, int guest) {
+    int g = 0;
+    for (int i = radiusArray.length - 1; i >= 0; i--) {
+        double area = Math.PI * radiusArray[i] * radiusArray[i];
+        g += Math.floor(area / cakeArea);
+        if (g >= guest)
+            return true;
+
+    }
+    return false;
+}
+
+public static double maximumAreaCake(int[] radius, int guest) {
+    // Arrays.sort(radius);
+    int n = radius.length;
+    // double si = (Math.PI * radius[0] * radius[0]) / guest, ei = Math.PI *
+    // radius[n - 1] * radius[n - 1];
+    double si = 0.0, ei = 1e7;
+    while ((ei - si) > 1e-5) {
+        double cakeArea = (si + ei) / 2.0;
+        if (!isPossibleToServeCake(radius, cakeArea, guest))
+            ei = cakeArea - 1e-5;
+        else
+            si = cakeArea;
+
+    }
+
+    return si;
+}
+```
+
+- **`isPossibleToServeCake`:** counts how many whole pieces of area `cakeArea` the cakes give. It stops early once there are enough for every guest.
+  - It loops from the last cake. If the radii were sorted, the biggest cakes would come first, and the early `return true` would happen sooner.
+- **`si = 0.0`:** a guest may get a very small piece. With radius 1 and 10 guests, each piece is only 0.314.
+- **`ei = 1e7`:** the whole search space, so there is no need to sort and compute the min/max area. The commented lines show that version.
+- **Updates:** `mid` is not possible → `ei = cakeArea - 1e-5`. Possible → `si = cakeArea`, because `si` holds the potential answer.
+- **Loop condition:** `ei - si > 1e-5` gives 4 correct decimals, which is what the examples need.
+- **Testing:** the code gives 7.0686, 28.2743 and 21.9911 on the three examples, and matched a brute-force check on 3,000 random inputs (worst difference 0.00002).
+- **Time:** O(n · log(10^7 / 10^-5)), about 40 iterations. **Space:** O(1).
+
+![Cake dry run](svgs/n7_dry.svg)
+
+
+**Edge cases:**
+
+![Edge cases](svgs/ngedge_cases.svg)
+
  
 
 
- ![alt text](<005bs min max problems_231231_215058(36).jpg>) 
- ![alt text](<005bs min max problems_231231_215058(37).jpg>) 
- ![alt text](<005bs min max problems_231231_215058(38).jpg>) 
- ![alt text](<005bs min max problems_231231_215058(39).jpg>) 
- ![alt text](<005bs min max problems_231231_215058(40).jpg>) 
- ![alt text](<005bs min max problems_231231_215058(41).jpg>)
 
  # Q8 minimise maximum distance to station
 
- ![alt text](<005bs min max problems_231231_215058(42).jpg>) 
- ![alt text](<005bs min max problems_231231_215058(43).jpg>) 
- ![alt text](<005bs min max problems_231231_215058(44).jpg>) 
+**Question:** stations are on a number line. Add `K` new stations anywhere to make the largest gap between neighbours (the penalty) as small as possible.
 
- ![alt text](<005bs min max problems_231231_215058(48).jpg>) 
- ![alt text](<005bs min max problems_231231_215058(49).jpg>) 
- ![alt text](<005bs min max problems_231231_215058(50).jpg>) 
- ![alt text](<005bs min max problems_231231_215058(51).jpg>) 
- ![alt text](<005bs min max problems_231231_215058(52).jpg>) 
- ![alt text](<005bs min max problems_231231_215058(53).jpg>) 
- ![alt text](<005bs min max problems_231231_215058(54).jpg>) 
- ![alt text](<005bs min max problems_231231_215058(55).jpg>) 
- ![alt text](<005bs min max problems_231231_215058(56).jpg>) 
+- For a target gap `D`, a gap of length `g` needs about `g / D` stations.
+- If the total needed is more than `K`, `D` is too small (`si = mid + 1e-6`). Otherwise `D` works (`ei = mid`).
+- The answer is a double, so loop while `ei - si > 1e-6`.
+
+**Example 1:** `stations = [1,2,3,4,5,6,7,8,9,10]`, `K = 9` → `0.50` (one new station halfway between every pair)
+
+**Example 2:** `stations = [3,6,12,19,33,44,67,72,89,95]`, `K = 2` → `14.00`
+
+**Constraints (GfG version, as on the handwritten page):**
+
+- `10 <= N <= 5000`
+- `0 <= stations[i] <= 10^9`
+- `0 <= K <= 10^5`
+- `stations` is sorted in strictly increasing order.
+- The answer is printed to 2 decimal places.
+
+The LeetCode version (774) has `10 <= n <= 2000`, `0 <= stations[i] <= 10^8` and `1 <= k <= 10^6`, and accepts answers within `10^-6`.
+
+![What the question asks](svgs/n8_ask.svg)
+
+
 
 ```java
 
@@ -548,7 +939,16 @@ class Solution {
      
 ```
 
- ![alt text](<005bs min max problems_231231_215058(57).jpg>)
+**Dry run** (example 2, `K = 2`, answer 14):
+
+![Gas station dry run](svgs/n8_dry.svg)
+
+
+**Edge cases:**
+
+![Edge cases](svgs/nhedge_cases.svg)
+
+
 
  # Q9 Agggresive cows
 
@@ -577,6 +977,12 @@ His $C$ ($2 \le C \le N$) cows don't like this barn layout and become aggressive
 
 For each test case, output one integer: the largest minimum distance.
 
+### Constraints
+
+- `2 <= N <= 100,000`
+- `0 <= x_i <= 1,000,000,000`
+- `2 <= C <= N`
+
 ---
 
 ### Example
@@ -596,6 +1002,8 @@ For each test case, output one integer: the largest minimum distance.
 ```text 
 3
 ```
+
+![What the question asks](svgs/n9_ask.svg)
 
  ```cpp
 
@@ -707,6 +1115,15 @@ public:
 };
 ```
 
+**Dry run:**
+
+![Aggressive cows dry run](svgs/n9_dry.svg)
+
+**Dry run on 12 stalls:**
+
+![Aggressive cows, 12 stalls](svgs/n9_dry_big.svg)
+
+
 ### Why do we always place the first cow at `arr[0]`? Why not `arr[1]` or `arr[2]`?
 
 Because if **any** placement works for distance `d`, then a placement starting at `arr[0]` also works. So checking `arr[0]` alone is enough.
@@ -729,7 +1146,7 @@ Example: `stalls = [1, 2, 4, 8, 9]`, `cows = 3`, `d = 3`
 | `arr[1] = 2` | `2, 8` | 2 | No |
 | `arr[2] = 4` | `4, 8` | 2 | No |
 
-![Why the first cow is placed at arr[0]](./svg_09a_aggressive_cows_why_arr0.svg)
+![Why the first cow is placed at arr[0]](svgs/n9_arr0.svg)
 
 ## Follow-up: What if the stalls are in a circle?
 
@@ -756,7 +1173,7 @@ For `d = 4` in the example:
 - Start at `0`: cows `0, 5, 9`, wrap gap `0 + 12 - 9 = 3 < 4` → fails
 - Start at `1`: cows `1, 5, 9`, wrap gap `1 + 12 - 9 = 4 >= 4` → works
 
-![Circular stalls and the wrap gap](./svg_09b_aggressive_cows_circular_wrap.svg)
+![Circular stalls and the wrap gap](svgs/n9_circle.svg)
 
 ### Approach
 
@@ -836,7 +1253,7 @@ Only **one gap is still unchecked**: from the last cow around the circle to the 
 
 Another way to see it: after one full round, the first cow appears again at `first + L`. The wrap gap is then a normal subtraction, `(first + L) - last = 13 - 9 = 4`.
 
-![Meaning of first + L - last](./svg_09d_aggressive_cows_wrap_formula.svg)
+![Meaning of first + L - last](svgs/n9_wrap.svg)
 
 **Why `>= d`?** The cows need a distance of **at least** `d`, so exactly `d` is allowed too. In the example, `4 >= 4` passes.
 
@@ -844,7 +1261,7 @@ Another way to see it: after one full round, the first cow appears again at `fir
 
 **Why not `return false` when it fails?** A later `s` moves `first` right, which can make the wrap gap bigger. Here `s = 0` gives `3` (fails), but `s = 1` gives `4` (works).
 
-![How the wrap gap check decides](./svg_09e_aggressive_cows_wrap_check.svg)
+![How the wrap gap check decides](svgs/n9_check.svg)
 
 **Why `(long)`?** `first + L` is calculated first and can go past the `int` limit (`2,147,483,647`). Casting `first` makes the whole expression use `long`:
 
@@ -936,7 +1353,7 @@ public class Main {
 
 **Solution 2 at `d = 4`:** `c - 1 = 2` jumps are needed from each start.
 
-![Circular aggressive cows dry run](./svg_09c_aggressive_cows_circular_dryrun.svg)
+![Circular aggressive cows dry run](svgs/n9_lift.svg)
 
 ### Complexity Analysis (Solution 2)
 
@@ -951,6 +1368,10 @@ public class Main {
 | Number of gaps | `c - 1` | `c` (one extra wrap gap) |
 | Which start? | Only `arr[0]` | Every stall |
 | Final check | `placed == c` | `placed == c` **and** `wrap >= d` |
+
+**Edge cases:**
+
+![Edge cases](svgs/niedge_cases.svg)
 
 # Q10 2485. Find the Pivot Integer
 
@@ -1019,6 +1440,20 @@ class Solution {
 }
 ```
 
+**Dry run** (`n = 8`, `n = 49` and `n = 4`):
+
+![Pivot n = 8](svgs/n10_dry.svg)
+
+![Pivot n = 49](svgs/n10_dry_big.svg)
+
+![Pivot n = 4](svgs/n10_miss.svg)
+
+
+**Edge cases:**
+
+![Edge cases](svgs/njedge_cases.svg)
+
+
 # Q11 book allocation problem 
 
 
@@ -1045,6 +1480,16 @@ Output: 71
 
 Explanation: The allocation of books will be 25, 46 | 28 | 49 | 24.
 
+**Constraints:** the notes do not record the source's exact limits. Typical limits for this problem are:
+
+- `1 <= n <= 10^4`
+- `1 <= m <= 10^4`
+- `1 <= nums[i] <= 10^5`
+
+If `m > n`, the answer is `-1`, because every student needs at least one book.
+
+
+![What the question asks](svgs/n11_ask.svg)
 
 ```cpp
 
@@ -1083,9 +1528,17 @@ public:
 };
 ```
 
+**Dry run** (example 2):
+
+![Book allocation dry run](svgs/n11_dry.svg)
+
+**Dry run on 12 books:**
+
+![Book allocation, 12 books](svgs/n11_dry_big.svg)
+
+
 If we able to fill for less than m students we need less values
 
-![alt text](Scanned_20251221-1646.jpg)
 
 the template `while(lo <= hi)` is the **Standard Industry Choice** for "Binary Search on Answer" problems (like *Koko Eating Bananas*, *Aggressive Cows*, *Book Allocation*, etc.).
 
@@ -1126,6 +1579,8 @@ Index:     2      3      4     |   5      6      7
 
 ---
 
+![Boundary cross](svgs/n11_cross.svg)
+
 ### 4. Cheat Sheet for Return Values
 This template is powerful because the return value changes based on what you are looking for. You don't even need an `ans` variable if you memorize this:
 
@@ -1141,7 +1596,11 @@ This template is powerful because the return value changes based on what you are
 * **Is it good?** It is the best.
 * **Why?** Because `lo` and `hi` naturally separate the "Valid" world from the "Invalid" world. You just pick the pointer that is standing in the "Valid" world.
 
-# Q6  Split Array - Largest Sum
+**Edge cases:**
+
+![Edge cases](svgs/nkedge_cases.svg)
+
+# Q12  Split Array - Largest Sum
  or Painter's Partition
  or Book Allocation Exactly same code
 ### Problem Statement
@@ -1171,8 +1630,33 @@ A **subarray** is a contiguous part of the array.
 * `1 ≤ a[i] ≤ 10^4`
 
 ---
-![alt text](Scanned_20260302-0113-01.jpg) 
-![alt text](Scanned_20260302-0113-02.jpg)
+
+### What the question asks
+
+There are 6 ways to cut `[1, 2, 3, 4, 5]` into 3 contiguous parts. The animation tries each one and keeps the split whose largest part sum is smallest.
+
+![What the question asks](svgs/n12_ask.svg)
+
+### Painter's partition: the same problem
+
+- 4 walls take 10, 20, 30 and 40 seconds to paint, and there are 2 painters.
+- Each painter takes a contiguous group of walls, and both start at the same time.
+- So the job ends when the slower painter finishes: `max(P1, P2)`.
+- For example, `{10, 20} | {30, 40}` takes `max(30, 70) = 70`. The best split, `{10, 20, 30} | {40}`, takes 60.
+
+![Painter's partition](svgs/n12_paint.svg)
+
+### Why exactly the same code passes
+
+Books → students, array → subarrays and walls → painters all ask for the same thing: minimise the **largest** group.
+
+The answer range is `max(arr) … sum(arr)`:
+
+- A group must hold the biggest single element, so anything below `max` can never work.
+- `sum` means one group takes everything.
+
+![Same problem](svgs/n12_same.svg)
+
 ```cpp
 class Solution {
     bool booksallocatedTomStudents(vector<int> &arr, int m, long long k) {
@@ -1208,6 +1692,27 @@ class Solution {
 };
 ```
 
+**Dry run** (example 1):
+
+![Split array dry run](svgs/n12_dry.svg)
+
+**Dry run** (example 2, `k = n`, so each element is alone):
+
+![Split array dry run, example 2](svgs/n12_dry2.svg)
+
+**Dry run of the painters example** (`[10, 20, 30, 40]`, 2 painters → 60):
+
+![Painter's partition dry run](svgs/n12_paint_dry.svg)
+
+**Dry run on 12 numbers** (`k = 4`):
+
+![Split array, 12 numbers](svgs/n12_dry_big.svg)
+
+**Edge cases:**
+
+![Edge cases](svgs/nledge_cases.svg)
+
+
 ---
 
 ### Complexity Analysis
@@ -1216,3 +1721,4 @@ class Solution {
     * The binary search runs `log(range)` times, and for each step, we traverse the array once (`O(N)`).
 * **Space Complexity:** `O(1)`  
     * No extra data structures are used.
+

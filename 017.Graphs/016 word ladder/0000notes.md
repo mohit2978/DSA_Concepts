@@ -1,6 +1,5 @@
 # Q1 Word ladder I
 
-
 ## Problem Statement
 
 Given are the two distinct words `startWord` and `targetWord`, and a list of size `N`, denoting `wordList` of unique words of equal size `M`. Find the length of the shortest transformation sequence from `startWord` to `targetWord`.
@@ -33,20 +32,11 @@ Keep the following conditions in mind:
 
 ---
 
-## Quiz: Now your turn!
+## Quiz
 
 **Input:** `wordList = ["hot", "dot", "dog", "lot", "log"]`, `startWord = "hit"`, `targetWord = "cog"`
 
-**Output:**
-Pick your answer:
-* [ ] 3
-* [ ] 0
-* [ ] 2
-* [ ] 1
-
-*(Senior Engineer Hint: Before you try to mentally build the BFS tree, look at the 3rd condition in the problem statement and look at the `targetWord` vs the `wordList`. Always check the base edge-cases first!)*
-
----
+**Answer: 0.** Condition 3 says every transformed word, including `targetWord`, must be in `wordList`. `"cog"` is not, so no BFS is needed. Always check base cases first.
 
 ## Constraints
 
@@ -56,91 +46,18 @@ Pick your answer:
 * `startWord`, `targetWord`, and `wordList[i]` consist of lowercase English letters.
 * `startWord != targetWord`
 
+![Word Ladder I: what it asks](svgs/w1_ask.svg)
 
+## Approach
 
+* **Graph view:** each word is a node, and two words are joined when they differ in exactly one letter. We want the shortest path from `startWord` to `targetWord`.
+* **Why BFS:** the graph is unweighted, so BFS reaches the target first along a shortest path. DFS finds *a* path, not necessarily the shortest.
+* **Before the BFS:** if `targetWord` is not in `wordList`, return 0.
+* **Neighbours:** for each position, try all 26 letters and look the new word up in the set. That is `O(M × 26)` per word instead of comparing with all `N` words.
+* **Visited:** erase a word from `wordSet` the moment it is pushed. That does the job of a separate `visited` set.
+* **Answer:** the count includes `startWord`, so return `level + 1` when the target is generated.
 
-## Word Ladder I — Complete Guide
-
-### Read the Hint First
-
-The senior engineer hint is gold:
-
-> "Look at the 3rd condition vs the targetWord vs the wordList"
-
-**Condition 3:** Each transformed word must exist in the `wordList` **including the targetWord**.
-
-```
-wordList = ["hot", "dot", "dog", "lot", "log"]
-targetWord = "cog"
-
-Is "cog" in wordList? ❌ NO
-
-→ Answer is 0 immediately, no BFS needed
-```
-
-**Quiz Answer: 0**
-
----
-
-### The Mental Checklist Before Writing Any Code
-
-This is what separates senior from junior thinking:
-
-```
-Step 1: Is targetWord in wordList?      → if NO, return 0 immediately
-Step 2: Is wordList empty?              → return 0
-Step 3: Is startWord == targetWord?     → return 1 (already there)
-Step 4: Only then → run BFS
-```
-
-Always check **base cases before algorithm**. Saves time in interviews.
-
----
-
-### Why BFS? Not DFS, Not DP?
-
-```
-Problem asks for SHORTEST transformation sequence
-          ↓
-SHORTEST PATH in an unweighted graph
-          ↓
-BFS — always finds shortest path first
-      DFS finds A path, not necessarily shortest
-      DP doesn't apply — no overlapping subproblems
-```
-
-Think of it as a **graph problem**:
-```
-Each word = node
-Edge between two words = differ by exactly 1 letter
-Find shortest path from startWord to targetWord
-```
-
----
-
-### The Approach — BFS Level by Level
-
-```
-Level 1:  startWord              → distance 1
-Level 2:  all words 1 change away → distance 2
-Level 3:  all words 2 changes away → distance 3
-...
-When targetWord is dequeued → return its level
-```
-
-The trick to generate neighbours efficiently:
-
-```cpp
-// For each position, try all 26 letters
-word = "der"
-pos 0: 'a'er, 'b'er ... 'z'er  → check each in wordSet
-pos 1: d'a'r, d'b'r ... d'z'r  → check each in wordSet
-pos 2: de'a', de'b' ... de'z'  → check each in wordSet
-```
-
-This is O(M × 26) per word instead of O(N) comparisons — much faster for large wordLists.
-
----
+![Neighbour generation: change one letter at a time](svgs/w1_gen.svg)
 
 ### The Code
 
@@ -186,394 +103,33 @@ int wordLadderLength(string startWord, string targetWord,
 }
 ```
 
----
-
 ### Dry Run — Example 1
 
-```
-startWord = "der"   targetWord = "dfs"
-wordList  = ["des","der","dfr","dgt","dfs"]
-```
+![Q1 code dry run: der to dfs](svgs/w1_dry.svg)
 
-**Base case check:** "dfs" in wordList ✅ continue.
-
-```
-Initial: wordSet = {des, der, dfr, dgt, dfs}
-         erase "der" → wordSet = {des, dfr, dgt, dfs}
-
-Queue: [("der", 1)]
-```
-
-```
-Pop ("der", 1):
-  pos 0 'd': try aer,ber... no matches
-  pos 1 'e': try dar,dbr... "dfr" ✅ → push ("dfr", 2)
-                             "des"? no, wrong pos
-  pos 2 'r': try dea,deb... "des" ✅ → push ("des", 2)
-
-wordSet = {dgt, dfs}
-Queue: [("dfr",2), ("des",2)]
-```
-
-```
-Pop ("dfr", 2):
-  pos 0 'd': no matches
-  pos 1 'f': try dar... no matches
-  pos 2 'r': try dfa,dfb... "dfs" == targetWord! ✅
-
-return 2 + 1 = 3 ✅
-```
-
----
+* `der` pushes `dfr` (at `i = 1`) and `des` (at `i = 2`).
+* Popping `dfr` generates `dfs`, which is the target, so the code returns `2 + 1 = 3`.
+* `des` is never expanded. BFS goes level by level, so the first time it reaches the target is always the shortest way.
 
 ### Dry Run — Example 2
 
-```
-startWord = "gedk"   targetWord = "geek"
-wordList  = ["geek", "gefk"]
-```
-
-**Base case:** "geek" in wordList ✅
-
-```
-Queue: [("gedk", 1)]
-wordSet = {gefk}   (geek stays for target check)
-
-Pop ("gedk", 1):
-  pos 2 'd': try geak, gebk... "geek" == targetWord! ✅
-
-return 1 + 1 = 2 ✅
-```
-
----
-
-### Why `wordSet.erase(word)` instead of a visited set?
-
-```cpp
-// Instead of:
-unordered_set<string> visited;
-visited.insert(word);
-
-// We do:
-wordSet.erase(word);
-```
-
-Same effect — once a word is visited, removing it from wordSet prevents revisiting. One less data structure, same correctness.
-
----
+![Q1 code dry run: gedk to geek](svgs/w1_dry2.svg)
 
 ### Complexity
 
-```
-N = wordList size
-M = word length
+* **Time — `O(N × M × 26)`.** Each word is pushed at most once, and each pop tries `M × 26` new words. (Building and hashing each string adds another factor of `M`.)
+* **Space — `O(N)`** for `wordSet` plus the queue.
 
-Time:  O(N × M × 26)
-       ↑            ↑
-   BFS visits    each word tries
-   each word     M×26 neighbours
-   at most once
+### C++ notes used in the code
 
-Space: O(N) for wordSet + O(N) for queue = O(N)
-```
+* `set.count(x)` returns only 0 or 1, because a set has no duplicates, so `if (wordSet.count(word))` is a yes/no lookup. Only `multiset` / `multimap` can return more than 1.
+* `auto [word, level] = q.front();` is a C++17 **structured binding**: it unpacks `pair.first` into `word` and `pair.second` into `level`. It is a **copy** (no `&`), which matters because the code then changes `word[i]` in place.
+
+![Q1 edge cases](svgs/w1edge_cases.svg)
 
 ---
-
-### Summary
-
-```
-Key decisions made:
-
-1. Base case check first       → return 0 if target not in list
-2. BFS not DFS                 → guarantees shortest path
-3. Try all 26 letters per pos  → O(M×26) neighbour generation
-4. Erase from wordSet          → O(1) visited tracking
-5. Return level+1 at target    → count includes startWord
-```
-
-| Check | Question to ask |
-|---|---|
-| Before BFS | Is targetWord in wordList? |
-| Neighbour gen | Change each position to a-z |
-| Visited | Erase from wordSet |
-| Found target | Return current level + 1 |
-| Queue empty | Return 0 — no path |
-
-
-
-## Word Ladder BFS Tree — Visual Dry Run
-
-### Example 1
-
-```
-startWord = "der"   targetWord = "dfs"
-wordList  = ["des","der","dfr","dgt","dfs"]
-```
-![alt text](image.png)
-
-![alt text](image-1.png)
-
-![alt text](image-2.png)
-
-![alt text](image-3.png)
----
-
-### What the Tree is Showing You
-
-Each level in the BFS tree = one transformation step:
-
-```
-Level 1:  der          → distance 1  (start)
-Level 2:  dfr, des     → distance 2  (1 change from der)
-Level 3:  dfs          → distance 3  (1 change from dfr) ← TARGET
-```
-
-The key thing to notice — `des` at level 2 is **never explored**. BFS found the target through `dfr` first, so it returns immediately with `level + 1 = 3`. This is exactly why BFS guarantees the shortest path — it explores level by level, so the **first time you reach the target is always the shortest way**.
-
----
-
-### Why `des` is a Dead End (Even if We Explored It)
-
-```
-des → one change away: des→dfs? (e→f, s→s) — no, two changes
-    → des→dfr? no
-    → des→dgt? no
-des has no path to dfs in one step → would return nothing
-```
-
-BFS naturally skips this because target was already found from `dfr`. This is the **BFS guarantee** — shortest path always found before longer paths are explored.
-
-
-
-`set.count()` is simple — it returns either **0 or 1**.
-
----
-
-### Why Only 0 or 1?
-
-Because a `set` (and `unordered_set`) **cannot have duplicates**. So any key either:
-
-```cpp
-exists in set  →  count returns 1
-doesn't exist  →  count returns 0
-```
-
-That's it. It's essentially a **yes/no lookup**.
-
----
-
-### In Code
-
-```cpp
-unordered_set<string> wordSet = {"des", "dfr", "dgt", "dfs"};
-
-wordSet.count("dfr")   // → 1  (exists)
-wordSet.count("xyz")   // → 0  (doesn't exist)
-wordSet.count("dfs")   // → 1  (exists)
-```
-
----
-
-### How It's Used in Word Ladder
-
-```cpp
-if (wordSet.count(word)) {   // count returns 1 = truthy
-    wordSet.erase(word);
-    q.push({word, level + 1});
-}
-```
-
-This is exactly the same as writing:
-
-```cpp
-if (wordSet.find(word) != wordSet.end())  // longer way
-if (wordSet.count(word) == 1)             // explicit way
-if (wordSet.count(word))                  // shorthand — most common
-```
-
-All three mean the same thing. `count()` is preferred because it's the shortest and most readable.
-
----
-
-### count() vs find() — When to Use Which
-
-```cpp
-// Use count() when you only need YES/NO
-if (wordSet.count(word))          // ✅ clean, simple
-
-// Use find() when you need the ITERATOR too
-auto it = wordSet.find(word);
-if (it != wordSet.end()) {
-    // use *it directly
-}
-```
-
----
-
-### Why Not Just Use count() on a map?
-
-`map` and `unordered_map` also have `.count()` — same behaviour, returns 0 or 1:
-
-```cpp
-unordered_map<char, int> freq;
-freq['a'] = 3;
-
-freq.count('a')   // → 1
-freq.count('z')   // → 0
-```
-
-The only container where `.count()` can return more than 1 is `multiset` or `multimap` — because those allow duplicates:
-
-```cpp
-multiset<int> ms = {1, 1, 2, 3, 3, 3};
-ms.count(3)   // → 3  (three copies of 3)
-ms.count(1)   // → 2
-ms.count(9)   // → 0
-```
-
----
-
-### One-Line Summary
-
-```
-set.count(x)  =  "does x exist in the set?"
-                  1 = yes,  0 = no
-```
-
-
-This is called **Structured Bindings** — introduced in C++17.
-
----
-
-### What It Does
-
-```cpp
-auto [word, level] = q.front();
-```
-
-It **unpacks** a `pair` (or tuple/struct) into individual named variables in one line.
-
-Without it you'd write:
-
-```cpp
-// old way — C++14 and before
-pair<string, int> p = q.front();
-string word  = p.first;
-int    level = p.second;
-
-// new way — C++17 structured binding
-auto [word, level] = q.front();
-```
-
-Exact same result, one line instead of three.
-
----
-
-### How It Maps
-
-```cpp
-queue<pair<string, int>> q;
-//         ↑       ↑
-//       first   second
-
-auto [word, level] = q.front();
-//    ↑       ↑
-//  first   second
-
-// word  → maps to pair.first  (the string)
-// level → maps to pair.second (the int)
-```
-
-The variables are assigned **left to right** matching the order of the pair/struct members.
-
----
-
-### Works on Pairs, Tuples, Structs
-
-```cpp
-// pair
-pair<int, string> p = {1, "hello"};
-auto [num, str] = p;
-// num = 1, str = "hello"
-
-// tuple
-tuple<int, string, bool> t = {42, "world", true};
-auto [a, b, c] = t;
-// a=42, b="world", c=true
-
-// struct
-struct Point { int x, y; };
-Point pt = {3, 7};
-auto [x, y] = pt;
-// x=3, y=7
-```
-
----
-
-### Also Works in Range-based For Loops
-
-Very common with maps:
-
-```cpp
-unordered_map<char, int> freq = {{'a',3}, {'b',2}};
-
-// old way
-for (auto& p : freq) {
-    cout << p.first << " → " << p.second;
-}
-
-// C++17 structured binding — much cleaner
-for (auto& [ch, count] : freq) {
-    cout << ch << " → " << count;
-}
-```
-
----
-
-### The `&` Matters
-
-```cpp
-auto  [word, level] = q.front();   // COPY  — modifying word/level doesn't affect queue
-auto& [word, level] = q.front();   // REFERENCE — modifying affects original
-```
-
-In Word Ladder we use copy because we modify `word` in place (changing each character) and don't want to corrupt the queue:
-
-```cpp
-auto [word, level] = q.front();   // copy ✅
-q.pop();
-
-for (int i = 0; i < word.size(); i++) {
-    char orig = word[i];
-    word[i] = 'a';                // safely modifying the COPY
-    ...
-    word[i] = orig;
-}
-```
-
----
-
-### Summary
-
-| | Old way | C++17 structured binding |
-|---|---|---|
-| Syntax | `p.first`, `p.second` | `auto [a, b]` |
-| Readability | low — `.first/.second` meaningless | high — custom names |
-| Works on | pair only with `.first/.second` | pair, tuple, struct, array |
-| Requires | C++11 | C++17 |
-
-```cpp
-// One-line mental model:
-auto [word, level] = q.front();
-//    ↑      ↑          ↑
-//  name1  name2    pair/tuple to unpack
-```
-
-
-
 
 # Q2 Word ladder II
-
 
 ## Problem Statement
 
@@ -607,20 +163,14 @@ In this problem statement, we need to keep the following conditions in mind:
 
 ---
 
-## Quiz: Now your turn!
+## Quiz
 
 **Input:** `startWord = "abc"`, `targetWord = "xyz"`, `wordList = ["abc", "ayc", "ayz", "xyz"]`
 
-**Output:**
-Pick your answer:
-* [ ] `[["abc", "ayz", "ayc", "xyz"]]`
-* [ ] `[["abc", "ayc", "abc", "xyz"]]`
-* [ ] `[]`
-* [ ] `[["abc", "ayc", "ayz", "xyz"]]`
-
-*(Senior Engineer Hint: Remember that BFS guarantees the shortest path. Trace the valid single-character mutations sequentially without revisiting previous states to prevent cycles like 'abc' -> 'ayc' -> 'abc'.)*
-
----
+**Answer: `[["abc", "ayc", "ayz", "xyz"]]`.**
+* `abc → ayz` is two changes at once.
+* `abc → ayc → abc` revisits a word.
+* `[]` is wrong because a path exists.
 
 ## Constraints
 
@@ -629,75 +179,25 @@ Pick your answer:
 * `1 <= N <= 100`
 * `1 <= M <= 10`
 
+![Word Ladder II: what it asks](svgs/w2_ask.svg)
 
+## Approach
 
-## Word Ladder II — Complete Guide
+| | Word Ladder I | Word Ladder II |
+|---|---|---|
+| Returns | the length | **all** shortest sequences |
+| Queue holds | `pair<word, level>` | the **full path** `vector<string>` |
+| Erase from `wordSet` | as soon as a word is pushed | only **after the whole level** |
+| On reaching the target | return at once | `found = true`, finish this level, then stop |
 
-### Quiz Answer First
+* BFS goes level by level (`levelSize = q.size()`).
+* Every path in the queue stores the full sequence so far, and the current word is `path.back()`.
+* A word pushed on this level goes into `usedInLevel`. It is erased from `wordSet` only after the level, so another path on the same level can still use it.
+* `usedThisLevel` (the previous level's words) stops a path from stepping sideways or back.
 
-```
-startWord = "abc"   targetWord = "xyz"
-wordList  = ["abc", "ayc", "ayz", "xyz"]
-```
+![When to erase from wordSet: after the level](svgs/w2_erase.svg)
 
-Trace every possible path:
-
-```
-abc → ayc  (b→y)  ✅ in wordList
-ayc → ayz  (c→z)  ✅ in wordList
-ayz → xyz  (a→x)  ✅ in wordList
-
-Length = 4 words = shortest possible
-```
-
-✅ Answer: **`[["abc", "ayc", "ayz", "xyz"]]`**
-
-Why not the others:
-```
-Option 1: "abc→ayz→ayc→xyz" — ayz→ayc goes BACKWARD, longer path ❌
-Option 2: visits "abc" twice — invalid, already visited ❌
-Option 3: [] — path exists so empty is wrong ❌
-```
-
----
-
-### Word Ladder I vs II — The Key Difference
-
-```
-Word Ladder I                    Word Ladder II
-─────────────────────            ──────────────────────────────
-Find LENGTH of shortest path     Find ALL shortest paths
-Return one number                Return list of lists
-BFS alone is enough              BFS + path tracking needed
-Stop at first hit                Must explore entire level
-Simple queue                     Queue stores full path so far
-```
-
----
-
-### Why This Is Harder
-
-In Word Ladder I, the moment you reach `targetWord` you return. In Word Ladder II:
-
-```
-You must NOT stop at first hit
-You must finish exploring the ENTIRE level where target is found
-Because another path at the same level might also reach target
-```
-
-This means you need to:
-
-```
-1. BFS level by level
-2. Track the full PATH not just the word
-3. Never revisit a word WITHIN the same path
-4. Collect ALL paths that reach target at minimum level
-5. Stop after the level where first hit occurs
-```
-
----
-
-### The Approach — BFS with Path Tracking
+### The Code
 
 ```cpp
 #include <bits/stdc++.h>
@@ -769,82 +269,22 @@ vector<vector<string>> findLadders(string startWord, string targetWord,
 }
 ```
 
----
+### Dry Run — Example 1
 
-### The Trickiest Part — When to Erase from wordSet
-
-This is what makes Word Ladder II hard:
-
-```
-WRONG — erase immediately (like Word Ladder I):
-  Path A uses "dfr" → erased → Path B can't use "dfr"
-  You miss valid paths at the SAME level ❌
-
-CORRECT — erase after entire level is done:
-  Path A uses "dfr" → kept for now
-  Path B also uses "dfr" → both paths recorded ✅
-  After level completes → erase "dfr"
-  Next level can't revisit it ✅
-```
-
----
-
-Now walk through the full dry run interactively:---
-
-![alt text](image-4.png)
-
-
-![alt text](image-5.png)
-
-
-![alt text](image-6.png)
-
-
-![alt text](image-7.png)
-
-![alt text](image-8.png)
-
-
-
-![alt text](image-9.png)
-
-
-### The 3 Critical Differences from Word Ladder I
-
-```
-Word Ladder I                     Word Ladder II
-─────────────────                 ─────────────────────────────
-queue<pair<string,int>>           queue<vector<string>>
-stores word + level               stores FULL PATH
-
-erase word immediately            erase word AFTER full level
-→ other paths at same level       → other paths can still use it
-  can't use it
-
-return level+1 at first hit       set found=true, finish level
-→ stops immediately               → collects ALL paths at that level
-```
-
----
+![Q2 code dry run on Example 1](svgs/w2_dry.svg)
 
 ### Complexity
 
-```
-N = wordList size,  M = word length
+* **Time — about `O(N × M × 26 × N)`.** It is the BFS of Q1, plus copying a path of up to `N` words for every push.
+* **Space — `O(N × N × M)`.** The queue can hold many paths, each up to `N` words of length `M`.
 
-Time:  O(N × M × 26 × N)
-            ↑              ↑
-       BFS per word    path copying (each path up to N words long)
+That is why the constraints are small (`N ≤ 100`).
 
-Space: O(N × N × M)   — queue can hold N paths each of length N
-```
+![Q2 edge cases](svgs/w2edge_cases.svg)
 
-Word Ladder II is significantly more expensive than I because storing full paths uses much more memory. For large inputs this is why the constraints are kept small (N ≤ 100).
-
-
+---
 
 # Q3 Minimum Multiplications to Reach End
-
 
 ## Problem Statement
 
@@ -881,162 +321,14 @@ Find the minimum steps in which `end` can be achieved starting from `start`. If 
 * `0 <= start, end < 100000`
 
 ---
-*Senior Engineer Hint: This is not a math problem; it is a shortest-path Graph problem. Because the modulo is $10^5$, there are exactly 100,000 possible nodes (0 to 99,999). Use Dijkstra's Algorithm (or a simple BFS queue since edge weights are all exactly 1 step) to find the shortest path from the `start` node to the `end` node.*
 
-Intuition--> bfs problem and same like previous need to travel whole array ech time.we put start on queue and multily by each element in array and at each level we check do we get the end
+![Minimum multiplications: what it asks](svgs/w3_ask.svg)
 
-## Ai reply
+## Approach
 
-Yes! You've understood it **exactly right.**
-
----
-
-### Your Mental Model is Correct
-
-```
-start = node
-multiply by each arr[i] = edges to neighbours
-% 100000 = keeps values within 0..99999 (finite graph)
-find end = shortest path question
-             ↓
-            BFS
-```
-
----
-
-### Why BFS Works Here
-
-```
-Level 0:  start                    → 0 multiplications
-Level 1:  start × arr[0,1,2...]    → 1 multiplication
-Level 2:  each of those × arr[...] → 2 multiplications
-...
-First time we see end = minimum multiplications ✅
-```
-
-Each multiplication = one step = one edge of equal weight. Unweighted graph → BFS guarantees shortest path.
-
----
-
-### The Graph You're Imagining is Correct
-
-```
-arr = [2, 5, 7],  start = 3
-
-Level 0:        3
-              / | \
-Level 1:     6  15  21        (×2, ×5, ×7)
-           /|\  ...  ...
-Level 2: 12 30 42 ...         (×2, ×5, ×7 again)
-              ↑
-             end=30 found! → return 2
-```
-
----
-
-### The One Key Detail — Why % 100000
-
-Without the mod, values grow infinitely → infinite nodes → BFS never terminates.
-
-```
-With % 100000:
-max possible value = 99999
-so there are only 100000 possible nodes (0 to 99999)
-BFS is guaranteed to terminate ✅
-```
-
-This is what makes it a **finite graph** problem.
-
----
-
-### Quiz Answer
-
-```
-arr=[3,4,65], start=7, end=21
-
-Level 0: 7
-Level 1: 7×3=21 ← end found immediately!
-
-Answer = 1 ✅
-```
-
----
-
-### One-line Summary
-
-```
-nodes  = numbers 0..99999
-edges  = multiply by any arr[i] then %100000
-goal   = shortest path from start to end
-method = BFS  ✅
-```
-
-Your intuition was completely right — trust it.
-
-Q--> if we do not get the answer then graph will always be ongoing as we are multiplying??
-
-Great observation — but it **won't go on forever**. Here's why:
-
----
-
-### The Visited Array Saves You
-
-```cpp
-vector<int> dist(100000, -1);  // only 100000 possible values (0 to 99999)
-```
-
-After `% 100000` every value is in range `[0, 99999]`.
-
-So there are only **100000 possible nodes** in the entire graph.
-
-```
-Once all 100000 nodes are visited
-→ nothing new can ever be added to queue
-→ queue becomes empty
-→ BFS terminates
-→ return -1
-```
-
----
-
-### Concrete Picture
-
-```
-Without visited check:
-3 → 6 → 12 → 24 → 48 ...  infinite ❌
-
-With % 100000 + visited array:
-values stay in [0, 99999]
-once a value is visited, never added to queue again
-max 100000 nodes ever processed
-BFS always terminates ✅
-```
-
----
-
-### The Termination Proof
-
-```
-Total possible nodes   = 100000  (0 to 99999)
-Each node visited      = at most once
-Each node removed from queue = at most once
-
-So queue can have at most 100000 items EVER
-→ BFS always ends in finite steps
-→ if end never found → queue empties → return -1
-```
-
----
-
-### One Line Summary
-
-```
-% 100000  →  caps the graph at 100000 nodes
-visited   →  each node processed at most once
-together  →  BFS always terminates, never infinite
-```
-
-The modulo is not just a math trick — it's what **converts an infinite multiplication chain into a finite graph**.
+* **Nodes** are the numbers `0 … 99999`. An **edge** is "multiply by any `arr[i]`, then `% 100000`", and every edge costs one step.
+* All steps cost the same, so this is **BFS**. The first time `end` is seen is the minimum number of multiplications.
+* **Why it always ends:** `% 100000` caps the graph at 100000 nodes, and the visited array processes each node at most once. If `end` is never reached, the queue empties and the answer is `-1`.
 
 ## My code
 
@@ -1072,208 +364,17 @@ public:
 
 ```
 
-## Ai reply 
+`dist` here is only a visited marker (`-1` = not seen, `1` = seen); the level travels inside the queue pair. So this is correct. A name like `visited` would just make the intent clearer.
 
-## Full Code Review
+![Q3 my code dry run](svgs/w3_dry.svg)
 
-### Logic is Correct ✅
+### Check after pop vs check before push
 
-Your core approach is right:
-- BFS from start
-- multiply by each arr element
-- mod 100000
-- return level when end found
+![Check after pop vs check before push](svgs/w3_two.svg)
 
----
-
-### Bug 1 — Wrong Initial dist value ❌
-
-```cpp
-dist[start] = 1;   // ❌ using 1 as "visited" marker
-
-if(dist[mul] == 1) continue;   // ❌ checking for 1
-```
-
-This works **by accident** here — but it's semantically wrong and fragile.
-
-```
-dist is initialised to -1 (unvisited)
-you mark visited as 1
-but what if the ACTUAL distance to a node is 1?
-they collide — same value means two different things
-```
-
-**Fix — use a boolean visited array instead:**
-
-```cpp
-vector<bool> visited(100000, false);
-visited[start] = true;
-
-if(visited[mul]) continue;
-visited[mul] = true;
-```
-
-Clean separation — visited means visited, nothing else.
-
----
-
-### Bug 2 — Check end BEFORE pushing, not after popping ⚠️
-
-```cpp
-// your way — check after popping
-auto [val, lvl] = q.front();
-q.pop();
-if(val == end) return lvl;   // works but slightly wasteful
-```
-
-```cpp
-// better way — check before pushing
-int mul = (v * val) % 100000;
-if(mul == end) return lvl + 1;  // return immediately, don't even push
-```
-
-This also handles the edge case where `start == end`:
-
-```cpp
-// add before BFS loop
-if(start == end) return 0;
-```
-
----
-
-### Bug 3 — `start` itself is never distance-checked early ⚠️
-
-```cpp
-q.push({start, 0});
-dist[start] = 1;
-// what if start == end?
-// BFS pops it, checks val==end, returns 0 ✅ -- ok actually
-// but only by luck of the loop structure
-```
-
-Safer to handle explicitly:
-
-```cpp
-if(start == end) return 0;
-```
-Good question. Let me explain both parts.
-
----
-
-### Part 1 — Why check before pushing is better
-
-**Your way — check after popping:**
-```
-push end into queue
-...some time passes...
-pop end from queue
-THEN check → return
-```
-
-You do **unnecessary work**:
-- end sits in the queue
-- other neighbours might get pushed after it
-- wastes memory and time
-
-**Better way — check before pushing:**
-```
-calculate mul
-mul == end? → return immediately
-don't even touch the queue
-```
-
-```
-Example: arr=[2,5,7], start=3, end=6
-
-Your way:
-  pop 3 → not end
-  mul = 3×2 = 6 → push {6,1} into queue   ← unnecessary
-  mul = 3×5 = 15 → push {15,1}
-  mul = 3×7 = 21 → push {21,1}
-  pop 6 → IS end → return 1
-
-Better way:
-  pop 3 → not end
-  mul = 3×2 = 6 == end → return 1 immediately ✅
-  never pushed anything
-```
-
----
-
-### Part 2 — Why `start == end` needs special handling
-
-When you check **before pushing**, you only check `mul` — the result after multiplication. You **never check start itself**.
-
-```
-start = 5, end = 5
-
-Your loop:
-  pop {5, 0}
-  mul = 5×arr[0] → not end
-  mul = 5×arr[1] → not end
-  ...
-  never returns 0 ❌
-  eventually returns -1 ❌
-```
-
-With check-after-pop this isn't a problem because:
-
-```
-pop {5, 0} → val==end → return 0 ✅
-```
-
-So the two approaches have a tradeoff:
-
-```
-Check after pop:
-  ✅ handles start==end naturally
-  ❌ slightly wasteful — end enters queue before being caught
-
-Check before push:
-  ✅ more efficient — return the moment end is found
-  ❌ misses start==end → need explicit guard
-```
-
-That's exactly why the explicit guard is needed:
-
-```cpp
-if (start == end) return 0;   // guard for check-before-push approach
-```
-
----
-
-### Summary
-
-```
-Check after pop  →  simpler, handles start==end, slightly wasteful
-Check before push →  faster, needs start==end guard explicitly
-
-Both are correct — just different tradeoffs
-Your original code (check after pop) is fine as-is
-```
----
-
-### Minor — Prefer `!q.empty()` over `q.size() > 0`
-
-```cpp
-while(q.size() > 0)    // works but non-idiomatic
-while(!q.empty())      // ✅ standard C++ idiom, clearer intent
-```
-
----
-
-### Minor — Use structured bindings (C++17)
-
-```cpp
-pair<int,int> p = q.front();
-int val = p.first;
-int lvl = p.second;
-
-// cleaner:
-auto [val, lvl] = q.front();
-```
-
----
+* **Check after pop (my code):** simpler, and handles `start == end` for free. The `end` value sits in the queue for a while before it is caught.
+* **Check before push (clean version):** returns the moment `end` is computed, but needs an explicit `if (start == end) return 0;`.
+* **Overflow:** `v * val` is at most `10^4 × 99999 ≈ 10^9`, which fits in `int` (max about `2.1 × 10^9`), but only barely. Casting to `long long` is safer.
 
 ### Clean Version
 
@@ -1310,92 +411,9 @@ public:
 };
 ```
 
----
-
-### One Extra — Integer Overflow Guard
-
-```cpp
-int mul = (v * val) % 100000;
-```
-
-```
-v   can be up to 10^4
-val can be up to 99999 ≈ 10^5
-
-v * val = 10^4 × 10^5 = 10^9  → fits in int (max ~2.1×10^9) ✅
-          but only barely — safer to cast:
-
-int mul = ((long long)v * val) % 100000;
-```
+![Q3 edge cases](svgs/w3edge_cases.svg)
 
 ---
-
-### Summary
-
-| Issue | Severity | Fix |
-|---|---|---|
-| `dist=1` as visited marker | ⚠️ semantic bug | use `vector<bool> visited` |
-| Check end after pop not before | ⚠️ minor inefficiency | check before pushing |
-| `start==end` not handled | ⚠️ edge case | add early return |
-| `q.size() > 0` | style | use `!q.empty()` |
-| `p.first/p.second` | style | use structured bindings |
-| potential overflow | ⚠️ | cast to `long long` |
-
-
-Q--> dist was only for checking if node is vsisted ,why it is bug??
-
-You're right, I misread your intent.
-
----
-
-### Your Code's Actual Logic
-
-```cpp
-vector<int> dist(100000, -1);  // -1 = not visited
-dist[start] = 1;               // 1 = visited
-
-if(dist[mul] == 1) continue;   // skip if already visited
-dist[mul] = 1;                 // mark as visited
-```
-
-You're using `dist` as a **visited tracker** with two states only:
-
-```
--1  →  not visited
- 1  →  visited
-```
-
-This is **completely correct** and has **no bug**. There is no collision because you never store actual distances — just visited/unvisited.
-
----
-
-### My Mistake
-
-I assumed `dist` was storing distances (like in Dijkstra) because of the name. But you're storing levels inside the queue pair itself:
-
-```cpp
-queue<pair<int,int>> q;   // {value, level}
-//                  ↑
-//            level tracked here, not in dist
-```
-
-So `dist` is purely a visited array — my collision concern was wrong.
-
----
-
-### The Only Real Suggestion Then
-
-Just rename it for clarity:
-
-```cpp
-vector<int> dist(100000, -1);   // misleading name
-// rename to:
-vector<bool> visited(100000, false);   // intent is crystal clear
-```
-
-Same logic, clearer name. Everything else in your code is correct.
-
-
 
 # Q4 Path With Minimum Effort
 
@@ -1437,8 +455,8 @@ Return the minimum **effort** required to travel from the top-left cell to the b
 * `1 <= heights[i][j] <= 10^6`
 
 ---
-*Senior Engineer Hint: There are two elite ways to solve this. 1) **Modified Dijkstra:** Instead of summing edge weights, track the `max` difference seen on the path using a Min-Heap. 2) **Binary Search + BFS:** If Priority Queues are banned on your exam, binary search the answer range `[0, 10^6]`. For a chosen `mid` effort, run a simple BFS. If you can reach the end using only steps where the height difference is `<= mid`, then `mid` is a valid answer. Try smaller!*
 
+![Path with minimum effort: what it asks](svgs/w4_ask.svg)
 
 ## My sol
 
@@ -1477,90 +495,18 @@ class Solution {
 };
 
 ```
-## Code Review + Better Solution
 
-### Your Approach — Recursive DFS with Backtracking
+**Review:**
+* **Logic is right.** It marks visited by negating the height, tracks the max difference along the path, and backtracks.
+* **Exponential time.** It explores every simple path, so it is `O(4^(N×M))` and will TLE on a 100 × 100 grid.
+* **No pruning.** It keeps going even when `tvar ≥ gans`. Recursing only `if (tvar < gans)` would cut a lot.
+* **`gans` is never reset (bug, tested).** If the same `Solution` object is reused for several grids, the old minimum is kept. In my test with one object reused, it was wrong on 1110 of 1200 grids. Reset `gans = INT_MAX` at the start of `MinimumEffort`.
 
-Your logic is correct conceptually:
-- Mark visited by negating the value
-- Track max absolute difference along path
-- Backtrack by restoring the value
-- Update global answer at destination
+## The Right Approach — Dijkstra
 
----
-
-### Problems with Your Solution
-
-**Problem 1 — Exponential Time Complexity ❌**
-
-```
-DFS explores ALL possible paths
-No pruning based on current best effort
-On a 100×100 grid → paths are astronomical
-
-Time: O(4^(N×M))  ← way too slow
-```
-
-**Problem 2 — No Pruning ❌**
-
-```cpp
-// you always explore even if current effort
-// already exceeds the best answer found
-
-int tvar = max(tres, temp);
-minEffort(newi, newj, n, m, mat, tvar);
-// what if tvar > gans already? still recurse ❌
-```
-
-Simple fix would be:
-
-```cpp
-if(tvar < gans)   // prune — only recurse if worth it
-    minEffort(newi, newj, n, m, mat, tvar);
-```
-
-**Problem 3 — Global variable `gans` ❌**
-
-```cpp
-int gans = INT_MAX;   // class member
-```
-
-If `Solution` object is reused across test cases, `gans` retains old value. Should be reset at start of `MinimumEffort`.
-
----
-
-### Quiz Answer
-
-```
-heights = [[1,2,1,1,1],
-           [1,2,1,2,1],
-           [1,2,1,2,1],
-           [1,2,1,2,1],
-           [1,1,1,2,1]]
-
-Path: go down column 0, then across bottom, then up column 4
-1→1→1→1→1→1→1→1→1→1→1→1→1
-
-All differences = 0 or 1
-Max difference along this path = 1
-
-Answer = 1 ✅
-```
-
----
-
-### The Right Approach — Dijkstra
-
-This is a **shortest path** problem where:
-
-```
-node   = cell (i,j)
-edge   = move to adjacent cell
-weight = abs difference in heights
-goal   = minimise MAXIMUM weight along path
-```
-
-Dijkstra with a min-heap on **effort so far** finds the optimal path efficiently.
+* **Node** = cell, **edge** = move to a neighbour, **weight** = `|height difference|`.
+* **Goal:** minimise the **maximum** weight on the route.
+* The only change from standard Dijkstra is one line: `dist[v] = max(dist[u], w)` instead of `dist[u] + w`.
 
 ```cpp
 #include <bits/stdc++.h>
@@ -1615,451 +561,33 @@ public:
 };
 ```
 
----
+![Q4 Dijkstra dry run on Example 1](svgs/w4_dry.svg)
 
-### Dry Run — Example 1
+### Complexity
 
-```
-heights = [[1,2,2],
-           [3,8,2],
-           [5,3,5]]
-
-dist = [[0,  INF, INF],
-        [INF,INF, INF],
-        [INF,INF, INF]]
-
-pq = [{0, 0,0}]
-```
-
-```
-pop {0, 0,0}:
-  →(0,1): effort=max(0,|1-2|)=1 < INF → dist[0][1]=1, push {1,0,1}
-  →(1,0): effort=max(0,|1-3|)=2 < INF → dist[1][0]=2, push {2,1,0}
-
-pop {1, 0,1}:
-  →(0,2): effort=max(1,|2-2|)=1 < INF → dist[0][2]=1, push {1,0,2}
-  →(1,1): effort=max(1,|2-8|)=6 < INF → dist[1][1]=6, push {6,1,1}
-  →(0,0): effort=max(1,|2-1|)=1 > dist[0][0]=0 → skip
-
-pop {1, 0,2}:
-  →(1,2): effort=max(1,|2-2|)=1 < INF → dist[1][2]=1, push {1,1,2}
-
-pop {1, 1,2}:
-  →(2,2): effort=max(1,|2-5|)=3 < INF → dist[2][2]=3, push {3,2,2}
-  →(1,1): effort=max(1,|2-8|)=6 < dist? no
-
-pop {2, 1,0}:
-  →(2,0): effort=max(2,|3-5|)=2 < INF → dist[2][0]=2, push {2,2,0}
-
-pop {2, 2,0}:
-  →(2,1): effort=max(2,|5-3|)=2 < INF → dist[2][1]=2, push {2,2,1}
-
-pop {2, 2,1}:
-  →(2,2): effort=max(2,|3-5|)=2 < dist[2][2]=3 → dist[2][2]=2, push {2,2,2}
-
-pop {2, 2,2}: ← destination!
-  return 2 ✅
-```
-
----
-
-### Complexity Comparison
-
-| | Your DFS | Dijkstra |
+| | My DFS | Dijkstra |
 |---|---|---|
-| Time | O(4^(N×M)) | O(N×M × log(N×M)) |
-| Space | O(N×M) recursion stack | O(N×M) dist array + heap |
-| Correct? | ✅ but TLE | ✅ optimal |
-| N=100,M=100 | impossible | 10000 × log(10000) ≈ fast |
+| Time | `O(4^(N×M))` | `O(N×M × log(N×M))` |
+| Space | `O(N×M)` recursion | `O(N×M)` dist + heap |
+
+### How do you know it is Dijkstra, if it is not a shortest *sum*?
+
+![Why Dijkstra for a max-effort path](svgs/w4_why.svg)
+
+Ask three questions:
+1. **Do the edges have different costs?** Yes, so it is not plain BFS, which works only when every step costs the same.
+2. **Is it one optimal route from one source to one destination?** Yes, so neither DFS over all paths nor DP over all pairs is needed.
+3. **Is "expand the cheapest first" safe?** Yes. Effort is a `max`, so it never decreases as a route gets longer. The first time a cell is popped, its effort is final.
+
+All three are yes, so use Dijkstra. It works for any accumulated cost that never gets better as the route grows: a **sum** of positive weights, or a **max** as here. Similar problems are minimum-cost path (sum), minimum-effort or bottleneck path (max), and minimum multiplications (all steps equal, so BFS).
+
+![Q4 edge cases](svgs/w4edge_cases.svg)
 
 ---
 
-### Key Insight
+# Q5 Number of Ways to Arrive at Destination
 
-```
-Standard Dijkstra:   minimise SUM of edge weights
-This problem:        minimise MAX of edge weights
-
-Only change needed:
-dist[v] = dist[u] + weight        ← standard
-dist[v] = max(dist[u], weight)    ← this problem
-
-Same algorithm, one line different ✅
-```
-## Q-->how u get to know it is dijkstra ?? it is not shortest path??
-
-Great question — this is about **pattern recognition**, not just knowing the algorithm name.
-
----
-
-### Your Objection is Valid
-
-```
-Traditional Dijkstra  →  minimise SUM of weights
-This problem          →  minimise MAXIMUM weight
-
-So yes — it's NOT the standard shortest path problem
-```
-
-But Dijkstra is more general than that. Here's how to see it.
-
----
-
-### The 3 Signals That Point to Dijkstra
-
-**Signal 1 — Grid or Graph with weighted edges**
-```
-heights[i][j] are different values
-moving between cells has a "cost" (abs difference)
-→ weighted graph problem
-```
-
-**Signal 2 — Find OPTIMAL path from source to destination**
-```
-not asking for ALL paths
-not asking for count of paths
-asking for ONE optimal value along best path
-→ greedy single-source search
-```
-
-**Signal 3 — Optimal substructure exists**
-```
-if the optimal path goes through cell X
-then the sub-path from (0,0) to X
-must also be optimal
-
-this property = Dijkstra works
-```
-
----
-
-### The Real Question to Ask
-
-Not "is this shortest path?" but:
-
-```
-"Can I make a greedy decision at each step
- that guarantees the globally optimal answer?"
-         ↓
-        YES → Dijkstra
-```
-
-In this problem:
-
-```
-At each step, always expand the cell
-with the MINIMUM effort so far
-
-Why greedy works:
-  effort can only stay same or increase
-  so the first time you reach destination
-  = guaranteed minimum effort path
-  (same logic as why Dijkstra works for shortest path)
-```
-
----
-
-### The Abstraction — Dijkstra is Really About This
-
-```
-Standard Dijkstra:
-  dist[v] = best "accumulated value" to reach v
-  "accumulated" = SUM
-
-Generalised Dijkstra:
-  dist[v] = best "accumulated value" to reach v
-  "accumulated" = ANY monotonic function
-
-Monotonic means:
-  going further never makes it better
-  (adding more edges never decreases the cost)
-```
-
-Both SUM and MAX are monotonic:
-
-```
-SUM:  adding positive weights always increases total  ✅
-MAX:  adding more edges never decreases the maximum  ✅
-```
-
-So Dijkstra works for both.
-
----
-
-### The Pattern Map
-
-Whenever you see these problem types — think Dijkstra:
-
-```
-"minimum cost path"          → dist = sum        standard Dijkstra
-"minimum effort path"        → dist = max        this problem
-"minimum bottleneck path"    → dist = max        same pattern
-"minimum time with delays"   → dist = sum+delay  modified Dijkstra
-"minimum multiplications"    → dist = level      BFS (all equal weight)
-"safest path"                → dist = max prob   Dijkstra with max
-```
-
----
-
-### How to Recognise in an Interview — 3 Questions
-
-```
-Q1: Is there a graph or grid with varying costs between nodes?
-    YES → not plain BFS (BFS = equal weights only)
-
-Q2: Am I optimising one path from source to destination?
-    YES → not DP on all paths, not DFS brute force
-
-Q3: Does "expanding the cheapest option first" make sense?
-    YES → Dijkstra
-
-All three YES → Dijkstra (possibly with modified accumulation)
-```
-Great — let me explain each point deeply with intuition.
-
----
-
-### Q1 — Why Varying Costs Mean BFS Fails
-
-**BFS assumes all edges cost the same.**
-
-```
-BFS explores level by level:
-Level 1 = all nodes 1 step away
-Level 2 = all nodes 2 steps away
-...
-First time you reach destination = shortest path ✅
-```
-
-This works ONLY when every step costs the same:
-
-```
-BFS on unweighted graph:
-A →(1)→ B →(1)→ D
-A →(1)→ C →(1)→(1)→ D
-
-BFS correctly finds A→B→D = 2 steps ✅
-```
-
-Now add varying weights:
-
-```
-BFS on weighted graph:
-A →(1)→ B →(1)→ D    total = 2
-A →(10)→ C →(1)→ D   total = 11
-
-BFS sees both paths as "2 levels deep"
-treats them as equal cost ❌
-returns wrong answer
-```
-
-```
-Applied to this problem:
-moving from height 1 to height 2 = cost 1
-moving from height 1 to height 8 = cost 7
-
-BFS treats BOTH as "one step"
-has no way to prefer the cheaper move
-→ wrong answer guaranteed ❌
-```
-
-**The rule:**
-```
-All edges equal weight  →  BFS
-Edges have different weights  →  Dijkstra
-```
-
----
-
-### Q2 — Why "One Optimal Path" Rules Out DP and DFS
-
-**DFS brute force** explores every possible path:
-
-```
-Grid 3×3 → could have thousands of paths
-Grid 100×100 → astronomical number of paths
-DFS visits all of them → exponential time ❌
-
-Your original solution was DFS
-Works for tiny inputs, TLEs on large ones
-```
-
-**DP on all paths** works when:
-
-```
-You need answers for ALL sources or ALL destinations
-Example: "find shortest path from every node to every other"
-→ Floyd Warshall (DP)
-
-But here: fixed source (0,0), fixed destination (n-1,m-1)
-Computing answers for ALL cells is wasteful
-→ DP overkill ❌
-```
-
-**Dijkstra** works because:
-
-```
-Single source (0,0) → single destination (n-1,m-1)
-Only need ONE optimal path
-Don't care about suboptimal paths at all
-→ Dijkstra explores only promising paths
-→ stops the moment destination is reached
-→ never wastes time on bad paths
-```
-
-```
-DFS:       explores ALL paths         O(4^(N×M))
-DP:        computes ALL subproblems   O(N²×M²)
-Dijkstra:  explores OPTIMAL paths     O(N×M×log(N×M))
-```
-
----
-
-### Q3 — Why "Expand Cheapest First" Guarantees Optimal Answer
-
-This is the heart of Dijkstra. Let me build the intuition slowly.
-
-**Imagine you're the hiker.**
-
-You're standing at (0,0). You can see all your immediate neighbours. Which one do you step to first?
-
-```
-Neighbour A: effort = 1
-Neighbour B: effort = 7
-```
-
-You step to A first — effort 1.
-
-Now from A you can reach more neighbours. You always pick the globally cheapest unvisited cell next.
-
-**Why does this work?**
-
-```
-Key property: effort never decreases as you walk further
-
-If current effort to reach cell X = 3
-Any path continuing from X has effort >= 3
-(because effort = MAX, adding more steps never reduces MAX)
-
-So if cell X has the minimum effort among all
-cells in the priority queue right now...
-
-No future path can improve on it
-Because future steps can only keep effort same or increase it
-
-→ the first time you pop a cell from the heap
-  = you have found the optimal effort to that cell
-  = never need to visit it again ✅
-```
-
-**Concrete example:**
-
-```
-heap = [{effort=1, cell=A}, {effort=3, cell=B}, {effort=7, cell=C}]
-
-Pop A (effort=1):
-  Can any other path reach A with effort < 1?
-  NO — because B costs 3 and C costs 7 to reach
-  Any path through B or C to A costs at least 3
-  So effort=1 to A is FINAL ✅
-
-Pop B (effort=3):
-  Similarly — effort=3 to B is FINAL ✅
-```
-
-**What if we expanded B before A?** (wrong order)
-
-```
-We'd say "effort to reach further cells via B = 3"
-But later we find A with effort=1
-Cells reachable via A might have effort=2
-Which is LESS than 3
-So our earlier answer via B was WRONG ❌
-
-→ expanding cheapest first prevents this mistake
-```
-
----
-
-### The Three Questions as a Flowchart
-
-```
-See a path problem
-        │
-        ▼
-Varying edge weights?
-   │              │
-  NO             YES
-   │              │
-  BFS             ▼
-           Single source to
-           single destination?
-              │         │
-             YES        NO
-              │         │
-              ▼      Floyd Warshall
-        Greedy expansion    or Bellman Ford
-        makes sense?
-           │       │
-          YES      NO
-           │       │
-        Dijkstra   DP / other
-```
-
----
-
-### One-Line Summary for Each
-
-```
-Q1 — varying weights?
-     BFS is blind to cost differences → need cost-aware search
-
-Q2 — single optimal path?
-     DFS wastes time on bad paths
-     DP wastes time on irrelevant subproblems
-     Dijkstra targets exactly what you need
-
-Q3 — expand cheapest first?
-     Effort/cost is monotonic — never decreases going forward
-     So cheapest current option = already optimal for that cell
-     Greedy choice is globally safe → Dijkstra correct
-```
----
-
-### Applied to This Problem
-
-```
-Q1: Grid with abs(height difference) as edge cost?   YES ✅
-Q2: Find optimal single path 0,0 to n-1,m-1?        YES ✅
-Q3: Always expand minimum effort cell first?
-    → if I expand minimum effort first,
-      can any other path give less effort later?
-    → NO — because effort is MAX, it never decreases
-    → so minimum effort cell = already optimal      YES ✅
-
-→ Dijkstra ✅
-```
-
----
-
-### The One-Line Intuition
-
-```
-Dijkstra works whenever:
-"the best partial path to a node
- will always be part of the best full path"
-
-This is true for SUM (positive weights)
-This is true for MAX (any weights)
-This is why both use Dijkstra
-```
-
-The moment you see **optimal path** + **weighted edges** + **greedy expansion makes sense** — reach for Dijkstra, then just figure out what "distance" means in that specific problem.
-
-
-# Q5  Number of Ways to Arrive at Destination
-
- corresponds to LeetCode 1976
+This is LeetCode 1976.
 
 ### **Problem Statement**
 
@@ -2086,8 +614,6 @@ The four ways to get there in 7 minutes are:
 * 0 ➝ 1 ➝ 2 ➝ 5 ➝ 6
 * 0 ➝ 1 ➝ 3 ➝ 5 ➝ 6
 
-
-
 **Example 2:**
 
 * **Input:** `n = 2`, `roads = [[1,0,10]]`
@@ -2107,21 +633,14 @@ The four ways to get there in 7 minutes are:
 * There is at most one road connecting any two intersections.
 * You can reach any intersection from any other intersection.
 
+![Number of ways to arrive: what it asks](svgs/w5_ask.svg)
 
+## Approach
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+Run Dijkstra from 0, and keep `ways[v]` = the number of shortest routes found so far to `v`:
+* **Strictly shorter** (`dist[u] + w < dist[v]`): set `dist[v]`, copy `ways[v] = ways[u]`, and push.
+* **Equal** (`dist[u] + w == dist[v]`): `ways[v] += ways[u]` (mod `1e9 + 7`).
+* `ways[src] = 1`, because there is exactly one way to get from the source to itself.
 
 ```cpp
 class Solution {
@@ -2172,7 +691,11 @@ class Solution {
 };
 ```
 
-it is having `ways[src]=1` as from src to src there is only one way!!
+![Q5 Dijkstra with ways dry run](svgs/w5_dry.svg)
 
+> **Bug (tested):** `dist` is `vector<int>` and `timei` can be `10^9`, so `dist[u] + w` overflows once a route passes `2^31 - 1`.
+> * **Failing input:** `n = 5` with roads `[0,4,1e9]`, `[0,1,5e8]`, `[1,4,5e8]`, `[0,2,1e9]`, `[2,3,1e9]`, `[3,4,1e9]`.
+> * **Result:** the code returns **3** instead of **2**. The route `0 → 2 → 3 → 4` sums to `3e9`, which wraps to a negative number.
+> * **Fix:** use `long long` for `dist`, the heap entries and the `dist[u] + w` sum (and `LLONG_MAX` as infinity). It passed all small-weight tests.
 
-
+![Q5 edge cases](svgs/w5edge_cases.svg)

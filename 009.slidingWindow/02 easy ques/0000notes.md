@@ -1081,4 +1081,3 @@ class Solution {
 
 ![7z space](svgs/7z_space.svg)
 
-![alt text](001_231121_163402(30).jpg) ![alt text](001_231121_163402(31).jpg) ![alt text](001_231121_163402(32).jpg) ![alt text](001_231121_163402(33).jpg) ![alt text](001_231121_163402(34).jpg) ![alt text](001_231121_163402(35).jpg) ![alt text](001_231121_163402(36).jpg)

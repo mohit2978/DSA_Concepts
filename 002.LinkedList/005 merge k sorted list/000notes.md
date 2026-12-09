@@ -4,78 +4,21 @@
 Given the `head` of a linked list, return the list after sorting it in **ascending order**.
 Follow up: Can you sort the linked list in $O(N \log N)$ time and $O(1)$ memory (i.e. constant space)?
 
+![What the question asks](svgs/k1_ask.svg)
+
+### Finding the middle
+
+![slow / fast](svgs/k1_mid.svg)
+
 ### Visual Dry Run & Intuition
-![Merge Sort Linked List](./svg_01_merge_sort_ll.svg)
+![Merge Sort Linked List](svgs/k1_levels.svg)
+
+![merge(l1, l2)](svgs/k1_merge.svg)
 
 see in while loop we tell till when loop should run but not when it should stop
 
 if we put `while(l1!=null || l2!=null)` instead of `while(l1!=nullptr && l2!=nullptr)` the code will run infinitely as it means loop till you have any left ,but with `&&` it means loop till both of condition is satisfied or loop till we have node in both the list
 
-### Mergesort lists (C++ Implementation)
-
-```cpp
-
-class Solution {
-    private :
-        ListNode* mid (ListNode * node){
-            if(node==nullptr || node->next==nullptr) return node;
-            ListNode* slow=node;
-            ListNode* fast=node;
-            while( fast->next!=nullptr && fast->next->next!=nullptr){
-                slow=slow->next;
-                fast=fast->next->next;
-            }
-            return slow;
-        }  
-    
-        ListNode* merge(ListNode *l1,ListNode *l2){
-            if(l1==nullptr && l2==nullptr) return l1;
-            if(l1==nullptr) return l2;
-            if(l2==nullptr) return l1;
-             ListNode* tmp=new ListNode(-1);
-            ListNode *itr1=l1;
-            ListNode * itr2=l2;
-            ListNode *curr=tmp;
-            while(itr1!=nullptr && itr2!=nullptr){
-                if(itr1->val < itr2->val){
-                    curr->next=itr1;
-                    curr=curr->next;
-                    itr1=itr1->next;
-                    curr->next=nullptr;
-                }else{
-                    curr->next=itr2;
-                    curr=curr->next;
-                    itr2=itr2->next;
-                    curr->next=nullptr;
-                }
-            }
-            if(itr1!=nullptr) curr->next=itr1;
-            if(itr2!=nullptr) curr->next=itr2;
-            ListNode * head=tmp->next;
-            tmp->next=nullptr;
-            delete(tmp);
-            return head;
-    
-        }  
-    public:
-        ListNode* sortList(ListNode* head) {
-            if(head==nullptr || head->next==nullptr) return head;
-            ListNode* middle=mid(head);
-            ListNode *l1=head;
-            ListNode *l2=middle->next;
-            middle->next=nullptr;
-            l1=sortList(l1);
-            l2=sortList(l2);
-           return merge(l1,l2);
-        }
-};
-
-int main(){
-    
-    return 0;
-}
-
-```
 
 ### Mergesort lists (Java Implementation)
 
@@ -136,6 +79,11 @@ class Solution {
 }
 ```
 
+
+**Edge cases:**
+
+![Edge cases](svgs/k1edge_cases.svg)
+
 ---
 
 # Question 2: Merge K Sorted Lists (LeetCode 23) [Hard]
@@ -145,7 +93,7 @@ You are given an array of `k` linked-lists `lists`, each linked-list is sorted i
 Merge all the linked-lists into one sorted linked-list and return it.
 
 ### Visual Dry Run & Complexity Tree
-![Merge K Sorted Lists](./svg_02_merge_k_sorted_lists.svg)
+![Merge K Sorted Lists](svgs/k2_ask.svg)
 
 ---
 
@@ -189,6 +137,8 @@ $$\mathbf{O(L \cdot K^2) = O((K \cdot L) \cdot K) = O(N \cdot K)}$$
 - **LeetCode Runtime:** **~99 ms** (Extremely slow because earlier nodes are traversed repeatedly $K$ times).
 - **Space Complexity:** $O(1)$ auxiliary space.
 
+![Linear merge grows](svgs/k2_linear.svg)
+
 ### 3. Code (Linear Merge)
 
 #### Java
@@ -224,38 +174,6 @@ class Solution {
 }
 ```
 
-#### C++
-```cpp
-class Solution {
-    ListNode* mergeTwo(ListNode* l1, ListNode* l2) {
-        if (!l1) return l2;
-        if (!l2) return l1;
-        ListNode dummy(-1);
-        ListNode* curr = &dummy;
-        while (l1 && l2) {
-            if (l1->val <= l2->val) {
-                curr->next = l1;
-                l1 = l1->next;
-            } else {
-                curr->next = l2;
-                l2 = l2->next;
-            }
-            curr = curr->next;
-        }
-        curr->next = l1 ? l1 : l2;
-        return dummy.next;
-    }
-public:
-    ListNode* mergeKLists(vector<ListNode*>& lists) {
-        if (lists.empty()) return nullptr;
-        ListNode* ans = nullptr;
-        for (auto list : lists) {
-            ans = mergeTwo(ans, list);
-        }
-        return ans;
-    }
-};
-```
 
 ---
 
@@ -286,6 +204,8 @@ $$\mathbf{\text{Total Time Complexity} = O(N \log K) = O(K \cdot L \cdot \log K)
 $$\mathbf{\text{Space Complexity} = O(\log K)} \text{ (Recursion Call Stack)}$$
 
 - **LeetCode Runtime:** **~1 ms** (Optimal & blazing fast!).
+
+![Tournament tree](svgs/k2_dc.svg)
 
 ### 3. Step-by-Step Code Walkthrough
 
@@ -361,44 +281,6 @@ class Solution {
 }
 ```
 
-#### C++ Implementation
-```cpp
-class Solution {
-private:
-    ListNode* mergeTwoLists(ListNode* l1, ListNode* l2) {
-        if (!l1) return l2;
-        if (!l2) return l1;
-        ListNode dummy(-1);
-        ListNode* curr = &dummy;
-        while (l1 && l2) {
-            if (l1->val <= l2->val) {
-                curr->next = l1;
-                l1 = l1->next;
-            } else {
-                curr->next = l2;
-                l2 = l2->next;
-            }
-            curr = curr->next;
-        }
-        curr->next = l1 ? l1 : l2;
-        return dummy.next;
-    }
-
-    ListNode* mergeKListsHelper(vector<ListNode*>& lists, int start, int end) {
-        if (start == end) return lists[start];
-        int mid = start + (end - start) / 2;
-        ListNode* l1 = mergeKListsHelper(lists, start, mid);
-        ListNode* l2 = mergeKListsHelper(lists, mid + 1, end);
-        return mergeTwoLists(l1, l2);
-    }
-
-public:
-    ListNode* mergeKLists(vector<ListNode*>& lists) {
-        if (lists.empty()) return nullptr;
-        return mergeKListsHelper(lists, 0, lists.size() - 1);
-    }
-};
-```
 
 ---
 
@@ -411,35 +293,10 @@ public:
 - **Time Complexity:** $O(N \log K)$ (each of the $N$ nodes is pushed and popped once from a heap of size $K$).
 - **Space Complexity:** $O(K)$ (heap holds at most $K$ elements at any time).
 
+![Min-heap dry run](svgs/k2_heap.svg)
+
 ### 2. Code (Min-Heap)
 
-#### C++ Min-Heap
-```cpp
-class Solution {
-    struct compare {
-        bool operator()(const ListNode* a, const ListNode* b) {
-            return a->val > b->val; // Min-heap based on value
-        }
-    };
-public:
-    ListNode* mergeKLists(vector<ListNode*>& lists) {
-        priority_queue<ListNode*, vector<ListNode*>, compare> pq;
-        for (auto head : lists) {
-            if (head) pq.push(head);
-        }
-        ListNode dummy(-1);
-        ListNode* tail = &dummy;
-        while (!pq.empty()) {
-            ListNode* minNode = pq.top();
-            pq.pop();
-            tail->next = minNode;
-            tail = tail->next;
-            if (minNode->next) pq.push(minNode->next);
-        }
-        return dummy.next;
-    }
-};
-```
 
 #### Java Min-Heap
 ```java
@@ -465,6 +322,11 @@ class Solution {
 }
 ```
 
+
+**Edge cases:**
+
+![Edge cases](svgs/k2edge_cases.svg)
+
 ---
 
 # Question 3: Flattening a Multilevel Linked List (GFG / LeetCode 430 Variant) [Medium / Hard]
@@ -479,7 +341,7 @@ Each of these child linked lists is in sorted order and connected by a 'child' p
 Flatten this linked list such that all nodes appear in a single sorted layer connected by the 'child' pointer and return the head of the modified list.
 
 ### Visual Dry Run
-![Flattening Linked List](./svg_03_flattening_linked_list.svg)
+![Flattening Linked List](svgs/k3_ask.svg)
 
 ### Examples
 
@@ -503,68 +365,11 @@ Explanation: All the linked lists are joined together and sorted in a single lev
 - $0 \leq \text{ListNode.val} \leq 1000$
 - All child linked lists are sorted in non-decreasing order.
 
-## Striver sol
+## Solution 1: recursion (Striver)
 
-```cpp
-class Solution {
-private:
-    /* Merge the two linked lists in a particular
-     order based on the data value */
-    ListNode* merge(ListNode* list1, ListNode* list2){
-        /* Create a dummy node as a 
-        placeholder for the result */
-        ListNode* dummyNode = new ListNode(-1);
-        ListNode* res = dummyNode;
-    
-        // Merge the lists based on data values
-        while(list1 != NULL && list2 != NULL){
-            if(list1->val < list2->val){
-                res->child = list1;
-                res = list1;
-                list1 = list1->child;
-            }
-            else{
-                res->child = list2;
-                res = list2;
-                list2 = list2->child;
-            }
-            res->next = NULL;
-        }
-    
-        // Connect the remaining elements if any
-        if(list1){
-            res->child = list1;
-        } else {
-            res->child = list2;
-        }
-    
-        // Break the last node's link to prevent cycles
-        if(dummyNode->child){
-            dummyNode->child->next = NULL;
-        }
-        
-        return dummyNode->child;
-    }
+Flatten the right part first, then merge the current column into it. The code is the **Java implementation of flattening** further below.
 
-public:
-    // Function to flatten a linked list with child pointers 
-    ListNode* flattenLinkedList(ListNode* head) {
-        // If head is null or there is no next node
-        if(head == NULL || head->next == NULL){
-            return head; // Return head
-        }
-    
-        // Recursively flatten the rest of the linked list
-        ListNode* mergedHead = flattenLinkedList(head->next);
-        
-        // Merge the lists
-        head = merge(head, mergedHead);
-        return head;
-    }
-};
-
-
-```
+![Recursive flatten](svgs/k3_rec.svg)
 
 ## My sol
 ```Cpp
@@ -624,6 +429,9 @@ class Solution {
     }
 };
 ```
+
+![Flatten with divide and conquer](svgs/k3_dc.svg)
+
 This comparison is a battle between **Recursion** (Solution 1) and **Divide and Conquer / Merge K-Sorted Lists** (Solution 2).
 
 While both are logically sound, **Solution 2 is the more advanced, "Senior-level" approach.** Here is the breakdown of why.
@@ -746,6 +554,11 @@ class Solution {
 }
 ```
 
+
+**Edge cases:**
+
+![Edge cases](svgs/k3edge_cases.svg)
+
 ---
 
 # Question 4: Reverse Nodes in k-Group (LeetCode 25) [Hard]
@@ -754,87 +567,11 @@ class Solution {
 Given the `head` of a linked list, reverse the nodes of the list `k` at a time, and return the modified list.
 `k` is a positive integer and is less than or equal to the length of the linked list. If the number of nodes is not a multiple of `k` then left-out nodes, in the end, should remain as it is.
 
+![What the question asks](svgs/k4_ask.svg)
+
 ### Visual Dry Run & addFirst Pattern
-![Reverse in k-Group](./svg_04_reverse_k_group.svg)
+![Reverse in k-Group](svgs/k4_dry.svg)
 
-### C++ Implementation (Global `th, tt` Pattern)
-
-```cpp
-// temporary head, temporary tail
-ListNode *th = nullptr;
-ListNode *tt = nullptr;
-
-void addFirstNode(ListNode *node)
-{
-    if (th == nullptr)
-    {
-        th = node;
-        tt = node;
-    }
-    else
-    {
-        node->next = th;
-        th = node;
-    }
-}
-int lengthOfLL(ListNode *node)
-{
-    if (node == nullptr)
-        return 0;
-
-    int len = 0;
-    while (node != nullptr)
-    {
-        node = node->next;
-        len++;
-    }
-
-    return len;
-}
-
-ListNode *reverseKGroup(ListNode *head, int k)
-{
-    if (head == nullptr || head->next == nullptr || k == 1)
-        return head;
-
-    // original head, original tail
-    ListNode *oh = nullptr;
-    ListNode *ot = nullptr;
-
-    int len = lengthOfLL(head);
-    ListNode *curr = head;
-
-    while (len >= k)
-    {
-        int tempK = k;
-        while (tempK-- > 0)
-        {
-            ListNode *forw = curr->next;
-            curr->next = nullptr;
-            addFirstNode(curr);
-            curr = forw;
-        }
-
-        if (oh == nullptr)
-        {
-            oh = th;
-            ot = tt;
-        }
-        else
-        {
-            ot->next = th;
-            ot = tt;
-        }
-
-        th = nullptr;
-        tt = nullptr;
-        len -= k;
-    }
-
-    ot->next = curr;
-    return oh;
-}
-```
 
 ### Java Implementation (Array `temp[2]` for `th, tt`)
 
@@ -906,6 +643,11 @@ class Solution {
 
 ```
 
+
+**Edge cases:**
+
+![Edge cases](svgs/k4edge_cases.svg)
+
 ---
 
 # Question 5: Reverse Linked List II (Between Left and Right) (LeetCode 92) [Medium]
@@ -913,8 +655,10 @@ class Solution {
 ### Problem Statement
 Given the `head` of a singly linked list and two integers `left` and `right` where `left <= right`, reverse the nodes of the list from position `left` to position `right`, and return the reversed list.
 
+![What the question asks](svgs/k5_ask.svg)
+
 ### Visual Dry Run
-![Reverse Linked List II](./svg_05_reverse_linked_list_ii.svg)
+![Reverse Linked List II](svgs/k5_dry.svg)
 
 ### Intuition & Logic
 1. **Dummy Node**: Create a sentinel `dummy` node (`dummy.next = head`) to handle edge cases gracefully when `left = 1`.
@@ -925,52 +669,6 @@ Given the `head` of a singly linked list and two integers `left` and `right` whe
 4. **Re-stitch**: Connect `prev.next = th` and `tt.next = curr`.
 5. Return `dummy.next`.
 
-### C++ Solution
-
-```cpp
-class Solution {
-    ListNode* th = nullptr;
-    ListNode* tt = nullptr;
-
-    void addFirst(ListNode* node) {
-        if (!th) {
-            th = tt = node;
-        } else {
-            node->next = th;
-            th = node;
-        }
-    }
-
-public:
-    ListNode* reverseBetween(ListNode* head, int left, int right) {
-        if (!head || left == right) return head;
-
-        ListNode* dummy = new ListNode(-1);
-        dummy->next = head;
-        ListNode* prev = dummy;
-
-        for (int i = 1; i < left; ++i) {
-            prev = prev->next;
-        }
-
-        ListNode* curr = prev->next;
-        int count = right - left + 1;
-        while (count-- > 0) {
-            ListNode* forw = curr->next;
-            curr->next = nullptr;
-            addFirst(curr);
-            curr = forw;
-        }
-
-        prev->next = th;
-        tt->next = curr;
-
-        ListNode* newHead = dummy->next;
-        delete dummy;
-        return newHead;
-    }
-};
-```
 
 ### Java Solution (Using `ListNode[] temp` for `th, tt`)
 
@@ -1015,6 +713,11 @@ class Solution {
 }
 ```
 
+
+**Edge cases:**
+
+![Edge cases](svgs/k5edge_cases.svg)
+
 ---
 
 # Question 6: Rotate List (LeetCode 61) [Medium]
@@ -1022,8 +725,10 @@ class Solution {
 ### Problem Statement
 Given the `head` of a linked list, rotate the list to the right by `k` places.
 
+![What the question asks](svgs/k6_ask.svg)
+
 ### Visual Dry Run
-![Rotate List](./svg_06_rotate_list.svg)
+![Rotate List](svgs/k6_dry.svg)
 
 ### Intuition & Logic
 1. **Find Length & Tail**: Traverse to calculate list length `len` and keep track of the `tail` node.
@@ -1037,40 +742,6 @@ Given the `head` of a linked list, rotate the list to the right by `k` places.
    - `newHead = newTail.next`, and break `newTail.next = null`.
 4. Return `newHead`.
 
-### C++ Solution
-
-```cpp
-class Solution {
-public:
-    ListNode* rotateRight(ListNode* head, int k) {
-        if (!head || !head->next || k == 0) return head;
-
-        int len = 1;
-        ListNode* tail = head;
-        while (tail->next) {
-            tail = tail->next;
-            len++;
-        }
-
-        k = k % len;
-        if (k < 0) k += len;
-        if (k == 0) return head;
-
-        tail->next = head; // Form a circle
-
-        int stepsToNewTail = len - k;
-        ListNode* newTail = head;
-        for (int i = 1; i < stepsToNewTail; ++i) {
-            newTail = newTail->next;
-        }
-
-        ListNode* newHead = newTail->next;
-        newTail->next = nullptr; // Break circle
-
-        return newHead;
-    }
-};
-```
 
 ### Java Solution
 
@@ -1106,6 +777,11 @@ class Solution {
 }
 ```
 
+
+**Edge cases:**
+
+![Edge cases](svgs/k6edge_cases.svg)
+
 ---
 
 # Question 7: Sort Linked List Already Sorted Using Absolute Values (LeetCode 2046) [Medium]
@@ -1113,8 +789,10 @@ class Solution {
 ### Problem Statement
 Given the `head` of a singly linked list that is sorted in **non-decreasing order using absolute values**, sort the list in **non-decreasing order using actual values**.
 
+![What the question asks](svgs/k7_ask.svg)
+
 ### Visual Dry Run & $O(N)$ In-Place Magic
-![Sort Absolute Values](./svg_07_sort_absolute_sorted_list.svg)
+![Sort Absolute Values](svgs/k7_dry.svg)
 
 ### Intuition & Logic
 - Because the input is already sorted by absolute values:
@@ -1124,35 +802,6 @@ Given the `head` of a singly linked list that is sorted in **non-decreasing orde
 - **Time Complexity:** $O(N)$ single pass.
 - **Space Complexity:** $O(1)$ in-place rewiring.
 
-### C++ Solution
-
-```cpp
-class Solution {
-public:
-    ListNode* sortLinkedList(ListNode* head) {
-        if (!head || !head->next) return head;
-
-        ListNode* prev = head;
-        ListNode* curr = head->next;
-
-        while (curr) {
-            if (curr->val < 0) {
-                // Detach curr
-                prev->next = curr->next;
-                // Prepend to head
-                curr->next = head;
-                head = curr;
-                // Move curr to next node
-                curr = prev->next;
-            } else {
-                prev = curr;
-                curr = curr->next;
-            }
-        }
-        return head;
-    }
-};
-```
 
 ### Java Solution
 
@@ -1183,6 +832,11 @@ class Solution {
 }
 ```
 
+
+**Edge cases:**
+
+![Edge cases](svgs/k7edge_cases.svg)
+
 ---
 
 # Question 8: Remove Linked List Elements (LeetCode 203) [Easy]
@@ -1197,29 +851,10 @@ Given the `head` of a linked list and an integer `val`, remove all the nodes of 
   - Else advance `curr = curr.next`.
 - Return `dummy.next`.
 
-### C++ Solution
 
-```cpp
-class Solution {
-public:
-    ListNode* removeElements(ListNode* head, int val) {
-        ListNode dummy(-1);
-        dummy.next = head;
-        ListNode* curr = &dummy;
+![What the question asks](svgs/k8_ask.svg)
 
-        while (curr->next) {
-            if (curr->next->val == val) {
-                ListNode* temp = curr->next;
-                curr->next = curr->next->next;
-                delete temp;
-            } else {
-                curr = curr->next;
-            }
-        }
-        return dummy.next;
-    }
-};
-```
+![Remove elements dry run](svgs/k8_dry.svg)
 
 ### Java Solution
 
@@ -1242,6 +877,11 @@ class Solution {
 }
 ```
 
+
+**Edge cases:**
+
+![Edge cases](svgs/k8edge_cases.svg)
+
 ---
 
 # Question 9: Linked List Components (LeetCode 817) [Medium]
@@ -1250,8 +890,10 @@ class Solution {
 You are given the `head` of a linked list containing unique integer values and an integer array `nums` that is a subset of the linked list values.
 Return the number of connected components in `nums`, where two values are connected if they appear consecutively in the linked list.
 
+![What the question asks](svgs/k9_ask.svg)
+
 ### Visual Dry Run
-![Linked List Components](./svg_08_linked_list_components.svg)
+![Linked List Components](svgs/k9_dry.svg)
 
 ### Intuition & Invariant
 1. Insert all elements of `nums` into a `HashSet` for $O(1)$ lookups.
@@ -1260,26 +902,6 @@ Return the number of connected components in `nums`, where two values are connec
    - When this boundary condition is met, increment `count++`.
 3. Total Time: $O(N + M)$ | Extra Space: $O(M)$ where $M = \text{nums.length}$.
 
-### C++ Solution
-
-```cpp
-class Solution {
-public:
-    int numComponents(ListNode* head, vector<int>& nums) {
-        unordered_set<int> set(nums.begin(), nums.end());
-        int count = 0;
-        ListNode* curr = head;
-
-        while (curr) {
-            if (set.count(curr->val) && (!curr->next || !set.count(curr->next->val))) {
-                count++;
-            }
-            curr = curr->next;
-        }
-        return count;
-    }
-};
-```
 
 ### Java Solution
 
@@ -1302,6 +924,11 @@ class Solution {
 }
 ```
 
+
+**Edge cases:**
+
+![Edge cases](svgs/k9edge_cases.svg)
+
 ---
 
 # Question 10: Remove Zero Sum Consecutive Nodes from Linked List (LeetCode 1171) [Medium]
@@ -1317,41 +944,10 @@ After doing so, return the head of the final linked list.
    - **Pass 2**: Reset prefix sum and traverse again: `curr.next = map[prefixSum].next` (skipping any zero-sum sequence).
 3. Return `dummy.next`.
 
-### C++ Solution
 
-```cpp
-class Solution {
-public:
-    ListNode* removeZeroSumSublists(ListNode* head) {
-        ListNode* dummy = new ListNode(0);
-        dummy->next = head;
+![What the question asks](svgs/k10_ask.svg)
 
-        unordered_map<int, ListNode*> prefixMap;
-        int prefixSum = 0;
-        ListNode* curr = dummy;
-
-        // Pass 1: Record latest node for each prefix sum
-        while (curr) {
-            prefixSum += curr->val;
-            prefixMap[prefixSum] = curr;
-            curr = curr->next;
-        }
-
-        // Pass 2: Connect curr to the node after the zero-sum segment
-        prefixSum = 0;
-        curr = dummy;
-        while (curr) {
-            prefixSum += curr->val;
-            curr->next = prefixMap[prefixSum]->next;
-            curr = curr->next;
-        }
-
-        ListNode* res = dummy->next;
-        delete dummy;
-        return res;
-    }
-};
-```
+![Zero-sum removal dry run](svgs/k10_dry.svg)
 
 ### Java Solution
 
@@ -1386,6 +982,11 @@ class Solution {
 }
 ```
 
+
+**Edge cases:**
+
+![Edge cases](svgs/k10edge_cases.svg)
+
 ---
 
 # Question 11: Copy List with Random Pointer (LeetCode 138) [Medium]
@@ -1394,77 +995,16 @@ class Solution {
 A linked list of length `n` is given such that each node contains an additional random pointer, which could point to any node in the list, or `null`.
 Construct a **deep copy** of the list and return the head of the copied list.
 
+![What the question asks](svgs/k11_ask.svg)
+
 ### Visual Dry Run & 3-Pass $O(1)$ In-Place Algorithm
-![Copy List with Random Pointer](./svg_09_copy_list_random_pointer.svg)
+![Copy List with Random Pointer](svgs/k11_dry.svg)
 
 ### Intuition & 3-Pass Method
 1. **Pass 1 (Interweave)**: Clone each node and insert it immediately after the original node: `A -> A' -> B -> B' -> C -> C'`.
 2. **Pass 2 (Random Links)**: Copy the random pointers: `curr.next.random = (curr.random != null) ? curr.random.next : null`.
 3. **Pass 3 (Separate Lists)**: Separate the cloned list from original list, restoring the original list pointers.
 
-### C++ Solution
-
-```cpp
-/*
-// Definition for a Node.
-class Node {
-public:
-    int val;
-    Node* next;
-    Node* random;
-    
-    Node(int _val) {
-        val = _val;
-        next = NULL;
-        random = NULL;
-    }
-};
-*/
-
-class Solution {
-public:
-    Node* copyRandomList(Node* head) {
-        if (!head) return nullptr;
-
-        // Pass 1: Interleave cloned nodes
-        Node* curr = head;
-        while (curr) {
-            Node* copy = new Node(curr->val);
-            copy->next = curr->next;
-            curr->next = copy;
-            curr = copy->next;
-        }
-
-        // Pass 2: Set random pointers
-        curr = head;
-        while (curr) {
-            if (curr->random) {
-                curr->next->random = curr->random->next;
-            }
-            curr = curr->next->next;
-        }
-
-        // Pass 3: Separate cloned list and restore original list
-        curr = head;
-        Node* dummy = new Node(0);
-        Node* copyTail = dummy;
-
-        while (curr) {
-            Node* copy = curr->next;
-            curr->next = copy->next;
-
-            copyTail->next = copy;
-            copyTail = copy;
-
-            curr = curr->next;
-        }
-
-        Node* newHead = dummy->next;
-        delete dummy;
-        return newHead;
-    }
-};
-```
 
 ### Java Solution
 
@@ -1525,3 +1065,7 @@ class Solution {
     }
 }
 ```
+
+**Edge cases:**
+
+![Edge cases](svgs/k11edge_cases.svg)

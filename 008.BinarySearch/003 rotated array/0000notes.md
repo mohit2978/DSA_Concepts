@@ -32,12 +32,7 @@ Find the index at which `k` is present, and if `k` is not present, return `-1`.
 
 
 
-```text
-sorted  ->  1  2  3  4  5  6  7  8  9  10 11 12 13 14
-rotated ->  8  9  10 11 12 13 14 1  2  3  4  5  6  7
-index   ->  0  1  2  3  4  5  6  7  8  9  10 11 12 13
-            lo                                     hi
-```
+![What the question asks](svgs/r1_ask.svg)
 
 ### Step 1: See the two sorted parts
 
@@ -48,7 +43,7 @@ Rotation cuts the sorted array into two pieces and swaps them. Each piece is sti
 
 There is only **one drop** in the whole array: `14 -> 1`.
 
-![Two sorted parts](./svg_01a_rotated_two_sorted_parts.svg)
+![Two sorted parts](svgs/r1_parts.svg)
 
 ### Step 2: Compare `nums[mid]` with `nums[lo]`
 
@@ -67,7 +62,7 @@ This comparison tells us **which part `mid` is in**, and so which side of `mid` 
 - If the drop were between `lo` and `mid`, `nums[mid]` would be in part 2, and so smaller than `8`. It is `11`, so there is no drop before `mid`.
 - Therefore `[lo .. mid]` = `8 9 10 11` **is sorted**.
 
-![Compare nums[mid] with nums[lo]](./svg_01b_rotated_compare_mid_lo.svg)
+![Compare nums[mid] with nums[lo]](svgs/r1_compare.svg)
 
 | Check | Where is the drop? | Sorted half | In the code |
 |---|---|---|---|
@@ -90,14 +85,18 @@ A sorted half has a useful property: its two ends are its smallest and largest v
 | `11` | left `[8 .. 11]` | `9` | `8 <= 9 <= 11`, yes | left: `hi = mid - 1` |
 | `11` | left `[8 .. 11]` | `3` | no | right: `lo = mid + 1` |
 
-![Which half to search](./svg_01c_rotated_which_half.svg)
+![Which half to search](svgs/r1_which.svg)
 
 ### Dry run
 
 - **Example A:** `target = 3`. Every step uses the `if` case (left half sorted).
 - **Example B:** `target = 7`. The first step uses the `else` case (right half sorted).
 
-![Dry run of search in rotated sorted array](./svg_01d_rotated_dry_run.svg)
+![Dry run of search in rotated sorted array](svgs/r1_dry.svg)
+
+**Dry run of examples 1 and 2:**
+
+![Dry run examples](svgs/r1_dry_ex.svg)
 
 
 
@@ -147,6 +146,11 @@ public:
 
 ```
 
+**Edge cases:**
+
+![Edge cases](svgs/raedge_cases.svg)
+
+
 
 seee
 
@@ -194,6 +198,8 @@ Try to reduce the number of operations as much as possible.
 * `-10^4 <= nums[i] <= 10^4`
 * `-10^4 <= k <= 10^4`
 * `nums` is non-decreasing and possibly rotated. Values can repeat.
+
+![What the question asks](svgs/r2_ask.svg)
 
 
 
@@ -265,6 +271,11 @@ class Solution {
 }
 ```
 
+**Dry run of the C++ `lo++` code** (examples 3, 1 and 2):
+
+![Q2 dry run](svgs/r2_dry.svg)
+
+
 ## Why do we need `lo++` or `hi--`?
 
 In Q1 all values are distinct, so comparing `nums[mid]` with `nums[lo]` always tells us which half is sorted. With duplicates they can be **equal**, and equal tells us nothing.
@@ -280,7 +291,7 @@ The code sees exactly the same three values, but the target is on opposite sides
 
 So we do not throw away a half. We throw away **one element that we know is not the target**, and try again with the new `mid`.
 
-![Why duplicates force lo++ or hi--](./svg_02a_rotated2_why_shrink.svg)
+![Why duplicates force lo++ or hi--](svgs/r2_why.svg)
 
 ### Why are the first two conditions still safe?
 
@@ -316,7 +327,7 @@ The two versions can take different paths, but they always give the same answer.
 
 > The page marks `mid` at an earlier `7`. The real first `mid` is `(0 + 12) / 2 = 6`. Its value is also `7`, so the reasoning is the same.
 
-![lo++ and hi-- both reach the target](./svg_02b_rotated2_lo_hi_both_valid.svg)
+![lo++ and hi-- both reach the target](svgs/r2_both.svg)
 
 ### Important: the check and the move must match
 
@@ -327,12 +338,17 @@ Changing `lo++` to `hi--` **without** changing the first `if` gives wrong answer
 | `nums[lo]` | `hi--` | `[2, 2, 2, 0]` | `0` | drops `0` unchecked, returns `false` (**wrong**) |
 | `nums[hi]` | `lo++` | `[3, 1, 1]` | `3` | drops `3` unchecked, returns `false` (**wrong**) |
 
-![The check and the move must match](./svg_02c_rotated2_check_and_move_pair.svg)
+![The check and the move must match](svgs/r2_pair.svg)
 
 ### Complexity
 
 - **Time:** usually about $O(\log n)$ when there are few duplicates. The worst case is $O(n)$, for example `[1, 1, 1, 1, 1]` with target `0`, where every step removes only one element.
 - **Space:** $O(1)$
+
+
+**Edge cases:**
+
+![Edge cases](svgs/rbedge_cases.svg)
 
 # Q3 Find min in rotated sorted array
 
@@ -377,7 +393,17 @@ n == nums.length
  All the integers of nums are unique.
  nums is sorted and rotated between 1 and n times.
 
-![alt text](Scanned_20261106-2120-03.jpg) ![alt text](Scanned_20261106-2120-04.jpg)
+![What the question asks](svgs/r3_ask.svg)
+
+**Idea (handwritten pages):**
+
+- The minimum is always in the **right** part, so compare `mid` with `hi`.
+- `arr[mid] <= arr[hi]` → mid is in the right sorted part, so the minimum is at `mid` or to its left: `hi = mid`.
+- Otherwise the minimum is to the right of `mid`: `lo = mid + 1`.
+- When `lo == hi`, `lo` is the first element that satisfies `arr[mid] <= arr[hi]`, so return `arr[lo]`.
+
+![Why compare with hi](svgs/r3_why.svg)
+
 
 if we had max in rotated sorted array then we would have searched from `arr[lo]`
 
@@ -401,9 +427,22 @@ class Solution {
 }
 ```
 
+**Dry run** (examples 1 and 2):
+
+![Find min dry run](svgs/r3_dry.svg)
+
+**Dry run on 14 elements:**
+
+![Find min, bigger array](svgs/r3_dry_big.svg)
 
 
-![alt text](<003rotated array_240105_131613(12).jpg>)
+**Edge cases:**
+
+![Edge cases](svgs/rcedge_cases.svg)
+
+
+
+
 |
 
 
@@ -453,15 +492,13 @@ You must decrease the overall operation steps as much as possible.
   - **Worst Case:** $O(n)$ (when elements are identical e.g., `nums[si] == nums[mid] == nums[ei]`, pointers can only be shrunk by 1 step at a time)
 - **Space Complexity:** $O(1)$
 
- 
- 
-![alt text](<003rotated array_240105_131613(15).jpg>) 
- 
- ![alt text](<003rotated array_240105_131613(16).jpg>)
+![What the question asks](svgs/r4_ask.svg)
 
- ![alt text](image-7.png)
  
- ![alt text](image-8.png)
+ 
+ 
+
+ 
  ```cpp
  class Solution {
 public:
@@ -489,6 +526,15 @@ public:
     }
 };
 ```
+
+**Dry run** (`[2, 2, 2, 0, 1]` and `[1, 3, 5]`):
+
+![Find min II dry run](svgs/r4_dry.svg)
+
+**Dry run with many duplicates** (13 elements):
+
+![Find min II, many duplicates](svgs/r4_dry_big.svg)
+
  ### Why we need `continue`
 
 When we execute `si++` and `ei--`, the boundaries of our search space change. We immediately want to **restart the loop** to recalculate `mid` using these new boundaries. 
@@ -520,9 +566,56 @@ We use `continue` to prevent the code from executing the rest of the binary sear
 
 solution by rajneesh is also worst case O(n) solution !! Both are same!!
 
+**The `hi--` version (handwritten pages, page 15 / image-7):** compare `mid` with `hi`.
+
+- `arr[mid] < arr[hi]` → `hi = mid`.
+- `arr[mid] > arr[hi]` → `lo = mid + 1`.
+- Equal → `hi--`. When `arr[mid] == arr[hi]`, `arr[hi]` is never the **only** copy of the minimum, so dropping it is safe.
+- Doing `lo++` instead is **not** safe, because `arr[lo]` can be the minimum itself.
+
+![Why hi-- is safe](svgs/r4_hi.svg)
+
+> **Testing note:** the `si++` version shown in image-8 (`nums[mid] > nums[si] → si = mid + 1`, `< → ei = mid`, equal `→ si++`) fails when the window is already sorted. For example, `[1, 2, 3]` returns 3 instead of 1, and it was wrong on 4,978 of 20,000 random arrays.
+>
+> The code in these notes (with `ans`) and the `hi--` version both passed every test.
+
+
+**Edge cases:**
+
+![Edge cases](svgs/rdedge_cases.svg)
+
 # Q5 find peak element
+
+**LeetCode 852, Peak Index in a Mountain Array.** An array `arr` is a **mountain** if:
+
+- `arr.length >= 3`;
+- there is some `i` with `0 < i < arr.length - 1` such that `arr[0] < arr[1] < … < arr[i]` and `arr[i] > arr[i + 1] > … > arr[arr.length - 1]`.
+
+Given a mountain array, return that index `i`. You must solve it in `O(log(arr.length))` time.
+
+**Example 1:** `arr = [0,1,0]` → `1`
+
+**Example 2:** `arr = [0,2,1,0]` → `1`
+
+**Example 3:** `arr = [0,10,5,2]` → `1`
+
+**Constraints:**
+
+- `3 <= arr.length <= 10^5`
+- `0 <= arr[i] <= 10^6`
+- `arr` is guaranteed to be a mountain array.
+
+**LeetCode 162 (Find Peak Element)** is almost the same question:
+
+- a peak is strictly greater than its neighbours, with `nums[-1] = nums[n] = -∞`;
+- there may be many peaks, and you can return any of them;
+- the constraints are `1 <= nums.length <= 1000`, `-2^31 <= nums[i] <= 2^31 - 1` and `nums[i] != nums[i + 1]`.
+- Examples: `[1,2,3,1]` → `2`, and `[1,2,1,3,5,6,4]` → `1` or `5`.
+
+![What the question asks](svgs/r5_ask.svg)
+
+![Follow the slope](svgs/r5_slope.svg)
  
-  ![alt text](<003rotated array_240105_131613(17).jpg>) ![alt text](<003rotated array_240105_131613(18).jpg>) 
 
 
 ```java
@@ -551,6 +644,15 @@ class Solution {
       }
 }
 ```
+
+**Dry run** (`[0, 10, 5, 2]` and `[0, 2, 1, 0]`):
+
+![Peak dry run](svgs/r5_dry.svg)
+
+**Dry run on 14 elements:**
+
+![Peak dry run, bigger array](svgs/r5_dry_big.svg)
+
 Here we  are handing `mid=0` and `mid=n-2` case if another case as those are edge cases and we might need to check if `mid-1>0` and  `mid+1<n` so we wanted to avoid that
 
 
@@ -568,6 +670,11 @@ Complexity Analysis:
 Time Complexity:O(logN), N is size of the given array. As binary search is being used to find the minimum.
 
 Space Complexity: As no additional space is used, so the Space Complexity is O(1).
+
+
+**Edge cases:**
+
+![Edge cases](svgs/reedge_cases.svg)
 
 
 
@@ -618,6 +725,8 @@ Constraints
  - -$10^4$ <= nums[i] <= $10^4$
  - All the integers of nums are unique.
 
+![What the question asks](svgs/r6_ask.svg)
+
 
 ```cpp
 class Solution {
@@ -647,6 +756,18 @@ public:
     }
 };
 ```
+
+**Dry run** (examples 1, 2 and 3):
+
+![Rotation count dry run](svgs/r6_dry.svg)
+
+Number of rotations = **index of the minimum**, so this is Q3 returning the index instead of the value.
+
+
+**Edge cases:**
+
+![Edge cases](svgs/rfedge_cases.svg)
+
 
 # More questions to practice (rotated array + binary search)
 

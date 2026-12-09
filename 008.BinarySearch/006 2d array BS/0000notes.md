@@ -22,12 +22,29 @@ Input: matrix=[ [1, 3, 8], [2, 3, 4], [1, 2, 5] ]
 Output: 3
 
 Explanation: If we find the linear sorted array, the array becomes 1 1 2 2 3 3 4 5 8. So, median = 3
-![alt text](Scanned_20251221-1443-01.jpg)
- ![alt text](Scanned_20251221-1443-02.jpg) 
- ![alt text](Scanned_20251221-1443-03.jpg) 
- ![alt text](Scanned_20251221-1443-04.jpg) 
- ![alt text](Scanned_20251221-1443-05.jpg) 
-![alt text](Scanned_20251221-1443-06.jpg) 
+
+### What the question asks
+
+- The matrix is `n × m` with every **row** sorted. Columns are not sorted.
+- `n` and `m` are odd, so the total `n × m` is odd and there is exactly one middle element.
+- **Median:** put all elements into a 1-D array, sort it, and take the middle element (index `n·m / 2`). It has `n·m / 2` elements on its left and the same number on its right.
+
+![What the question asks](svgs/m1_ask.svg)
+
+**Brute force:** copy into a 1-D array and sort it, then return the middle element.
+
+- Time: O(n·m) to convert + O(n·m · log(n·m)) to sort.
+- Space: O(n·m) for the extra 1-D array.
+
+### Optimized idea: binary search on the VALUE
+
+- The search space is `min(first column)` to `max(last column)`, here 1 to 16.
+- For every value `x`, count how many elements are `<= x`. Each row is sorted, so `upper_bound` gives that row's count in O(log m).
+- If 9 is the median, 7 elements are on its left. Counting both 9s gives 9 elements `<= 9`.
+- So the median `x` is the **smallest** value with `count(<= x) > n·m / 2`.
+- For `x = 8` the count is 7, but it must be `> 7`, so everything up to 8 is too small and `lo = mid + 1`.
+
+![count of elements <= x](svgs/m1_count.svg)
 ### Code
 
 
@@ -95,6 +112,31 @@ public:
 };
 ```
 
+### Dry run (the 3 × 5 matrix from the handwritten pages)
+
+![Median dry run](svgs/m1_dry.svg)
+
+### Dry run on a bigger 5 × 7 matrix
+
+![Median dry run, bigger matrix](svgs/m1_dry_big.svg)
+
+**About `return high + 1`:** the loop stops when `high` crosses `low` by one, so `high + 1 == low`. Both versions return the same value.
+
+### What if `mid` is a value that does not exist in the matrix?
+
+- The count changes only at values that **are** in the matrix, because we count `<= value`.
+- A missing value has the same count as the value just below it, so it can never be the **first** value whose count goes above `n·m / 2`.
+- Binary search converges to that first jump, so the answer is always a real matrix element. This is the convergence property of binary search.
+
+![Why the answer exists in the matrix](svgs/m1_conv.svg)
+
+**Time:** O(log(max - min) · n · log m): one binary search over values, and for each `mid` one `upper_bound` per row. **Space:** O(1).
+
+**Edge cases:**
+
+![Edge cases](svgs/maedge_cases.svg)
+
+
 same code just returning (high+1) as on last iteration high,low will be on same element and then 
 
 # Q2 Search in a 2D matrix
@@ -124,6 +166,10 @@ Constraints
  -  m == mat[i].length
   - 1 <= m, n <= 100
   - -$10^4$ <= mat[i][j], target <= $10^4$
+
+### What the question asks
+
+![Search in a 2D matrix](svgs/m2_ask.svg)
 
 ### Brute --> Serach in every cell O(n*m)
 
@@ -199,6 +245,10 @@ Time Complexity: O(N + logM), where N is given row number, M is given column num
 
 Space Complexity: As no additional space is used, so the Space Complexity is O(1).
 
+**Dry run of the better approach** (5 × 6 matrix, target 41):
+
+![Better approach dry run](svgs/m2_better.svg)
+
 ### Optimal
 treat 2d matrix as 1d
 
@@ -254,11 +304,22 @@ int main() {
 
 ```
 
+**Dry run** (target 41, then target 40, which is not present):
+
+![Optimal dry run](svgs/m2_opt.svg)
+
+![Optimal dry run, target missing](svgs/m2_opt_miss.svg)
+
+
 Complexity Analysis: 
 
 Time Complexity: $O(log(N*M))$, where N is the number of rows in the matrix, M is the number of columns in each row. As, binary search is being applied on the 1-D array of size $N*M$.
 
 Space Complexity: As no additional space is used, so the Space Complexity is O(1).
+
+**Edge cases:**
+
+![Edge cases](svgs/mbedge_cases.svg)
 
 #### Follow up
 Can this approach be extended to 3D or higher-dimensional arrays?
@@ -312,6 +373,10 @@ The row with the maximum 1's is index 0.
 * `1 ≤ n, m ≤ 100`
 * `mat[i][j]` is either `0` or `1`.
 * Each row is sorted in non-decreasing order.
+
+### What the question asks
+
+![Row with max 1s](svgs/m3_ask.svg)
 
 ---
 
@@ -381,6 +446,11 @@ public:
     }
 };
 ```
+
+**Dry run** (binary search per row on a 5 × 6 matrix):
+
+![Binary search per row](svgs/m3_bs.svg)
+
 ### The "Staircase Search" Logic ($O(N + M)$)
 
 This approach treats the matrix like a staircase to find the **leftmost `1`** in the entire matrix without scanning every cell.
@@ -423,6 +493,15 @@ public:
     }
 };
 ```
+
+**Dry run** (staircase on the same 5 × 6 matrix):
+
+![Staircase dry run](svgs/m3_stair.svg)
+
+**Edge cases:**
+
+![Edge cases](svgs/mcedge_cases.svg)
+
 # Q4--> Search in a 2D Matrix II
 
 ### Problem Statement
@@ -477,6 +556,10 @@ target = 20
 * `-10^9 <= matrix[i][j] <= 10^9`
 * `-10^9 <= target <= 10^9`
 
+### What the question asks
+
+![Why start at the top-right](svgs/m4_ask.svg)
+
 ---
 
 ### The "Search Space Reduction" Approach (Staircase Search)
@@ -519,11 +602,21 @@ class Solution {
 };
 ```
 
+**Dry run** (target 5 is found, target 20 walks out of the matrix):
+
+![Search 2D II dry run](svgs/m4_dry.svg)
+
+
 ### Complexity Analysis
 * **Time Complexity:** `O(m + n)`  
   In the worst case, you will traverse across the width and height of the matrix once.
 * **Space Complexity:** `O(1)`  
   No extra space is used.
+
+
+**Edge cases:**
+
+![Edge cases](svgs/mdedge_cases.svg)
 
 
 # Q5-->Find Peak Element II
@@ -553,6 +646,10 @@ Either `[0, 1]` or `[1, 0]` is an acceptable answer.
 **Input:** `mat = [[10, 20, 15], [21, 30, 14], [7, 16, 32]]`  
 **Output:** `[1, 1]`  
 **Explanation:** Both 30 and 32 are peak elements. 30 is at `[1, 1]` and 32 is at `[2, 2]`.
+
+### What the question asks
+
+![Find Peak Element II](svgs/m5_ask.svg)
 
 ---
 
@@ -685,6 +782,20 @@ public:
 };
 ```
 
+**Dry run** (example 2):
+
+![Peak dry run](svgs/m5_dry.svg)
+
+**Dry run on a bigger 5 × 6 matrix:**
+
+![Peak dry run, bigger matrix](svgs/m5_dry_big.svg)
+
+
 ### Complexity Analysis
 * **Time Complexity:** `O(m * log n)` — We perform binary search on `n` columns (`log n` steps), and in each step, we traverse `m` rows to find the maximum element.
 * **Space Complexity:** `O(1)` — No extra space is used.
+
+**Edge cases:**
+
+![Edge cases](svgs/meedge_cases.svg)
+

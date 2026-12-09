@@ -19,6 +19,10 @@ Given `head`, the head of a linked list, determine if the linked list has a cycl
 
 ---
 
+![What the question asks](svgs/l1_ask.svg)
+
+---
+
 ### Approaches & Intuition
 
 #### 1. Brute Force: Storing Node Addresses in Hash Table
@@ -30,13 +34,15 @@ Given `head`, the head of a linked list, determine if the linked list has a cycl
   - **Time Complexity:** $\mathcal{O}(N)$
   - **Space Complexity:** $\mathcal{O}(N)$ (stores up to $N$ node references in memory).
 
+![Brute force dry run](svgs/l1_hash.svg)
+
 ---
 
 #### 2. Optimal Approach: Two Runners & Relative Velocity (Physics Derivation)
 
 If two runners **A** and **B** start running from the same point at different constant speeds ($V_a > V_b$) on a track that eventually turns into a loop, **they are mathematically guaranteed to collide inside the loop!**
 
-![Cycle Physics & Velocity Derivation](./svg_01_cycle_physics_proof.svg)
+![Cycle Physics & Velocity Derivation](svgs/l1_math.svg)
 
 ---
 
@@ -76,7 +82,7 @@ $$(r - 1) > 0 \implies r > 1 \implies \frac{V_a}{V_b} > 1 \implies \mathbf{V_a >
 
 ### Visual Dry Run & Pointer Simulation
 
-![Linked List Cycle Detection](./svg_01_cycle_detection.svg)
+![Linked List Cycle Detection](svgs/l1_dry.svg)
 
 ---
 
@@ -195,6 +201,11 @@ public class SolutionBruteForce {
 - **Time Complexity:** $\mathcal{O}(N)$ — where $N$ is the number of nodes in the linked list.
 - **Space Complexity:** $\mathcal{O}(1)$ — only two auxiliary pointers used.
 
+
+**Edge cases:**
+
+![Edge cases](svgs/l1edge_cases.svg)
+
 ---
 
 # Question 2: Linked List Cycle II - Find Starting Point of Loop (LeetCode 142) [Medium]
@@ -218,7 +229,7 @@ Given the `head` of a linked list, return the node where the cycle begins. If th
 
 ### Visual Dry Run & Mathematical Geometry
 
-![Cycle Starting Point Mathematical Proof](./svg_02_cycle_starting_point_proof.svg)
+![Cycle Starting Point Mathematical Proof](svgs/l2_math.svg)
 
 ---
 
@@ -279,11 +290,19 @@ Because $L = (n - 1)C + (C - d)$:
 3. Move both at the **same speed** ($1$ step at a time: `slow = slow->next; fast = fast->next;`).
 4. They will meet at the **Loop Start**.
 
+**Dry run of both phases:**
+
+![Find the loop start](svgs/l2_dry.svg)
+
+**Long tail, short loop:** here `n > 1`, so the fast pointer runs `(n - 1)` extra laps in phase 2 before both reach the loop start.
+
+![Long tail, short loop](svgs/l2_dry_big.svg)
+
 ---
 
 ### Can Fast Overtake Slow without Meeting? (The Discrete Gap Principle)
 
-![Discrete Gap Principle](./svg_03_discrete_gap_principle.svg)
+![Discrete Gap Principle](svgs/l2_gap.svg)
 
 ## Proof: The Discrete Gap Principle
 **Goal:** To prove that the Fast pointer ($2\times$) cannot "jump over" the Slow pointer ($1\times$) in a linked list cycle.
@@ -450,6 +469,11 @@ public class Solution {
 - **Time Complexity:** $\mathcal{O}(N)$ — linear traversal.
 - **Space Complexity:** $\mathcal{O}(1)$ — in-place pointer manipulation.
 
+
+**Edge cases:**
+
+![Edge cases](svgs/l2edge_cases.svg)
+
 ---
 
 # Question 3: Intersection of Two Linked Lists (LeetCode 160) [Easy / Medium]
@@ -463,9 +487,11 @@ Given the heads of two singly linked-lists `headA` and `headB`, return the node 
 
 ---
 
+![What the question asks](svgs/l3_ask.svg)
+
 ### Visual Dry Run & Cycle Transformation
 
-![Intersection via Cycle](./svg_04_intersection_via_cycle.svg)
+![Intersection via Cycle](svgs/l3_cycle.svg)
 
 ---
 
@@ -604,6 +630,15 @@ public class Solution {
 - **Time Complexity:** $\mathcal{O}(N + M)$ — linear time where $N, M$ are list lengths.
 - **Space Complexity:** $\mathcal{O}(1)$ — constant space.
 
+**Approach 2 (2-pointer switch) dry run:** `a` walks A then B, and `b` walks B then A. Both cover `lenA + lenB` nodes, so they meet at the first shared node.
+
+![Two-pointer switch](svgs/l3_switch.svg)
+
+**Edge cases:**
+
+![Edge cases](svgs/l3edge_cases.svg)
+
+
 ---
 
 # Question 4: Find Length of Loop in Linked List [Easy]
@@ -623,7 +658,7 @@ Given the `head` of a linked list, find the length of the cycle present in it. I
 
 ### Visual Dry Run & Intuition
 
-![Length of Loop in Linked List](./svg_05_length_of_loop.svg)
+![Length of Loop in Linked List](svgs/l4_dry.svg)
 
 ---
 
@@ -710,3 +745,8 @@ class Solution {
 - **Space Complexity:** $\mathcal{O}(1)$ — constant auxiliary memory.
 
 ---
+
+**Edge cases:**
+
+![Edge cases](svgs/l4edge_cases.svg)
+
