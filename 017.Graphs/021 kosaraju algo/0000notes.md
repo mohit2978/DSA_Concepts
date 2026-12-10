@@ -9,7 +9,7 @@
 
 A directed graph is strongly connected if there is a path between all pairs of vertices. A strongly connected component (**SCC**) of a directed graph is a maximal strongly connected subgraph. For example, there are 3 SCCs in the following graph.
 
-![SCC definition example — 3 strongly connected components: {0,1,2}, {3}, {4}](img-scc-intro-example.svg)
+![SCCs: what it asks](svgs/ko_ask.svg)
 
 **TC of this is `O(V+E)`.**
 
@@ -76,6 +76,8 @@ Sum of E over all testcases will not exceed 25*10^6
 ```
 **Remember: Kosaraju is for SCC (Only in Directed Graph).**
 
+![Why Kosaraju reverses the edges](svgs/ko_leak.svg)
+
 ### Final Code (Java)
 
 ```java
@@ -136,6 +138,14 @@ class Solution
     }
 }
 ```
+
+**Dry run on a 10-node graph** (SCCs `{0,1,2}`, `{3,4,5}`, `{6,7,8,9}`):
+
+![Kosaraju pass 1: finish order](svgs/ko_pass1.svg)
+
+![Kosaraju pass 2: DFS on the transpose](svgs/ko_pass2.svg)
+
+![Q1 edge cases](svgs/ko1edge_cases.svg)
 
 ### Code (C++)
 
@@ -359,7 +369,7 @@ Output: 0
 
 **Explanation:** According to the given edges, all nodes can be reached from nodes 0, 1 and 2. But, since 0 is minimum among 0, 1 and 3, so 0 is the output.
 
-![Mother Vertex example — node 0 can reach every other node](img-mother-vertex-example.svg)
+![Mother vertex: what it asks](svgs/ko_mother_ask.svg)
 
 **Example 2:**
 
@@ -384,33 +394,29 @@ For a 6-node graph `0->1, 1->2, 2->0, 2->3, 3->4->5, 5->3`: at first we call `DF
 
 **Trace for GfG Example 1** (`1->0, 0->2, 0->3, 2->1, 3->4`):
 
-```
-i=0: not visited -> DFS(0). 0 reaches {0,2,1,3,4} — everyone.
-     Loop finishes without ever starting a fresh DFS again.
-     Candidate = 0.
-```
+![Mother vertex on Example 1](svgs/ko_mother_ex1.svg)
 
 **Trace for a different-order graph** (same edges, loop hits `2` before `0`):
 
-```
-i=0: 0 -> reach dekho (0's own neighbour) hai already visited hai — no, wait re-derive:
-     If node 2 is visited first: DFS(2) -> visits {2, 1, 0, 3, 4} since 2->1->0->{2,3}->3->4 (all reachable via 2's own chain)
-     Candidate = 2, and everyone else ends up visited too.
-```
+If the loop meets other vertices first, their DFS only covers part of the graph, and the candidate keeps moving until the vertex of the source SCC is reached:
+
+![Mother vertex dry run: candidate moves](svgs/ko_mother.svg)
 
 *(Regardless of which node the loop reaches first, whichever node's DFS ends up covering the whole graph becomes — and stays — the final candidate, since no later `i` can trigger a fresh DFS once everything is already visited.)*
 
 
 **Brute-force solution can be:** har vertex se DFS call karo, check karo ki sab visit ho rahe hain ya nahi. `O(V(V+E))`.
 
-![alt text](image.png)
+The graph below is Example 1 (`1→0, 0→2, 2→1, 0→3, 3→4`):
+
+![The source SCC holds the mother vertices](svgs/ko_source.svg)
 
 ### 1. What is a "Strongly Connected Component" (SCC)?
 An **SCC** is a group of nodes where everyone can reach everyone else. It is like a "Round Trip" zone.
 * If you start at **0**, you can go to **2**, then **1**, and back to **0**.
 * If you start at **1**, you can go to **0**, then **2**, and back to **1**.
 
-In your specific image, the nodes `{0, 1, 2}` form a single SCC. They are locked together in a cycle.
+In this graph, the nodes `{0, 1, 2}` form a single SCC. They are locked together in a cycle.
 
 ### 2. The "Super Node" View (Condensation Graph)
 To understand the "First" SCC, imagine shrinking that cycle into a single big dot called **Team A**.
@@ -426,14 +432,14 @@ A **Mother Vertex** must live inside this "First" SCC (Source Component).
 
 **The Rule:** If any node in the Source SCC can reach the rest of the graph, then **every** node in that SCC can also reach the rest of the graph.
 
-In your example:
+In this graph:
 * Since **0** can reach **3** and **4**...
 * And **1** can reach **0** (because they are in the same SCC)...
 * Then **1** can effectively reach **3** and **4** too.
 
 ### Summary
 * The **"First SCC"** is simply the group of nodes at the start of the flow.
-* **In your image:** The cycle `{0, 1, 2}` is the First SCC.
+* **In this graph:** The cycle `{0, 1, 2}` is the First SCC.
 * **The Result:** Any node inside this group (0, 1, or 2) is a valid Mother Vertex. The algorithm is happy finding any of them.
 
 ### The Intuition: "The Cleanup Crew"
@@ -540,6 +546,10 @@ class Solution
     }
 }
 ```
+
+![Mother vertex on Example 2](svgs/ko_mother_ex2.svg)
+
+![Q2 edge cases](svgs/ko2edge_cases.svg)
  This is a clever and optimized implementation of the **Mother Vertex** finding algorithm.
 Instead of the standard approach (checking every node or resetting the visited array), this code uses a **Two-Pass DFS strategy** with a "state toggle" optimization to save space and time.
 
@@ -711,7 +721,7 @@ Output: [[2,4],[1,3],[2,4],[1,3]]
 4th node (val = 4)'s neighbors are 1st node (val = 1) and 3rd node (val = 3).
 ```
 
-![Clone Graph example — original graph and its deep-cloned copy](img-clone-graph-example.svg)
+![Clone graph: what it asks](svgs/ko_clone_ask.svg)
 
 **Example 2:** `adjList = [[]]` → Output: `[[]]`. The graph consists of only one node with `val = 1` and it does not have any neighbors.
 
@@ -822,6 +832,12 @@ public:
     }
 };
 ```
+
+![Clone graph dry run](svgs/ko_clone.svg)
+
+![Bigger clone dry run](svgs/ko_clone_big.svg)
+
+![Q3 edge cases](svgs/ko3edge_cases.svg)
 
 **Complexity:**
 - **Time:** `O(V + E)` — each node is visited (and cloned) exactly once thanks to the `nodes` map check, and each edge is processed exactly once (to wire up `cNode->neighbors`).

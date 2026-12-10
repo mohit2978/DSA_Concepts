@@ -1,6 +1,6 @@
 # Graph Representation & Traversal Notes
 
-![Graph vs Tree and Types](01_graph_vs_tree_and_types.svg)
+![Tree vs graph and the types of graphs](svgs/gr_types.svg)
 
 ## 1. Graph Fundamentals & Classification
 
@@ -22,7 +22,7 @@ A **Graph** $G = (V, E)$ is a non-linear data structure consisting of a set of *
 
 ---
 
-![Adjacency List Memory Layout](02_adjacency_list_memory_layout.svg)
+![Benchmark graph: adjacency list and memory layout](svgs/gr_memory.svg)
 
 ## 2. Graph Representations & Memory Layout
 
@@ -116,6 +116,9 @@ public class adj_list_01{
 5 --> 4, 3, 
 */
 ```
+
+![adj_list_01: building the list with addEdge](svgs/gr_adjbuild.svg)
+
 ---
 
 
@@ -528,7 +531,7 @@ class Solution {
 
 ---
 
-![DFS Traversal hasPath](03_graph_traversal_has_path_dfs.svg)
+![hasPath(0, 6) DFS dry run](svgs/gr_haspath.svg)
 
 ## 3. Graph Traversal: `hasPath` (DFS)
 
@@ -644,7 +647,7 @@ int main() {
 
 ---
 
-![Print All Paths and Connected Components](04_print_all_paths_and_connected_components.svg)
+![Print all paths backtracking dry run](svgs/gr_allpaths.svg)
 
 ## 4. Advanced Traversals: All Paths (Backtracking) & Connected Components
 
@@ -764,6 +767,8 @@ A graph may not be fully connected; it can consist of multiple disjoint subgraph
      - Add `comp` to `comps`.
   3. **Graph Connectivity**: A graph is connected if and only if `comps.size() == 1`.
 
+![Connected components dry run](svgs/gr_comps.svg)
+
 #### Java Implementation
 ```java
 import java.util.ArrayList;
@@ -869,6 +874,10 @@ Given a weighted undirected/directed graph, a source `src`, a destination `dest`
     - If `pq.size() < k`: `pq.add(new Pair(wsf, psf))`.
     - Else if `wsf > pq.peek().wsf`: `pq.remove(); pq.add(new Pair(wsf, psf));`.
     - At the end of the entire search, the top of the Min-Heap is precisely the $k$-th largest path!
+
+On the benchmark graph (`0 → 6`, `criteria = 40`, `k = 3`) the four simple paths weigh 38, 40, 48 and 50, so the output is: smallest `0123456@38`, largest `0346@50`, ceil `03456@48`, floor `0123456@38`, 3rd largest `012346@40` (I ran the Java program and it prints exactly this).
+
+![Multisolver dry run](svgs/gr_multi.svg)
 
 #### Java Implementation
 ```java
@@ -1112,11 +1121,7 @@ $$
 
 where $V$ is the set of vertices and $E$ is the set of edges.
 
-```text
-Undirected edge:  A — B       Directed edge:  A → B
-
-Self-loop:        A ↺         Parallel edges:  A ═ B
-```
+![Basic terms: edges, self-loops, parallel edges](svgs/gr_terms.svg)
 
 - A **simple graph** has neither self-loops nor multiple edges between the same pair.
 - A **multigraph** may contain parallel edges.
@@ -1126,18 +1131,10 @@ Self-loop:        A ↺         Parallel edges:  A ═ B
 
 For a rooted tree:
 
-```text
-             A                 level 0, depth 0
-           /   \
-          B     C              level 1
-         / \     \
-        D   E     F            level 2
+![Rooted tree terms](svgs/gr_tree.svg)
 
-parent of D = B
-children of A = {B, C}
-leaves = {D, E, F}
-height of the tree = 2 edges
-```
+- parent of D = B;  children of A = {B, C}
+- leaves = {D, E, F};  height of the tree = 2 edges
 
 A tree with $N$ vertices has exactly
 
@@ -1159,16 +1156,16 @@ edges. It is connected and contains no cycle.
 
 
 
-Assume $V$ vertices and $E$ edges.
+Assume $V$ vertices and $E$ edges. The SVG shows the same small graph (A–B 7, A–C 2, B–D 5) in all three forms.
+
+![Three representations of the same graph](svgs/gr_reps.svg)
 
 ## Approach 1 — Edge list
 
 Store every edge as a pair, or as a triple when weights are present.
 
-```text
-Unweighted: (A,B), (A,C), (B,D)
-Weighted:   (A,B,7), (A,C,2), (B,D,5)
-```
+- Unweighted: `(A,B), (A,C), (B,D)`
+- Weighted: `(A,B,7), (A,C,2), (B,D,5)`
 
 This is compact and convenient when an algorithm processes all edges, but testing whether one particular edge exists takes $O(E)$.
 
@@ -1190,13 +1187,7 @@ $$
 
 For a weighted graph, store the weight instead of `1`, with a separate sentinel for “no edge.”
 
-```text
-      A B C D
-  A [ 0 1 1 0 ]
-  B [ 1 0 0 1 ]
-  C [ 1 0 0 0 ]
-  D [ 0 1 0 0 ]
-```
+For A–B, A–C, B–D the rows are: A `[0 1 1 0]`, B `[1 0 0 1]`, C `[1 0 0 0]`, D `[0 1 0 0]` (third frame of the SVG above).
 
 An undirected graph gives a symmetric matrix because $M[u][v]=M[v][u]$. A directed graph need not be symmetric.
 
@@ -1210,19 +1201,11 @@ Use it when the graph is dense or constant-time edge lookup matters.
 
 Each vertex stores only its actual neighbours.
 
-```text
-A → B, C
-B → A, D
-C → A
-D → B
-```
+`A → B, C`;  `B → A, D`;  `C → A`;  `D → B`
 
 For a weighted graph:
 
-```text
-A → (B,7), (C,2)
-B → (A,7), (D,5)
-```
+`A → (B,7), (C,2)`;  `B → (A,7), (D,5)`
 
 - Space: $O(V+E)$
 - Enumerate neighbours of $u$: $O(\deg(u))$
@@ -1246,11 +1229,9 @@ The central idea is that a representation is chosen by the operations an algorit
 
 The lecture represents every vertex by a name/key. Its neighbour map stores both adjacency and edge weight:
 
-```text
-vertices
-  "A" → { "B": 7, "C": 2 }
-  "B" → { "A": 7, "D": 5 }
-```
+![Weighted undirected graph as an adjacency map](svgs/gr_map.svg)
+
+`"A" → { "B": 7, "C": 2 }`,  `"B" → { "A": 7, "D": 5 }`
 
 An undirected edge must be written in **both** neighbour maps.
 

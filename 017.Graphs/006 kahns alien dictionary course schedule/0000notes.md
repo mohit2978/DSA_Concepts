@@ -10,7 +10,7 @@ You are given an `n x n` matrix `isConnected` where `isConnected[i][j] = 1` if t
 
 Return *the total number of **provinces***.
 
-![Number of Provinces examples](img-number-of-provinces-examples.svg)
+![Number of provinces: what it asks](svgs/k1_ask.svg)
 
 ### Example 1
 
@@ -46,6 +46,8 @@ This uses the exact logic you learned today:
 3.  **If a city is NOT visited**, it means you've found a **NEW Province**.
 4.  **Start a traversal (DFS/BFS)** from that city to mark all connected cities in that province as visited.
 5.  **Increment your counter.**
+
+![Q1 DFS dry run on a 6 x 6 matrix](svgs/k1_dfs.svg)
 
 ---
 
@@ -147,6 +149,8 @@ public:
     }
 };
 ```
+
+![Q1 DSU dry run](svgs/k1_dsu.svg)
 ### Which one to use?
 
 * **For Interviews:** **DFS/BFS (Approach 1)** is usually preferred here because the graph is static (given all at once) and the code is shorter and cleaner.
@@ -330,6 +334,8 @@ class Solution {
 }
 ```
 
+![Q1 edge cases](svgs/k1edge_cases.svg)
+
 **Complexity (Q1):**
 
 * **Time — `O(N²)`.** The graph is handed to you as an adjacency **matrix**, so just to discover the neighbours of one city you must scan a whole row of `N` cells. You do that once for every city, hence `N × N`. The DSU version scans the upper triangle, which is `N²/2` cells — still `O(N²)`. You can never beat `O(N²)` here, because you have to *read* `N²` input cells at least once.
@@ -349,7 +355,7 @@ class Solution {
 
 > **Topological sort is just a permutation of all vertices such that for all edges `u → v`, `u` must appear before `v`.** Used in **task dependency**.
 
-![Topo sort task dependency example](img-topo-sort-task-dependency.svg)
+![Topological sort revision: DFS postorder and stack](svgs/k2_topo.svg)
 
 *"Topo sort ke ulte order mai task hote"* → **the tasks are actually performed in the reverse of the topological order.** Here the topo sort is `cloud, react, node, JS, CSS, HTML`, but the task order will be: first learn HTML, then CSS, then JS, after that React and Node, and after that Cloud.
 
@@ -401,23 +407,16 @@ Explanation: Here order of characters is 'c', 'a', 'b'.
 
 for adjacent words ,see 1st non matching character and for that mismatcching character draw edge from mismatching char of 1st word to mismatching char of 2nd word.
 
-![Alien Dictionary dry run](img-alien-dictionary-dryrun.svg)
+![Alien dictionary: one edge per adjacent pair](svgs/k2_ask.svg)
 
-```text
-b a a          b, a do not match
-a b c d   →    so b comes before a   →   edge  b → a
-
-a b c d        d, a do not match
-a b c a   →    d > a, so d comes before a   →   edge  d → a
-
-a b c a        a, c do not match
-c a b     →    a > c, so a comes before c   →   edge  a → c
-
-c a b          b, d do not match
-c a d     →    b > d, so b comes before d   →   edge  b → d
-```
+- `baa` vs `abcd`: first difference `b ≠ a` → edge `b → a`
+- `abcd` vs `abca`: first difference `d ≠ a` → edge `d → a`
+- `abca` vs `cab`: first difference `a ≠ c` → edge `a → c`
+- `cab` vs `cad`: first difference `b ≠ d` → edge `b → d`
 
 *"Now hint: do topo sort of this graph, i.e. `b d a c`"* — and that is exactly a topological sort of the 4 edges above.
+
+![Kahn's algorithm on the letters](svgs/k2_kahn.svg)
 
 **Important catch:** we are given `K` characters, so we must topologically sort **all `K` vertices**, not just the ones reachable from vertex `0`.
 
@@ -665,6 +664,8 @@ int main() {
 }
 ```
 
+> **Note (tested):** the letter order this returns is always valid, but it appends a space after every letter (`ans.push_back(' ')`) for the demo `main`. On GfG, return the letters without spaces.
+
 
 ## java code (Kahn's / BFS version — was missing, same logic as the C++ above)
 
@@ -748,6 +749,10 @@ class Solution {
     }
 }
 ```
+
+A bigger dictionary (13 words over 6 letters) through the same Kahn code:
+
+![Bigger alien dictionary dry run](svgs/k2_big.svg)
 
 # Topological Sort: Alien Dictionary Showdown
 
@@ -870,6 +875,8 @@ for (int i = 0; i < n - 1; i++) {
     if (!foundDifference && s1.size() > s2.size()) return "";
 }
 ```
+
+![The two invalid-dictionary traps](svgs/k2_trap.svg)
 ## Java 3 state Dfs solution
 
 ### 3-State Cycle Detection: The "Active Path" Technique
@@ -1069,6 +1076,8 @@ public:
 };
 ```
 
+![Q2 edge cases](svgs/k2edge_cases.svg)
+
 **Complexity (Q2 — Alien Dictionary):**
 
 * **Time — `O(N * |S| + K + E)`.** Building the graph walks every adjacent pair of words and compares at most `|S|` characters per pair, giving `O(N * |S|)`. The topological sort itself — DFS-with-stack or Kahn's, it makes no difference — touches every one of the `K` letters once and every rule-edge `E` once, giving `O(K + E)`. Since `K ≤ 26`, `E ≤ K²` is a constant in practice, so the **string comparison dominates**.
@@ -1080,7 +1089,7 @@ public:
 
 
 
-![Kahn's Algorithm dry run](img-kahns-algo-dryrun.svg)
+![Kahn's algorithm dry run](svgs/k3_kahn.svg)
 
 ### The Algorithm
 
@@ -1088,41 +1097,13 @@ public:
 
 For the graph in the diagram (`f → d`, `f → c`, `d → e`, `d → b`, `c → b`, `c → g`, `e → a`, `b → a`, `g → a`):
 
-```text
-a → 3
-b → 2
-c → 1
-d → 1
-e → 1
-f → 0
-g → 1
-```
+Indegrees: `a = 3`, `b = 2`, `c = 1`, `d = 1`, `e = 1`, `f = 0`, `g = 1`.
 
 **Step 2 — Put every 0-indegree vertex into the Queue.** Now just do a normal BFS: pop the front, print it, and decrement the indegree of each of its neighbours by 1. If a neighbour's degree becomes `0`, push it into the queue.
 
 ### The Dry Run
 
-```text
-Queue = [f]                        (f is the only vertex with indegree 0)
-
-pop f   →  f is printed. f's neighbours are d and c, decrement both:
-           c: 1 → 0 ✔   d: 1 → 0 ✔        Queue = [c, d]
-
-pop c   →  c's neighbours are b and g:
-           b: 2 → 1     g: 1 → 0 ✔        Queue = [d, g]
-
-pop d   →  d's neighbours are e and b:
-           e: 1 → 0 ✔   b: 1 → 0 ✔        Queue = [g, e, b]
-
-pop g   →  g's neighbour is a:
-           a: 3 → 2                       Queue = [e, b]
-
-pop e   →  a: 2 → 1                       Queue = [b]
-
-pop b   →  a: 1 → 0 ✔                     Queue = [a]
-
-pop a   →  a has NO neighbours, so nothing to do.   Queue = []
-```
+The SVG at the top of this question runs these steps one pop at a time: `f` first (the only indegree-0 vertex), then `c`, `d`, `g`, `e`, `b` and finally `a`.
 
 **Topological order → `f c d g e b a`**
 
@@ -1217,6 +1198,8 @@ public:
 
 
 ```
+
+![Q3 edge cases](svgs/k3edge_cases.svg)
 **Complexity (Q3 — Kahn's topological sort):**
 
 * **Time — `O(V + E)`.** Two separate passes, and neither one is nested. The first pass walks every adjacency list once just to build the `indegree` array, which costs `O(V + E)`. The second pass is the BFS: every vertex is pushed into the queue **exactly once** (a vertex is pushed only at the instant its indegree hits `0`, and it can only hit `0` once), and when it is popped we walk its adjacency list once. Summed over all vertices, that walks every edge exactly once. So `O(V) + O(E)` = `O(V + E)`.
@@ -1228,26 +1211,13 @@ public:
 
 Let's see how this (Kahn's) helps to **detect a cycle**.
 
-![Kahn's cycle detection dry run](img-kahns-cycle-detection-dryrun.svg)
+![Q4 cycle detection with Kahn](svgs/k4_kahn.svg)
 
 Take the graph `a → b`, `b → c`, `c → a` (that trio is a cycle), plus one extra edge `d → c`:
 
-```text
-Indegree:
-a → 1      (from c)
-b → 1      (from a)
-c → 2      (from b and from d)
-d → 0
-```
+Indegrees: `a = 1` (from c), `b = 1` (from a), `c = 2` (from b and d), `d = 0`.
 
-```text
-Queue = [d]                (d is the only 0-indegree vertex)
-
-pop d   →  d's neighbour is c, decrement it: c: 2 → 1
-           1 is not 0, so c does NOT go into the queue.
-
-Queue = []                 — and we are stuck.
-```
+`Queue = [d]` → pop `d`, so `c: 2 → 1`, which is not 0, so `c` is never pushed → the queue is empty and we are stuck.
 
 **The rule:** now take the topological sort's count and check —
 
@@ -1347,11 +1317,7 @@ public:
 visited only can't tell whether it's a cycle as a node might be visited but not a cycle or not ,we need to see if we are seeing this node again in same path!!
 
 seee 
-```text
-1-->2-->3<--4<--5
-|                |
-|________________|
-```
+![Back edge vs cross edge](svgs/k4_cross.svg)
 
 dfs from 1 2 visited ,3 visisted  ,now when we start from 5 ,we again visit 3 ,but seee it is not cycle as it is not in our path of 1,5,4!!
 
@@ -1463,6 +1429,8 @@ public:
     }
 };
 ```
+
+![Q4 3-colour DFS dry run](svgs/k4_dfs3.svg)
 Let compare both 
 
 # Graph Coloring: Two Arrays vs. One Array (3-Color)
@@ -1623,6 +1591,8 @@ class Solution {
 }
 ```
 
+![Q4 edge cases](svgs/k4edge_cases.svg)
+
 **Complexity (Q4 — cycle detection in a directed graph):**
 
 * **Time — `O(V + E)` for every one of the three approaches.** In the DFS versions each vertex is entered exactly once (guarded by `visited` / `vis != 0`) and its adjacency list is scanned exactly once at that moment, so all `E` edges are inspected once in total. In Kahn's it is the same accounting: one pass over all lists to compute indegrees, then each vertex queued once and its list walked once. The `pathVisited` / 3-colour bookkeeping is `O(1)` per visit and does not change the bound.
@@ -1676,6 +1646,8 @@ It is impossible to finish all the tasks. Let's analyze the pairs:
 * `0 <= arr[i][0], arr[i][1] < N`
 * All the pairs `arr[i]` are unique.
 
+![Course schedule I: what it asks](svgs/k5_ask.svg)
+
 
 
 ```cpp
@@ -1718,6 +1690,8 @@ class Solution {
     }
 };
 ```
+
+![Q5 Kahn on Example 2](svgs/k5_kahn.svg)
 
 
 
@@ -1770,6 +1744,8 @@ class Solution {
 }
 ```
 
+![Q5 edge cases](svgs/k5edge_cases.svg)
+
 **Complexity (Q5 — Course Schedule I):**
 
 * **Time — `O(N + E)`** where `E = arr.length`. Building the graph is one pass over the `E` prerequisite pairs. Computing indegrees is one pass over all adjacency lists, which is `O(N + E)` total. The BFS then queues each of the `N` courses at most once and walks each edge exactly once. Nothing is nested, so it stays linear. With `N ≤ 2000` and `E ≤ 5000` this is trivially fast.
@@ -1790,7 +1766,7 @@ Return *the ordering of courses you should take to finish all courses*. If there
 
 > *"→ tabhi cycle hai"* — that "return an empty array" clause is the hint that **a cycle may exist**, so Kahn's is the right tool.
 
-![Course Schedule II worked example](img-course-schedule-ii-example.svg)
+![Course schedule II, Example 2](svgs/k6_kahn.svg)
 
 ### Example 1
 
@@ -1949,6 +1925,8 @@ class Solution {
 }
 ```
 
+![Course schedule II on 8 courses](svgs/k6_big.svg)
+
 **Complexity (Q6 — Course Schedule II):**
 
 * **Time — `O(N + E)`.** Identical accounting to Course Schedule I — the only difference is that instead of counting how many nodes came out, you record them in order. Building the graph and indegree array in the same loop is one pass over `E`; the BFS queues each course once and relaxes each edge once.
@@ -1994,6 +1972,8 @@ Only node 4 is a terminal node, and every path starting at node 4 leads to node 
 * `graph[i]` is sorted in a strictly increasing order.
 * The graph may contain self-loops.
 * The number of edges in the graph will be in the range `[1, 4 * 10^4]`.
+
+![Eventual safe states: what it asks](svgs/k7_ask.svg)
 
 I tried to solve by Kosaraju but failed 
 
@@ -2091,6 +2071,8 @@ Your logic `if(vis[v1]==1)` also fails for self-loops (`A -> A`).
 * **Result:** You mark self-loops as Safe.
 
 ---
+
+![Why Kosaraju fails](svgs/k7_kos.svg)
 
 ### 2. The Correct Approach: "Reverse Topological Sort"
 Instead of finding SCCs, you should use the property of **Terminal Nodes**.
@@ -2257,6 +2239,8 @@ public:
     }
 };
 ```
+
+![Q7 reverse Kahn dry run](svgs/k7_kahn.svg)
 
 
 # Reverse Kahn’s Algorithm Intuition
@@ -2665,6 +2649,8 @@ class Solution {
 }
 ```
 
+![Q7 edge cases](svgs/k7edge_cases.svg)
+
 **Complexity (Q7 — Find Eventual Safe States):**
 
 * **Time — `O(V + E)` for both approaches** (`+ O(V log V)` for the final sort in the Kahn's version, which is usually ignored since the constraint is `V ≤ 10⁴`).
@@ -2674,6 +2660,14 @@ class Solution {
 * **Why "safe ≠ not in a cycle":** the reason Kosaraju failed here is a *reachability* problem, not a complexity one. A node outside every cycle can still point *into* one. Kahn's on the reversed graph handles this for free, because such a node's indegree never drains to zero.
 
 # Q8. Shortest path in DAG
+
+Given a Directed Acyclic Graph of `N` vertices (`0` to `N-1`) and `M` weighted edges `edges[i] = [u, v, wt]`, find the shortest distance from source `0` to every vertex. If a vertex cannot be reached, its distance is `-1`.
+
+**Example:** `N = 6, M = 7, edges = [[0,1,2],[0,4,1],[4,5,4],[4,2,2],[1,2,3],[2,3,6],[5,3,1]]` → `[0, 2, 3, 6, 1, 5]`.
+
+**Constraints (GfG):** `1 ≤ N ≤ 100`, `1 ≤ M ≤ min((N·(N−1))/2, 4000)`, `0 ≤ edges[i][0], edges[i][1] < N`, `0 ≤ wt ≤ 10`.
+
+![Q8 shortest path in a DAG dry run](svgs/k8_dag.svg)
 
 ## Striver code (code 1)
 
@@ -3031,18 +3025,4 @@ class Solution {
 * **Code 2 — Space `O(V + E)`.** Adjacency list `O(V + E)`, `dist` `O(V)`, and the priority queue can hold up to `O(E)` entries (because of the stale duplicates that the `if (d > dist[node]) continue;` guard later discards). Iterative, so no recursion stack.
 * **The trade-off in one line:** Topo Sort is **faster but fragile** (breaks the instant a cycle exists, though it does handle negative weights fine); Dijkstra is **slower but general** (handles cycles, but breaks on negative weights). If the graph has both cycles and negative weights, neither works — that is Bellman-Ford's job.
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+![Q8 edge cases](svgs/k8edge_cases.svg)

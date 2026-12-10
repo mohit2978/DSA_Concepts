@@ -1,4 +1,7 @@
-# Notes
+# Q1 Pow(x, n)
+
+Implement `pow(x, n)`, which calculates `x` raised to the power `n` (that is, xⁿ).
+
 Example 1:
 Input : x = 2.0000 , n = 10
 
@@ -28,6 +31,8 @@ n is an integer.
 Note:
 
 In output print 6 digits places after decimal point.
+
+![Pow(x, n): what it asks](svgs/x_ask.svg)
 
 
 
@@ -62,22 +67,18 @@ The logic relies on two mathematical identities:
 1.  **If `exp` is even:** $b^{exp} = (b^2)^{exp/2}$
 2.  **If `exp` is odd:** $b^{exp} = b \cdot b^{exp-1}$ (which makes the new exponent even).
 
+![The idea: halve the exponent, square the base](svgs/x_idea.svg)
+
 
 
 ---
 
 ### Dry Run: Calculating `Pow(3, 5)`
-We want to find $3^5$. Initially: `ans = 1`, `base = 3`, `exp = 5`.
+![Pow(3, 5) dry run](svgs/x_pow35.svg)
 
-| Step | `exp` | Is `exp` Odd? | Action Taken | Updated `ans` | Updated `base` | Updated `exp` |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Start** | 5 | - | - | 1 | 3 | 5 |
-| **Iter 1** | 5 | **Yes** | `ans = 1 * 3`; `exp--` | **3** | 3 | **4** |
-| **Iter 2** | 4 | **No** | `exp /= 2`; `base = 3 * 3` | 3 | **9** | **2** |
-| **Iter 3** | 2 | **No** | `exp /= 2`; `base = 9 * 9` | 3 | **81** | **1** |
-| **Iter 4** | 1 | **Yes** | `ans = 3 * 81`; `exp--` | **243** | 81 | **0** |
+**Large input:** `Pow(2, 61)` takes only 10 loop turns (61 → 60 → 30 → 15 → 14 → 7 → 6 → 3 → 2 → 1 → 0), and the result `2,305,843,009,213,693,952` still fits in `long long`.
 
-**Final Result:** `243`
+![Pow(2, 61) dry run](svgs/x_pow_big.svg)
 
 ---
 
@@ -129,6 +130,10 @@ In the optimized version, we handle the collection and the reduction simultaneou
 
 ---
 
+### Seeing both loops side by side
+
+![Why exp-- is not needed in the optimized loop](svgs/x_compare.svg)
+
 ### 3. Summary for your Notes
 
 | Feature | `if/else` with `exp--` | Optimized `exp / 2` |
@@ -173,6 +178,10 @@ int main(){
 
 tc-->O(logn)
 
+> **Bug (tested):** for non-negative `b` this function is correct (when the answer fits in `int`). For a negative `b`, `a = 1/a` is **integer** division, so `power(2, -2)` returns `0` instead of `0.25`. Also `b = -b` overflows when `b = -2³¹`. For the Pow(x, n) problem, use `double` for `x` and the result, and a `long` copy of `n`.
+
+![Negative exponents](svgs/x_neg.svg)
+
 # The Physics of Binary Exponentiation
 
 To understand why we only multiply `res` when the bit is `1`, but **always** square `a`, we need to look at the **"Value"** each bit represents.
@@ -185,6 +194,8 @@ $$13 = 8 + 4 + 0 + 1$$
 
 Therefore:
 $$a^{13} = a^8 \cdot a^4 \cdot a^0 \cdot a^1$$
+
+![Why it works: the binary digits of the exponent](svgs/x_bits.svg)
 
 ---
 
@@ -235,26 +246,14 @@ We only do `res *= a` if the current bit of the exponent `b` is `1`.
 - If the bit is `0`: We skip this power, but we still square `a` so it's ready for the *next* bit position.
 
 ### Example: $a^5$ ($5 = 101_2$)
-| Bit Position | Value | Exponent Bit | Action |
-| :--- | :--- | :--- | :--- |
-| Bit 0 ($2^0$) | $a^1$ | **1** | `res = res * a^1` |
-| Bit 1 ($2^1$) | $a^2$ | **0** | *Skip!* (But still square $a^2 \rightarrow a^4$) |
-| Bit 2 ($2^2$) | $a^4$ | **1** | `res = res * a^4` |
-**Final Result:** $a^1 \cdot a^4 = a^5$
+![Example: a^5 with 5 = 101](svgs/x_a5.svg)
 
 ---
 
 ### . Dry Run: `power(3, 13)`
 To find $3^{13}$, we convert the exponent 13 to binary: **1101** ($8 + 4 + 0 + 1$).
 
-| Step | `b` (Binary) | `b & 1` | Action | `res` | `a` (Base Squaring) |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **Start** | 1101 (13) | — | — | 1 | 3 |
-| **Iter 1** | 110**1** | **1 (Odd)** | `res *= 3` | **3** | $3^2 = 9$ |
-| **Iter 2** | 011**0** | 0 (Even) | Skip `res` | 3 | $9^2 = 81$ |
-| **Iter 3** | 001**1** | **1 (Odd)** | `res *= 81` | **243** | $81^2 = 6561$ |
-| **Iter 4** | 000**1** | **1 (Odd)** | `res *= 6561` | **1,594,323** | $6561^2 = 43,046,721$ |
-| **End** | 0000 | — | **Return res** | **1,594,323** | — |
+![Optimized power(3, 13) dry run](svgs/x_opt13.svg)
 
 **Result:** $3^{13} = 1,594,323$.
 
@@ -299,3 +298,10 @@ long long power(long long a, long long b, long long m) {
 }
 ```
 
+### Dry run on a large input: `power(7, 1000, 10^9 + 7)`
+
+`1000 = 1111101000₂`, so the loop runs only 10 times. `res` and `a` are reduced mod `10^9 + 7` after every multiplication, so they never overflow. The answer is `224,787,023` (checked against Python's `pow(7, 1000, 10**9 + 7)`).
+
+![power(7, 1000, 1e9+7) dry run](svgs/x_mod_big.svg)
+
+![Edge cases](svgs/xedge_cases.svg)
