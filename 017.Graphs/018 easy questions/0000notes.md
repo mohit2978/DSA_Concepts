@@ -1,51 +1,43 @@
-## Q1. Number of Provinces (too easy)
+# Easy Graph Questions (DFS / BFS on graphs and grids)
 
-**Problem:** Given an undirected graph with `V` vertices. Two vertices `u` and `v` belong to a single province if there is a path from `u` to `v` or `v` to `u`. Find the number of **provinces**. The graph is given as an `n x n` matrix `adj` where `adj[i][j] = 1` if the `i`th city and the `j`th city are directly connected, and `adj[i][j] = 0` otherwise.
+Ten questions:
+1. Number of Provinces
+2. Connected Components
+3. Flood Fill
+4. Number of Islands
+5. Number of Enclaves
+6. Rotting Oranges
+7. Is Graph Bipartite
+8. Bus Routes
+9. Number of Distinct Islands
+10. Surrounded Regions
+
+---
+
+# Q1. Number of Provinces
+
+### Problem description
+
+Given an undirected graph with `V` vertices. Two vertices `u` and `v` belong to a single province if there is a path from `u` to `v` or `v` to `u`. Find the number of **provinces**. The graph is given as an `n x n` matrix `adj`, where `adj[i][j] = 1` if the `i`th city and the `j`th city are directly connected, and `adj[i][j] = 0` otherwise.
 
 A province is a group of directly or indirectly connected cities and no other cities outside of the group.
 
-**Example 1:**
-```
-Input: adj = [[1,0,0,1],[0,1,1,0],[0,1,1,0],[1,0,0,1]]
-Output: 2
-Explanation: In this graph, there are two provinces: [1,4] and [2,3]. City 1
-and city 4 have a path between them, and city 2 and city 3 also have a
-path between them. There is no path between any city in province 1 and
-any city in province 2.
-```
+### Constraints
 
-**Example 2:**
-```
-Input: adj = [[1,0,1],[0,1,0],[1,0,1]]
-Output: 2
-Explanation: The graph clearly has 2 Provinces [1,3] and [2]. As city 1 and
-city 3 has a path between them they belong to a single province. City 2
-has no path to city 1 or city 3 hence it belongs to another province.
-```
-
-**Example 3:**
-```
-Input: adj = [[1,1],[1,1]]
-Output: 1
-```
-
-**Constraints:**
 - `1 <= V <= 300`
-- `V == adj.length`
-- `V == adj[i].length`
-- `adj[i][j]` is `1` or `0`.
-- `adj[i][i] == 1`
-- `a[i][j] == adj[j][i]`
+- `V == adj.length == adj[i].length`
+- `adj[i][j]` is `1` or `0`, `adj[i][i] == 1`, `adj[i][j] == adj[j][i]`
 
-**Approach:** First build an adjacency list from the matrix. Since the matrix is symmetric (`adj[i][j] == adj[j][i]`) and the diagonal is always `1` (a city is trivially "connected" to itself, which isn't a real edge), only scan **one triangle** of the matrix (e.g. `j < i`) while building the list — for each `1` found there, add the edge in both directions. Then run a standard connected-components count: for every unvisited city, do a DFS/BFS marking its whole province as visited, and increment the province count.
+### Examples
 
-![alt text](Scanned_20250916-1535-01.jpg)
+- **Example 1:** `adj = [[1,0,0,1],[0,1,1,0],[0,1,1,0],[1,0,0,1]]` → `2`. The provinces are cities `[1,4]` and `[2,3]` (1-indexed).
+- **Example 2:** `adj = [[1,0,1],[0,1,0],[1,0,1]]` → `2`. The provinces are `[1,3]` and `[2]`.
+- **Example 3:** `adj = [[1,1],[1,1]]` → `1`.
 
-![alt text](Scanned_20250916-1535-02.jpg)
+![Number of provinces: what it asks](svgs/q1_ask.svg)
 
-**Dry run** on `adj = [[1,0,0,1],[0,1,1,0],[0,1,1,0],[1,0,0,1]]`: scanning only the lower-left triangle (`j < i`) finds `adj[2][1] = 1` (cities `2` and `1` connected) and `adj[3][0] = 1` (cities `3` and `0` connected). The resulting graph has edges `1-2` and `0-3`. DFS from city `0` visits `{0, 3}` (province 1), then DFS from city `1` visits `{1, 2}` (province 2). **Total: 2 provinces**, matching the expected output.
+### Java code
 
-**Java** (same logic as the existing C++ below, added since only C++ existed):
 ```java
 class Solution {
     private void dfs(boolean[] vis, int v, List<Integer>[] graph) {
@@ -82,71 +74,44 @@ class Solution {
 }
 ```
 
-**Complexity Analysis:**
+### The logic
 
-**Time Complexity: `O(V + E)`** — converting the adjacency matrix to a list takes `O(V^2)` time (equivalent to `O(E)` here, since `E` can be up to `O(V^2)`); overall, every node is visited through the traversal exactly once, which takes `O(V + E)` time in total.
-**Space Complexity: `O(V + E)`** — storing the adjacency list takes `O(E)` space; any traversal technique (the `vis` array plus recursion/queue) takes `O(V)` extra space.
+- First turn the matrix into an adjacency list.
+- The matrix is symmetric and the diagonal is always 1 (a city "connected" to itself is not a real edge). So scan only **one triangle** (`j < i`) and add each edge in both directions.
+- Then count connected components: for every unvisited city, run a DFS that marks its whole province, and do `cnt++`.
 
+![The logic: lower triangle to list, count DFS starts](svgs/q1_logic.svg)
 
+### Dry run
 
+![Number of provinces dry run on 7 cities](svgs/q1_dry.svg)
 
+### Time and space complexity
 
-### Code
+- **Time:** `O(V²)` to read the matrix, plus `O(V + E)` for the DFS. That is `O(V²)` overall, since `E` can be up to `V²`.
+- **Space:** `O(V + E)` for the adjacency list, plus `O(V)` for `vis` and the recursion.
 
-```cpp
-
-class Solution{
-    void dfs(vector<bool>& vis,int v,vector<int> * graph,int n){
-        vis[v]=true;
-        for(int  nbr:graph[v]){
-            if(vis[nbr]==false){
-                dfs(vis,nbr,graph,n);
-            }
-        }
-    }
-public:
-    int numProvinces(vector<vector<int>> adj) {
-       int n=adj.size();
-       vector<int> graph[n];
-       for(int i=0;i<n;i++){
-        for(int j=0;j<i;j++){
-            if(adj[i][j]==1){
-                graph[i].push_back(j);
-                graph[j].push_back(i);
-            }
-        }
-       }
-
-        vector<bool> vis(n,false);
-        int cnt=0;
-        for(int i=0;i<n;i++){
-            if(vis[i]==false){
-                dfs(vis,i,graph,n);
-                cnt++;
-            } 
-            
-        }
-        return cnt;
-
-    }
-};
-
-```
-
-
+![Number of provinces edge cases](svgs/q1edge_cases.svg)
 
 ---
 
-## Q2.connected components
+# Q2. Connected Components
 
-**Problem:** Given `V` vertices (numbered `0` to `V-1`) and a list of undirected `edges`, find the number of connected components in the graph.
+### Problem description
 
-**Approach:** Build an adjacency list from the edge list, then repeatedly pick any unvisited vertex, traverse its whole component (via BFS or DFS — either works, since only reachability matters, not order), mark every visited node, and increment a counter. Both a BFS and a DFS version are given below (only one is actually called; the other is left as a ready-to-use alternative).
+Given `V` vertices (numbered `0` to `V-1`) and a list of undirected `edges`, find the number of connected components in the graph.
 
-**Time Complexity: `O(V + E)`** — the adjacency list is built in `O(E)`, and the traversal visits every vertex and edge at most once. **Space Complexity: `O(V + E)`** — `O(E)` for the adjacency list, `O(V)` for the `vis` array and the BFS queue / DFS recursion stack.
+### Constraints
 
-### java
+The constraints are not given on the source page. Assume `1 <= V <= 10^4`, `0 <= E <= 10^5`, and `0 <= edges[i][0], edges[i][1] < V`.
 
+### Example
+
+`V = 4`, `edges = [[0,1],[1,2]]` → `2`. The components are `{0,1,2}` and `{3}`.
+
+![Connected components: what it asks](svgs/q2_ask.svg)
+
+### Java code (BFS, with a DFS alternative)
 
 ```java
 import java.util.*;
@@ -260,199 +225,53 @@ class Main {
         System.out.println("The number of components in the given graph is: " + ans);
     }
 }
-
-```
-### Cpp
-```cpp
-
-#include <bits/stdc++.h>
-using namespace std;
-
-class Solution {
-private: 
-    // Function for BFS traversal
-    void bfs(int node, vector<int> adjLs[], int vis[]) {
-        queue <int> q;
-        q.push(node); 
-        while(!q.empty()) {
-            // Get the node
-            int i = q.front();
-            vis[i] = 1;
-            q.pop();
-            
-            // Traverse its unvisited neighbours
-            for(auto adjNodes: adjLs[i]) {
-                
-                if(vis[adjNodes] != 1) {
-                    q.push(adjNodes);
-                }
-            }
-        }
-        
-    }
-
-    // Function for DFS traversal  
-    void dfs(int node, vector<int> adjLs[], int vis[]) {
-        
-        vis[node] = 1; 
-        for(auto it: adjLs[node]) {
-            
-            if(!vis[it]) {
-                // Recursively perform DFS
-                dfs(it, adjLs, vis); 
-            }
-        }
-    }
-    
-public:
-
-    /* find the number of 
-    connected components in the given graph */
-    int findNumberOfComponent(int E, int V, vector<vector<int>> &edges) {
-        vector<int> adjLs[V];
-        for(int i=0; i < E; i++) {
-            adjLs[edges[i][0]].push_back(edges[i][1]);
-            adjLs[edges[i][1]].push_back(edges[i][0]);
-        }
-        int vis[V] = {0}; 
-        int cnt = 0; 
-        
-        for(int i=0; i < V; i++) {
-            if(!vis[i]) {
-                cnt++;
-                bfs(i, adjLs, vis); 
-                //dfs(i, adjLs, vis);
-            }
-        }
-        return cnt; 
-    }
-};
-
-int main() {
-    int V = 4, E = 2;
-    vector<vector<int>> edges = {
-        {0, 1},
-        {1, 2}
-    };
-    
-    /* Creating an instance of 
-    Solution class */
-    Solution sol; 
-    
-    /* Function call to find the number of 
-    connected components in the given graph */
-    int ans = sol.findNumberOfComponent(E, V, edges);
-    
-    cout << "The number of components in the given graph is: " << ans;
-    
-    return 0;
-}
 ```
 
+### The logic
 
+- Build an adjacency list from the edge list.
+- Pick any unvisited vertex, do `cnt++`, and traverse its whole component, marking every vertex in it.
+- BFS or DFS both work, because only reachability matters, not the order.
 
+![The logic: one traversal per component](svgs/q2_logic.svg)
 
+### Dry run
 
+![Connected components BFS dry run](svgs/q2_dry.svg)
 
+### Time and space complexity
 
+- **Time:** `O(V + E)`. Building the list is `O(E)`, and every vertex and edge is visited once.
+- **Space:** `O(V + E)` for the list, plus `O(V)` for `vis` and the queue or stack.
 
+![Connected components edge cases](svgs/q2edge_cases.svg)
 
+---
 
+# Q3. Flood Fill
 
+### Problem description
 
-## Q3. Flood fill 
+An image is represented by a 2-D array of integers, each integer representing the pixel value of the image. Given a coordinate `(sr, sc)` representing the starting pixel (row and column) of the flood fill, and a pixel value `newColor`, "flood fill" the image.
 
-An image is represented by a 2-D array of integers, each integer representing 
-the pixel value of the image. Given a coordinate (sr, sc) representing the starting pixel (row and column)
- of the flood fill, and a pixel value newColor, "flood fill" the image.
+To perform a flood fill, take the starting pixel, every pixel connected 4-directionally to it that has the same colour as the starting pixel, every pixel connected 4-directionally to those pixels (also with the same colour), and so on. Replace the colour of all of these pixels with `newColor`.
 
+### Constraints
 
+- `m == image.length`, `n == image[i].length`
+- `1 <= m, n <= 50`
+- `0 <= image[i][j], newColor < 2^16`
+- `0 <= sr < m`, `0 <= sc < n`
 
-To perform a flood fill, consider the starting pixel, plus any pixels connected 4-directionally 
-to the starting pixel of the same colour as the starting pixel, plus any pixels connected 4-directionally
- to those pixels (also with the same colour as the starting pixel), and so on. Replace the colour of all of the aforementioned pixels with the newColor.
+### Examples
 
- Input: image = [ [1, 1, 1], [1, 1, 0], [1, 0, 1] ], sr = 1, sc = 1, newColor = 2
+- `image = [[1,1,1],[1,1,0],[1,0,1]]`, `sr = 1`, `sc = 1`, `newColor = 2` → `[[2,2,2],[2,2,0],[2,0,1]]`. The bottom-right `1` is not 4-directionally connected to the start, so it stays `1`.
+- `image = [[0,1,0],[1,1,0],[0,0,1]]`, `sr = 2`, `sc = 2`, `newColor = 3` → `[[0,1,0],[1,1,0],[0,0,3]]`. Only the start pixel has its colour.
 
-Output: [ [2, 2, 2], [2, 2, 0], [2, 0, 1] ]
+![Flood fill: what it asks](svgs/q3_ask.svg)
 
-Explanation: From the center of the image with position (sr, sc) = (1, 1) (i.e., the red pixel), all pixels connected by a path of the same color as the starting pixel (i.e., the blue pixels) are colored with the new color.
+### Java code
 
-Note the bottom corner is not colored 2, because it is not 4-directionally connected to the starting pixel.
-
-Input: image = [ [0, 1, 0], [1, 1, 0], [0, 0, 1] ], sr = 2, sc = 2, newColor = 3
-
-Output: [ [0, 1, 0], [1, 1, 0], [0, 0, 3] ]
-
-Explanation: Starting from the pixel at position (2, 2) (i.e., the blue pixel), we flood fill all adjacent pixels that have the same color as the starting pixel. In this case, only the pixel at position (2, 2) itself is of the same color. So, only that pixel gets colored with the new color, resulting in the updated image.
-
-```cpp
-#include <bits/stdc++.h>
-using namespace std;
-
-class Solution{
-    bool canVisit( vector<vector<int>> &grid,vector<vector<bool>> &vis,int i ,int j,int oc){
-        int n=grid.size();
-        int m=grid[0].size();
-        if(i>=0 && i<n && j>=0 && j<m && vis[i][j]==false && grid[i][j]==oc) return true;
-        return false;
-    }
-    void solve (vector<vector<int>> &dir, vector<vector<int>> &grid,vector<vector<bool>> &vis,int i ,int j,int oc,int nc){
-        vis[i][j]=true;
-        grid[i][j]=nc;
-        for(int k=0;k<dir.size();k++){
-            int newi=i+dir[k][0];
-            int newj=j+dir[k][1];
-            if(canVisit(grid,vis,newi,newj,oc)==true){
-               solve(dir,grid,vis,newi,newj,oc,nc);
-            }
-        }
-    }
-    public:
-    vector<vector<int>> floodFill(vector<vector<int>> &img,
-                                  int sr, int sc, int newColor) {
-        vector<vector<int>>dir={{-1,0},{1,0},{0,1},{0,-1}};
-        vector<vector<bool>> vis(img.size(),vector<bool>(img[0].size(),false));
-        int oc=img[sr][sc];
-        solve(dir,img,vis,sr,sc,oc,newColor);
-        return img;
-    }
-};
-
-int main() {
-    vector<vector<int>> image = {
-	    {1,1,1},
-	    {1,1,0},
-	    {1,0,1}
-	};
-    int sr = 1, sc = 1;
-    int newColor = 2;
-    
-    int n = image.size();
-    int m = image[0].size();
-    
-    /* Creating an instance of 
-    Solution class */
-    Solution sol; 
-    
-    /* Function call to find the 
-    number of islands in given grid*/
-    vector<vector<int>> ans = sol.floodFill(image, sr, sc, newColor);
-    
-    cout << "Image after performing flood fill algorithm: \n\n";
-    
-    for(int i=0; i < n; i++) {
-        for(int j=0; j < m; j++) {
-            cout << ans[i][j] << " "; 
-        }
-        cout << endl;
-    }
-    
-    return 0;
-}
-```
-
-**Java** (same logic, added since only C++ existed):
 ```java
 class Solution {
     boolean canVisit(int[][] grid, boolean[][] vis, int i, int j, int oc) {
@@ -484,47 +303,51 @@ class Solution {
 }
 ```
 
-**Time Complexity: `O(n * m)`** — in the worst case, every cell shares the starting color and gets visited once. **Space Complexity: `O(n * m)`** — for the `vis` array, plus `O(n * m)` recursion stack in the worst case (a grid that's entirely one color, forming one long recursive chain).
+### The logic
 
-## Q4. Number of Islands (LeetCode 200)
+- `oc = image[sr][sc]` is the **original** colour. Only neighbours with colour `oc` spread.
+- `canVisit`: the cell is inside the grid, not visited, and has colour `oc`.
+- The DFS paints a cell, then recurses into every valid neighbour.
+- `vis[][]` stops a cell from being processed twice. That matters when `newColor == oc`: without it, a painted cell still looks like `oc` and the recursion would never end.
 
-**Problem:** Given an `m x n` 2D binary grid `grid` which represents a map of `'1'`s (land) and `'0'`s (water), return *the number of islands*.
+![The logic: DFS through same-colour neighbours](svgs/q3_logic.svg)
+
+### Dry run
+
+![Flood fill DFS paint order on 5x5](svgs/q3_dry.svg)
+
+### Time and space complexity
+
+- **Time:** `O(n · m)`. Every cell is painted at most once.
+- **Space:** `O(n · m)` for `vis`, plus up to `O(n · m)` recursion depth when the whole image is one colour.
+
+![Flood fill edge cases](svgs/q3edge_cases.svg)
+
+---
+
+# Q4. Number of Islands (LeetCode 200)
+
+### Problem description
+
+Given an `m x n` 2D binary grid `grid` which represents a map of `'1'`s (land) and `'0'`s (water), return *the number of islands*.
 
 An **island** is surrounded by water and is formed by connecting adjacent lands horizontally or vertically. You may assume all four edges of the grid are all surrounded by water.
 
-**Example 1:**
-```
-Input: grid = [
-  ["1","1","1","1","0"],
-  ["1","1","0","1","0"],
-  ["1","1","0","0","0"],
-  ["0","0","0","0","0"]
-]
-Output: 1
-```
+### Constraints
 
-**Example 2:**
-```
-Input: grid = [
-  ["1","1","0","0","0"],
-  ["1","1","0","0","0"],
-  ["0","0","1","0","0"],
-  ["0","0","0","1","1"]
-]
-Output: 3
-```
-
-**Constraints:**
-- `m == grid.length`
-- `n == grid[i].length`
+- `m == grid.length`, `n == grid[i].length`
 - `1 <= m, n <= 300`
 - `grid[i][j]` is `'0'` or `'1'`.
 
-This is the same style of problem as Q2's connected components, just with the graph implicitly represented as a grid: each cell is a vertex, and the 4 directions from a cell are its edges.
+### Examples
 
-**Approach 1 — DFS, marking visited cells in-place (no extra `visited` array needed):** since sinking a visited land cell to `'0'` has the same effect as marking it visited (it will never be treated as land again), the whole extra 2D `visited` array can be skipped entirely, saving `O(n*m)` space.
+- **Example 1:** `grid = [["1","1","1","1","0"],["1","1","0","1","0"],["1","1","0","0","0"],["0","0","0","0","0"]]` → `1`
+- **Example 2:** `grid = [["1","1","0","0","0"],["1","1","0","0","0"],["0","0","1","0","0"],["0","0","0","1","1"]]` → `3`
 
-**Java:**
+![Number of islands: what it asks](svgs/q4_ask.svg)
+
+### Java code — DFS, sinking visited land
+
 ```java
 class Solution {
     void helper(int i, int j, char[][] grid) {
@@ -551,39 +374,8 @@ class Solution {
 }
 ```
 
-**C++:**
-```cpp
-class Solution {
-    void helper(int i, int j, vector<vector<char>>& grid) {
-        if (i < 0 || j < 0 || i >= (int)grid.size() || j >= (int)grid[0].size() || grid[i][j] == '0') return;
-        grid[i][j] = '0';
-        helper(i + 1, j, grid);
-        helper(i, j + 1, grid);
-        helper(i - 1, j, grid);
-        helper(i, j - 1, grid);
-    }
+### Java code — BFS (useful when recursion depth is a concern)
 
-public:
-    int numIslands(vector<vector<char>>& grid) {
-        int island = 0;
-        for (int i = 0; i < (int)grid.size(); i++) {
-            for (int j = 0; j < (int)grid[0].size(); j++) {
-                if (grid[i][j] == '1') {
-                    helper(i, j, grid);
-                    island++;
-                }
-            }
-        }
-        return island;
-    }
-};
-```
-
-**Dry run** on Example 1: starting the DFS at `(0,0)` sinks the entire connected block of `1`s spanning the top-left (all cells reachable from `(0,0)` via 4-directional `1`s) — since every remaining `1` in the grid is 4-directionally connected to that same block, the whole grid collapses into a single island. **Output: 1**, matching expected.
-
-**Approach 2 — BFS (equally valid; useful when recursion depth on a huge grid is a concern):**
-
-**Java:**
 ```java
 class Solution {
     public int numIslands(char[][] grid) {
@@ -628,50 +420,54 @@ class Solution {
 }
 ```
 
-**Time Complexity: `O(V + E)`**, where `V = n*m` (every cell) and `E = 4*n*m` (every cell has up to 4 edges), giving `O(5*n*m) = O(n*m)` overall.
-**Space Complexity: `O(n*m)`** worst case — for Approach 1, the recursion stack in the worst case (a grid that's a single giant island); for Approach 2, the `visited` array plus the BFS queue.
+### The logic
 
+- This is the same problem as Q2, but the graph is the grid itself. Each cell is a vertex, and its 4 neighbours are its edges.
+- **Sinking:** the DFS changes every land cell it visits from `'1'` to `'0'`. A sunk cell is never treated as land again, so that already marks it visited. No extra `visited` array is needed.
+- Every DFS start found by the outer loop is a new island.
 
+![The logic: DFS and sink instead of a visited array](svgs/q4_logic.svg)
 
+### Dry run
 
+![Number of islands dry run on 6x6](svgs/q4_dry.svg)
 
-## Q5. Number of Enclaves (LeetCode 1020)
+### Time and space complexity
 
-Read Flood Fill (Q3) before this — that same "sink connected same-value cells" concept helps directly here.
+- **Time:** `O(n · m)`. `V = n·m` cells and `E ≤ 4·n·m` edges, so `O(V + E) = O(n·m)`.
+- **Space:**
+  - DFS: `O(n · m)` recursion in the worst case (one giant island), with no visited array.
+  - BFS: `O(n · m)` for `visited` and the queue.
 
-**Problem:** You are given an `m x n` binary matrix `grid`, where `0` represents a sea cell and `1` represents a land cell.
+![Number of islands edge cases](svgs/q4edge_cases.svg)
+
+---
+
+# Q5. Number of Enclaves (LeetCode 1020)
+
+### Problem description
+
+You are given an `m x n` binary matrix `grid`, where `0` represents a sea cell and `1` represents a land cell.
 
 A **move** consists of walking from one land cell to another adjacent (4-directionally) land cell or walking off the boundary of the `grid`.
 
 Return *the number of land cells in* `grid` *for which we cannot walk off the boundary of the grid in any number of moves*.
 
-**Example 1:**
-```
-Input: grid = [[0,0,0,0],[1,0,1,0],[0,1,1,0],[0,0,0,0]]
-Output: 3
-Explanation: There are three 1s that are enclosed by 0s, and one 1 that
-is not enclosed because its on the boundary.
-```
+### Constraints
 
-**Example 2:**
-```
-Input: grid = [[0,1,1,0],[0,0,1,0],[0,0,1,0],[0,0,0,0]]
-Output: 0
-Explanation: All 1s are either on the boundary or can reach the
-boundary.
-```
-
-**Constraints:**
-- `m == grid.length`
-- `n == grid[i].length`
+- `m == grid.length`, `n == grid[i].length`
 - `1 <= m, n <= 500`
 - `grid[i][j]` is either `0` or `1`.
 
-**Approach:** For every unvisited land cell, DFS through its whole connected island, counting its cells — but if that DFS ever reaches the boundary of the grid (row/column `0` or the last row/column), the entire island can "walk off" the grid, so it must **not** be counted. A clean way to signal that: have the DFS helper return the island's cell count normally, but return `-1` the moment any cell in it touches the boundary, and propagate that `-1` all the way back up (so the caller adds `0`, not a partial count, for that island).
+### Examples
 
-**Dry run** on `grid = [[0,0,0,0],[1,0,1,0],[0,1,1,0],[0,0,0,0]]`: the land cell at `(1,0)` is on the boundary (row 1, column 0 — the leftmost column) — its DFS immediately signals `-1`, so it contributes `0`. The land cells at `(1,2), (2,1), (2,2)` form a connected island entirely in the interior, touching no boundary — DFS returns their count, `3`. **Total: 3**, matching the expected output (the fourth `1`, at the boundary, is excluded).
+- **Example 1:** `grid = [[0,0,0,0],[1,0,1,0],[0,1,1,0],[0,0,0,0]]` → `3`. Three 1s are enclosed by 0s; the fourth `1` is on the boundary.
+- **Example 2:** `grid = [[0,1,1,0],[0,0,1,0],[0,0,1,0],[0,0,0,0]]` → `0`. All 1s are on the boundary or can reach it.
 
-**Java:**
+![Number of enclaves: what it asks](svgs/q5_ask.svg)
+
+### Java code — DFS that returns the size or -1
+
 ```java
 class Solution {
     int helper(int i, int j, int[][] grid, int[][] dir) {
@@ -705,49 +501,9 @@ class Solution {
 }
 ```
 
-**C++** (same logic, added since only Java existed):
-```cpp
-class Solution {
-    int helper(int i, int j, vector<vector<int>>& grid, vector<vector<int>>& dir) {
-        if (grid[i][j] == 0) return 0;
-        if (i == 0 || j == 0 || i == (int)grid.size() - 1 || j == (int)grid[0].size() - 1) return -1;
-        grid[i][j] = 0;
-        int res = 1;
-        for (int d = 0; d < 4; d++) {
-            int newi = i + dir[d][0];
-            int newj = j + dir[d][1];
-            int tres = helper(newi, newj, grid, dir);
-            if (tres == -1) res = -1;
-            else if (res != -1) res += tres;
-        }
-        return res;
-    }
-
-public:
-    int numberOfEnclaves(vector<vector<int>>& grid) {
-        int enclaves = 0;
-        vector<vector<int>> dir = {{0, -1}, {0, 1}, {1, 0}, {-1, 0}};
-        for (int i = 0; i < (int)grid.size(); i++) {
-            for (int j = 0; j < (int)grid[0].size(); j++) {
-                if (grid[i][j] == 1) {
-                    int tres = helper(i, j, grid, dir);
-                    enclaves += (tres == -1) ? 0 : tres;
-                }
-            }
-        }
-        return enclaves;
-    }
-};
-```
-
-A few equally-valid alternative structurings of this same idea were also explored (a version using an explicit `visited` array with a class-level `flag`/`len` pair, and a "flood fill from every boundary cell first, then count what's left" version — the latter is shown separately near the end of these notes, since it also directly solves this problem). All of them reduce to the same core insight: an island only survives the count if none of its cells touch the border.
-
- ![alt text](<001easy ques_240117_182923(11).jpg>) 
-
-### BFS solution
+### Java code — BFS from the border
 
 ```java
-
 import java.util.*;
 
 class Solution {
@@ -877,17 +633,94 @@ class Solution {
         System.out.println("The number of enclaves in given grid are: " + ans);
     }
 }
-
-
 ```
 
+### Java code — flood fill from the border, then count
 
+This is the same "outside in" trick as Q10 (Surrounded Regions).
 
-**Time Complexity: `O(n * m)`** — every cell is visited a constant number of times across the whole grid. **Space Complexity: `O(n * m)`** worst case for the recursion stack (a grid that is entirely land, forming one connected component).
+```java
+class Solution {
+    int[][] dir = {{0, -1}, {0, 1}, {1, 0}, {-1, 0}};
 
-## Q6. Rotting Oranges (LeetCode 994)
+    boolean isValid(int i, int j, int n, int m) {
+        return i >= 0 && i < n && j >= 0 && j < m;
+    }
 
-**Problem:** You are given an `m x n` `grid` where each cell can have one of three values:
+    // Mark boundary-connected 1s as 2
+    void dfs(int i, int j, int[][] grid, int n, int m) {
+        grid[i][j] = 2;
+
+        for (int k = 0; k < 4; k++) {
+            int newi = i + dir[k][0];
+            int newj = j + dir[k][1];
+
+            if (isValid(newi, newj, n, m) && grid[newi][newj] == 1) {
+                dfs(newi, newj, grid, n, m);
+            }
+        }
+    }
+
+    public int numberOfEnclaves(int[][] grid) {
+        int n = grid.length;
+        int m = grid[0].length;
+
+        // Step 1: Flood fill from boundaries
+        // Convert all 1s connected to the edge into 2s
+        for (int i = 0; i < n; i++) {
+            if (grid[i][0] == 1) dfs(i, 0, grid, n, m);         // Left
+            if (grid[i][m - 1] == 1) dfs(i, m - 1, grid, n, m); // Right
+        }
+
+        for (int j = 0; j < m; j++) {
+            if (grid[0][j] == 1) dfs(0, j, grid, n, m);         // Top
+            if (grid[n - 1][j] == 1) dfs(n - 1, j, grid, n, m); // Bottom
+        }
+
+        // Step 2: Count the remaining 1s
+        // These are the enclave cells that could not reach the boundary
+        int enclaveCells = 0;
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < m; j++) {
+                if (grid[i][j] == 1) {
+                    enclaveCells++;
+                }
+            }
+        }
+
+        return enclaveCells;
+    }
+}
+```
+
+### The logic
+
+- An island counts only if **none** of its cells touches the border. There are two ways to check that.
+- **Way 1:** the DFS returns the island's size, but returns `-1` as soon as any cell is on the border.
+  - Keep visiting the rest of the island even after a `-1`. That is what `res = -1` instead of `return` does.
+  - This way the rest of the island is sunk and never counted later.
+- **Way 2:** first mark every land cell reachable from a **border** land cell, with BFS or flood fill. The land that is left over is the enclaves.
+
+![The logic: islands that touch the border do not count](svgs/q5_logic.svg)
+
+### Dry run (BFS from the border)
+
+![Number of enclaves BFS from the border dry run](svgs/q5_dry.svg)
+
+### Time and space complexity
+
+- **Time:** `O(n · m)`. Every cell is visited a constant number of times.
+- **Space:** `O(n · m)` for the recursion stack (DFS) or for `vis` and the queue (BFS).
+
+![Number of enclaves edge cases](svgs/q5edge_cases.svg)
+
+---
+
+# Q6. Rotting Oranges (LeetCode 994)
+
+### Problem description
+
+You are given an `m x n` `grid` where each cell can have one of three values:
 - `0` representing an empty cell,
 - `1` representing a fresh orange, or
 - `2` representing a rotten orange.
@@ -896,197 +729,22 @@ Every minute, any fresh orange that is 4-directionally adjacent to a rotten oran
 
 Return *the minimum number of minutes that must elapse until no cell has a fresh orange*. If *this is impossible, return* `-1`.
 
-**Example 1:**
-```
-Input: grid = [[2,1,1],[1,1,0],[0,1,1]]
-Output: 4
-```
+### Constraints
 
-**Example 2:**
-```
-Input: grid = [[2,1,1],[0,1,1],[1,0,1]]
-Output: -1
-Explanation: The orange in the bottom left corner (row 2, column 0) is
-never rotten, because rotting only happens 4-directionally.
-```
-
-**Example 3:**
-```
-Input: grid = [[0,2]]
-Output: 0
-Explanation: Since there are already no fresh oranges at minute 0, the
-answer is just 0.
-```
-
-**Constraints:**
-- `m == grid.length`
-- `n == grid[i].length`
+- `m == grid.length`, `n == grid[i].length`
 - `1 <= m, n <= 10`
 - `grid[i][j]` is `0`, `1`, or `2`.
 
-**Approach:** This is a multi-source BFS — every initially-rotten orange starts in the queue simultaneously (at "minute 0"), and the BFS spreads outward level by level, each level representing one minute passing. Since the answer needs the *time* something happens, not just reachability, **BFS is the right tool here, not DFS** — BFS naturally processes things in order of "distance" (here, time), and can track the running maximum time directly as it goes level by level, whereas DFS would need extra bookkeeping to recover the correct minimum time. This is a general rule of thumb worth remembering: whenever a question asks for shortest time/distance, reach for BFS; otherwise DFS is usually simpler.
+### Examples
 
+- **Example 1:** `grid = [[2,1,1],[1,1,0],[0,1,1]]` → `4`
+- **Example 2:** `grid = [[2,1,1],[0,1,1],[1,0,1]]` → `-1`. The orange in the bottom-left corner is never reached.
+- **Example 3:** `grid = [[0,2]]` → `0`. There are no fresh oranges at minute 0.
 
+![Rotting oranges: what it asks](svgs/q6_ask.svg)
 
- 
+### Java code (mark on push)
 
-```cpp
-class Solution{
-  bool  isPossibleToadd(int i,int j,vector<vector<int>> &grid,vector<vector<bool>>& vis,int n,int m){
-    if(i<0 || i>=n || j<0 ||j>=m || grid[i][j]==0 ||vis[i][j]==true ) return false;
-    return true;
-  }
-public:
-    int orangesRotting(vector<vector<int>> &grid) {
-       int n=grid.size();
-       int m=grid[0].size();
-       vector<vector<bool>> vis(n,vector<bool>(m,false));
-       queue<pair<int,pair<int,int>>>q;
-       int fresh=0;
-       for(int i=0;i<n;i++){
-        for(int j=0;j<m;j++){
-            if(grid[i][j]==2) q.push({0,{i,j}});
-            else if (grid[i][j]==1) fresh++;
-        }
-       }
-       vector<vector<int>> dir={{1,0},{-1,0},{0,1},{0,-1}};
-       int t=0;
-       while(q.size()>0){
-            pair<int,pair<int,int>> rem=q.front();
-            q.pop();
-            int tm=rem.first;
-            int i=rem.second.first;
-            int j=rem.second.second;
-            if(vis[i][j]==true) continue;
-            vis[i][j]=true;
-            t=max(t,tm);
-            if(grid[i][j]==1) fresh--;
-            for(int k=0;k<4;k++){
-                int newi=i+dir[k][0];
-                int newj=j+dir[k][1];
-                if(isPossibleToadd(newi,newj,grid,vis,n,m)){
-                    q.push({tm+1,{newi,newj}});
-                }
-            }
-       }
-       return fresh==0?t:-1;
-
-    }
-};
-```
-However, it still contains the "Mark on Pop" logic flaw, which causes the queue to fill with duplicate entries, leading to **Time Limit Exceeded (TLE)** on large test cases.
-
-Here is the explanation of the issue and the optimized solution.
-
-### The Problem: Delayed "Visited" Marking
-In your code, you mark `vis[i][j] = true` **after** popping from the queue.
-
-**Scenario:** Imagine Node A and Node B both neighbor Node C.
-1. **Step 1:** You process A. It sees C is not visited. It pushes C.
-2. **Step 2:** You process B. C is still in the queue (waiting), so it is technically "not visited" yet. B pushes C again.
-
-**Result:** Node C is added to the queue multiple times. In a large grid, this causes the queue size to explode exponentially.
-
-### The Fix: Mark on Push
-You must mark a node as visited and decrement `fresh` the **moment** you push it into the queue.
-
-```cpp
-class Solution {
-    // Helper: Checks if valid AND checks if it is a FRESH orange (1)
-    bool isPossibleToadd(int i, int j, vector<vector<int>> &grid, vector<vector<bool>> &vis, int n, int m) {
-        // Bounds check
-        if (i < 0 || i >= n || j < 0 || j >= m) return false;
-        // Logic check: Must be Fresh (1) and Not Visited
-        if (grid[i][j] != 1 || vis[i][j] == true) return false;
-        
-        return true;
-    }
-
-public:
-    int orangesRotting(vector<vector<int>> &grid) {
-        int n = grid.size();
-        int m = grid[0].size();
-        
-        vector<vector<bool>> vis(n, vector<bool>(m, false));
-        queue<pair<int, pair<int, int>>> q; // Corrected syntax
-        
-        int fresh = 0;
-
-        // Step 1: Initialize Queue
-        for (int i = 0; i < n; i++) {
-            for (int j = 0; j < m; j++) {
-                if (grid[i][j] == 2) {
-                    q.push({0, {i, j}});
-                    vis[i][j] = true; // IMPORTANT: Mark start nodes as visited immediately
-                } else if (grid[i][j] == 1) {
-                    fresh++;
-                }
-            }
-        }
-
-        vector<vector<int>> dir = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
-        int t = 0;
-
-        // Step 2: BFS
-        while (!q.empty()) {
-            auto rem = q.front();
-            q.pop();
-            
-            int tm = rem.first;
-            int i = rem.second.first;
-            int j = rem.second.second;
-            
-            t = max(t, tm);
-
-            // Note: We don't check "if(vis[i][j]) continue" here anymore
-            // because we guarantee unique pushes below.
-
-            for (int k = 0; k < 4; k++) {
-                int newi = i + dir[k][0];
-                int newj = j + dir[k][1];
-
-                if (isPossibleToadd(newi, newj, grid, vis, n, m)) {
-                    // CRITICAL FIX: Update state ON PUSH
-                    vis[newi][newj] = true; 
-                    fresh--; 
-                    q.push({tm + 1, {newi, newj}});
-                }
-            }
-        }
-
-        return fresh == 0 ? t : -1;
-    }
-};
-```
-### Key Changes Made:
-
-* **Mark Start Nodes:** Added `vis[i][j] = true` inside the initialization loop for rotten oranges.
-* **Helper Function:** Updated to check `grid[i][j] != 1`. We only care about moving to fresh oranges.
-* **Inside BFS Loop:** Moved `vis[newi][newj] = true` and `fresh--` inside the neighbor loop (the push block). This ensures every fresh orange enters the queue exactly once.
-
-
-Here is the Complexity Analysis for the Rotting Oranges (BFS) solution. Let $N$ be the number of rows and $M$ be the number of columns.
-
-### 1. Time Complexity: $O(N \times M)$
-
-* **Initialization:** We iterate through the entire grid once to find all initially rotten oranges and count fresh ones. This takes $O(N \times M)$.
-* **BFS Process:**
-    * In the worst case, every fresh orange gets rotten.
-    * Each cell is added to the queue at most once (because we mark them as visited immediately).
-    * For every cell popped, we look at its 4 neighbors (constant time).
-    * Total operations $\approx 4 \times (N \times M)$.
-* **Total:** $O(N \times M) + O(N \times M) \approx O(N \times M)$.
-
-### 2. Space Complexity: $O(N \times M)$
-
-* **Queue:** In the worst case (e.g., a massive wave of rotten oranges), the queue can store up to $O(N \times M)$ elements.
-* **Visited Array:** We store a 2D `vis` array of size $N \times M$.
-* **Total:** $O(N \times M)$.
-
-> **Optimization Note:** You can achieve $O(1)$ auxiliary space (excluding the queue) if you modify the input grid directly (e.g., changing 1 to 2 to mark it as visited) instead of using a separate `vis` array. The Queue space remains $O(N \times M)$.
-
-
-**Java** (same logic as the fixed C++ above, added since only C++ existed):
 ```java
 class Solution {
     private boolean isPossibleToadd(int i, int j, int[][] grid, boolean[][] vis, int n, int m) {
@@ -1138,9 +796,88 @@ class Solution {
 }
 ```
 
-## Q7. Is Graph Bipartite? (LeetCode 785)
+### Java code — first version (mark on pop)
 
-**Problem:** There is an **undirected** graph with `n` nodes, where each node is numbered between `0` and `n - 1`. You are given a 2D array `graph`, where `graph[u]` is an array of nodes that node `u` is adjacent to. More formally, for each `v` in `graph[u]`, there is an undirected edge between node `u` and node `v`. The graph has the following properties:
+```java
+class Solution {
+    boolean isPossibleToadd(int i, int j, int[][] grid, boolean[][] vis, int n, int m) {
+        if (i < 0 || i >= n || j < 0 || j >= m || grid[i][j] == 0 || vis[i][j] == true) return false;
+        return true;
+    }
+
+    public int orangesRotting(int[][] grid) {
+        int n = grid.length;
+        int m = grid[0].length;
+        boolean[][] vis = new boolean[n][m];
+        Queue<int[]> q = new LinkedList<>();   // {time, i, j}
+        int fresh = 0;
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < m; j++) {
+                if (grid[i][j] == 2) q.add(new int[]{0, i, j});
+                else if (grid[i][j] == 1) fresh++;
+            }
+        }
+        int[][] dir = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+        int t = 0;
+        while (q.size() > 0) {
+            int[] rem = q.poll();
+            int tm = rem[0];
+            int i = rem[1];
+            int j = rem[2];
+            if (vis[i][j] == true) continue;   // mark on POP: duplicates are skipped here
+            vis[i][j] = true;
+            t = Math.max(t, tm);
+            if (grid[i][j] == 1) fresh--;
+            for (int k = 0; k < 4; k++) {
+                int newi = i + dir[k][0];
+                int newj = j + dir[k][1];
+                if (isPossibleToadd(newi, newj, grid, vis, n, m)) {
+                    q.add(new int[]{tm + 1, newi, newj});
+                }
+            }
+        }
+        return fresh == 0 ? t : -1;
+    }
+}
+```
+
+### The logic
+
+- **Multi-source BFS:** all rotten oranges go into the queue at time 0. Each BFS level is one minute, and BFS gives the earliest minute each orange rots.
+- `fresh` counts fresh oranges and goes down by 1 for every orange that rots. At the end, return the max time if `fresh == 0`, otherwise `-1`.
+- **Rule of thumb:** for time or shortest-distance questions use BFS; when only reachability matters, DFS is usually simpler.
+
+![The logic: multi-source BFS, one level per minute](svgs/q6_logic.svg)
+
+### Mark on pop vs mark on push
+
+- **Mark on pop** (the first version): a cell can be pushed by two neighbours before it is popped.
+  - The duplicate is skipped later by `if(vis[i][j]) continue`, so the answer is still correct (tested 800/800).
+  - It just does extra work: on a 60×60 grid that is 7081 pushes vs 3600, about 2×, not an exponential blow-up.
+- **Mark on push:** set `vis` and do `fresh--` the moment a cell is pushed. Each cell then enters the queue exactly once.
+  - Mark the starting rotten oranges as visited too.
+  - The helper only accepts fresh cells (`grid == 1`).
+
+![Mark on pop vs mark on push](svgs/q6_dup.svg)
+
+### Dry run
+
+![Rotting oranges dry run on 5x5](svgs/q6_dry.svg)
+
+### Time and space complexity
+
+- **Time:** `O(n · m)`. One pass to find the rotten and fresh oranges, then every cell enters the queue at most once and checks 4 neighbours.
+- **Space:** `O(n · m)` for the queue and `vis`. Changing the grid in place (1 → 2) removes `vis`, but the queue is still `O(n · m)`.
+
+![Rotting oranges edge cases](svgs/q6edge_cases.svg)
+
+---
+
+# Q7. Is Graph Bipartite? (LeetCode 785)
+
+### Problem description
+
+There is an **undirected** graph with `n` nodes, where each node is numbered between `0` and `n - 1`. You are given a 2D array `graph`, where `graph[u]` is an array of nodes that node `u` is adjacent to. More formally, for each `v` in `graph[u]`, there is an undirected edge between node `u` and node `v`. The graph has the following properties:
 - There are no self-edges (`graph[u]` does not contain `u`).
 - There are no parallel edges (`graph[u]` does not contain duplicate values).
 - If `v` is in `graph[u]`, then `u` is in `graph[v]` (the graph is undirected).
@@ -1150,27 +887,21 @@ A graph is **bipartite** if the nodes can be partitioned into two independent se
 
 Return `true` *if and only if it is bipartite*.
 
-**Example 1:**
-```
-Input: graph = [[1,2,3],[0,2],[0,1,3],[0,2]]
-Output: false
-Explanation: There is no way to partition the nodes into
-two independent sets such that every edge connects a node
-in one and a node in the other.
-```
+### Constraints
 
-**Example 2:**
-```
-Input: graph = [[1,3],[0,2],[1,3],[0,2]]
-Output: true
-Explanation: We can partition the nodes into two sets: {0, 2} and {1, 3}.
-```
+- `graph.length == n`, `1 <= n <= 100`
+- `0 <= graph[u].length < n`, `0 <= graph[u][i] <= n - 1`
+- No self-edges and no parallel edges; the graph is undirected.
 
-**Approach — 2-coloring via BFS:** try to color the graph using exactly two colors such that no two adjacent nodes share a color. Start any unvisited node with color `+1`; every neighbor it hasn't colored yet gets the opposite color (`-1 * currentColor`); if a neighbor is *already* colored and it doesn't have the opposite color, the graph can't be 2-colored, so it isn't bipartite. Using `+1`/`-1` as the two colors (instead of, say, `0`/`1`) conveniently leaves `0` free to mean "uncolored".
+### Examples
 
-**Dry run** on a 5-cycle `0-1-2-3-4-0` (an odd cycle, which is never bipartite): start at `0` with color `1`. Color `1` with `-1`, color `4` with `-1` (both neighbors of `0`). From `1`, color `2` with `1`. From `4`, color `3` with `1`. Now `2` (color `1`) and `3` (color `1`) are adjacent — but they share the *same* color, so the check fails and the graph is correctly identified as **not bipartite** (odd cycles are the classic non-bipartite example).
+- **Example 1:** `graph = [[1,2,3],[0,2],[0,1,3],[0,2]]` → `false`
+- **Example 2:** `graph = [[1,3],[0,2],[1,3],[0,2]]` → `true`. The sets are `{0, 2}` and `{1, 3}`.
 
-**Java:**
+![Is graph bipartite: what it asks](svgs/q7_ask.svg)
+
+### Java code — BFS 2-colouring
+
 ```java
 class Solution {
     public class pair {
@@ -1215,49 +946,8 @@ class Solution {
 }
 ```
 
-**C++:**
-```cpp
-class Solution {
-    struct pair_ {
-        int v, color;
-        pair_(int v, int color) : v(v), color(color) {}
-    };
+### Java code — DFS 2-colouring
 
-    bool traverse(vector<vector<int>>& graph, vector<int>& vis, int v) {
-        deque<pair_> q;
-        q.push_back(pair_(v, 1));
-        while (q.size() > 0) {
-            pair_ p = q.front();
-            q.pop_front();
-            if (vis[p.v] != 0) {
-                int old_color = vis[p.v];
-                int new_color = p.color;
-                if (old_color == new_color) continue;
-                else return false;
-            }
-            vis[p.v] = p.color;
-            for (int i = 0; i < (int)graph[p.v].size(); i++) {
-                if (vis[graph[p.v][i]] == 0)
-                    q.push_back(pair_(graph[p.v][i], -1 * p.color));
-            }
-        }
-        return true;
-    }
-
-public:
-    bool isBipartite(vector<vector<int>>& graph) {
-        vector<int> vis(graph.size(), 0);
-        for (int v = 0; v < (int)graph.size(); v++) {
-            if (vis[v] == 0) {
-                if (!traverse(graph, vis, v)) return false;
-            }
-        }
-        return true;
-    }
-};
-```
-
-**An equally valid DFS version of the same 2-coloring idea:**
 ```java
 class Solution {
     public boolean isBipartite(int[][] graph) {
@@ -1289,37 +979,58 @@ class Solution {
 }
 ```
 
-**Time Complexity: `O(V + E)`** — standard BFS/DFS traversal, visiting every node and edge once. **Space Complexity: `O(V)`** for the `vis` array, plus `O(V)` for the BFS queue / DFS recursion stack.
+### The logic
 
-## Q8. Bus Routes (LeetCode 815)
+- **2-colouring:**
+  - start an uncoloured node with `+1`;
+  - every uncoloured neighbour gets `-1 × colour`;
+  - an already-coloured node must have the colour the queue says, otherwise the graph is not bipartite.
+- Using `+1` and `-1` leaves `0` free to mean "not coloured yet".
+- Odd cycles (a triangle, a 5-cycle, …) can never be 2-coloured.
+- The graph may be disconnected, so the outer loop starts a new colouring from every uncoloured node.
 
-**Problem:** You are given an array `routes` representing bus routes where `routes[i]` is a bus route that the `i`th bus repeats forever.
-- For example, if `routes[0] = [1, 5, 7]`, this means that the `0`th bus travels in the sequence `1 -> 5 -> 7 -> 1 -> 5 -> 7 -> 1 -> ...` forever.
+![The logic: BFS 2-colouring](svgs/q7_logic.svg)
 
-You will start at the bus stop `source` (You are not on any bus initially), and you want to go to the bus stop `target`. You can travel between bus stops by buses only.
+### Dry run
+
+![Is graph bipartite dry run on 8 nodes](svgs/q7_dry.svg)
+
+### Time and space complexity
+
+- **Time:** `O(V + E)`. Each node and edge is processed a constant number of times.
+- **Space:** `O(V)` for `vis`, plus `O(V)` for the queue or the recursion.
+
+![Is graph bipartite edge cases](svgs/q7edge_cases.svg)
+
+---
+
+# Q8. Bus Routes (LeetCode 815)
+
+### Problem description
+
+You are given an array `routes` representing bus routes, where `routes[i]` is a bus route that the `i`th bus repeats forever. For example, if `routes[0] = [1, 5, 7]`, the `0`th bus travels in the sequence `1 -> 5 -> 7 -> 1 -> 5 -> 7 -> 1 -> ...` forever.
+
+You will start at the bus stop `source` (you are not on any bus initially), and you want to go to the bus stop `target`. You can travel between bus stops by buses only.
 
 Return *the least number of buses you must take to travel from* `source` *to* `target`. Return `-1` if it is not possible.
 
-**Example 1:**
-```
-Input: routes = [[1,2,7],[3,6,7]], source = 1, target = 6
-Output: 2
-Explanation: The best strategy is take the first bus to reach
-bus stop 7, then take the second bus to reach bus stop 6.
-```
+### Constraints
 
-**Example 2:**
-```
-Input: routes = [[7,12],[4,5,15],[6],[15,19],[9,12,13]], source = 15, target = 12
-Output: -1
-```
- ![alt text](<001easy ques_240117_182923(47).jpg>) ![alt text](<001easy ques_240117_182923(48).jpg>) ![alt text](<001easy ques_240117_182923(49).jpg>) ![alt text](<001easy ques_240117_182923(50).jpg>) ![alt text](<001easy ques_240117_182923(51).jpg>) ![alt text](<001easy ques_240117_182923(52).jpg>) ![alt text](<001easy ques_240117_182923(53).jpg>) ![alt text](<001easy ques_240117_182923(54).jpg>) ![alt text](<001easy ques_240117_182923(55).jpg>) ![alt text](<001easy ques_240117_182923(56).jpg>) ![alt text](<001easy ques_240117_182923(57).jpg>)
+- `1 <= routes.length <= 500`
+- `1 <= routes[i].length <= 10^5`, and all the values of `routes[i]` are unique.
+- `sum(routes[i].length) <= 10^5`
+- `0 <= routes[i][j] < 10^6`
+- `0 <= source, target < 10^6`
 
-**Approach:** Think of each **bus** (not each stop) as a node. Build a `HashMap<stop, Set<busIndex>>` recording which buses visit each stop, so it's easy to find "all buses reachable from this stop." Then, treat two buses as connected if they share at least one common stop (you can transfer between them there). Do a BFS starting from **every bus that visits `source`** simultaneously (level 0), where each BFS "hop" represents boarding one more bus; the answer is the number of hops needed to first reach any bus that visits `target`.
+### Examples
 
-**Dry run** on `routes = [[1,2,7],[3,6,7]]`, `source = 1`, `target = 6`: bus `0` visits `{1,2,7}`, bus `1` visits `{3,6,7}`. Starting from `source = 1`: bus `0` visits stop `1`, so BFS starts at bus `0` (1 bus taken so far). From bus `0`, its stops are `{1,2,7}`; stop `7` is also visited by bus `1`, so bus `1` is reachable with one more transfer (2 buses total). Bus `1` visits `target = 6` — done. **Answer: 2**, matching the expected output.
+- **Example 1:** `routes = [[1,2,7],[3,6,7]]`, `source = 1`, `target = 6` → `2`. Take bus 0 to stop 7, then bus 1 to stop 6.
+- **Example 2:** `routes = [[7,12],[4,5,15],[6],[15,19],[9,12,13]]`, `source = 15`, `target = 12` → `-1`
 
-**Java:**
+![Bus routes: what it asks](svgs/q8_ask.svg)
+
+### Java code
+
 ```java
 class Solution {
     public int numBusesToDestination(int[][] routes, int source, int target) {
@@ -1364,311 +1075,54 @@ class Solution {
 }
 ```
 
-**C++:**
-```cpp
-class Solution {
-public:
-    int numBusesToDestination(vector<vector<int>>& routes, int source, int target) {
-        if (source == target) return 0;
+### The logic
 
-        int n = routes.size();
-        unordered_map<int, vector<int>> stopToBuses;
-        for (int bus = 0; bus < n; bus++) {
-            for (int stop : routes[bus]) {
-                stopToBuses[stop].push_back(bus);
-            }
-        }
+- Make each **bus** a node, not each stop. Two buses are connected if they share a stop, because you can change buses there.
+- `stopToBuses` maps each stop to the buses that visit it.
+- **BFS over buses:**
+  - level 1 is every bus that passes `source`;
+  - each further level is one more bus;
+  - the answer is the level of the first bus whose route contains `target`.
+- `source == target` needs 0 buses.
 
-        vector<bool> visitedBus(n, false);
-        queue<int> q;
+![The logic: BFS on buses, not on stops](svgs/q8_logic.svg)
 
-        for (int bus : stopToBuses[source]) {
-            visitedBus[bus] = true;
-            q.push(bus);
-        }
+### Dry run
 
-        int buses = 1;
-        while (!q.empty()) {
-            int size = q.size();
-            for (int k = 0; k < size; k++) {
-                int bus = q.front();
-                q.pop();
-                for (int stop : routes[bus]) {
-                    if (stop == target) return buses;
-                    for (int nextBus : stopToBuses[stop]) {
-                        if (!visitedBus[nextBus]) {
-                            visitedBus[nextBus] = true;
-                            q.push(nextBus);
-                        }
-                    }
-                }
-            }
-            buses++;
-        }
-        return -1;
-    }
-};
-```
+![Bus routes dry run on 6 buses](svgs/q8_dry.svg)
 
-**Time Complexity: `O(N^2 * M)`**, where `N` is the number of routes and `M` is the average route length — building `stopToBuses` costs `O(N*M)`, and in the worst case the BFS visits every bus and re-scans each of its stops. **Space Complexity: `O(N*M)`** for the `stopToBuses` map, plus `O(N)` for the `visitedBus` array and queue.
+### Time and space complexity
 
-## Q9. Number of Distinct Islands (GFG)
+- **Time:** `O(N · M)` to build the map, where `N` is the number of routes and `M` the average route length.
+  - Each bus is dequeued once and scans its stops, and each stop's bus list is scanned once per visit.
+  - That is `O(N² · M)` in the worst case.
+- **Space:** `O(N · M)` for `stopToBuses`, plus `O(N)` for `visitedBus` and the queue.
 
-**Problem:** Given a boolean 2D matrix `grid` of size `n * m`. You have to find the number of distinct islands where a group of connected 1s (horizontally or vertically) forms an island. Two islands are considered to be distinct if and only if one island is equal to another (not rotated or reflected).
+![Bus routes edge cases](svgs/q8edge_cases.svg)
 
-**Example 1:**
-```
-Input:
-grid[][] = {{1, 1, 0, 0, 0},
-            {1, 1, 0, 0, 0},
-            {0, 0, 0, 1, 1},
-            {0, 0, 0, 1, 1}}
-Output:
-1
-Explanation:
-Island 1, 1 at the top left corner is same as island
-1, 1 at the bottom right corner.
-```
+---
 
-**Example 2:**
-```
-Input:
-grid[][] = {{1, 1, 0, 1, 1},
-            {1, 0, 0, 0, 0},
-            {0, 0, 0, 0, 1},
-            {1, 1, 0, 1, 1}}
-Output:
-3
-Explanation:
-Distinct islands are: 1, 1 at the top left corner;
-1, 1 at the top right corner and 1 at the bottom
-right corner. We ignore the island 1, 1 at the
-bottom left corner since 1, 1 it is identical to the
-top right corner.
-```
+# Q9. Number of Distinct Islands (GFG)
 
-**Expected Time Complexity:** `O(n * m)`.
-**Expected Space Complexity:** `O(n * m)`.
+### Problem description
 
-**Constraints:**
+Given a boolean 2D matrix `grid` of size `n * m`, find the number of distinct islands, where a group of connected 1s (horizontally or vertically) forms an island. Two islands are considered to be the same if and only if one island is equal to the other (not rotated or reflected).
+
+### Constraints
+
 - `1 <= n, m <= 500`
 - `grid[i][j] == 0` or `grid[i][j] == 1`
+- Expected time `O(n · m)`, expected space `O(n · m)`.
 
+### Examples
 
-## My code
+- **Example 1:** `{{1,1,0,0,0},{1,1,0,0,0},{0,0,0,1,1},{0,0,0,1,1}}` → `1`. The two 2×2 squares are the same shape.
+- **Example 2:** `{{1,1,0,1,1},{1,0,0,0,0},{0,0,0,0,1},{1,1,0,1,1}}` → `3`. The bottom-left `1,1` is the same as the top-right `1,1`.
 
-```cpp
-class Solution
-{
-    vector<vector<int>> dir={{0,-1,},{0,1},{1,0},{-1,0}};
-    vector<char>dirc={'L','R','D','U'};
-    unordered_set<string>set;
-    string dfs(int i,int j ,vector<vector<int>> & grid, string &path){
-        if(i<0 || i>=grid.size() || j<0 || j>= grid[0].size() || grid[i][j]==0) return path;
-        grid[i][j]=0;
-        string stringPath="";
-        for(int k=0;k<4;k++){
-            int newi=i+dir[k][0];
-            int newj=j+dir[k][1];
-            string newpath=path+dirc[k];
-            stringPath += dfs(newi,newj,grid,newpath);
-        }
-        return stringPath;
-    }
-public:
-    int countDistinctIslands(vector<vector<int>> &grid){
-        int n=grid.size();
-        int m=grid[0].size();
-        string path="";
-        for(int i=0;i<n;i++){
-            for(int j=0;j<m;j++){
-                if(grid[i][j]==1){
-                    set.insert(dfs(i,j,grid,path));
-                }
-            }
-        }
-        
-        return set.size();
-    }
-    
-};
+![Number of distinct islands: what it asks](svgs/q9_ask.svg)
 
-```
-## Ai code
-```cpp
-class Solution {
-    // Directions: Left, Right, Down, Up
-    vector<vector<int>> dir = {{0, -1}, {0, 1}, {1, 0}, {-1, 0}};
-    vector<char> dirc = {'L', 'R', 'D', 'U'};
+### Java code — relative coordinates
 
-    // 1. Return type is VOID (We build the string in place)
-    // 2. Pass 's' by REFERENCE (No copying)
-    void dfs(int i, int j, vector<vector<int>> &grid, string &s) {
-        grid[i][j] = 0; // Mark as visited (sink the land)
-        
-        for (int k = 0; k < 4; k++) {
-            int newi = i + dir[k][0];
-            int newj = j + dir[k][1];
-            
-            // Check if Valid Move (Within bounds AND is Land)
-            if (newi >= 0 && newi < grid.size() && newj >= 0 && newj < grid[0].size() && grid[newi][newj] == 1) {
-                
-                // 1. Add direction to signature (e.g., "R")
-                s += dirc[k];
-                
-                // 2. Go deeper
-                dfs(newi, newj, grid, s);
-                
-                // 3. Add Backtracking marker (Crucial for distinct shapes)
-                s += 'b'; 
-            }
-        }
-    }
-
-public:
-    int countDistinctIslands(vector<vector<int>> &grid) {
-        int n = grid.size();
-        int m = grid[0].size();
-        unordered_set<string> distinctIslands;
-        
-        for (int i = 0; i < n; i++) {
-            for (int j = 0; j < m; j++) {
-                if (grid[i][j] == 1) {
-                    string signature = "";
-                    dfs(i, j, grid, signature);
-                    distinctIslands.insert(signature);
-                }
-            }
-        }
-        
-        return distinctIslands.size();
-    }
-};
-```
-### A Better Counter-Example (Why 'b' is mandatory)
-
-Compare **Island A** (Line) and **Island B** (Split).
-
-* **Island A (Line):** $Start \to Right \to Down$.
-    * *Forward only:* "R" (move), "D" (move). 
-    * **Result:** "RD"
-* **Island B (Corner/Split):** $Start \to Right$ (stop), then $Start \to Down$ (stop).
-    * *Forward only:* "R" (move), return to start (silent), "D" (move). 
-    * **Result:** "RD"
-
-Without 'b', both Island A and Island B produce "RD". The algorithm thinks they are identical.
-
----
-
-### 2. The Solution (With 'b')
-
-The character 'b' acts as a closing bracket `}`, signaling **"We are done with this branch."**
-
-#### Trace Island A (Line): $Start \to Right \to Down$
-1. Move Right $\to$ record "R"
-2. Move Down $\to$ record "D"
-3. Hit dead end, go back $\to$ record "b"
-4. Go back again $\to$ record "b"
-* **Signature:** `"RDbb"`
-
-#### Trace Island B (Corner): $Start \to Right$, then $Start \to Down$
-1. Move Right $\to$ record "R"
-2. Hit dead end, go back $\to$ record "b" (This tells us: "The 'R' branch is **OVER**.")
-3. Back at Start. Now move Down $\to$ record "D"
-4. Hit dead end, go back $\to$ record "b"
-* **Signature:** `"RbDb"`
-
----
-
-### Conclusion
-
-* **Line:** `"RDbb"` (The 'D' is inside the 'R' branch).
-* **Corner:** `"RbDb"` (The 'D' is a sibling of the 'R' branch).
-
-The 'b' allows you to distinguish between a **child** (an extension of the current path) and a **sibling** (a new branch from the same parent).
-
-## Striver code
-
-```cpp
-
-#include <bits/stdc++.h>
-using namespace std;
-
-class Solution {
-private:
-    // Direction vectors: up, left, down, right
-    vector<int> delRow = {-1, 0, 1, 0};
-    vector<int> delCol = {0, -1, 0, 1};
-
-    // Check if cell is within bounds
-    bool isValid(int i, int j, int n, int m) {
-        return i >= 0 && j >= 0 && i < n && j < m;
-    }
-
-    // DFS to explore island and encode shape
-    void dfs(int row, int col, vector<vector<int>> &grid, int baseRow, int baseCol, string &shape) {
-        int n = grid.size(), m = grid[0].size();
-
-        // Mark cell as visited
-        grid[row][col] = 0;
-
-        // Encode relative position
-        shape += to_string(row - baseRow) + "," + to_string(col - baseCol) + " ";
-
-        // Explore four directions
-        for (int d = 0; d < 4; d++) {
-            int nRow = row + delRow[d];
-            int nCol = col + delCol[d];
-            if (isValid(nRow, nCol, n, m) && grid[nRow][nCol] == 1) {
-                dfs(nRow, nCol, grid, baseRow, baseCol, shape);
-            }
-        }
-    }
-
-public:
-    // Count distinct islands
-    int countDistinctIslands(vector<vector<int>> &grid) {
-        int n = grid.size();
-        int m = grid[0].size();
-        unordered_set<string> shapes;
-
-        // Traverse the grid
-        for (int i = 0; i < n; i++) {
-            for (int j = 0; j < m; j++) {
-                if (grid[i][j] == 1) {
-                    string shape = "";
-                    dfs(i, j, grid, i, j, shape);
-                    shapes.insert(shape);
-                }
-            }
-        }
-        return shapes.size();
-    }
-};
-
-int main() {
-    // Input grid
-    vector<vector<int>> grid = {
-        {1,1,0,0},
-        {1,0,0,0},
-        {0,0,1,1},
-        {0,0,1,1}
-    };
-
-    // Create solution object
-    Solution sol;
-
-    // Call function
-    int ans = sol.countDistinctIslands(grid);
-
-    // Print result
-    cout << "The number of distinct islands: " << ans << endl;
-    return 0;
-}
-
-```
-
-**Java** (same logic, added since only C++ existed):
 ```java
 class Solution {
     private final int[] delRow = {-1, 0, 1, 0};
@@ -1713,321 +1167,216 @@ class Solution {
 }
 ```
 
-This approach relies on **Translation Invariance**.
+### The logic (relative coordinates)
 
-When you find an island, you treat the first cell found (top-left) as the **Base** (`baseRow`, `baseCol`). For every other cell in that island, you store its position as `(row - baseRow, col - baseCol)`.
+- The first cell found of each island (the row-by-row scan finds its top-left part first) is the **base**.
+- Store every cell as `(row − baseRow, col − baseCol)` in a string. Two identical shapes in different places give the same string, so the set keeps it once. The answer is the set size.
+- The DFS direction order is fixed, so equal shapes produce equal strings.
+- No backtrack marker is needed, because the coordinates already pin down the shape.
 
-### Example:
-Imagine two identical "L" shaped islands at different locations.
+![The logic: relative coordinates from a base cell](svgs/q9_logic.svg)
 
-* **Island A at (0,0):**
-    * Cells: `(0,0), (0,1), (1,0)`
-    * Relative: `(0-0, 0-0), (0-0, 1-0), (1-0, 0-0)`
-    * String: `"0,0 0,1 1,0 "`
-* **Island B at (5,5):**
-    * Cells: `(5,5), (5,6), (6,5)`
-    * Relative: `(5-5, 5-5), (5-5, 6-5), (6-5, 5-5)`
-    * String: `"0,0 0,1 1,0 "`
+### Other versions
 
-Since the strings are identical, the `unordered_set` correctly identifies them as the same island.
+**My code — full path string to every cell:**
 
----
-
-### 2. Why "Backtracking" ('b' or '0') is NOT needed here
-This is the most common point of confusion.
-
-* **Previous Approach (Path Signature):** Recorded **Movements**. Without a 'back' marker, "Right, Down" (Corner) looks the same as "Right, then Down from neighbor" (Line) if flattened.
-* **Current Approach (Relative Coordinates):** Records **Absolute Positions**. 
-    * **Corner Shape:** Includes point `(1, 0)`.
-    * **Line Shape:** Includes point `(0, 2)`.
-
-Because `(1,0)` and `(0,2)` are literally different numbers, the strings will never match. You don't need a backtrack marker because the coordinates themselves define the structure uniquely.
-
-
-## Another way AI(highly optimized)
-
-```cpp
-#include <vector>
-#include <set>
-#include <utility> // for pair
-
-using namespace std;
-
+```java
 class Solution {
-private:
-    // Directions: Up, Right, Down, Left
-    // Using a simple array is slightly faster than vector<vector>
-    const int dRow[4] = {-1, 0, 1, 0};
-    const int dCol[4] = {0, 1, 0, -1};
+    int[][] dir = {{0, -1}, {0, 1}, {1, 0}, {-1, 0}};
+    char[] dirc = {'L', 'R', 'D', 'U'};
+    Set<String> set = new HashSet<>();
 
-    void dfs(int row, int col, vector<vector<int>>& grid, vector<vector<bool>>& vis, 
-             vector<pair<int, int>>& currentIsland, int baseRow, int baseCol) {
-        
-        int n = grid.size();
-        int m = grid[0].size();
-        
+    String dfs(int i, int j, int[][] grid, String path) {
+        if (i < 0 || i >= grid.length || j < 0 || j >= grid[0].length || grid[i][j] == 0) return path;
+        grid[i][j] = 0;
+        String stringPath = "";
+        for (int k = 0; k < 4; k++) {
+            int newi = i + dir[k][0];
+            int newj = j + dir[k][1];
+            String newpath = path + dirc[k];
+            stringPath += dfs(newi, newj, grid, newpath);
+        }
+        return stringPath;
+    }
+
+    public int countDistinctIslands(int[][] grid) {
+        int n = grid.length;
+        int m = grid[0].length;
+        String path = "";
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < m; j++) {
+                if (grid[i][j] == 1) {
+                    set.add(dfs(i, j, grid, path));
+                }
+            }
+        }
+        return set.size();
+    }
+}
+```
+
+It is correct (tested 1200/1200). Each returned piece is the whole direction path from the start to a cell, so different shapes give different strings. It builds long strings, though.
+
+**Path signature with a backtrack marker:**
+
+```java
+class Solution {
+    // Directions: Left, Right, Down, Up
+    int[][] dir = {{0, -1}, {0, 1}, {1, 0}, {-1, 0}};
+    char[] dirc = {'L', 'R', 'D', 'U'};
+
+    // builds the signature in place (StringBuilder, no copying)
+    void dfs(int i, int j, int[][] grid, StringBuilder s) {
+        grid[i][j] = 0; // Mark as visited (sink the land)
+
+        for (int k = 0; k < 4; k++) {
+            int newi = i + dir[k][0];
+            int newj = j + dir[k][1];
+
+            // Check if Valid Move (Within bounds AND is Land)
+            if (newi >= 0 && newi < grid.length && newj >= 0 && newj < grid[0].length && grid[newi][newj] == 1) {
+
+                // 1. Add direction to signature (e.g., "R")
+                s.append(dirc[k]);
+
+                // 2. Go deeper
+                dfs(newi, newj, grid, s);
+
+                // 3. Add Backtracking marker (Crucial for distinct shapes)
+                s.append('b');
+            }
+        }
+    }
+
+    public int countDistinctIslands(int[][] grid) {
+        int n = grid.length;
+        int m = grid[0].length;
+        Set<String> distinctIslands = new HashSet<>();
+
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < m; j++) {
+                if (grid[i][j] == 1) {
+                    StringBuilder signature = new StringBuilder();
+                    dfs(i, j, grid, signature);
+                    distinctIslands.add(signature.toString());
+                }
+            }
+        }
+
+        return distinctIslands.size();
+    }
+}
+```
+
+- When only the direction letters are recorded, a backtrack marker `'b'` is needed after each return.
+- **Example:**
+  - island A (start → right → down from the right cell) and island B (start → right, back, then down from the start) both give `"RD"`;
+  - with `'b'`, A gives `"RDbb"` and B gives `"RbDb"`.
+- `'b'` closes a branch, so it separates a **child** (inside the R branch) from a **sibling** (a new branch after R).
+
+![Path signatures need a backtrack marker](svgs/q9_marker.svg)
+
+**Relative coordinates stored as a list of `(row, col)` pairs in a `Set`** (no string building):
+
+```java
+class Solution {
+    // Directions: Up, Right, Down, Left
+    private final int[] dRow = {-1, 0, 1, 0};
+    private final int[] dCol = {0, 1, 0, -1};
+
+    private void dfs(int row, int col, int[][] grid, boolean[][] vis,
+                     List<List<Integer>> currentIsland, int baseRow, int baseCol) {
+
+        int n = grid.length;
+        int m = grid[0].length;
+
         vis[row][col] = true;
-        
-        // Optimization: Store relative coordinates directly
+
+        // Store relative coordinates directly
         // {row - baseRow, col - baseCol} normalizes the shape to (0,0)
-        currentIsland.push_back({row - baseRow, col - baseCol});
+        currentIsland.add(Arrays.asList(row - baseRow, col - baseCol));
 
         for (int i = 0; i < 4; i++) {
             int nRow = row + dRow[i];
             int nCol = col + dCol[i];
 
             // Boundary checks and visited checks
-            if (nRow >= 0 && nRow < n && nCol >= 0 && nCol < m && 
+            if (nRow >= 0 && nRow < n && nCol >= 0 && nCol < m &&
                 grid[nRow][nCol] == 1 && !vis[nRow][nCol]) {
-                
+
                 dfs(nRow, nCol, grid, vis, currentIsland, baseRow, baseCol);
             }
         }
     }
 
-public:
-    int countDistinctIslands(vector<vector<int>>& grid) {
-        int n = grid.size();
-        int m = grid[0].size();
-        vector<vector<bool>> vis(n, vector<bool>(m, false));
-        
-        // Set stores vectors of pairs. 
-        // C++ STL sets handle vector comparison automatically (lexicographical check).
-        set<vector<pair<int, int>>> distinctIslands;
+    public int countDistinctIslands(int[][] grid) {
+        int n = grid.length;
+        int m = grid[0].length;
+        boolean[][] vis = new boolean[n][m];
+
+        // A Set of lists of pairs: List.equals/hashCode compare element by element,
+        // like C++ set<vector<pair<int,int>>>
+        Set<List<List<Integer>>> distinctIslands = new HashSet<>();
 
         for (int i = 0; i < n; i++) {
             for (int j = 0; j < m; j++) {
                 if (grid[i][j] == 1 && !vis[i][j]) {
-                    vector<pair<int, int>> island;
-                    
+                    List<List<Integer>> island = new ArrayList<>();
+
                     // Start DFS treating (i, j) as the (0,0) base
                     dfs(i, j, grid, vis, island, i, j);
-                    
-                    // Insert vector into set. 
-                    // If this exact sequence of pairs exists, it's discarded (duplicate).
-                    distinctIslands.insert(island);
+
+                    // If this exact sequence of pairs exists, it's discarded (duplicate)
+                    distinctIslands.add(island);
                 }
             }
         }
-        
+
         return distinctIslands.size();
     }
-};
-
+}
 ```
 
+### Dry run
 
+![Number of distinct islands dry run on 6x6](svgs/q9_dry.svg)
 
+### Time and space complexity
 
-### Why is this "Highly Optimized"?
+- **Time:** `O(n · m)` to visit every cell. Building the signatures adds `O(n · m · log(n·m))` for the hash or set, because of the string or vector length.
+- **Space:** `O(n · m)` for the stored signatures and the recursion.
 
-* **No String Manipulation:** String construction, concatenation, and hashing are relatively expensive (heap allocations). Pairs of integers are stored contiguously in memory (stack/cache friendly).
-* **Efficient Comparison:** `std::set` automatically compares vectors lexicographically. Since our DFS order is deterministic (always Up, Right, Down, Left), identical shapes will produce identical coordinate sequences without needing to be sorted.
-* **Space Efficiency:** Stores raw integer coordinates rather than converting numbers to ASCII characters (e.g., storing integer 12 takes 4 bytes, while string "12" takes 2 bytes + overhead + length storage).
+![Number of distinct islands edge cases](svgs/q9edge_cases.svg)
 
+---
 
+# Q10. Surrounded Regions (LeetCode 130)
 
+### Problem description
 
-# Q10. 130. Surrounded Regions
-
-**Medium**
-
-You are given an `m x n` matrix `board` containing letters `'X'` and `'O'`, capture regions that are surrounded:
+You are given an `m x n` matrix `board` containing letters `'X'` and `'O'`. Capture the regions that are surrounded:
 
 * **Connect:** A cell is connected to adjacent cells horizontally or vertically.
-* **Region:** To form a region connect every `'O'` cell.
+* **Region:** To form a region, connect every `'O'` cell.
 * **Surround:** The region is surrounded with `'X'` cells if you can connect the region with `'X'` cells and none of the region cells are on the edge of the board.
 
-To **capture** a surrounded region, replace all `'O'`s with `'X'`s in-place within the original board. You do not need to return anything.
+To **capture** a surrounded region, replace all its `'O'`s with `'X'`s. The code below uses the GfG form, `fill(grid)`, which returns the new grid.
 
-### Example 1:
+### Constraints
 
-**Input:** 
-```text
-board = [
-  ["X","X","X","X"],
-  ["X","O","O","X"],
-  ["X","X","O","X"],
-  ["X","O","X","X"]
-]
+- `m == board.length`, `n == board[i].length`
+- `1 <= m, n <= 200`
+- `board[i][j]` is `'X'` or `'O'`.
 
-```
+### Examples
 
-Output: 
+- **Example 1:** `board = [["X","X","X","X"],["X","O","O","X"],["X","X","O","X"],["X","O","X","X"]]` → `[["X","X","X","X"],["X","X","X","X"],["X","X","X","X"],["X","O","X","X"]]`. The bottom `O` is on the edge, so it is not captured.
+- **Example 2:** `board = [["X"]]` → `[["X"]]`
 
-```text [ ["X","X","X","X"], ["X","X","X","X"], ["X","X","X","X"], ["X","O","X","X"] ]```
+![Surrounded regions: what it asks](svgs/q10_ask.svg)
 
+### Java code — boundary DFS
 
-**Explanation:**
-In the above diagram, the bottom region is not captured because it is on the edge of the board and cannot be surrounded.
-
-### Example 2:
-
-**Input:** `board = [["X"]]`
-**Output:** `[["X"]]`
-
----
-
-### Constraints:
-
-* `m == board.length`
-* `n == board[i].length`
-* `1 <= m, n <= 200`
-* `board[i][j]` is `'X'` or `'O'`.
-
-
-
-
-## My wrong code 
-
-```cpp
-class Solution{
-    vector<vector<int>> dir = {{0, -1}, {0, 1}, {1, 0}, {-1, 0}};
-    bool isValid(int i,int j,int n,int m){
-        if(i>=0 && i<n && j>=0 && j<m) return true;
-        return false;
-    }
-    bool dfs(int i,int j,vector<vector<char>> & grid,vector<vector<bool>>& vis,int n,int m){
-        if(i==0 || i ==n-1 || j==0 || j ==m-1) return false;
-        vis[i][j]=true;      
-        bool val=true;
-        for(int k=0;k<4;k++){
-            int newi=i+dir[k][0];
-            int newj=j+dir[k][1];
-      
-            if(isValid (newi,newj,n,m)==true && vis[newi][newj]==false && grid[newi][newj]=='O'){
-                
-                val=val &dfs(newi,newj,grid,vis,n,m);
-            }
-          
-        }
-        if(val==true) grid[i][j]='X';
-        return val;
-    }
-public:
-    vector<vector<char>> fill(vector<vector<char>> grid) {
-        int n = grid.size();
-        int m = grid[0].size();
-        vector<vector<bool>> vis(n, vector<bool>(m, false));
-        
-        for (int i = 0; i < n; i++) {
-            for (int j = 0; j < m; j++) {
-                if (grid[i][j] == 'O' && !vis[i][j]) {
-                    dfs(i, j, grid, vis, n, m);
-                }
-            }
-        }
-        return grid;
-    }
-};
-```
-
-The logic in your code attempts to decide whether to flip an 'O' to 'X' based on the return values of its neighbors (DFS). However, this approach has a **Critical Logical Flaw** regarding **Partial Flipping**.
-
-### The Problem: Partial Flipping (The "Bad Apple" Effect)
-
-Your code flips an 'O' to 'X' inside the recursion (`if(val==true) grid[i][j]='X'`). 
-
-Imagine a connected component shaped like a "Y":
-* **Node A** is connected to **B** and **C**.
-* **B** is completely surrounded (safe).
-* **C** touches the boundary (unsafe).
-
-**What happens in your code:**
-1.  **DFS(A)** calls **DFS(B)**.
-2.  **B** checks its neighbors, sees walls, and returns `true`.
-3.  **B flips to 'X'.** (**CRITICAL ERROR**). B has flipped because it locally looks safe.
-4.  **DFS(A)** continues and calls **DFS(C)**.
-5.  **C** hits the boundary and returns `false`.
-6.  **A** calculates `val = true (from B) & false (from C)`. Result is `false`.
-7.  **A** does not flip.
-
-**The Result:** Node B is flipped to 'X', but A and C remain 'O'. 
-
-**The Rule:** If any part of the component touches the boundary, the **entire component** must remain 'O'. Your code breaks this rule by flipping parts of the component before realizing the whole thing is invalid.
-
-
-### The Correct Solution: Boundary DFS
-
-Do not try to determine validity from the "inside out." Instead, work from the **"outside in."**
-
-#### Step 1: Handle the Boundary
-Iterate **only** over the boundary cells (top row, bottom row, left column, right column).
-
-#### Step 2: Mark Safe Regions
-If a boundary cell is `'O'`, run a DFS/BFS starting from that cell to mark it and all connected `'O'`s with a temporary "safe" character (e.g., `'#'`). 
-* **Logic:** Any `'O'` reachable from the boundary is, by definition, not surrounded.
-
-#### Step 3: The Final Sweep
-Iterate through the entire grid one last time:
-* **If you see `'O'`:** This means it was never reached by the boundary DFS. It is completely surrounded. **Flip it to `'X'`**.
-* **If you see `'#'`:** This was a safe cell. **Revert it back to `'O'`**.
-
----
-
-### Why this works:
-By identifying the "safe" nodes first, you eliminate the risk of "Partial Flipping." You only flip an `'O'` if you are 100% certain it has no path to any edge of the board.
-
-Would you like the C++ implementation of this "Boundary DFS" approach?
-
-
-```cpp
-class Solution{
-vector<vector<int>> dir = {{0, -1}, {0, 1}, {1, 0}, {-1, 0}};
-
-    bool isValid(int i, int j, int n, int m) {
-        return i >= 0 && i < n && j >= 0 && j < m;
-    }
-
-    // Standard DFS just to mark connected 'O's as '#'
-    void dfs(int i, int j, vector<vector<char>> &grid, int n, int m) {
-        grid[i][j] = '#'; // Mark as "Safe" (connected to boundary)
-        
-        for (int k = 0; k < 4; k++) {
-            int newi = i + dir[k][0];
-            int newj = j + dir[k][1];
-            
-            if (isValid(newi, newj, n, m) && grid[newi][newj] == 'O') {
-                dfs(newi, newj, grid, n, m);
-            }
-        }
-    }
-    
-public:
-    vector<vector<char>> fill(vector<vector<char>> grid) {
- int n = grid.size();
-        if (n == 0) return grid;
-        int m = grid[0].size();
-
-        // Step 1: Check boundaries (Rows)
-        for (int i = 0; i < n; i++) {
-            if (grid[i][0] == 'O') dfs(i, 0, grid, n, m);       // Left border
-            if (grid[i][m - 1] == 'O') dfs(i, m - 1, grid, n, m); // Right border
-        }
-
-        // Step 1: Check boundaries (Cols)
-        for (int j = 0; j < m; j++) {
-            if (grid[0][j] == 'O') dfs(0, j, grid, n, m);       // Top border
-            if (grid[n - 1][j] == 'O') dfs(n - 1, j, grid, n, m); // Bottom border
-        }
-
-        // Step 2: Post-process the grid
-        for (int i = 0; i < n; i++) {
-            for (int j = 0; j < m; j++) {
-                if (grid[i][j] == 'O') {
-                    grid[i][j] = 'X'; // Captured! (Was not reached by boundary DFS)
-                } else if (grid[i][j] == '#') {
-                    grid[i][j] = 'O'; // Restore Safe ones
-                }
-            }
-        }
-        
-        return grid;
-    }
-};
-```
-
-**Java** (same logic, added since only C++ existed):
 ```java
 class Solution {
     int[][] dir = {{0, -1}, {0, 1}, {1, 0}, {-1, 0}};
@@ -2083,70 +1432,76 @@ class Solution {
 }
 ```
 
-**Time Complexity: `O(n * m)`** — every cell is visited a constant number of times: once by the boundary DFS (if it's connected to the border), and once more in the final sweep. **Space Complexity: `O(n * m)`** worst case for the recursion stack (e.g. a board that's entirely `'O'`).
+### My first (wrong) code
 
-### We can use it in no of enclaves
-
-```cpp
+```java
 class Solution {
-    vector<vector<int>> dir = {{0, -1}, {0, 1}, {1, 0}, {-1, 0}};
-
-    bool isValid(int i, int j, int n, int m) {
-        return i >= 0 && i < n && j >= 0 && j < m;
+    int[][] dir = {{0, -1}, {0, 1}, {1, 0}, {-1, 0}};
+    boolean isValid(int i, int j, int n, int m) {
+        if (i >= 0 && i < n && j >= 0 && j < m) return true;
+        return false;
     }
-
-    // Mark boundary-connected '1's as '2'
-    void dfs(int i, int j, vector<vector<int>> &grid, int n, int m) {
-        grid[i][j] = 2; 
-        
+    boolean dfs(int i, int j, char[][] grid, boolean[][] vis, int n, int m) {
+        if (i == 0 || i == n - 1 || j == 0 || j == m - 1) return false;
+        vis[i][j] = true;
+        boolean val = true;
         for (int k = 0; k < 4; k++) {
             int newi = i + dir[k][0];
             int newj = j + dir[k][1];
-            
-            if (isValid(newi, newj, n, m) && grid[newi][newj] == 1) {
-                dfs(newi, newj, grid, n, m);
+
+            if (isValid(newi, newj, n, m) == true && vis[newi][newj] == false && grid[newi][newj] == 'O') {
+
+                val = val & dfs(newi, newj, grid, vis, n, m);
             }
+
         }
+        if (val == true) grid[i][j] = 'X';
+        return val;
     }
+    public char[][] fill(char[][] grid) {
+        int n = grid.length;
+        int m = grid[0].length;
+        boolean[][] vis = new boolean[n][m];
 
-public:
-    int numberOfEnclaves(vector<vector<int>> &grid) {
-        int n = grid.size();
-        int m = grid[0].size();
-
-        // Step 1: Flood fill from boundaries
-        // Convert all '1's connected to the edge into '2's
-        for (int i = 0; i < n; i++) {
-            if (grid[i][0] == 1) dfs(i, 0, grid, n, m);         // Left
-            if (grid[i][m - 1] == 1) dfs(i, m - 1, grid, n, m); // Right
-        }
-
-        for (int j = 0; j < m; j++) {
-            if (grid[0][j] == 1) dfs(0, j, grid, n, m);         // Top
-            if (grid[n - 1][j] == 1) dfs(n - 1, j, grid, n, m); // Bottom
-        }
-
-        // Step 2: Count the remaining '1's
-        // These are the enclave cells that could not reach the boundary
-        int enclaveCells = 0;
         for (int i = 0; i < n; i++) {
             for (int j = 0; j < m; j++) {
-                if (grid[i][j] == 1) {
-                    enclaveCells++;
+                if (grid[i][j] == 'O' && !vis[i][j]) {
+                    dfs(i, j, grid, vis, n, m);
                 }
             }
         }
-        
-        return enclaveCells;
+        return grid;
     }
-};
+}
 ```
 
+- **Partial flipping:**
+  - each cell flips to `X` as soon as its **own** DFS branch looks closed (`if (val == true) grid[i][j] = 'X'`);
+  - in a "Y"-shaped region, the closed branch B flips before branch C reaches the edge;
+  - then A sees `false` and stays `O`, but B has already been wrongly flipped.
+- **The rule:** if any cell of a region touches the edge, the **whole** region stays `O`.
+- Tested: wrong on 175 of 1200 random boards.
 
+![Why the first attempt was wrong](svgs/q10_wrong.svg)
 
+### The logic (outside in)
 
+1. Start a DFS from every `O` on the **border** (left and right columns, top and bottom rows).
+2. That DFS marks every `O` it reaches as `'#'` (safe). Any `O` reachable from the border is not surrounded.
+3. **Final sweep:** each remaining `O` becomes `X` (captured), and each `'#'` goes back to `O`.
 
+Because the safe cells are found first, nothing is flipped by mistake. The same idea solves Q5 (Number of Enclaves).
 
+![The logic: boundary DFS then a final sweep](svgs/q10_logic.svg)
 
+### Dry run
 
+![Surrounded regions boundary DFS dry run on 6x6](svgs/q10_dry.svg)
+
+### Time and space complexity
+
+- **Time:** `O(n · m)`. Every cell is visited at most once by the boundary DFS, and once more in the final sweep.
+- **Space:** `O(n · m)` recursion stack in the worst case (a board of all `O`).
+
+![Surrounded regions edge cases](svgs/q10edge_cases.svg)
 
