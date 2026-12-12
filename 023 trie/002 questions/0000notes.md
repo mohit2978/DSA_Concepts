@@ -562,11 +562,3 @@ public class Trie {
 
 Revise **Bit Manipulation** (`&`, `|`, `!`) before the next notes, because there trie and bit manipulation are used together.
 
----
-
-# Old handwritten pages
-
-Everything below is already covered above. Delete this section together with the jpg files.
-
-![alt text](002_231121_163402.jpg) 
-![alt text](002_231121_163402(1) ![alt text](002_231121_163402(2) ![alt text](002_231121_163402(3) ![alt text](002_231121_163402(4) ![alt text](002_231121_163402(5) ![alt text](002_231121_163402(6)
