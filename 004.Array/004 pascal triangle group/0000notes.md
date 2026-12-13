@@ -1,80 +1,92 @@
-# Pascal's Triangle & Combination (${}^nC_r$) Properties
+# Pascal's Triangle
 
-### Core Mathematical Foundations
+Three questions:
+1. Find the element at row `r` and column `c`
+2. LC 119 Generate row `r`
+3. LC 118 Generate the whole triangle
 
-#### 1. The Combination Formula
-The element at row $r$ and column $c$ (1-indexed) in Pascal's Triangle is given by:
-$$\text{Element}(r, c) = {}^{r-1}C_{c-1} = \frac{(r-1)!}{(c-1)! \cdot ((r-1) - (c-1))!}$$
+| Question | Main idea | Time |
+|---|---|---|
+| One element | `C(r-1, c-1)` with a short loop | `O(min(c, r-c))` |
+| One row | make each element from the one before it | `O(r)` |
+| Whole triangle | one row generator per row, or add the two elements above | `O(n^2)` |
 
-#### 2. Recurrence / Running Product Property (Linear $O(N)$ Generation)
-$${}^nC_0 = 1$$
-$${}^nC_r = \frac{n - r + 1}{r} \cdot {}^nC_{r-1}$$
+`C(n, r)` means the same as ${}^nC_r$: the number of ways to choose `r` things out of `n`.
 
-**Why?**
-$$\frac{{}^nC_r}{{}^nC_{r-1}} = \frac{\frac{n!}{r!(n-r)!}}{\frac{n!}{(r-1)!(n-r+1)!}} = \frac{(r-1)!(n-r+1)!}{r!(n-r)!} = \frac{n-r+1}{r}$$
+---
 
-This enables calculating the next combination term in $O(1)$ time by multiplying by $(n - r + 1)$ and dividing by $r$.
+# The properties behind all three questions
 
-#### 3. Pascal's Identity (Addition Property)
+### 1. How the triangle is built
+
+The first and the last element of every row are 1. Every other element is the sum of the two elements above it.
+
+![How Pascal's triangle is built](svgs/pt_build.svg)
+
+### 2. Each element is a combination
+
+With rows and columns counted from 1:
+
+$$\text{Element}(r, c) = {}^{r-1}C_{c-1} = \frac{(r-1)!}{(c-1)! \cdot (r-c)!}$$
+
+![Each element is a combination](svgs/pt_ncr.svg)
+
+![Where the combination formula comes from](svgs/pt_formula.svg)
+
+### 3. From one element to the next in the same row
+
+$${}^nC_0 = 1 \qquad {}^nC_r = {}^nC_{r-1} \cdot \frac{n - r + 1}{r}$$
+
+**Proof:**
+
+$$\frac{{}^nC_r}{{}^nC_{r-1}} = \frac{(r-1)! \cdot (n-r+1)!}{r! \cdot (n-r)!} = \frac{n-r+1}{r}$$
+
+So the next element needs only one multiplication and one division, `O(1)`.
+
+![From one element to the next in the same row](svgs/pt_next.svg)
+
+### 4. Pascal's identity: the sum of the two above
+
 $${}^nC_r = {}^{n-1}C_{r-1} + {}^{n-1}C_r$$
-Every interior element is the sum of the two elements directly above it.
 
-#### 4. Symmetry Property (Optimization: $r = \min(r, n - r)$)
+Look at one fixed thing X. Either X is chosen (then choose `r-1` from the rest), or it is not chosen (then choose `r` from the rest).
+
+![Why an element is the sum of the two above it](svgs/pt_sum.svg)
+
+### 5. Symmetry: `r = min(r, n - r)`
+
 $${}^nC_r = {}^nC_{n-r}$$
 
-**Mathematical Proof:**
-$${}^nC_{n-r} = \frac{n!}{(n-r)! \cdot (n - (n - r))!} = \frac{n!}{(n-r)! \cdot r!} = \frac{n!}{r! \cdot (n-r)!} = {}^nC_r$$
+**Proof:**
 
-**Algorithmic Benefit:**
-Instead of calculating ${}^{10}C_8$ across 8 iterations, we compute ${}^{10}C_{10-8} = {}^{10}C_2$ in only 2 iterations:
-$$r = \min(r, n - r)$$
-This cuts the runtime to at most $\frac{n}{2}$ operations.
+$${}^nC_{n-r} = \frac{n!}{(n-r)! \cdot (n-(n-r))!} = \frac{n!}{(n-r)! \cdot r!} = {}^nC_r$$
 
----
+`C(10, 8)` needs 8 steps, but `C(10, 2)` needs only 2 and gives the same value. The loop never needs more than `n / 2` steps.
 
-### Visual Architecture & Dry Run
-![Pascal Triangle](./svg_01_pascal_triangle.svg)
+![Symmetry: take r or leave n - r](svgs/pt_symmetry.svg)
 
 ---
 
-# Question 1: Pascal's Triangle I - Find Element at Row $r$ and Column $c$
+# Q1. Find the element at row r and column c
 
-### Problem Statement
-Given two integers $r$ and $c$ (1-indexed), return the value at the $r^{\text{th}}$ row and $c^{\text{th}}$ column in Pascal's Triangle.
+### Problem description
 
-- **Example 1:** `r = 4, c = 2` $\implies$ Output: `3` (since ${}^{4-1}C_{2-1} = {}^3C_1 = 3$)
-- **Example 2:** `r = 5, c = 3` $\implies$ Output: `6` (since ${}^{5-1}C_{3-1} = {}^4C_2 = 6$)
+Given two integers `r` and `c` (both counted from 1), return the value at the `r`-th row and `c`-th column of Pascal's Triangle.
 
-### Intuition & Symmetry Optimization
-- Value $= {}^{r-1}C_{c-1}$.
-- By symmetry: ${}^nC_r = {}^nC_{n-r}$, so we can take $r = \min(r, n-r)$ to minimize loop iterations.
+### Constraints
 
-### Complexity Analysis
-- **Time Complexity:** $O(c)$ (or $O(\min(c, r-c))$)
-- **Space Complexity:** $O(1)$
+- `1 <= c <= r <= 30`
+- The answer fits in a 32-bit integer.
 
----
+### Examples
 
-### C++ Code
-```cpp
-class Solution {
-  int nCr(int n ,int r){
-    int res=1;
-    r=min(r,n-r);
-    for(int i=1;i<=r;i++){
-      res= (res*(n-i+1))/i;
-    }
-    return res;
-  }
-public:
-    int pascalTriangleI(int r, int c) {
-        if(r==c) return 1;
-        return nCr(r-1,c-1);
-    }
-};
-```
+- **Example 1:** `r = 4, c = 2` → `3`, because `C(3, 1) = 3`.
+- **Example 2:** `r = 5, c = 3` → `6`, because `C(4, 2) = 6`.
 
-### Java Code
+![Find one element: what it asks](svgs/q1_ask.svg)
+
+### Java code
+
 ```java
 class Solution {
     private long nCr(int n, int r) {
@@ -93,48 +105,56 @@ class Solution {
 }
 ```
 
+### The logic
+
+1. The position `(r, c)` is the combination `C(r-1, c-1)`.
+2. By symmetry, use the smaller of `r` and `n - r`, so the loop is as short as possible.
+3. Start with `res = 1` and walk along the row: `res = res * (n - i + 1) / i`.
+
+![The logic: position, combination, short loop](svgs/q1_logic.svg)
+
+**Multiply first, then divide.** If we divide first, integer division loses the fraction. In the tests, dividing first gave only 11 of 30 rows correctly. After multiplying, the division is always exact, because the result is `C(n, i)`, a whole number.
+
+![Why multiply first and divide after](svgs/q1_order.svg)
+
+### Dry run — Example 2
+
+![Dry run for r = 5 and c = 3](svgs/q1_dry1.svg)
+
+### Dry run — symmetry makes the loop shorter
+
+![Dry run for r = 11 and c = 9](svgs/q1_dry2.svg)
+
+### Time and space complexity
+
+- **Time:** `O(min(c, r - c))`
+- **Space:** `O(1)`
+
+![Find one element edge cases](svgs/q1edge_cases.svg)
+
 ---
 
-# Question 2: Pascal's Triangle II - Generate $r^{\text{th}}$ Row (LeetCode 119)
+# Q2. LC 119 — Pascal's Triangle II: generate row r (Easy)
 
-### Problem Statement
-Given an integer $r$ (1-indexed), return all the values in the $r^{\text{th}}$ row of Pascal's Triangle in correct order.
+### Problem description
 
-- **Example 1:** `r = 4` $\implies$ Output: `[1, 3, 3, 1]`
-- **Example 2:** `r = 5` $\implies$ Output: `[1, 4, 6, 4, 1]`
+Given an integer `r` (counted from 1), return all the values in the `r`-th row of Pascal's Triangle in the correct order.
 
-### Intuition ($O(r)$ Single-Pass Trick)
-The elements of row $r$ are ${}^nC_0, {}^nC_1, \dots, {}^nC_n$ where $n = r - 1$.
-- First element: `res = 1`
-- For column $i$ from $1$ to $n$: `res = (res * (n - i + 1)) / i`
+> **On LeetCode the row is counted from 0.** LC 119 gives `rowIndex`, and `rowIndex = 3` means `[1, 3, 3, 1]`. There, call `nCr(rowIndex)` without subtracting 1.
 
-### Complexity Analysis
-- **Time Complexity:** $O(r)$
-- **Space Complexity:** $O(1)$ auxiliary space (excluding output array)
+### Constraints
 
----
+- `1 <= r <= 34` (on LeetCode: `0 <= rowIndex <= 33`)
 
-### C++ Code
-```cpp
-class Solution {
- vector<int> nCr(int n ){
-    int res=1;
-    vector<int>resArr(1,1);
-    for(int i=1;i<=n;i++){
-      res= (res*(n-i+1))/i;
-      resArr.push_back(res);
-    }
+### Examples
 
-    return resArr;
-  }
-public:
-    vector<int> pascalTriangleII(int r) {
-        return nCr(r-1);
-    }
-};
-```
+- **Example 1:** `r = 4` → `[1, 3, 3, 1]`
+- **Example 2:** `r = 5` → `[1, 4, 6, 4, 1]`
 
-### Java Code
+![Generate one row: what it asks](svgs/q2_ask.svg)
+
+### Java code
+
 ```java
 import java.util.ArrayList;
 import java.util.List;
@@ -159,46 +179,51 @@ class Solution {
 }
 ```
 
+### The logic
+
+With `n = r - 1`, the row is `C(n, 0), C(n, 1), …, C(n, n)`.
+- The first element is 1.
+- Each next element is made from the one before it: `res = res * (n - i + 1) / i`.
+- So one loop makes the whole row. The row above is not needed.
+
+![The logic: make each element from the one before](svgs/q2_logic.svg)
+
+**Why `res` is a `long`.** The elements fit in an `int` up to row 34, but `res * (n - i + 1)` **before** the division does not. With `int res`, the rows 31 to 34 are wrong.
+
+![Why res is a long](svgs/q2_long.svg)
+
+### Dry run — Example 2
+
+![Dry run for r = 5](svgs/q2_dry.svg)
+
+### Time and space complexity
+
+- **Time:** `O(r)`
+- **Space:** `O(1)` extra, without the output list.
+
+![Generate one row edge cases](svgs/q2edge_cases.svg)
+
 ---
 
-# Question 3: Pascal's Triangle III - Generate Entire Triangle (LeetCode 118)
+# Q3. LC 118 — Pascal's Triangle: generate the whole triangle (Easy)
 
-### Problem Statement
-Given an integer $n$, return the first $n$ (1-indexed) rows of Pascal's Triangle.
+### Problem description
 
-- **Example 1:** `n = 4` $\implies$ Output: `[[1], [1, 1], [1, 2, 1], [1, 3, 3, 1]]`
-- **Example 2:** `n = 5` $\implies$ Output: `[[1], [1, 1], [1, 2, 1], [1, 3, 3, 1], [1, 4, 6, 4, 1]]`
+Given an integer `n`, return the first `n` rows of Pascal's Triangle.
 
----
+### Constraints
 
-### Method 1: Using $O(N)$ Row Generator for Each Row
+- `1 <= n <= 30`
 
-#### C++ Code
-```cpp
-class Solution {
-   vector<int> nCr(int n ){
-    int res=1;
-    vector<int>resArr(1,1);
-    for(int i=1;i<=n;i++){
-      res= (res*(n-i+1))/i;
-      resArr.push_back(res);
-    }
+### Examples
 
-    return resArr;
-  }
-public:
-    vector<vector<int>> pascalTriangleIII(int n) {
-        vector<vector<int>> res;
-        for(int i=0;i<n;i++){
-          vector<int> tres=nCr(i);
-          res.push_back(tres);
-        }
-        return res;
-    }
-};
-```
+- **Example 1:** `n = 4` → `[[1], [1, 1], [1, 2, 1], [1, 3, 3, 1]]`
+- **Example 2:** `n = 5` → `[[1], [1, 1], [1, 2, 1], [1, 3, 3, 1], [1, 4, 6, 4, 1]]`
 
-#### Java Code
+![Generate the triangle: what it asks](svgs/q3_ask.svg)
+
+## Method 1 — use the row generator of Q2 for every row
+
 ```java
 import java.util.ArrayList;
 import java.util.List;
@@ -227,38 +252,14 @@ class Solution {
 }
 ```
 
----
+### The logic
 
-### Method 2: Dynamic Programming (Sum of Previous Row)
+`nCr(i)` makes row `i + 1` in one loop. Call it for `i = 0` to `n - 1`. Every row is made on its own, from left to right.
 
-#### C++ Code
-```cpp
-class Solution {
+![Method 1: make every row on its own](svgs/q3_m1.svg)
 
-public:
-    vector<vector<int>> pascalTriangleIII(int n) {
-        vector<vector<int>> res;
-        int size=2;
-        for(int i=1;i<=n;i++){
-          if(i==1) res.push_back({1});
-          else {
-            vector<int>v(size,0);
-            v[0]=1;
-            v[size-1]=1;
-            int n=res.size();
-            for(int j=1;j<size-1;j++){
-                v[j]=res[n-1][j]+res[n-1][j-1];
-            }
-            res.push_back(v);
-            size++;
-          }
-        }
-        return res;
-    }
-};
-```
+## Method 2 — dynamic programming: use the row above
 
-#### Java Code
 ```java
 import java.util.ArrayList;
 import java.util.List;
@@ -292,6 +293,21 @@ class Solution {
 }
 ```
 
-### Complexity Analysis for Method 1 & 2:
-- **Time Complexity:** $O(n^2)$ (as we compute $1 + 2 + 3 + \dots + n = \frac{n(n+1)}{2}$ elements)
-- **Space Complexity:** $O(1)$ auxiliary space (excluding the output 2D matrix)
+### The logic
+
+- Row `i` has `i` elements. The first and the last are 1.
+- Every inner element: `v[j] = prevRow[j] + prevRow[j-1]`, the two elements above it.
+- Only additions are used, so there is no large product and no `long` is needed.
+
+![Method 2: make a row from the row above](svgs/q3_m2.svg)
+
+### Dry run of method 2 — Example 2
+
+![Dry run of method 2 for n = 5](svgs/q3_dry.svg)
+
+### Time and space complexity (both methods)
+
+- **Time:** `O(n^2)`, because there are `1 + 2 + … + n = n(n+1)/2` elements and each takes `O(1)`.
+- **Space:** `O(1)` extra, without the output.
+
+![Generate the triangle edge cases](svgs/q3edge_cases.svg)

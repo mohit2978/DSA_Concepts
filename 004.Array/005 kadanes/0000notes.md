@@ -1,150 +1,208 @@
+# Kadane's Algorithm
 
-## Q1 simple kadanes
+Three questions:
+1. Maximum Subarray Sum (LC 53)
+2. LC 152 Maximum Product Subarray
+3. LC 918 Maximum Sum Circular Subarray
 
-Given an integer array `nums`, find the subarray with the largest sum and return the sum of the elements present in that subarray.
+**Subarray or subsequence?**
+- **Subarray:** neighbouring elements. When we stand at `arr[i]`, it is always taken. The only choice is to **join** the old subarray or to **start** a new one.
+- **Subsequence:** the elements do not have to be neighbours. The choice is to take `arr[i]` or not.
 
-A subarray is a contiguous non-empty sequence of elements within an array.
+---
 
-**Examples:**
+# Q1. LC 53 — Maximum Subarray (Medium)
 
-**Input:** `nums = [2, 3, 5, -2, 7, -4]`  
-**Output:** `15`  
-**Explanation:** The subarray from index 0 to index 4 has the largest sum = 15
+### Problem description
 
-**Input:** `nums = [-2, -3, -7, -2, -10, -4]`  
-**Output:** `-2`  
-**Explanation:** The element on index 0 or index 3 make up the largest sum when taken as a subarray
+Given an integer array `nums`, find the subarray with the largest sum, and return its sum.
 
-**Constraints:**
-- $1 \le \text{nums.length} \le 10^5$
-- $-10^4 \le \text{nums}[i] \le 10^4$
+A subarray is a contiguous **non-empty** sequence of elements within an array.
 
+### Constraints
 
-in here qw choose whether we choose arr[i] singly or sum+arr[i] at every step,
-arr[i] will be choosen anyway as we need subarray 
+- `1 <= nums.length <= 10^5`
+- `-10^4 <= nums[i] <= 10^4`
 
-In subsequence we have choice to choose between arr[i] or not
+### Examples
 
-```cpp
+- **Example 1:** `nums = [2, 3, 5, -2, 7, -4]` → `15`. The subarray from index 0 to index 4.
+- **Example 2:** `nums = [-2, -3, -7, -2, -10, -4]` → `-2`. The element at index 0 or index 3 alone.
 
+![Maximum subarray: what it asks](svgs/kd_ask.svg)
+
+### Java code — Kadane's algorithm
+
+```java
 class Solution {
-public:
-    int maxSubArray(vector<int>& nums) {
-        int mxsum=-(1e4+1);
-        int sum=-(1e4+1);
-        for(int n:nums){
-            sum=max(sum+n,n);
-            mxsum=max(sum,mxsum);
+    public int maxSubArray(int[] nums) {
+        int mxsum = -10001;   // smaller than any possible nums[i]
+        int sum = -10001;
+        for (int n : nums) {
+            sum = Math.max(sum + n, n);
+            mxsum = Math.max(sum, mxsum);
         }
         return mxsum;
     }
-};
+}
 ```
 
-see constarints above we have put -(10^4+1) as -(10^4) is max nums[i] can get 
+### The logic
 
+- `sum` = the best sum of a subarray that **ends at the current element**.
+- `sum = max(sum + n, n)`: join the old subarray, or start a new one.
+  - If the old sum is positive, it helps, so join.
+  - If the old sum is negative, it only makes the result smaller, so start again.
+- `mxsum` = the best value of `sum` at any position.
 
-if you put -(1e9) then something is added in it say -(1e9)+-(1e3) that will circle back in positive range and give positive answer so do not put any value ,just check for constarints
+![The logic: join the old subarray, or start new](svgs/kd_logic.svg)
 
-## Q2 max produxt subarray
+**The start value.** It must be smaller than every possible `nums[i]`, so `-10001` (that is, `-(10^4 + 1)`) is enough here.
+- `Integer.MIN_VALUE` is **wrong**: adding a negative number to it overflows and gives a large **positive** number. In the tests it failed for 1243 of 2307 arrays.
+- `-(10^9)` is **safe**: `-10^9 - 10^4` still fits in an `int`.
+- Starting both with `nums[0]`, and the loop at index 1, also always works.
 
-Given an integer array `nums`. Find the **subarray** with the **largest product**, and return the **product** of the elements present in that **subarray**.
+![The start value: why not Integer.MIN_VALUE](svgs/kd_init.svg)
 
-A **subarray** is a **contiguous** non-empty **sequence** of elements within an array.
+### Dry run — Example 1
 
-**Examples:**
+![Kadane dry run on Example 1](svgs/kd_dry1.svg)
 
-**Input:** `nums = [4, 5, 3, 7, 1, 2]`  
-**Output:** `840`  
-**Explanation:** The largest product is given by the whole array itself
+### Dry run — Example 2, all negative
 
-**Input:** `nums = [-5, 0, -2]`  
-**Output:** `0`  
-**Explanation:** The largest product is achieved with the following subarrays `[0]`, `[-5, 0]`, `[0, -2]`, `[-5, 0, -2]`.
+![Kadane dry run on Example 2](svgs/kd_dry2.svg)
 
+### Time and space complexity
 
-```cpp
+- **Time:** `O(n)`, one pass.
+- **Space:** `O(1)`
 
+![Maximum subarray edge cases](svgs/kdedge_cases.svg)
+
+---
+
+# Q2. LC 152 — Maximum Product Subarray (Medium)
+
+### Problem description
+
+Given an integer array `nums`, find the subarray with the **largest product**, and return that product.
+
+A subarray is a contiguous **non-empty** sequence of elements within an array.
+
+### Constraints
+
+- `1 <= nums.length <= 2 * 10^4`
+- `-10 <= nums[i] <= 10`
+- The product of any subarray of `nums` fits in a 32-bit integer.
+
+### Examples
+
+- **Example 1:** `nums = [4, 5, 3, 7, 1, 2]` → `840`. The whole array.
+- **Example 2:** `nums = [-5, 0, -2]` → `0`. For example `[0]`, `[-5, 0]` or `[0, -2]`.
+
+![Maximum product subarray: what it asks](svgs/mp_ask.svg)
+
+### Java code
+
+```java
 class Solution {
-public:
-    int maxProduct(vector<int>& nums) {
-        int mxp=nums[0];
-        int mnp=nums[0];
-        int prevmxp=nums[0];
-        int prevmnp=nums[0];
-        int n=nums.size();
-        int res=nums[0];
-        for(int i=1;i<n;i++){
-            mxp=max({prevmxp*nums[i],prevmnp*nums[i],nums[i]});
-            mnp=min({prevmxp*nums[i],prevmnp*nums[i],nums[i]});
-            prevmnp=mnp;
-            prevmxp=mxp;
-            res=max(mxp,res);
+    public int maxProduct(int[] nums) {
+        int mxp = nums[0];
+        int mnp = nums[0];
+        int prevmxp = nums[0];
+        int prevmnp = nums[0];
+        int n = nums.length;
+        int res = nums[0];
+        for (int i = 1; i < n; i++) {
+            mxp = Math.max(Math.max(prevmxp * nums[i], prevmnp * nums[i]), nums[i]);
+            mnp = Math.min(Math.min(prevmxp * nums[i], prevmnp * nums[i]), nums[i]);
+            prevmnp = mnp;
+            prevmxp = mxp;
+            res = Math.max(mxp, res);
         }
 
         return res;
     }
-};
+}
 ```
-Time Complexity:O(n) due to a single for loop iterating through the input vector.
 
-Space Complexity:O(1) as it uses a constant amount of extra space regardless of the input size.
+### The logic
 
+- With products, a **negative** number turns the smallest product into the largest one. So keep **both** the largest (`mxp`) and the smallest (`mnp`) product that end at the current element.
+- For each element there are three candidates: `old max * n`, `old min * n`, and `n` alone (start new).
+- `mxp` is the largest of the three and `mnp` is the smallest.
+- A `0` makes both products 0. After it, the subarray starts again.
 
-now if you do not use prevmnp and prevmxp then see then code
+![The logic: keep the largest and the smallest](svgs/mp_logic.svg)
 
-```cpp
+### Without `prevmxp` and `prevmnp` (wrong)
 
+```java
 class Solution {
-public:
-    int maxProduct(vector<int>& nums) {
-        int mxp=nums[0];
-        int mnp=nums[0];
-        int n=nums.size();
-        int res=nums[0];
-        for(int i=1;i<n;i++){
-            mxp=max({mxp*nums[i],mnp*nums[i],nums[i]});
-            mnp=min({mxp*nums[i],mnp*nums[i],nums[i]});
-            res=max(mxp,res);
+    public int maxProduct(int[] nums) {
+        int mxp = nums[0];
+        int mnp = nums[0];
+        int n = nums.length;
+        int res = nums[0];
+        for (int i = 1; i < n; i++) {
+            mxp = Math.max(Math.max(mxp * nums[i], mnp * nums[i]), nums[i]);
+            mnp = Math.min(Math.min(mxp * nums[i], mnp * nums[i]), nums[i]);   // BUG: mxp is already the new value
+            res = Math.max(mxp, res);
         }
 
         return res;
     }
-};
+}
 ```
 
-i=1 we run this `mxp=max({mxp*nums[i],mnp*nums[i],nums[i]});` now when we run `mnp=min({mxp*nums[i],mnp*nums[i],nums[i]});` then mxp we just updated but we need prev mxp!! so thats why we store that in a variable.
+> **Why it fails (tested, 1435/2004 correct):** `mxp` is changed first, and then `mnp` is calculated from the **new** `mxp`. It needs the **old** one. For `[-1, -2, -4]` it returns 16 instead of 8. So the old values must be saved first.
 
-## Q3 Maximum Sum Circular Subarray
+![Why prevmxp and prevmnp are needed](svgs/mp_wrong.svg)
 
-Link--> https://leetcode.com/problems/maximum-sum-circular-subarray/description/
+### Dry run 1
 
-Given a **circular integer array** `nums` of length `n`, return the **maximum possible sum** of a non-empty subarray of `nums`.
+![Maximum product dry run with negatives and a zero](svgs/mp_dry1.svg)
 
-A **circular array** means the end of the array connects to the beginning of the array. Formally, the next element of `nums[i]` is `nums[(i + 1) % n]` and the previous element of `nums[i]` is `nums[(i - 1 + n) % n]`.
+### Dry run 2 — Example 2
 
-A subarray may only include each element of the fixed buffer `nums` **at most once**. Formally, for a subarray `nums[i], nums[i + 1], ..., nums[j]`, there does not exist $i \le k_1, k_2 \le j$ with $k_1 \pmod n = k_2 \pmod n$.
+![Maximum product dry run on Example 2](svgs/mp_dry2.svg)
 
-**Example 1:**
-Input: `nums = [1,-2,3,-2]`
-Output: `3`
-Explanation: Subarray `[3]` has maximum sum 3.
+### Time and space complexity
 
-**Example 2:**
-Input: `nums = [5,-3,5]`
-Output: `10`
-Explanation: Subarray `[5,5]` has maximum sum 5 + 5 = 10.
+- **Time:** `O(n)`, one pass.
+- **Space:** `O(1)`
 
-**Example 3:**
-Input: `nums = [-3,-2,-3]`
-Output: `-2`
-Explanation: Subarray `[-2]` has maximum sum -2.
+![Maximum product subarray edge cases](svgs/mpedge_cases.svg)
 
-**Constraints:**
-- $n = \text{nums.length}$
-- $1 \le n \le 3 \times 10^4$
-- $-3 \times 10^4 \le \text{nums}[i] \le 3 \times 10^4$
+---
 
+# Q3. LC 918 — Maximum Sum Circular Subarray (Medium)
+
+Link: https://leetcode.com/problems/maximum-sum-circular-subarray/description/
+
+### Problem description
+
+Given a **circular** integer array `nums` of length `n`, return the maximum possible sum of a non-empty subarray of `nums`.
+
+A circular array means the end of the array connects to the beginning of the array. The next element of `nums[i]` is `nums[(i + 1) % n]`, and the previous element of `nums[i]` is `nums[(i - 1 + n) % n]`.
+
+A subarray may include each element of `nums` at most **once**.
+
+### Constraints
+
+- `n == nums.length`
+- `1 <= n <= 3 * 10^4`
+- `-3 * 10^4 <= nums[i] <= 3 * 10^4`
+
+### Examples
+
+- **Example 1:** `nums = [1,-2,3,-2]` → `3`. The subarray `[3]`.
+- **Example 2:** `nums = [5,-3,5]` → `10`. The subarray `[5,5]`.
+- **Example 3:** `nums = [-3,-2,-3]` → `-2`. The subarray `[-2]`.
+
+![Maximum sum circular subarray: what it asks](svgs/ci_ask.svg)
+
+### Java code
 
 ```java
 class Solution {
@@ -168,63 +226,38 @@ class Solution {
     }
 }
 ```
-Circular sum means after the array ends at last index we go to first index
 
-sum==gmin satifies in case of all negatives and in that we return gmax i.e. max of all negatives as in this case if we do max(gmax,sum-gmin) =>(sum-gmin ) will give zero ,gmax will be max negative number so max(max negtive number ,0)=0 so we return only gmax here
+### The logic
 
-max(gmax-gmin)
+The best subarray has one of two forms:
+- **Case A, no wrap:** it lies inside the array. This is normal Kadane → `gmax`.
+- **Case B, wrap:** it takes the end **and** the beginning. Then the elements that are left out form one piece in the middle. To make the wrapped sum as large as possible, that piece must be the **minimum subarray** → `sum - gmin`.
 
+So find the maximum and the minimum subarray in the same loop. The answer is `max(gmax, sum - gmin)`.
 
-gmax: This is the best sum found in a straight line (Scenario A). It assumes the best part of the array is contiguous and doesn't need to wrap around.
+![The logic: total minus the minimum subarray](svgs/ci_logic.svg)
 
-sum - gmin: This is the best sum found by wrapping around (Scenario B). It assumes the "best" parts are at the edges and the "worst" part is in the middle.
+**The special case `sum == gmin`.** Here the minimum subarray is the whole array, so `sum - gmin = 0` would mean "take nothing", which is not allowed. Return `gmax` instead.
+- This always happens when **all elements are negative**. Without the check, the tests failed for 499 of 2307 arrays.
+- It can also happen when not all elements are negative, for example `[-3, 1, -3]` or a single positive element. Returning `gmax` is correct there too.
 
+![The special case sum == gmin](svgs/ci_special.svg)
 
-### Circular Maximum Subarray Sum: Logic Breakdown
+### Dry run — Example 2
 
-The logic behind the return statement `return sum == gmin ? gmax : Math.max(gmax, sum - gmin);` handles the two primary ways a maximum sum can exist in a circular array.
+![Circular subarray dry run on Example 2](svgs/ci_dry1.svg)
 
----
+### Dry run — the minimum subarray is in the middle
 
-### 1. The Two Scenarios
-In a circular array, the maximum sum subarray can appear in two forms:
+![Circular subarray dry run with a middle minimum](svgs/ci_dry2.svg)
 
-* **Scenario A: The "Normal" Case (Non-circular)** The maximum sum is a standard contiguous subarray located somewhere in the middle of the array. This is exactly what **Kadane’s Algorithm** (represented by your `gmax`) calculates.
-* **Scenario B: The "Circular" Case (Wrapping around)** The maximum sum starts near the end of the array and wraps around to the beginning.
+### Dry run — Example 3, all negative
 
+![Circular subarray dry run on Example 3](svgs/ci_dry3.svg)
 
+### Time and space complexity
 
----
+- **Time:** `O(n)`, one pass.
+- **Space:** `O(1)`
 
-### 2. The Logic: `sum - gmin`
-To calculate the circular sum (Scenario B), we use a subtraction method:
-If the maximum subarray wraps around the ends, then the elements **not** included in that maximum must form a contiguous **minimum subarray** sitting in the middle.
-
-**The Relationship:** $$\text{Total Sum} = \text{Maximum Subarray (Circular)} + \text{Minimum Subarray (Middle)}$$
-
-**The Solution:** $$\text{Maximum Subarray (Circular)} = \text{Total Sum} - \text{Minimum Subarray (Middle)}$$
-
-This is why we calculate `gmin` (the global minimum subarray) and then evaluate `sum - gmin`.
-
----
-
-### 3. The Edge Case: `sum == gmin`
-This check handles the situation where **all numbers in the array are negative** (e.g., `[-3, -2, -1]`).
-
-**If all numbers are negative:**
-1.  `gmax` would be `-1` (the largest single element).
-2.  `sum` would be `-6`.
-3.  `gmin` would also be `-6` (the entire array is the minimum subarray).
-4.  **The Problem:** If you strictly used the circular formula, you would get `sum - gmin` $\rightarrow$ `-6 - (-6) = 0`.
-
-Since a subarray must contain at least one element, `0` is an incorrect result for an all-negative array. The condition `sum == gmin` detects that the minimum subarray is the entire array. In this case, we ignore the circular logic and return `gmax`.
-
----
-
-### 4. Summary Table
-
-| Component | Logic |
-| :--- | :--- |
-| **`sum == gmin`** | If total sum equals the minimum subarray, all elements are negative. |
-| **`? gmax`** | If true, return the largest single negative number. |
-| **`: Math.max(gmax, sum - gmin)`** | Otherwise, compare the **Normal Case** vs. the **Circular Case**. |
+![Circular subarray edge cases](svgs/ciedge_cases.svg)

@@ -1,17 +1,4 @@
-![alt text](<Kmp algo_250701_234032_1.jpg>) 
-![alt text](<Kmp algo_250701_234032_2.jpg>)
- ![alt text](<Kmp algo_250701_234032_3.jpg>)
-  ![alt text](<Kmp algo_250701_234032_4.jpg>) 
-  ![alt text](<Kmp algo_250701_234032_5.jpg>) 
-  ![alt text](<Kmp algo_250701_234032_6.jpg>)
-   ![alt text](<Kmp algo_250701_234032_7.jpg>)
-    ![alt text](<Kmp algo_250701_234032_8.jpg>) 
-    ![alt text](<Kmp algo_250701_234032_9.jpg>)
-     ![alt text](<Kmp algo_250701_234032_10.jpg>)
-      ![alt text](<Kmp algo_250701_234032_11.jpg>) 
-      ![alt text](<Kmp algo_250701_234032_12.jpg>)
 
-## Animated explanation (same examples as the pages above)
 
 ### 1. KMP / LPS array / prefix function
 

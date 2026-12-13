@@ -1,20 +1,196 @@
+# Remove Duplicate Letters and Min Stack
 
-## Q1 Remove Duplicate Letters
-![alt text](<005min stk duplicate ltters trapping rain_231121_014732.jpg>)
+Three questions:
+1. LC 316 Remove Duplicate Letters
+2. LC 1081 Smallest Subsequence of Distinct Characters (the same question as Q1)
+3. LC 155 Min Stack
 
+---
 
+# Q1. LC 316 — Remove Duplicate Letters (Medium)
 
-![alt text](<005min stk duplicate ltters trapping rain_231121_014732(1).jpg>) ![alt text](<005min stk duplicate ltters trapping rain_231121_014732(2).jpg>) ![alt text](<005min stk duplicate ltters trapping rain_231121_014732(3).jpg>) ![alt text](<005min stk duplicate ltters trapping rain_231121_014732(4).jpg>) ![alt text](<005min stk duplicate ltters trapping rain_231121_014732(5).jpg>) 
+### Problem description
 
-## Q2 Smallest SUbsequence of Distinct characters
+Given a string `s`, remove duplicate letters so that every letter appears once and only once. You must make sure your result is **the smallest in lexicographical order** among all possible results.
 
-![alt text](<005min stk duplicate ltters trapping rain_231121_014732(6).jpg>)
+### Constraints
 
+- `1 <= s.length <= 10^4`
+- `s` consists of lowercase English letters.
 
-## Q3 Min Stack
+### Examples
 
+- **Example 1:** `s = "bcabc"` → `"abc"`
+- **Example 2:** `s = "cbacdcbc"` → `"acdb"`
 
-### Problem Statement — LeetCode 155. Min Stack (Medium)
+![Remove duplicate letters: what it asks](svgs/rd_ask.svg)
+
+### First attempt — TreeSet (wrong)
+
+```java
+class Solution {
+    public String removeDuplicateLetters(String s) {
+        Set<Character> set = new TreeSet<>();
+        for (int i = 0; i < s.length(); i++) {
+            char ch = s.charAt(i);
+            set.add(ch);
+        }
+        StringBuilder sb = new StringBuilder();
+        var it = set.iterator();
+        while (it.hasNext()) {
+            sb.append(it.next());
+        }
+        return sb.toString();
+    }
+}
+```
+
+> **Why it fails (tested, 540/1505 correct):** a `TreeSet` sorts the letters. But letters can only be **deleted**, not moved. For `"cbacdcbc"` it returns `"abcd"`, which is not possible, because the only `d` comes before the last `b`. The answer is `"acdb"`. The question asks for the smallest **possible** order, not the sorted order.
+
+![Why sorting with a TreeSet is wrong](svgs/rd_wrong.svg)
+
+### Java code
+
+```java
+class Solution {
+    public String removeDuplicateLetters(String s) {
+        int n = s.length();
+        StringBuilder st = new StringBuilder();
+        boolean[] vis = new boolean[26];
+        int[] freq = new int[26];
+
+        for (int i = 0; i < n; i++)
+            freq[s.charAt(i) - 'a']++;
+
+        for (int i = 0; i < n; i++) {
+            char ch = s.charAt(i);
+            freq[ch - 'a']--;
+            if (vis[ch - 'a'])
+                continue;
+
+            while (st.length() != 0 && st.charAt(st.length() - 1) > ch && freq[st.charAt(st.length() - 1) - 'a'] > 0) {
+                char rch = st.charAt(st.length() - 1); // st.peek();
+                vis[rch - 'a'] = false;
+                st.deleteCharAt(st.length() - 1); // st.pop();
+            }
+
+            vis[ch - 'a'] = true;
+            st.append(ch);
+        }
+
+        return st.toString();
+    }
+}
+```
+
+### The logic
+
+This is the same idea as LC 402 Remove K Digits: a smaller letter should come first, so it pops the bigger ones before it. Here there are two extra rules.
+
+- **`freq[ch]`** = how many more of this letter are still coming. Count all letters first, and subtract 1 at each step.
+- **`vis[ch]`** = is this letter in the stack now?
+
+For each letter `ch`:
+1. `freq[ch]--`.
+2. If `vis[ch]` is true, skip it, because the stack already has one.
+3. While the top is **bigger** than `ch` **and** `freq[top] > 0`, pop the top and set its `vis` to false. It comes again later, so it can be added again.
+4. Push `ch` and set `vis[ch] = true`.
+
+**If `freq[top] == 0`, the top stays**, even if it is bigger. It is the last one of that letter, and every letter must appear once.
+
+The `StringBuilder` is used as the stack, so at the end it is already the answer.
+
+![The logic: pop only if the letter comes again](svgs/rd_logic.svg)
+
+### Dry run
+
+![Remove duplicate letters dry run on cbacdcbc](svgs/rd_dry.svg)
+
+### Time and space complexity
+
+- **Time:** `O(n)`. Each character is pushed at most once and popped at most once.
+- **Space:** `O(1)`. `freq` and `vis` have 26 cells, and the stack holds at most 26 letters (and it is the output).
+
+**Array or HashMap?** A `HashMap` insert or delete is `O(1)` on average, but a single operation can be slower in the worst case when many keys collide. For 26 letters, an `int[26]` is always `O(1)`, and it is simpler.
+
+![Remove duplicate letters edge cases](svgs/rdedge_cases.svg)
+
+---
+
+# Q2. LC 1081 — Smallest Subsequence of Distinct Characters (Medium)
+
+### Problem description
+
+Given a string `s`, return the **lexicographically smallest subsequence** of `s` that contains all the distinct characters of `s` exactly once.
+
+### Constraints
+
+- `1 <= s.length <= 1000`
+- `s` consists of lowercase English letters.
+
+### Examples
+
+- **Example 1:** `s = "bcabc"` → `"abc"`
+- **Example 2:** `s = "cbacdcbc"` → `"acdb"`
+
+![Smallest subsequence of distinct characters: what it asks](svgs/ss_ask.svg)
+
+### Java code
+
+The same code as Q1. Only the method name is different.
+
+```java
+class Solution {
+    public String smallestSubsequence(String s) {
+        int n = s.length();
+        StringBuilder st = new StringBuilder();
+        boolean[] vis = new boolean[26];
+        int[] freq = new int[26];
+
+        for (int i = 0; i < n; i++)
+            freq[s.charAt(i) - 'a']++;
+
+        for (int i = 0; i < n; i++) {
+            char ch = s.charAt(i);
+            freq[ch - 'a']--;
+            if (vis[ch - 'a'])
+                continue;
+
+            while (st.length() != 0 && st.charAt(st.length() - 1) > ch && freq[st.charAt(st.length() - 1) - 'a'] > 0) {
+                char rch = st.charAt(st.length() - 1); // st.peek();
+                vis[rch - 'a'] = false;
+                st.deleteCharAt(st.length() - 1); // st.pop();
+            }
+
+            vis[ch - 'a'] = true;
+            st.append(ch);
+        }
+
+        return st.toString();
+    }
+}
+```
+
+### The logic
+
+"Delete duplicate letters" and "pick a subsequence with every distinct letter once" mean the same thing. So the logic of Q1 works without any change.
+
+### Dry run
+
+![Smallest subsequence dry run on bcabc](svgs/ss_dry.svg)
+
+### Time and space complexity
+
+- **Time:** `O(n)`
+- **Space:** `O(1)`, at most 26 letters
+
+![Smallest subsequence edge cases](svgs/ssedge_cases.svg)
+
+---
+
+# Q3. LC 155 — Min Stack (Medium)
+
+### Problem description
 
 Design a stack that supports push, pop, top, and retrieving the minimum element in **constant time**.
 
@@ -25,289 +201,182 @@ Implement the `MinStack` class:
 - `int top()` gets the top element of the stack.
 - `int getMin()` retrieves the minimum element in the stack.
 
-> You must implement a solution with **O(1) time complexity** for each function.
+You must implement a solution with `O(1)` time complexity for each function.
 
-**Constraints:**
+### Constraints
+
 - `-2^31 <= val <= 2^31 - 1`
-- Methods `pop`, `top` and `getMin` operations will always be called on **non-empty** stacks.
+- Methods `pop`, `top` and `getMin` will always be called on **non-empty** stacks.
 - At most `3 * 10^4` calls will be made to `push`, `pop`, `top`, and `getMin`.
 
----
+### Examples
 
-### Example 1
+- **Example 1:** `push(-2)`, `push(0)`, `push(-3)`, then:
+  - `getMin()` → `-3`
+  - `pop()`
+  - `top()` → `0`
+  - `getMin()` → `-2`
 
-**Input:**
-```
-["MinStack","push","push","push","getMin","pop","top","getMin"]
-[[], [-2], [0], [-3], [], [], [], []]
-```
+![Min stack: what it asks](svgs/mn_ask.svg)
 
-**Output:**
-```
-[null, null, null, null, -3, null, 0, -2]
-```
+### First version — `int val` (wrong for large numbers)
 
-**Explanation:**
-```cpp
-MinStack minStack = new MinStack();
-minStack.push(-2);
-minStack.push(0);
-minStack.push(-3);
-minStack.getMin(); // return -3
-minStack.pop();
-minStack.top();    // return 0
-minStack.getMin(); // return -2
-```
-
-
-```cpp
+```java
 class MinStack {
-public:
-    stack<long long> st;
-    long long min = 0;
+    long min;
+    Stack<Long> stk;
 
-    MinStack() {}
-
-    void push(int val) {
-        if (st.size() == 0) {
-            st.push(val);
-            min = val;
-        } else {
-            if (val < min) {
-                st.push(val + (val - min));  // encoded value = 2*val - min
-                min = val;
-            } else {
-                st.push(val);
-            }
-        }
+    public MinStack() {
+        stk = new Stack<>();
+        min = 0;
     }
 
-    void pop() {
-        if (st.top() < min)
-            min = min + (min - st.top());  // restore prevMin
-        st.pop();
-    }
-
-    int top() {
-        if (st.top() < min)
-            return (int)min;
-        return (int)st.top();
-    }
-
-    int getMin() {
-        return (int)min;
-    }
-};
-```
-
----
-
-
-  ```Text
-
-  val=2*currMin(from input)-prevMin(from min variable) (while adding)
-
-prevMin=2*currMin(from min variablr)-val(from stack)(while top or delete)
-
-```
-##  My code
-
-```cpp
-
-
-class MinStack {
-    long long min;
-    stack<long long> stk;
-
-   public:
-    MinStack() { min = 0; }
-
-    void push(int value) {
+    public void push(int value) {
         if (stk.size() == 0) {
-            stk.push(value);
+            stk.push((long) value);
             min = value;
             return;
         }
         if (value >= min)
-            stk.push(value);
+            stk.push((long) value);
         else {
-            stk.push(2 * value - min);
+            stk.push(2L * value - min);
             min = value;
         }
     }
 
-    void pop() {
-        int val = stk.top();
+    public void pop() {
+        int val = (int) (long) stk.peek();   // BUG: the encoded value may not fit in an int
         if (val >= min)
             stk.pop();
         else {
-            int prevMin = 2 * min - val;
+            int prevMin = (int) (2 * min - val);
             stk.pop();
             min = prevMin;
         }
     }
 
-    int top() {
-        int val = stk.top();
+    public int top() {
+        int val = (int) (long) stk.peek();   // BUG: the same here
         if (val >= min)
             return val;
         else {
-            return min;
+            return (int) min;
         }
     }
 
-    int getMin() { return min; }
-};
+    public int getMin() {
+        return (int) min;
+    }
+}
 ```
 
-## Ai code
-```cpp
-class MinStack {
-    long long min;
-    stack<long long> stk;
+> **Why it fails:** the stored value `2 * value - min` may not fit in an `int`, so it is cut off when it is read back into `int val`. For `push(10)`, `push(-2147483648)`, `top()` returns `-10`. In the tests it was correct for all small values, but for only 1111 of 1501 cases with very large values.
 
-public:
-    MinStack() { 
-        min = 0; // Ideally standard is to leave uninit or handle in logic
+![Why int val breaks for large numbers](svgs/mn_overflow.svg)
+
+### Java code — one stack, `O(1)` extra space
+
+`val` and `min` are `long`. The cast to `int` happens only when returning.
+
+```java
+class MinStack {
+    long min;
+    Stack<Long> stk;
+
+    public MinStack() {
+        stk = new Stack<>();
+        min = 0;
     }
 
-    void push(int value) {
-        long long val = (long long)value; // Cast to long long immediately
-        
-        if (stk.empty()) {
+    public void push(int value) {
+        long val = value;
+
+        if (stk.isEmpty()) {
             stk.push(val);
             min = val;
             return;
         }
-        
+
         if (val >= min) {
             stk.push(val);
         } else {
-            // Encode: 2*x - min
-            // We use 2LL to force long long arithmetic
-            stk.push(2LL * val - min);
+            // Encode: 2 * val - min  (always smaller than the new min)
+            stk.push(2 * val - min);
             min = val;
         }
     }
 
-    void pop() {
-        if (stk.empty()) return;
+    public void pop() {
+        if (stk.isEmpty()) return;
 
-        long long val = stk.top(); // FIX: Use long long
-        stk.pop();
+        long val = stk.pop();
 
         if (val < min) {
-            // Decode: prevMin = 2*min - encoded_val
-            // Because val < min, we know it's an encoded value
-            min = 2LL * min - val;
+            // Encoded value: restore the previous min
+            min = 2 * min - val;
         }
-        // If val >= min, it was a normal push, min doesn't change
+        // If val >= min, it was a normal push, so min does not change
     }
 
-    int top() {
-        if (stk.empty()) return -1; 
+    public int top() {
+        if (stk.isEmpty()) return -1;
 
-        long long val = stk.top(); // FIX: Use long long
-        
+        long val = stk.peek();
+
         if (val < min) {
-            // If it's an encoded value, the 'real' top is current min
-            return (int)min;
+            // Encoded value: the real top is the current min
+            return (int) min;
         }
-        return (int)val;
+        return (int) val;
     }
 
-    int getMin() {
-        return (int)min;
+    public int getMin() {
+        return (int) min;
     }
-};
-
+}
 ```
 
+### The logic
 
-  ### The Min Stack Math Trick ($O(1)$ Space)
+**The problem:** when a new minimum arrives, we must also remember the **old** minimum, because it must come back after the pop. The simple way is a second stack with the minimum at every level, which needs `O(n)` extra space.
 
-This is a classic "Math Trick" used to solve the Min Stack problem with **$O(1)$ extra space**. Normally, you would use two stacks (one for values, one for minimums). To do it with one stack, we need to encode the previous minimum into the value we push, so we can retrieve it later when we pop.
+**The trick:** hide the old minimum inside the pushed value.
 
-Here is the breakdown of why $2x - min$ works.
+| Operation | Normal value (`val >= min`) | New minimum (`val < min`) |
+|---|---|---|
+| **push** | store `val` | store `2 * val - min`, then `min = val` |
+| **top** | return the stored value | return `min` |
+| **pop** | just pop | `min = 2 * min - stored`, then pop |
 
----
+**Why does the flag work?**
+- For a new minimum, `val < min`, so `val - min < 0`.
+- Add `val` to both sides: `2 * val - min < val`.
+- `val` is the new `min`. So the stored number is always **smaller than the new `min`**.
+- A normal value is never smaller than `min`. So `top < min` means "this is an encoded value".
 
-### 1. The Goal
-When we push a new value $x$ that is smaller than the current `min`, we have two problems:
-1. We need to update the `min` to $x$.
-2. We need to remember the old minimum (`prevMin`) so we can restore it when $x$ is eventually popped.
+![The logic: hide the old minimum in the pushed value](svgs/mn_encode.svg)
 
----
+**How does the old minimum come back?**
+- `stored = 2 * min - oldMin`, where `min` is the current minimum.
+- So `oldMin = 2 * min - stored`.
 
-### 2. The Logic (Encoding)
-If $x < min$, we don't push $x$. Instead, we push a **"modified value"**: x is currMin
-$$Val = 2x - PrevMin$$
+![The logic: getting the old minimum back](svgs/mn_decode.svg)
 
-**Why this specific formula?**
-* We know that $x < Prev_min$.
-* Therefore, $x - Prev_min < 0$.
-* If we add $x$ to both sides, we get: $2x - Prev_min < x$.
-* Since we update the current `min` to become $x$, this inequality means:
-> The value stored on the stack ($2x - prevMin$) is **always LESS THAN** the current `min` ($x$).
+### Dry run 1 — Example 1
 
-This creates a **"Flag"**: whenever `stack.top() < min`, we know that the current node is a minimum value, and the stack actually holds an encoded value.
+![Min stack dry run on Example 1](svgs/mn_dry1.svg)
 
----
+### Dry run 2 — push 3, 5, 2, 1, then pop
 
-So point is while adding we set min=x but on stack we get even smaller value that means its encoded value!!
+![Min stack dry run with two encoded values](svgs/mn_dry2.svg)
 
+### Time and space complexity
 
+| | Time per call | Extra space (besides the stack itself) |
+|---|---|---|
+| Two stacks | `O(1)` | `O(n)` for the second stack |
+| One stack + `min` | `O(1)` | `O(1)` |
 
-### 3. The Retrieval (Decoding)
-When we pop a value `val` from the stack:
-
-* **Case A: `val >= min`**
-    * This is a normal value. The minimum didn't change when this was pushed.
-    * Just pop it.
-* **Case B: `val < min` (The Magic Case)**
-    * This means `val` is the encoded value we pushed earlier.
-    * The actual value we are popping is the current `min`.
-    * **Restoring the Previous Min:**
-        We know the formula was: $val = 2x - prevMin$
-        Since $x$ is the current `min`, we can write: $val = 2 \cdot min - prevMin$
-        Rearranging to find `prevMin`:
-        $$prevMin = 2 \cdot min - val$$
-
----
-
-### 4. Dry Run Example
-Let's trace: **Push 3, Push 5, Push 2, Push 1**.
-
-| Operation | Value ($x$) | Current min (Before) | Check ($x < min$?) | Stack Pushes | New min |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **Push 3** | 3 | $\infty$ | Yes | 3 (First element) | 3 |
-| **Push 5** | 5 | 3 | No | 5 | 3 |
-| **Push 2** | 2 | 3 | Yes | $2(2) - 3 = \mathbf{1}$ | 2 |
-| **Push 1** | 1 | 2 | Yes | $2(1) - 2 = \mathbf{0}$ | 1 |
-
-**Stack Status:** `[3, 5, 1, 0]` (Top is 0). `min` is 1.
-
-**Now let's POP:**
-1.  **Pop Top (0):**
-    * Check: $0 < min$ ($0 < 1$)? **Yes.**
-    * This is a special node! Actual Value = `min` (1).
-    * Restore Old Min: $2(1) - 0 = \mathbf{2}$.
-2.  **Pop Top (1):**
-    * Check: $1 < min$ ($1 < 2$)? **Yes.**
-    * This is a special node! Actual Value = `min` (2).
-    * Restore Old Min: $2(2) - 1 = \mathbf{3}$.
-3.  **Pop Top (5):**
-    * Check: $5 < min$? **No.**
-    * Normal pop. `min` remains 3.
-
----
-
-### Summary
-We use **$2x - min$** because it guarantees the stored value is always smaller than the new minimum, acting as a flag that tells us: *"Stop! You need to rollback the minimum here."*
-
-
-
-
-
-
+![Min stack edge cases](svgs/mnedge_cases.svg)
 

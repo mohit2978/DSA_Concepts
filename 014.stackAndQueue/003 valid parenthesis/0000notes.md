@@ -632,23 +632,3 @@ class Solution {
 
 ![Q4 edge cases](svgs/vdedge_cases.svg)
 
----
-
-## Handwritten pages
-
-![page 1](<003class 3 valid parenthesis and ques_231121_163402.jpg>)
-![page 2](<003class 3 valid parenthesis and ques_231121_163402(1).jpg>)
-![page 3](<003class 3 valid parenthesis and ques_231121_163402(2).jpg>)
-![page 4](<003class 3 valid parenthesis and ques_231121_163402(3).jpg>)
-![page 5](<003class 3 valid parenthesis and ques_231121_163402(4).jpg>)
-![page 6](<003class 3 valid parenthesis and ques_231121_163402(5).jpg>)
-![page 7](<003class 3 valid parenthesis and ques_231121_163402(6).jpg>)
-![page 8](<003class 3 valid parenthesis and ques_231121_163402(7).jpg>)
-![page 9](<003class 3 valid parenthesis and ques_231121_163402(8).jpg>)
-![page 10](<003class 3 valid parenthesis and ques_231121_163402(9).jpg>)
-![page 11](<003class 3 valid parenthesis and ques_231121_163402(10).jpg>)
-![page 12](<003class 3 valid parenthesis and ques_231121_163402(11).jpg>)
-![page 13](<003class 3 valid parenthesis and ques_231121_163402(12).jpg>)
-![page 14](<003class 3 valid parenthesis and ques_231121_163402(13).jpg>)
-![page 15](<003class 3 valid parenthesis and ques_231121_163402(14).jpg>)
-![page 16](<003class 3 valid parenthesis and ques_231121_163402(15).jpg>)

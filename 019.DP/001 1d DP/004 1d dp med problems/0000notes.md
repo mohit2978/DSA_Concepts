@@ -1,103 +1,137 @@
-# Q1--> Jump game -2
+# 1D DP — Medium Problems
 
-Link-->https://leetcode.com/problems/jump-game-ii/
-
-
-
-![alt text](image.png)
-
-![alt text](20250806_051153.jpg)
-
-
-see solve(2) is called againa and again so used DP
-
-### Recursion
-
-```cpp
-class Solution {
-    int solve(vector<int>& nums ,int n,int i){
-        if(i==n-1) return 0;
-        int ways=10001;
-        for(int j=1;j<=nums[i];j++){
-
-            if(i+j<=n-1){
-                ways=min(ways,solve(nums,n,i+j));
-            }
-        }
-        return ways+1;
-    }
-public:
-    int jump(vector<int>& nums) {
-       return  solve(nums,nums.size(),0);
-    }
-};
-
-```
-
-### Memoization
-
-```cpp
-class Solution {
-    int solve(vector<int>& nums ,int n,int i,vector<int>& dp){
-        if(i==n-1) return 0;
-        if(dp[i]!=-1) return dp[i];
-        int ways=10001;
-        for(int j=1;j<=nums[i];j++){
-
-            if(i+j<=n-1){
-                ways=min(ways,solve(nums,n,i+j,dp));
-            }
-        }
-        return dp[i]=ways+1;
-    }
-public:
-    int jump(vector<int>& nums) {
-        vector<int> dp (nums.size(),-1);
-       return  solve(nums,nums.size(),0,dp);
-    }
-};
-
-```
-# Q2-->House Robber
-
-### Problem Statement
-A robber is targeting a street of houses to rob. Each house has a specific amount of money stashed. However, there is a security constraint: adjacent houses have security systems connected, and the police will be alerted if two adjacent houses are broken into on the same night.
-
-Given an integer array `money` where `money[i]` represents the amount of money in the `(i+1)`-th house, return the **maximum amount of money** you can rob tonight without alerting the police.
+Four questions:
+1. LC 45 Jump Game II
+2. LC 198 House Robber
+3. LC 213 House Robber II (houses in a circle)
+4. Maximum Sum of Non-Adjacent Elements
 
 ---
+
+# Q1. LC 45 — Jump Game II (Medium)
+
+Link: https://leetcode.com/problems/jump-game-ii/
+
+### Problem description
+
+You are given a **0-indexed** array of integers `nums` of length `n`. You are initially positioned at `nums[0]`.
+
+Each element `nums[i]` represents the maximum length of a forward jump from index `i`. In other words, if you are at `nums[i]`, you can jump to any `nums[i + j]` where `0 <= j <= nums[i]` and `i + j < n`.
+
+Return the **minimum number of jumps** to reach `nums[n - 1]`. The test cases are generated such that you can reach `nums[n - 1]`.
+
+### Constraints
+
+- `1 <= nums.length <= 10^4`
+- `0 <= nums[i] <= 1000`
+- It is guaranteed that you can reach `nums[n - 1]`.
 
 ### Examples
 
-#### Example 1:
-**Input:** `money = [2, 1, 4, 9]`  
-**Output:** `11`  
-**Explanation:** Rob house 1 (money = 2) and house 3 (money = 4) is not optimal. The best way is to rob house 1 (money = 2) and house 4 (money = 9). Total = 2 + 9 = 11.
+- **Example 1:** `nums = [2,3,1,1,4]` → `2`. Jump 1 step from index 0 to 1, then 3 steps to the last index.
+- **Example 2:** `nums = [2,3,0,1,4]` → `2`
 
-#### Example 2:
-**Input:** `money = [1, 5, 2, 1, 6]`  
-**Output:** `11`  
-**Explanation:** Rob house 2 (money = 5) and house 5 (money = 6). Total = 5 + 6 = 11.
+![Jump Game II: what it asks](svgs/jg_ask.svg)
+
+### Java code — recursion
+
+```java
+class Solution {
+    int solve(int[] nums, int n, int i) {
+        if (i == n - 1) return 0;
+        int ways = 10001;
+        for (int j = 1; j <= nums[i]; j++) {
+
+            if (i + j <= n - 1) {
+                ways = Math.min(ways, solve(nums, n, i + j));
+            }
+        }
+        return ways + 1;
+    }
+
+    public int jump(int[] nums) {
+        return solve(nums, nums.length, 0);
+    }
+}
+```
+
+### Java code — memoization
+
+```java
+class Solution {
+    int solve(int[] nums, int n, int i, int[] dp) {
+        if (i == n - 1) return 0;
+        if (dp[i] != -1) return dp[i];
+        int ways = 10001;
+        for (int j = 1; j <= nums[i]; j++) {
+
+            if (i + j <= n - 1) {
+                ways = Math.min(ways, solve(nums, n, i + j, dp));
+            }
+        }
+        return dp[i] = ways + 1;
+    }
+
+    public int jump(int[] nums) {
+        int[] dp = new int[nums.length];
+        Arrays.fill(dp, -1);
+        return solve(nums, nums.length, 0, dp);
+    }
+}
+```
+
+### The logic
+
+- `solve(i)` = the fewest jumps from index `i` to the last index.
+- Try every jump length `j = 1 … nums[i]` and keep the minimum: `solve(i) = 1 + min(solve(i + j))`.
+- **Base case:** `solve(n - 1) = 0`, because it is already at the end.
+- **Why `ways` starts at `10001`:** the answer is at most `n - 1 = 9999`, so 10001 works as infinity. A dead end (`nums[i] = 0`) returns `10002` and never wins the minimum.
+- `solve(2)` and `solve(3)` are called again and again with the same index, so DP applies.
+
+![The logic: try every jump, keep the minimum](svgs/jg_logic.svg)
+
+### Dry run — memoization
+
+![Jump Game II memoization dry run](svgs/jg_memo_dry.svg)
+
+### Time and space complexity
+
+`M` is the largest value in `nums`.
+
+| Version | Time | Space | Why |
+|---|---|---|---|
+| Recursion | `O(2^n)` | `O(n)` stack | every path to the end is tried |
+| Memoization | `O(n · M)` | `O(n)` dp + `O(n)` stack | `n` states, at most `M` jumps each, about `10^7` steps |
+
+> **Note (tested):** both versions are correct. With Java's default stack, the memoized version gave a `StackOverflowError` on `10^4` ones, because the recursion goes `n` deep.
+
+![Jump Game II edge cases](svgs/jgedge_cases.svg)
 
 ---
+
+# Q2. LC 198 — House Robber (Medium)
+
+### Problem description
+
+A robber is targeting a street of houses. Each house has a specific amount of money stashed. Adjacent houses have connected security systems, and the police will be alerted if two adjacent houses are broken into on the same night.
+
+Given an integer array `money`, where `money[i]` is the amount of money in the `(i+1)`-th house, return the **maximum amount of money** you can rob tonight without alerting the police.
 
 ### Constraints
-* `1 <= money.length <= 10^5`
-* `0 <= money[i] <= 1000`
 
----
+- `1 <= money.length <= 10^5`
+- `0 <= money[i] <= 1000`
 
-### The Dynamic Programming Strategy
+### Examples
 
-At every house `i`, the robber has two choices:
-1.  **Rob the current house:** If the robber robs house `i`, they cannot have robbed house `i-1`. Therefore, the total money is `money[i] + (max money from houses up to i-2)`.
-2.  **Skip the current house:** If the robber skips house `i`, the total money is simply the `(max money from houses up to i-1)`.
+- **Example 1:** `money = [2, 1, 4, 9]` → `11`. Rob house 1 (2) and house 4 (9). Houses 1 and 3 give only 6.
+- **Example 2:** `money = [1, 5, 2, 1, 6]` → `11`. Rob house 2 (5) and house 5 (6).
 
-The recurrence relation is:  
-`dp[i] = max(money[i] + dp[i-2], dp[i-1])`
+![House Robber: what it asks](svgs/hr_ask.svg)
 
----
-```cpp
+### Java code — memoization
+
+```java
 class Solution {
     public int rob(int[] nums) {
         int[] memo = new int[nums.length];
@@ -127,17 +161,8 @@ class Solution {
     }
 }
 ```
-### Optimal Approach: Space Optimization ($O(1)$ Space)
 
-Since `dp[i]` only depends on the results of the two previous houses (`i-1` and `i-2`), we don't need a full array. We can use two variables to track the "previous" and "current" maximums.
-
-#### Steps:
-1.  Initialize `prev2 = 0` (represents $dp[i-2]$) and `prev = 0` (represents $dp[i-1]$).
-2.  Iterate through the `money` array:
-    * Calculate `current = max(house_money + prev2, prev)`.
-    * Update `prev2 = prev`.
-    * Update `prev = current`.
-3.  Return `prev`.
+### Java code — two variables (space optimised)
 
 ```java
 class Solution {
@@ -162,22 +187,62 @@ class Solution {
     }
 }
 ```
+
+### The logic
+
+At every house `i` there are two choices:
+1. **Rob it:** house `i - 1` is not allowed, so the total is `money[i] + dp[i-2]`.
+2. **Skip it:** the total is `dp[i-1]`.
+
+`dp[i] = max(money[i] + dp[i-2], dp[i-1])`
+
+![The logic: rob it, or skip it](svgs/hr_logic.svg)
+
+### Dry run — memoization
+
+![House Robber memoization dry run](svgs/hr_memo_dry.svg)
+
+### Dry run — two variables
+
+`dp[i]` only reads the two cells before it, so `prev2` (`dp[i-2]`) and `prev1` (`dp[i-1]`) are enough. After each house, `prev2 = prev1` and `prev1 = current`.
+
+![House Robber two-variable dry run](svgs/hr_opt_dry.svg)
+
+### Time and space complexity
+
+| Version | Time | Space |
+|---|---|---|
+| Memoization | `O(n)` | `O(n)` memo + `O(n)` stack |
+| Two variables | `O(n)` | `O(1)` |
+
+> **Note (tested):** both are correct. At `n = 10^5` the memoized version gave a `StackOverflowError` with Java's default stack, so use two variables there.
+
+![House Robber edge cases](svgs/hredge_cases.svg)
+
 ---
 
-### Complexity Analysis
-* **Time Complexity:** $O(N)$ — We traverse the array once.
-* **Space Complexity:** $O(1)$ — We only use a few variables regardless of the number of houses.
+# Q3. LC 213 — House Robber II (Medium)
 
----
+### Problem description
 
-### Note: House Robber II (Circular Houses)
-If the houses are arranged in a **circle** (the first and last houses are neighbors), the problem changes slightly. You simply run the above logic twice:
-1.  Once for houses `0` to `n-2` (excluding the last house).
-2.  Once for houses `1` to `n-1` (excluding the first house).
-The final answer is the `max` of these two results.
-## memoization
+The same as House Robber, but all the houses are arranged in a **circle**. That means the first house is the neighbour of the last one. Given an integer array `nums` with the money of each house, return the **maximum amount of money** you can rob tonight without alerting the police.
 
-```cpp
+### Constraints
+
+- `1 <= nums.length <= 100`
+- `0 <= nums[i] <= 1000`
+
+### Examples
+
+- **Example 1:** `nums = [2,3,2]` → `3`. Houses 1 and 3 cannot both be robbed, because they are neighbours.
+- **Example 2:** `nums = [1,2,3,1]` → `4`. Rob house 1 (1) and house 3 (3).
+- **Example 3:** `nums = [1,2,3]` → `3`
+
+![House Robber II: what it asks](svgs/h2_ask.svg)
+
+### Java code — memoization
+
+```java
 class Solution {
     public int rob(int[] nums) {
         int n = nums.length;
@@ -213,70 +278,62 @@ class Solution {
 }
 ```
 
-## Tabulation
+### Java code — tabulation
 
-```cpp
+```java
 class Solution {
-private:
-    //Function to solve the problem using tabulation
-    int func(vector<int> &nums){
-        int ind = nums.size();
-        vector<int> dp(ind, 0);
-        
+    // Solves the straight-line problem using tabulation
+    private int func(int[] nums) {
+        int ind = nums.length;
+        int[] dp = new int[ind];
+
         // Base case
         dp[0] = nums[0];
 
-        // Iterate through the elements of the array
         for (int i = 1; i < ind; i++) {
-            
-            /* Calculate maximum value by either picking
-            the current element or not picking it*/
+
+            // Either pick the current element or do not pick it
             int pick = nums[i];
             if (i > 1)
                 pick += dp[i - 2];
             int nonPick = dp[i - 1];
 
-            // Store the maximum value in dp array
-            dp[i] = max(pick, nonPick);
+            // Store the maximum value in the dp array
+            dp[i] = Math.max(pick, nonPick);
         }
 
-        /* The last element of the dp array
-        will contain the maximum sum*/
-        return dp[ind-1];
+        // The last element of the dp array is the maximum sum
+        return dp[ind - 1];
     }
-public:
-    //Function to find the maximum money robber can rob
-    int houseRobber(vector<int>& money) {
-        int n = money.size();
-        vector<int> arr1;
-        vector<int> arr2;
-       
-        //If array has only one element, return that
-        if(n==1)
-           return money[0];
-        
-        for(int i=0; i<n; i++){
-            /*Store every element in 
-            arr1 except the last element*/
-            if(i!=n-1) arr1.push_back(money[i]);
-            
-            /*Store every element in 
-            arr2 except the first element*/
-            if(i!=0) arr2.push_back(money[i]);
+
+    public int houseRobber(int[] money) {
+        int n = money.length;
+
+        // If there is only one house, return its money
+        if (n == 1)
+            return money[0];
+
+        int[] arr1 = new int[n - 1];
+        int[] arr2 = new int[n - 1];
+
+        for (int i = 0; i < n; i++) {
+            // arr1 = every element except the last one
+            if (i != n - 1) arr1[i] = money[i];
+
+            // arr2 = every element except the first one
+            if (i != 0) arr2[i - 1] = money[i];
         }
         int ans1 = func(arr1);
-        
         int ans2 = func(arr2);
-    
-        //Return the maximum of an1 and ans2
-        return max(ans1,ans2);
+
+        return Math.max(ans1, ans2);
     }
-};
+}
 ```
-### Optimized
 
+### Java code — two variables (space optimised)
 
-```cpp
+```java
 class Solution {
     public int rob(int[] nums) {
         int n = nums.length;
@@ -306,95 +363,97 @@ class Solution {
 }
 ```
 
-# Q3-->Maximum Sum of Non-Adjacent Elements
+### The logic
 
-### Problem Statement
-Given an array of `N` positive integers, find the maximum sum of a subsequence such that no two elements in the subsequence are adjacent in the array.
+The first and the last house can never both be robbed, so at least one of them is left out. Run House Robber I twice:
+1. houses `0` to `n-2` (leave out the last house);
+2. houses `1` to `n-1` (leave out the first house).
 
-In other words, you need to pick a subset of numbers from the array such that their sum is maximized, but you cannot pick any two numbers that are next to each other.
+The answer is the `max` of the two results. `n == 1` is handled separately, because both ranges would be empty.
+
+![The logic: break the circle into two lines](svgs/h2_logic.svg)
+
+### Dry run — memoization
+
+![House Robber II memoization dry run](svgs/h2_memo_dry.svg)
+
+### Dry run — tabulation
+
+![House Robber II tabulation dry run](svgs/h2_tab_dry.svg)
+
+### Dry run — two variables
+
+![House Robber II two-variable dry run](svgs/h2_opt_dry.svg)
+
+### Time and space complexity
+
+| Version | Time | Space |
+|---|---|---|
+| Memoization | `O(n)`, two runs | `O(n)` two memo tables + `O(n)` stack |
+| Tabulation | `O(n)`, two runs | `O(n)` for `arr1`, `arr2` and `dp` |
+| Two variables | `O(n)`, two runs | `O(1)` |
+
+![House Robber II edge cases](svgs/h2edge_cases.svg)
 
 ---
+
+# Q4. Maximum Sum of Non-Adjacent Elements
+
+### Problem description
+
+Given an array of `N` positive integers, find the maximum sum of a subsequence such that no two elements of the subsequence are adjacent in the array.
+
+### Constraints
+
+- `1 <= N <= 10^5`
+- `1 <= nums[i] <= 10^9`
 
 ### Examples
 
-#### Example 1:
-**Input:** `nums = [2, 1, 4, 9]`  
-**Output:** `11`  
-**Explanation:** - Picking [2, 4] gives 6.
-- Picking [1, 9] gives 10.
-- Picking [2, 9] gives 11.
-The maximum sum is 11.
+- **Example 1:** `nums = [2, 1, 4, 9]` → `11`. `[2, 4]` gives 6, `[1, 9]` gives 10 and `[2, 9]` gives 11.
+- **Example 2:** `nums = [1, 2, 3, 1, 3, 5, 8, 1, 9]` → `24`. Pick `[1, 3, 3, 8, 9]`.
 
-#### Example 2:
-**Input:** `nums = [1, 2, 3, 1, 3, 5, 8, 1, 9]`  
-**Output:** `24`  
-**Explanation:** Picking [1, 3, 3, 8, 9] gives 1 + 3 + 3 + 8 + 9 = 24.
+![Maximum sum of non-adjacent elements: what it asks](svgs/ns_ask.svg)
 
----
+### Java code — memoization
 
-### Constraints
-* `1 <= N <= 10^5`
-* `1 <= nums[i] <= 10^9`
-
----
-
-### The "Pick or Non-Pick" Logic
-For every element at index `i`, we have two choices:
-1. **Pick the element:** If we pick `nums[i]`, we must add its value to the maximum sum we could get starting from `i-2` (since we cannot pick `i-1`).
-2. **Don't pick the element:** If we skip `nums[i]`, the maximum sum is whatever we could get from index `i-1`.
-
----
-
-### Approaches
-
-#### 1. Recursive with Memoization ($O(N)$ Time, $O(N)$ Space)
-
-
-
-```cpp
-class Solution{
-private:
-    // Function to solve the problem using memoization
-    int func(int ind, vector<int> &arr, vector<int> &dp) {
+```java
+class Solution {
+    private int func(int ind, int[] arr, int[] dp) {
         // Base cases
-        if (ind == 0) 
+        if (ind == 0)
             return arr[ind];
-        if (ind < 0)  
+        if (ind < 0)
             return 0;
-        
-        if(dp[ind] != -1){
+
+        if (dp[ind] != -1) {
             return dp[ind];
         }
         // Choosing the current element
-        int pick = arr[ind] + func(ind - 2, arr, dp);  
-        
-        // Skipping the current element
-        int nonPick = 0 + func(ind - 1, arr, dp);  
+        int pick = arr[ind] + func(ind - 2, arr, dp);
 
-        /* Store the result in dp 
-        array and return the maximum */
-        return dp[ind] = max(pick, nonPick);
+        // Skipping the current element
+        int nonPick = 0 + func(ind - 1, arr, dp);
+
+        // Store the result in the dp array and return the maximum
+        return dp[ind] = Math.max(pick, nonPick);
     }
-public:
-    /*Function to calculate the maximum
-    sum of nonAdjacent elements*/
-    int nonAdjacent(vector<int>& nums) {
-        int ind = nums.size()-1;
-        
-        //Initialize the dp array with -1
-        vector<int> dp(ind+1, -1);
-        
-        //Return the maximum sum
+
+    public int nonAdjacent(int[] nums) {
+        int ind = nums.length - 1;
+
+        // Fill the dp array with -1
+        int[] dp = new int[ind + 1];
+        Arrays.fill(dp, -1);
+
         return func(ind, nums, dp);
     }
-};
+}
 ```
 
-#### 2. Optimized Iterative (Tabulation) ($O(N)$ Time, $O(1)$ Space)
+### Java code — two variables (space optimised)
 
-Since we only ever need the values from i-1 and i-2, we can replace the DP array with two variables, prev and prev2.
-
-```cpp
+```java
 public int maximumNonAdjacentSum(int[] nums) {
     int n = nums.length;
     int prev = nums[0];
@@ -411,19 +470,37 @@ public int maximumNonAdjacentSum(int[] nums) {
     return prev;
 }
 ```
-Relation to "House Robber"This problem is identical to the House Robber I problem. The constraint of "non-adjacent elements" is the same as "not robbing adjacent houses." The logic, complexity, and optimizations are exactly the same.
 
+### The logic
 
-Complexity Analysis
+At every index `i` there are two choices:
+1. **Pick it:** `nums[i]` + the best sum up to `i-2`, because `i-1` cannot be picked.
+2. **Do not pick it:** the best sum up to `i-1`.
 
-Time Complexity: $O(N)$ — We iterate through the array once.
+This is **exactly House Robber I**: "non-adjacent elements" means the same as "not robbing adjacent houses".
 
-Space Complexity: $O(1)$ — In the optimized version, we only use two variables to store previous states.
+![The logic: pick or non-pick](svgs/ns_logic.svg)
 
+### Dry run — memoization
 
+![Non-adjacent sum memoization dry run](svgs/ns_memo_dry.svg)
 
+### Dry run — two variables
 
+![Non-adjacent sum two-variable dry run on Example 2](svgs/ns_opt_dry.svg)
 
+### Time and space complexity
+
+| Version | Time | Space |
+|---|---|---|
+| Memoization | `O(n)` | `O(n)` dp + `O(n)` stack |
+| Two variables | `O(n)` | `O(1)` |
+
+> **Notes (tested):**
+> - Both are correct while the sum fits in an `int`. With `nums[i]` up to `10^9` it can overflow: five values of `10^9` return `2000000000` instead of `3000000000`. For these constraints, use `long` for `pick`, `nonPick`, `prev`, `prev2` (or `dp`) and the return value.
+> - At `N = 10^5` the memoized version gave a `StackOverflowError` with Java's default stack.
+
+![Non-adjacent sum edge cases](svgs/nsedge_cases.svg)
 
 
 

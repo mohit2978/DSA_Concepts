@@ -1,15 +1,79 @@
-# Notes
-![alt text](<002Nger l Nser l range count_231121_163402.jpg>)
+# Next Greater / Smaller — Monotonic Stack
 
-![alt text](<002Nger l Nser l range count_231121_163402(1).jpg>) 
+Seven questions:
+1. Next Greater / Smaller on the Right / Left (the four functions)
+2. LC 503 Next Greater Element II (circular array)
+3. Stock Span (all prices given)
+4. LC 901 Online Stock Span (prices arrive one by one)
+5. LC 907 Sum of Subarray Minimums
+6. LC 2104 Sum of Subarray Ranges
+7. LC 402 Remove K Digits
 
 ---
 
-## Next greater smaller
+# Monotonic Stack — the idea
+
+A **monotonic stack** keeps its elements sorted from bottom to top at all times. Before pushing a new element, pop every element that would break the order.
+
+| Stack | Bottom to top | Pop while | Finds |
+|---|---|---|---|
+| **Increasing** | `1, 3, 5, 8` | `top > current` | next **smaller** element |
+| **Decreasing** | `10, 8, 6, 2` | `top < current` | next **greater** element |
+
+![Monotonic stack: always sorted from bottom to top](svgs/ng_mono.svg)
+
+**Remember:** the stack order is the **opposite** of what you search for.
+- *Greater* in the name → **decreasing** stack.
+- *Smaller* in the name → **increasing** stack.
+
+### Where it is used
+
+- Largest Rectangle in Histogram: NSOL and NSOR give the width of each bar.
+- Trapping Rain Water: a decreasing stack finds the walls on both sides.
+- Sum of Subarray Minimums: NSOL and NSOR give the range in which an element is the minimum.
+- Sliding Window Maximum: the same idea, usually with a deque.
+
+### When should you think of a stack?
+
+- **Stack:** the **order matters** (subarrays, digits) and you need the nearest smaller or greater element.
+- **Heap or sorting:** the order does not matter.
+
+---
+
+# Q1. Next Greater / Smaller on the Right / Left
+
+### Problem description
+
+For every index `i` of an array, find the **index** of the first element that is greater (or smaller) than `arr[i]`, going to the right (or to the left). This gives four functions:
+
+| Function | Finds the first index `j` with | Loop | Pop while | If there is none |
+|---|---|---|---|---|
+| **NGOR** (Next Greater On Right) | `j > i`, `arr[j] > arr[i]` | left to right | `arr[top] < arr[i]` | `n` |
+| **NGOL** (Next Greater On Left) | `j < i`, `arr[j] > arr[i]` | right to left | `arr[top] < arr[i]` | `-1` |
+| **NSOR** (Next Smaller On Right) | `j > i`, `arr[j] < arr[i]` | left to right | `arr[top] > arr[i]` | `n` |
+| **NSOL** (Next Smaller On Left) | `j < i`, `arr[j] < arr[i]` | right to left | `arr[top] > arr[i]` | `-1` |
+
+### Constraints
+
+- The array has at least one element. Negative and equal values are allowed.
+- Expected: `O(n)` time.
+
+### Examples
+
+- **Example 1 (NGOR):** `arr = [3, 2, -1, 4, 5, -3, -7, -6, -4, 6, 5]` → `[3, 3, 3, 4, 9, 9, 7, 8, 9, 11, 11]`
+- **Example 2:** `arr = [3, 1, 4, 2, 5, 3]`
+  - NGOR → `[2, 2, 4, 4, 6, 6]`
+  - NGOL → `[-1, 0, -1, 2, -1, 4]`
+  - NSOR → `[1, 6, 3, 6, 5, 6]`
+  - NSOL → `[-1, -1, 1, 1, 3, 3]`
+
+![Next greater / smaller: what it asks](svgs/ng_ask.svg)
+
+### Java code
 
 ```java
 import java.util.Stack;
-import java.util.ArrayDeque;
+import java.util.Arrays;
 
 public class question {
 
@@ -20,7 +84,7 @@ public class question {
 
         Stack<Integer> st = new Stack<>();
         for (int i = 0; i < n; i++) {
-            while (st.length != 0 && arr[st.peek()] < arr[i]) {
+            while (st.size() != 0 && arr[st.peek()] < arr[i]) {
                 ans[st.pop()] = i;
             }
             st.push(i);
@@ -33,7 +97,7 @@ public class question {
 
         Stack<Integer> st = new Stack<>();
         for (int i = n - 1; i >= 0; i--) {
-            while (st.length != 0 && arr[st.peek()] < arr[i]) {
+            while (st.size() != 0 && arr[st.peek()] < arr[i]) {
                 ans[st.pop()] = i;
             }
             st.push(i);
@@ -46,7 +110,7 @@ public class question {
 
         Stack<Integer> st = new Stack<>();
         for (int i = 0; i < n; i++) {
-            while (st.length != 0 && arr[st.peek()] > arr[i]) {
+            while (st.size() != 0 && arr[st.peek()] > arr[i]) {
                 ans[st.pop()] = i;
             }
             st.push(i);
@@ -59,1109 +123,789 @@ public class question {
 
         Stack<Integer> st = new Stack<>();
         for (int i = n - 1; i >= 0; i--) {
-            while (st.length != 0 && arr[st.peek()] > arr[i]) {
+            while (st.size() != 0 && arr[st.peek()] > arr[i]) {
                 ans[st.pop()] = i;
             }
             st.push(i);
         }
     }
 }   
-
 ```
 
-## Cpp
+> **Fixed so that it compiles:** `st.length` is now `st.size()`, and `java.util.Arrays` is imported. The logic is unchanged.
 
-```c++
+### The logic
 
-#include <iostream>
-#include <stack>
-#include <vector>
+- The stack holds the indices that are still **waiting** for their answer.
+- A new element `arr[i]` **challenges** the top. If it is greater (for NGOR), then `i` is the answer of the top, so pop it. Repeat.
+- Then push `i`, because now it waits for its own answer.
+- Whatever is left in the stack at the end has no answer, so it keeps the default (`n` or `-1`).
+- For the **left** versions, run the loop backwards. For the **smaller** versions, flip the comparison sign.
 
-using namespace std;
+![The logic: a new element answers the ones it pops](svgs/ng_logic.svg)
 
-// N : Next, G = greater, S : Smaller, L : Left, R : Right
-void NGOR(vector<int> &arr, vector<int> &ans)
-{
-    int n = arr.size();
-    ans.resize(n, n); //Java :  Arrays.fill(ans,n);
+### Dry run — NGOR
 
-    stack<int> st;
-    for (int i = 0; i < n; i++)
-    {
-        while (st.size() != 0 && arr[st.top()] < arr[i])
-        {
-            ans[st.top()] = i;
-            st.pop();
-        }
-        st.push(i);
-    }
-}
+![Dry run of NGOR](svgs/ng_ngor_dry.svg)
 
-void NGOL(vector<int> &arr, vector<int> &ans)
-{
-    int n = arr.size();
-    ans.resize(n, -1); //Java :  Arrays.fill(ans,-1);
+### Dry run — NGOL
 
-    stack<int> st;
-    for (int i = n - 1; i >= 0; i--)
-    {
-        while (st.size() != 0 && arr[st.top()] < arr[i])
-        {
-            ans[st.top()] = i;
-            st.pop();
-        }
-        st.push(i);
-    }
-}
+![Dry run of NGOL](svgs/ng_ngol_dry.svg)
 
-void NSOR(vector<int> &arr, vector<int> &ans)
-{
-    int n = arr.size();
-    ans.resize(n, n); //Java :  Arrays.fill(ans,n);
+### Dry run — NSOR
 
-    stack<int> st;
-    for (int i = 0; i < n; i++)
-    {
-        while (st.size() != 0 && arr[st.top()] > arr[i])
-        {
-            ans[st.top()] = i;
-            st.pop();
-        }
-        st.push(i);
-    }
-}
+![Dry run of NSOR](svgs/ng_nsor_dry.svg)
 
-void NSOL(vector<int> &arr, vector<int> &ans)
-{
-    int n = arr.size();
-    ans.resize(n, -1); //Java :  Arrays.fill(ans,-1);
+### Dry run — NSOL
 
-    stack<int> st;
-    for (int i = n - 1; i >= 0; i--)
-    {
-        while (st.size() != 0 && arr[st.top()] > arr[i])
-        {
-            ans[st.top()] = i;
-            st.pop();
-        }
-        st.push(i);
-    }
-}
+![Dry run of NSOL](svgs/ng_nsol_dry.svg)
 
-```
+### Time and space complexity
 
-# Understanding Monotonic Stacks
+- **Time:** `O(n)`. For stack questions, count the pushes and pops instead of the loops. Every index is pushed once and popped at most once, so there are at most `2n` operations.
+- **Space:** `O(n)`. If nothing is popped (for example a sorted array), all indices stay in the stack.
 
-A **Monotonic Stack** is a specialized stack data structure that maintains elements in a specific sorted order (either increasing or decreasing) at all times. When a new element is added that would violate this order, you must "pop" existing elements until the order is restored.
+![Next greater / smaller edge cases](svgs/ngedge_cases.svg)
+
+### Stack and queue with a LinkedList
+
+`LinkedList` can replace the `Stack` class:
+- **Stack:** `addFirst()` and `removeFirst()`
+- **Queue:** `addLast()` and `removeFirst()`
 
 ---
 
-### 1. Monotonically Increasing Stack
-In an increasing stack, every element is **larger than (or equal to)** the element below it.
+# Q2. LC 503 — Next Greater Element II (Medium)
 
-* **Rule:** Before pushing element $X$, pop all elements $Y$ such that $Y > X$.
-* **Final State (Bottom to Top):** `[1, 3, 5, 8]`
-* **Primary Use:** Finding the **Next Smaller Element**. Because the stack "kicks out" larger elements, the element left sitting below $X$ is the first value to its left that is smaller than it.
+### Problem description
 
+Given a **circular** integer array `nums` (the next element of `nums[nums.length - 1]` is `nums[0]`), return the **next greater number** for every element in `nums`.
 
+The next greater number of a number `x` is the first greater number to its traversing-order next in the array, which means you could search circularly to find it. If it does not exist, return `-1` for this number.
 
-#### Dry Run Example
-Array: `[5, 2, 7, 4]`
-1.  **Push 5:** Stack is empty. Stack: `[5]`
-2.  **Push 2:** $2 < 5$. Pop `5`. Stack: `[2]`
-3.  **Push 7:** $7 > 2$. Push `7`. Stack: `[2, 7]`
-4.  **Push 4:** $4 < 7$. Pop `7`. Stack: `[2, 4]`
+### Constraints
 
----
+- `1 <= nums.length <= 10^4`
+- `-10^9 <= nums[i] <= 10^9`
 
-### 2. Monotonically Decreasing Stack
-In a decreasing stack, every element is **smaller than (or equal to)** the element below it.
+### Examples
 
-* **Rule:** Before pushing element $X$, pop all elements $Y$ such that $Y < X$.
-* **Final State (Bottom to Top):** `[10, 8, 6, 2]`
-* **Primary Use:** Finding the **Next Greater Element**. The stack "kicks out" smaller elements, so the element $X$ eventually sits on top of is the first value to its left that is larger than it.
+- **Example 1:** `nums = [1,2,1]` → `[2,-1,2]`. The number 2 has no next greater number. The second 1 searches circularly and finds 2.
+- **Example 2:** `nums = [1,2,3,4,3]` → `[2,3,4,-1,4]`
 
+![Next Greater Element II: what it asks](svgs/ci_ask.svg)
 
+### First attempt — right, else left (wrong)
 
-#### Dry Run Example
-Array: `[3, 8, 2, 5]`
-1.  **Push 3:** Stack is empty. Stack: `[3]`
-2.  **Push 8:** $8 > 3$. Pop `3`. Stack: `[8]`
-3.  **Push 2:** $2 < 8$. Push `2`. Stack: `[8, 2]`
-4.  **Push 5:** $5 > 2$. Pop `2`. Stack: `[8, 5]`
+The idea was: take the next greater element on the right. If there is none, take the next greater element on the left.
 
----
-
-### 3. Summary Table
-
-| Stack Type | Order (Bottom to Top) | Pop Condition | Used to find... |
-| :--- | :--- | :--- | :--- |
-| **Increasing** | `[1, 2, 5, 9]` | `Stack.top() > Current` | Next **Smaller** Element |
-| **Decreasing** | `[9, 5, 2, 1]` | `Stack.top() < Current` | Next **Greater** Element |
-
----
-
-### 4. The "Challenger" Analogy
-Think of the current element as a **challenger** trying to find a place in the stack:
-
-* **In an Increasing Stack:** The challenger wants to find smaller values to stand on. It "fights" (pops) anyone taller than itself until it finds someone shorter.
-* **In a Decreasing Stack:** The challenger is looking for taller values to hide behind. It "fights" (pops) anyone shorter than itself until it finds someone taller.
-
-
-
-### 5. Complexity
-* **Time Complexity:** $O(N)$ — Every element is pushed and popped exactly once.
-* **Space Complexity:** $O(N)$ — In the worst case (already sorted array), all elements stay in the stack.
----
-
-
-# Monotonic Stack: Next Greater/Smaller Element Logic
-
-This collection of functions implements the **Monotonic Stack** pattern. This pattern is used to find the first element that satisfies a comparison condition (greater or smaller) to the left or right of every element in an array in linear time.
-
->The core idea is to maintain a monotonic stack (a stack where elements are always in increasing or decreasing order). When a new element breaks the order, we have found the "answer" for the elements currently in the stack.
-
----
-
-### 1. Function Overview Matrix
-
-| Function | Name | Search Direction | Comparison | Default Value (Boundary) |
-| :--- | :--- | :--- | :--- | :--- |
-| **NGOR** | Next Greater on Right | Left to Right | `arr[top] < arr[curr]` | `n` (Right Boundary) |
-| **NGOL** | Next Greater on Left | Right to Left | `arr[top] < arr[curr]` | `-1` (Left Boundary) |
-| **NSOR** | Next Smaller on Right | Left to Right | `arr[top] > arr[curr]` | `n` (Right Boundary) |
-| **NSOL** | Next Smaller on Left | Right to Left | `arr[top] > arr[curr]` | `-1` (Left Boundary) |
-
----
-
-### 2. Detailed Logic Explanation
-
-#### Next Greater on Right (NGOR)
-Finds the first index `j > i` such that `arr[j] > arr[i]`.
-* **Mechanism**: As we iterate forward, the current element `arr[i]` "challenges" elements in the stack. If `arr[i]` is greater than the element at the stack's top index, then `i` is the answer for that index. 
-* **Stack Property**: The stack remains **monotonically decreasing** (bottom to top).
-
-
-
-#### Next Greater on Left (NGOL)
-Finds the first index `j < i` such that `arr[j] > arr[i]`.
-* **Mechanism**: We iterate **backwards**. The current element `arr[i]` (which is to the left of the items in the stack) acts as the potential "Greater" element for the items we've already passed.
-* **Stack Property**: The stack remains monotonically decreasing.
-
-#### Next Smaller on Right (NSOR)
-Finds the first index `j > i` such that `arr[j] < arr[i]`.
-* **Mechanism**: Similar to NGOR, but the current element `arr[i]` "challenges" the stack to see if it is **smaller**.
-* **Stack Property**: The stack remains **monotonically increasing**.
-
-
-
-#### Next Smaller on Left (NSOL)
-Finds the first index `j < i` such that `arr[j] < arr[i]`.
-* **Mechanism**: Iterates backwards to find the first smaller value to the left.
-* **Stack Property**: The stack remains monotonically increasing.
-
----
-
-### 3. Complexity Analysis
-
-* **Time Complexity**: $O(n)$
-    * Each element is pushed onto the stack exactly once.
-    * Each element is popped from the stack at most once.
-    * Even though there is a nested `while` loop, the total number of operations across the entire execution is $2n$.
-* **Space Complexity**: $O(n)$
-    * In the worst case (a sorted array where no elements are popped), the stack will store all $n$ indices.
-
----
-
-### 4. Common Applications
-
-Monotonic stacks are essential for solving higher-level problems:
-1. **Largest Rectangle in Histogram**: Uses **NSOL** and **NSOR** to find the width boundaries for each bar.
-2. **Trapping Rain Water**: Uses **NGOL** and **NGOR** to find the heights of the surrounding walls.
-3. **Sliding Window Maximum**: Can be solved using a variation of the monotonic property (though usually implemented with a Deque).
-4. **Sum of Subarray Minimums**: Uses **NSOL** and **NSOR** to determine the range in which an element is the minimum.
-
-----
-
-### Monotonic Stack Properties
-
-To remember which stack to use, look at what the "challenger" (the current element) is looking for. If the challenger wants to **pop** elements because it is **bigger**, the stack stays **decreasing**. If it pops elements because it is **smaller**, the stack stays **increasing**.
-
-| Function | Name | Stack Property | Explanation |
-| :--- | :--- | :--- | :--- |
-| **NGOR** | Next Greater Right | **Monotonically Decreasing** | Elements stay in the stack as long as they are large. A larger element pops them. |
-| **NGOL** | Next Greater Left | **Monotonically Decreasing** | We loop backwards, but the logic is the same: larger elements pop smaller ones. |
-| **NSOR** | Next Smaller Right | **Monotonically Increasing** | Elements stay in the stack as long as they are small. A smaller element pops them. |
-| **NSOL** | Next Smaller Left | **Monotonically Increasing** | We loop backwards; smaller elements pop the larger ones currently in the stack. |
-
----
-
-### Visualizing the Stack State (Bottom to Top)
-
-#### 1. Next Greater (Right or Left)
-The stack will look like: `[10, 8, 6, 3]`
-* If the next number is `7`, it pops `3` and `6`, then sits on top of `8`.
-* **Result**: The stack always stays in **decreasing** order from bottom to top.
-
-
-#### 2. Next Smaller (Right or Left)
-The stack will look like: `[2, 5, 7, 9]`
-* If the next number is `4`, it pops `9`, `7`, and `5`, then sits on top of `2`.
-* **Result**: The stack always stays in **increasing** order from bottom to top.
-
-
----
-
-### Pro-Tip for Identification
-* **Greater** in the name $\rightarrow$ **Decreasing** Stack.
-* **Smaller** in the name $\rightarrow$ **Increasing** Stack.
-
-*The stack property is always the **opposite** of the search target.*
-
-
-
-![alt text](<002Nger l Nser l range count_231121_163402(2).jpg>)
- ![alt text](<002Nger l Nser l range count_231121_163402(3).jpg>)
-  ![alt text](<002Nger l Nser l range count_231121_163402(4).jpg>)
-   ![alt text](<002Nger l Nser l range count_231121_163402(5).jpg>)
-    ![alt text](<002Nger l Nser l range count_231121_163402(6).jpg>)
-     ![alt text](<002Nger l Nser l range count_231121_163402(7).jpg>)
-      
-```cpp
-      class Solution {
-public:
-    vector<int> nextGreaterElements(vector<int> &arr) {
-        stack<int>stk;
-        int n=arr.size();
-       vector<int>res(arr.size(),-1);
-       for(int i=0;i<2*arr.size();i++){
-        while(stk.size()>0 &&arr[i%n]>arr[stk.top()]){
-            res[stk.top()]=arr[i%n];
-            stk.pop();
-        }
-        if(i<n) stk.push(i);
-       }
-       return res;
-    }
-};
-```
-# Stock Span Problem
-
-
-### **Problem Statement**
-The **stock span** of a stock's price on a given day is defined as the maximum number of consecutive days (including the current day) just before that day, for which the price of the stock on the current day is **greater than or equal** to its price on the previous days.
-
-Design an algorithm that collects daily price quotes for a stock and returns the **span** of that stock's price for the current day.
-
----
-
-### **Example 1**
-**Input:** `prices = [100, 80, 60, 70, 60, 75, 85]`  
-**Output:** `[1, 1, 1, 2, 1, 4, 6]`  
-**Explanation:** - Day 1 (100): Span is 1.
-- Day 2 (80): 80 < 100, Span is 1.
-- Day 3 (60): 60 < 80, Span is 1.
-- Day 4 (70): 70 > 60, Span is 2 (70, 60).
-- Day 5 (60): 60 < 70, Span is 1.
-- Day 6 (75): 75 > 60, 70, 60, Span is 4 (75, 60, 70, 60).
-- Day 7 (85): 85 > 80, 60, 70, 60, 75, Span is 6.
-
----
-
-### **Constraints**
-- $1 \le prices.length \le 10^5$
-- $1 \le prices[i] \le 10^5$
-- Calls to the `next` function will be at most $10^5$.
-
----
-
-### **Intuition (Monotonic Stack)**
-The problem asks us to find how many consecutive days ending at the current day have a price less than or equal to the current day's price. This is equivalent to finding the **Nearest Greater Element to the Left (NGL)**.
-
-If we know the index of the nearest element to the left that is strictly greater than the current price, the span is simply:
-`Span = (Current Index) - (Index of NGL)`
-
-## Mycode
-
-```cpp
+```java
 class Solution {
-    vector<int> pgol;
-    void prevGreaterOnLeft(vector<int> arr, int n) {
-        pgol.resize(n, -1);
-        stack<int> stk;
+    public void NGOR(int[] arr, int[] ans) {
+        int n = arr.length;
+        Arrays.fill(ans, -1);
 
-        for (int i = n - 1; i >= 0; i--) {
-            while (stk.size() > 0 && arr[stk.top()] < arr[i]) {
-                pgol[stk.top()] = i;
-                stk.pop();
-            }
-            stk.push(i);
-        }
-    }
-
-   public:
-    vector<int> stockSpan(vector<int> arr, int n) {
-         prevGreaterOnLeft(arr, n);
-         for(int i=n-1;i>=0;i--){
-            pgol[i]=i-pgol[i];
-         }
-         return pgol;
-     }
-};
-
-```
-
-### Why this fails
-In C++, `std::vector::resize` **does not** reset or overwrite existing elements if the new size is the same as (or smaller than) the current size. It only fills the "newly added" slots with the default value (`-1`).
-
----
-
-### The "Dirty Data" Scenario
-* **Test Case 1:** You run the algorithm for an array of size 5. `pgol` is filled with specific indices.
-* **Test Case 2:** You run it again for another array of size 5. `resize(5, -1)` sees the size is already 5, so it **does nothing**.
-* **Result:** The slots that should have been reset to -1 (representing "no greater element found") still contain the indices from **Test Case 1**. Your logic will then use those old, "dirty" indices, leading to wrong answers.
-
----
-
-### The Fix
-To ensure every test case starts with a fresh slate, you have two options:
-
-* **Option A (Recommended):** Declare `pgol` locally within the function. This ensures the memory is fresh and avoids global state issues.
-* **Option B (Explicit Reset):** If you must keep it as a member variable, use `assign` instead of `resize`:
-    ```cpp
-    pgol.assign(n, -1);
-    ```
-
----
-
-## Ai code
-
-```cpp
-
-class Solution {
-    // Helper function: Finds index of Previous Greater Element
-    // Pass by reference (vector<int>&) to save memory/time
-    void prevGreaterOnLeft(vector<int>& arr, int n, vector<int>& pgol) {
-        stack<int> stk;
-
-        // Iterating Right-to-Left to find "Next Greater on Left" for items in stack
-        for (int i = n - 1; i >= 0; i--) {
-            // While current element is strictly greater than stack top
-            while (!stk.empty() && arr[i] > arr[stk.top()]) {
-                pgol[stk.top()] = i;
-                stk.pop();
-            }
-            stk.push(i);
-        }
-    }
-
-public:
-    vector<int> stockSpan(vector<int> arr, int n) {
-        // 1. Initialize pgol locally to ensure it's clean every time
-        vector<int> pgol(n, -1); 
-        
-        // 2. Fill the PGOL indices
-        prevGreaterOnLeft(arr, n, pgol);
-        
-        // 3. Calculate Span: i - index_of_prev_greater
+        Stack<Integer> st = new Stack<>();
         for (int i = 0; i < n; i++) {
-            pgol[i] = i - pgol[i];
+            while (st.size() != 0 && arr[st.peek()] < arr[i]) {
+                ans[st.pop()] = arr[i];
+            }
+            st.push(i);
         }
-        
-        return pgol;
     }
-};
-```
-### Pro-Tip: 
 
-Passing by ReferenceIf you are passing your results between functions, always pass the vector by reference (&). If you pass it by value, C++ will create a complete copy of the array, turning an $O(N)$ algorithm into $O(N^2)$ for large test cases.
+    public static void NGOL(int[] arr, int[] ans) {
+        int n = arr.length;
+        Arrays.fill(ans, -1);
+
+        Stack<Integer> st = new Stack<>();
+        for (int i = n - 1; i >= 0; i--) {
+            while (st.size() != 0 && arr[st.peek()] < arr[i]) {
+                ans[st.pop()] = arr[i];
+            }
+            st.push(i);
+        }
+    }
+
+    public int[] nextGreaterElements(int[] nums) {
+        int n = nums.length;
+        int[] ngor = new int[n];
+        int[] ngol = new int[n];
+        NGOR(nums, ngor);
+        NGOL(nums, ngol);
+        for (int i = 0; i < n; i++) {
+            if (ngor[i] == -1) {
+                ngor[i] = ngol[i];
+            }
+        }
+        return ngor;
+    }
+}
+```
+
+> **Why it fails:** "next greater on the left" is the **nearest** one on the left, walking backwards. But the circle walks **forward** from index 0, so it meets the **first** greater one. For `[5,4,3,2,1]` it returns `[-1,5,4,3,2]` instead of `[-1,5,5,5,5]`. In the tests it was right only 798 times out of 1501.
+
+![Why "right, else left" is wrong](svgs/ci_wrong.svg)
+
+### Java code — go around twice
+
+```java
+class Solution {
+    public int[] nextGreaterElements(int[] arr) {
+        int n = arr.length;
+        int[] ans = new int[n];
+        Arrays.fill(ans, -1);
+
+        Stack<Integer> st = new Stack<>();
+        for (int i = 0; i < 2 * n; i++) {
+            while (st.size() != 0 && arr[st.peek()] < arr[i % n]) {
+                ans[st.pop()] = arr[i % n];
+            }
+            if (i < n) st.push(i);
+        }
+        return ans;
+    }
+}
+```
+
+### The logic
+
+- Imagine the array written twice. Then the next greater element is always on the right.
+- There is no need to copy it: loop `i` from `0` to `2n - 1` and read `arr[i % n]`.
+- **Push only when `i < n`.** In the second round, the indices without an answer are already waiting in the stack.
+
+![The logic: go around twice with i % n](svgs/ci_logic.svg)
+
+### Dry run
+
+![Next Greater Element II dry run](svgs/ci_dry.svg)
+
+### Time and space complexity
+
+- **Time:** `O(2n)` loop + at most `n` pushes and pops = `O(n)`.
+- **Space:** `O(n)` for the stack.
+
+![Next Greater Element II edge cases](svgs/ciedge_cases.svg)
 
 ---
 
-### **Complexity Analysis**
-- **Time Complexity:** $O(N)$ total for $N$ calls. Although there is a `while` loop, each element is pushed onto the stack exactly once and popped at most once across all calls to `next`. This is known as **amortized analysis**.
-- **Space Complexity:** $O(N)$ in the worst case to store the stack if the prices are in decreasing order.
+# Q3. Stock Span
 
-## Single pass solution
+### Problem description
 
-For interviews, it is often preferred to write this in a single pass from left to right without a helper function:
-```cpp
-vector<int> stockSpan(vector<int>& arr, int n) {
-    stack<int> s;
-    vector<int> span(n);
-    
+The **span** of a stock's price on a given day is the maximum number of **consecutive** days, ending on that day and including it, for which the price was **less than or equal** to the price on that day.
+
+Given all the prices, return the span for every day.
+
+### Constraints
+
+- `1 <= prices.length <= 10^5`
+- `1 <= prices[i] <= 10^5`
+
+### Examples
+
+- **Example 1:** `prices = [100, 80, 60, 70, 60, 75, 85]` → `[1, 1, 1, 2, 1, 4, 6]`
+  - 70 → span 2 (70, 60)
+  - 75 → span 4 (75, 60, 70, 60)
+  - 85 → span 6 (85, 75, 60, 70, 60, 80)
+
+![Stock span: what it asks](svgs/sp_ask.svg)
+
+### Java code — with NGOL
+
+```java
+public static int[] NGOL(int[] arr, int n) {
+    int[] ans = new int[n];
+    Arrays.fill(ans, -1);
+    Stack<Integer> st = new Stack<>();
+    for (int i = n - 1; i >= 0; i--) {
+        while (st.size() != 0 && arr[st.peek()] < arr[i]) {
+            ans[st.peek()] = i;
+            st.pop();
+        }
+
+        st.push(i);
+    }
+    return ans;
+}
+
+public static int[] calculateSpan(int[] arr, int n) {
+    int[] ans = NGOL(arr, n);
+    for (int i = 0; i < n; i++)
+        ans[i] = i - ans[i];
+    return ans;
+}
+```
+
+### Java code — one pass
+
+Often preferred in interviews: one loop from left to right and no helper.
+
+```java
+public static int[] stockSpan(int[] arr, int n) {
+    Stack<Integer> s = new Stack<>();
+    int[] span = new int[n];
+
     for (int i = 0; i < n; i++) {
         // Pop elements that are less than or equal to current
-        while (!s.empty() && arr[s.top()] <= arr[i]) {
+        while (!s.isEmpty() && arr[s.peek()] <= arr[i]) {
             s.pop();
         }
-        
+
         // If stack empty, span is i+1 (entire range)
         // Else, span is distance to top of stack
-        span[i] = s.empty() ? (i + 1) : (i - s.top());
-        
+        span[i] = s.isEmpty() ? (i + 1) : (i - s.peek());
+
         s.push(i);
     }
     return span;
 }
 ```
 
-![alt text](<002Nger l Nser l range count_231121_163402(8).jpg>)
-      
+### The logic
 
-      
-![alt text](<002Nger l Nser l range count_231121_163402(9).jpg>) ![alt text](<002Nger l Nser l range count_231121_163402(10).jpg>) ![alt text](<002Nger l Nser l range count_231121_163402(11).jpg>) ![alt text](<002Nger l Nser l range count_231121_163402(12).jpg>) ![alt text](<002Nger l Nser l range count_231121_163402(13).jpg>)
+- The span stops at the first **strictly greater** price on the left. So find the NGOL of each day.
+- `span = i - NGOL[i]`. If there is no greater price, `NGOL = -1` and the span is `i + 1`, which is every day so far.
 
+![The logic: span = i - next greater on the left](svgs/sp_logic.svg)
+
+**Counting the numbers between `a` and `b`:**
+
+| Ends | Count | Example with 2 and 6 |
+|---|---|---|
+| both included `[a, b]` | `b - a + 1` | 5 |
+| one included `(a, b]` | `b - a` | 4 |
+| none included `(a, b)` | `b - a - 1` | 3 |
+
+The span is `(NGOL, i]`: the greater day is not included and today is. So it is simply `b - a`.
+
+### Dry run — with NGOL
+
+![Stock span dry run with NGOL](svgs/sp_ngol_dry.svg)
+
+### Dry run — one pass
+
+![Stock span dry run in one pass](svgs/sp_one_dry.svg)
+
+### Time and space complexity
+
+| Version | Time | Space |
+|---|---|---|
+| With NGOL | `O(n)`, two loops | `O(n)` stack |
+| One pass | `O(n)` | `O(n)` stack |
+
+### Watch out: old data in a member array
+
+An earlier C++ version of this code kept the answer array as a **member variable** and prepared it with `resize(n, -1)`. In C++, `resize` fills only the **newly added** slots. So when the same object is used again, the old answers stay and the result is wrong (only 284 of 1501 tests passed on a reused object).
+- **Fix:** use a local array, as the Java code does with `new int[n]` and `Arrays.fill(ans, -1)`. In C++, `assign(n, -1)` also works.
+- In C++, also pass large vectors by reference (`&`). Passing by value copies the whole array on every call.
+
+![Stock span edge cases](svgs/spedge_cases.svg)
 
 ---
 
-```cpp
+# Q4. LC 901 — Online Stock Span (Medium)
+
+### Problem description
+
+Design an algorithm that collects daily price quotes for some stock and returns the **span** of that stock's price for the current day.
+
+The span of the stock's price in one day is the maximum number of consecutive days (starting from that day and going backward) for which the stock price was less than or equal to the price of that day.
+- If the prices in the last four days are `[7,2,1,2]` and the price today is `2`, then the span of today is `4`.
+- If the prices in the last four days are `[7,34,1,2]` and the price today is `8`, then the span of today is `3`.
+
+Implement the `StockSpanner` class:
+- `StockSpanner()` initializes the object of the class.
+- `int next(int price)` returns the span of the stock's price, given that today's price is `price`.
+
+### Constraints
+
+- `1 <= price <= 10^5`
+- At most `10^4` calls will be made to `next`.
+
+### Examples
+
+- **Example 1:** `next(100)`, `next(80)`, `next(60)`, `next(70)`, `next(60)`, `next(75)`, `next(85)` → `1, 1, 1, 2, 1, 4, 6`
+
+![Online stock span: what it asks](svgs/on_ask.svg)
+
+### Java code — LinkedList as the stack
+
+```java
 class StockSpanner {
-    stack<pair<int,int>> stk;
+    LinkedList<int[]> stk;
     int day;
-public:
-    StockSpanner() {
-        day=0;
-        stk.push({-1,-1});
+
+    public StockSpanner() {
+        stk = new LinkedList<>();
+        day = 0;
+
+        stk.addFirst(new int[] { -1, -1 });
     }
-    
-    int next(int price) {
-        while(stk.top().first!=-1 && stk.top().first<=price){
-            stk.pop();
-        }
-        int span=day-stk.top().second;
-        stk.push({price,day++});
+
+    public int next(int price) {
+        while (stk.getFirst()[0] != -1 && stk.getFirst()[1] <= price)
+            stk.removeFirst();
+
+        int span = day - stk.getFirst()[0];
+        stk.addFirst(new int[] { day++, price });
         return span;
     }
-};
-
-/**
- * Your StockSpanner object will be instantiated and called as such:
- * StockSpanner* obj = new StockSpanner();
- * int param_1 = obj->next(price);
- */
- ```
-`{-1,-1}` if you do not put and stk is empty and next() is called then span calucation will give memory error as nothing on top() and u are accessing it.
-
-
-# Q Sum of Subarray Minimums
-
-**Difficulty:** Medium  
-**Topics:** Array, Dynamic Programming, Stack, Monotonic Stack  
-
----
-
-## Problem Description
-
-Given an array of integers `arr`, find the sum of `min(b)`, where `b` ranges over every (contiguous) subarray of `arr`. Since the answer may be large, return the answer **modulo $10^9 + 7$**.
-
-### Example 1:
-**Input:** `arr = [3, 1, 2, 4]`  
-**Output:** `17`  
-**Explanation:** Subarrays are `[3]`, `[1]`, `[2]`, `[4]`, `[3,1]`, `[1,2]`, `[2,4]`, `[3,1,2]`, `[1,2,4]`, `[3,1,2,4]`.  
-Minimums are `3, 1, 2, 4, 1, 1, 2, 1, 1, 1`.  
-Sum is `17`.
-
-### Example 2:
-**Input:** `arr = [11, 81, 94, 43, 3]`  
-**Output:** `444`
-
----
-
-## Constraints:
-
-* $1 \le \text{arr.length} \le 3 \cdot 10^4$
-* $1 \le \text{arr[i]} \le 3 \cdot 10^4$
-
----
-### Bruteforce
-
-```cpp
-#include <bits/stdc++.h>
-using namespace std;
-
-class Solution {
-public:
-
-   /* Function to find the sum of the 
-   minimum value in each subarray */
-   int sumSubarrayMins(vector<int> &arr) {
-       
-       // Size of array
-       int n = arr.size();
-       
-       int mod = 1e9 + 7; // Mod value
-       
-       // To store the sum
-       int sum = 0;
-       
-       // Traverse on the array
-       for(int i=0; i < n; i++) {
-           
-           // To store the minimum of subarray
-           int mini = arr[i];
-           
-           /* Nested loop to get all 
-           subarrays starting from index i */
-           for(int j=i; j < n; j++) {
-               
-               // Update the minimum value
-               mini = min(mini, arr[j]);
-               
-               // Update the sum
-               sum = (sum + mini) % mod;
-           }
-       }
-       
-       // Return the computed sum
-       return sum;
-   }
-};
-
-int main() {
-   vector<int> arr = {3, 1, 2, 5};
-   
-   /* Creating an instance of 
-   Solution class */
-   Solution sol; 
-   
-   /* Function call to find the sum of the 
-   minimum value in each subarray */
-   int ans = sol.sumSubarrayMins(arr);
-   
-   cout << "The sum of minimum value in each subarray is: " << ans;
-   
-   return 0;
 }
-
 ```
-### Optimal
 
+### Java code — Stack class
 
-![alt text](Scanned_20260120-2022-01.jpg)
- ![alt text](Scanned_20260120-2022-02.jpg)
+```java
+class StockSpanner {
+    Stack<int[]> st;
+    int day;
 
+    public StockSpanner() {
+        this.st = new Stack<>();
+        this.day = 0;
 
+        st.push(new int[] { -1, -1 }); // {day, price}
+    }
 
+    public int next(int price) {
+        while (st.peek()[0] != -1 && st.peek()[1] <= price)
+            st.pop();
 
+        int span = day - st.peek()[0];
+        st.push(new int[] { day++, price });
+        return span;
+    }
+}
+```
 
+### The logic
 
+- **Offline** questions give all the data first (Q3). In **online** questions the data keeps arriving, so we cannot loop from right to left. The one-pass idea of Q3 still works.
+- There is no array to look up old prices, so the stack stores `{day, price}`. An `int[]` of size 2 is enough. A `Pair` class is needed only when the two values have different types.
+- **The wall `{-1, -1}`** at the bottom is never popped. Without it, reading the top of an empty stack would throw an exception. With it, the first price gets `0 - (-1) = 1`.
 
+![The logic: store day and price, with a wall at the bottom](svgs/on_logic.svg)
 
+### Dry run
 
+![Online stock span dry run](svgs/on_dry.svg)
 
+### Time and space complexity
 
-To understand why we multiply `left` and `right`, it helps to think of it as a **grid of possibilities**.
+- **Time:** `O(n)` for `n` calls in total, so `O(1)` per call **on average** (amortized). A single call can be `O(n)`, but each price is popped at most once.
+- **Space:** `O(n)`, when the prices keep falling.
 
-Every subarray is defined by two things: a **Starting Index** and an **Ending Index**. For a specific element $A[i]$ to be the "hero" (the minimum) of a subarray, that subarray **must** include $A[i]$.
+![Online stock span edge cases](svgs/onedge_cases.svg)
 
 ---
 
-### The Independent Choices
-We have two independent decisions to make to form a valid subarray where $A[i]$ is the minimum:
+# Q5. LC 907 — Sum of Subarray Minimums (Medium)
 
-1.  **Where can the subarray start?**
-    It can start at index $i$, or any index to the left of $i$, as long as we don't hit an element smaller than $A[i]$.
-    * The number of choices is `left`.
-2.  **Where can the subarray end?**
-    It can end at index $i$, or any index to the right of $i$, as long as we don't hit an element smaller than $A[i]$.
-    * The number of choices is `right`.
+### Problem description
 
-### The Fundamental Counting Principle
-In combinatorics, if there are $n$ ways to do one thing and $m$ ways to do another, there are $n \times m$ ways to do both.
+Given an array of integers `arr`, find the sum of `min(b)`, where `b` ranges over every (contiguous) subarray of `arr`. Since the answer may be large, return the answer **modulo** `10^9 + 7`.
 
-Imagine $A[i]$ is at index 3, and your boundaries allow:
-* **Possible Starts:** {1, 2, 3} (**3 choices**)
-* **Possible Ends:** {3, 4, 5, 6} (**4 choices**)
+### Constraints
 
-By picking **any** start point from the left set and **any** end point from the right set, you "trap" the element $A[i]$ inside a subarray where it is guaranteed to be the minimum.
+- `1 <= arr.length <= 3 * 10^4`
+- `1 <= arr[i] <= 3 * 10^4`
 
-| Start Index | End Index | Resulting Subarray |
-| :--- | :--- | :--- |
-| 1 | 3 | $[A_1, A_2, A_3]$ |
-| 1 | 4 | $[A_1, A_2, A_3, A_4]$ |
-| 2 | 3 | $[A_2, A_3]$ |
-| 3 | 5 | $[A_3, A_4, A_5]$ |
-| ... | ... | ... |
+### Examples
 
-There are exactly $3 \times 4 = 12$ such combinations.
+- **Example 1:** `arr = [3,1,2,4]` → `17`. The minimums of the 10 subarrays are `3, 1, 2, 4, 1, 1, 2, 1, 1, 1`.
+- **Example 2:** `arr = [11,81,94,43,3]` → `444`
+
+![Sum of subarray minimums: what it asks](svgs/sm_ask.svg)
+
+### Java code — brute force
+
+Fix the start `i`, move the end `j`, and keep the minimum so far.
+
+```java
+class Solution {
+    public int sumSubarrayMins(int[] arr) {
+        int n = arr.length;
+        int mod = (int) 1e9 + 7;
+        int sum = 0;
+
+        for (int i = 0; i < n; i++) {
+
+            // Minimum of the subarray that starts at i
+            int mini = arr[i];
+
+            for (int j = i; j < n; j++) {
+                mini = Math.min(mini, arr[j]);
+                sum = (sum + mini) % mod;
+            }
+        }
+
+        return sum;
+    }
+}
+```
+
+### Java code — optimal, `>=` on the left
+
+```java
+class Solution {
+    int MOD = (int) 1e9 + 7;
+
+    void nseorFun(int[] arr, int n, int[] nseor) {
+        Stack<Integer> s = new Stack<>();
+        for (int i = 0; i < n; i++) {
+            while (s.size() > 0 && arr[s.peek()] > arr[i]) {
+                nseor[s.peek()] = i;
+                s.pop();
+            }
+            s.push(i);
+        }
+    }
+
+    void nseolFun(int[] arr, int n, int[] nseol) {
+        Stack<Integer> s = new Stack<>();
+        for (int i = n - 1; i >= 0; i--) {
+            // equal to, for duplicates, is here
+            while (s.size() > 0 && arr[s.peek()] >= arr[i]) {
+                nseol[s.peek()] = i;
+                s.pop();
+            }
+            s.push(i);
+        }
+    }
+
+    public int sumSubarrayMins(int[] arr) {
+        int n = arr.length;
+        int[] nseol = new int[n];
+        int[] nseor = new int[n];
+        Arrays.fill(nseol, -1);
+        Arrays.fill(nseor, n);
+        nseolFun(arr, n, nseol);
+        nseorFun(arr, n, nseor);
+        int ans = 0;
+        for (int i = 0; i < n; i++) {
+            int left = i - nseol[i];
+            int right = nseor[i] - i;
+            long freq = left * right;
+            long tres = (arr[i] * freq) % MOD;
+            ans = (int) ((ans + tres) % MOD);
+        }
+        return ans;
+    }
+}
+```
+
+### Java code — optimal, `>=` on the right
+
+Both versions work. Only the side that has the `>=` is different.
+
+```java
+class Solution {
+    int MOD = (int) 1e9 + 7;
+
+    void nseorFun(int[] arr, int n, int[] nseor) {
+        Stack<Integer> s = new Stack<>();
+        for (int i = 0; i < n; i++) {
+            // equal to, for duplicates, is here
+            while (s.size() > 0 && arr[s.peek()] >= arr[i]) {
+                nseor[s.peek()] = i;
+                s.pop();
+            }
+            s.push(i);
+        }
+    }
+
+    void nseolFun(int[] arr, int n, int[] nseol) {
+        Stack<Integer> s = new Stack<>();
+        for (int i = n - 1; i >= 0; i--) {
+            while (s.size() > 0 && arr[s.peek()] > arr[i]) {
+                nseol[s.peek()] = i;
+                s.pop();
+            }
+            s.push(i);
+        }
+    }
+
+    public int sumSubarrayMins(int[] arr) {
+        int n = arr.length;
+        int[] nseol = new int[n];
+        int[] nseor = new int[n];
+        Arrays.fill(nseol, -1);
+        Arrays.fill(nseor, n);
+        nseolFun(arr, n, nseol);
+        nseorFun(arr, n, nseor);
+        int ans = 0;
+        for (int i = 0; i < n; i++) {
+            int left = i - nseol[i];
+            int right = nseor[i] - i;
+            long freq = left * right;
+            long tres = (arr[i] * freq) % MOD;
+            ans = (int) ((ans + tres) % MOD);
+        }
+        return ans;
+    }
+}
+```
+
+### The logic
+
+**Contribution:** instead of finding the minimum of each subarray, ask in how many subarrays `arr[i]` is the minimum. In `[3,1,2,4]`, 3 counts once, 1 counts 6 times, 2 counts twice and 4 counts once.
+
+- `left = i - (next smaller on the left)` = the number of possible **starts**.
+- `right = (next smaller on the right) - i` = the number of possible **ends**.
+- Every start goes with every end, so the count is `left * right`. **Multiply, do not add**, because the two choices are independent.
+- `arr[i]` adds `arr[i] * left * right` to the answer.
+
+![The logic: how often is arr[i] the minimum?](svgs/sm_logic.svg)
+
+**Duplicates:** use `>=` on exactly **one** side. If both sides are strict, two equal values both claim the same subarray, and it is counted twice.
+
+![Why one side needs >= for duplicates](svgs/sm_dup.svg)
+
+### Dry run
+
+![Sum of subarray minimums dry run](svgs/sm_dry.svg)
+
+### Time and space complexity
+
+| Version | Time | Space |
+|---|---|---|
+| Brute force | `O(n^2)` | `O(1)` |
+| Optimal | `O(n)`, two stack passes + one loop | `O(n)` |
+
+![Sum of subarray minimums edge cases](svgs/smedge_cases.svg)
+
+### Follow-up: the sum of subarray maximums
+
+Use a decreasing stack (next **greater** on both sides) instead of an increasing one. The code is in Q6.
 
 ---
 
-### Why not Addition?
-If you added them ($3 + 4 = 7$), you would only be counting the subarrays that *either* start at a new position *or* end at a new position, but not the combinations of both. Multiplication covers every possible window that spans across index $i$.
+# Q6. LC 2104 — Sum of Subarray Ranges (Medium)
 
-### The "Contribution" Logic
-Once you have the total count (`freq`), you know exactly how many times $A[i]$ will appear as the minimum in the final sum.
+### Problem description
 
-$$\text{Total Sum Contribution} = A[i] \times \text{freq}$$
-
-
-```cpp
-class Solution {
-    vector<int>nseol;
-    vector<int>nseor;
-    int MOD=1e9+7;
-    void nseorFun(vector<int> &arr,int n){
-        stack<int> s;
-        for(int i=0;i<n;i++){
-            while(s.size()>0 && arr[s.top()]>arr[i]){
-                nseor[s.top()]=i;
-                s.pop();
-            }
-            s.push(i);
-        }
-    }
-
-    void nseolFun(vector<int> &arr,int n){
-        stack<int> s;
-        for(int i=n-1;i>=0;i--){
-            //equal to for dupicates here
-            while(s.size()>0 && arr[s.top()]>=arr[i]){
-                nseol[s.top()]=i;
-                s.pop();
-            }
-            s.push(i);
-        }
-    }
-public:
-    int sumSubarrayMins(vector<int> &arr) {
-        int n=arr.size();
-        nseol.resize(n,-1);
-        nseor.resize(n,n);
-        nseolFun(arr,n);
-        nseorFun(arr,n);
-        int ans=0;
-        for(int i=0;i<n;i++){
-            int left=i-nseol[i];
-            int right=nseor[i]-i;
-            long long freq=left *right;
-            long long tres=(arr[i]*freq)%MOD;
-            ans=(ans+tres)%MOD;
-        }
-        return ans;
-    }
-};
-
-```
-
-OR
-
-```cpp
-
-class Solution {
-    vector<int>nseol;
-    vector<int>nseor;
-    int MOD=1e9+7;
-    void nseorFun(vector<int> &arr,int n){
-        stack<int> s;
-        for(int i=0;i<n;i++){
-            //equal to for duplicate here
-            while(s.size()>0 && arr[s.top()]>=arr[i]){
-                nseor[s.top()]=i;
-                s.pop();
-            }
-            s.push(i);
-        }
-    }
-
-    void nseolFun(vector<int> &arr,int n){
-        stack<int> s;
-        for(int i=n-1;i>=0;i--){
-            while(s.size()>0 && arr[s.top()]>arr[i]){
-                nseol[s.top()]=i;
-                s.pop();
-            }
-            s.push(i);
-        }
-    }
-public:
-    int sumSubarrayMins(vector<int> &arr) {
-        int n=arr.size();
-        nseol.resize(n,-1);
-        nseor.resize(n,n);
-        nseolFun(arr,n);
-        nseorFun(arr,n);
-        int ans=0;
-        for(int i=0;i<n;i++){
-            int left=i-nseol[i];
-            int right=nseor[i]-i;
-            long long freq=left *right;
-            long long tres=(arr[i]*freq)%MOD;
-            ans=(ans+tres)%MOD;
-        }
-        return ans;
-    }
-};
-
-
-```
-
-Both works
-
-
-### Followup 
-How would the approach change for the sum of the maximum elements in each subarray?
-
-Instead of a monotonic increasing stack, use a monotonic decreasing stack.
-
-Tc-->O(n)
-Sc-->O(n)
-
-# Q Sum of Subarray Ranges
-
-## Problem Statement
-You are given an integer array `nums`. The **range** of a subarray of `nums` is the difference between the largest and smallest element in the subarray.
-
-Return the **sum of all subarray ranges** of `nums`.
+You are given an integer array `nums`. The **range** of a subarray of `nums` is the difference between the largest and the smallest element in the subarray. Return the **sum of all subarray ranges** of `nums`.
 
 A subarray is a contiguous **non-empty** sequence of elements within an array.
 
----
+**Follow-up:** can you find a solution with `O(n)` time complexity?
 
-## Examples
+### Constraints
 
-### Example 1
-**Input:** `nums = [1, 2, 3]`  
-**Output:** `4`  
-**Explanation:** The 6 subarrays of `nums` are:
-- `[1]`, range = 1 - 1 = 0
-- `[2]`, range = 2 - 2 = 0
-- `[3]`, range = 3 - 3 = 0
-- `[1, 2]`, range = 2 - 1 = 1
-- `[2, 3]`, range = 3 - 2 = 1
-- `[1, 2, 3]`, range = 3 - 1 = 2  
-**Total sum** = 0 + 0 + 0 + 1 + 1 + 2 = 4.
-
-### Example 2
-**Input:** `nums = [1, 3, 3]`  
-**Output:** `4`  
-**Explanation:** The 6 subarrays of `nums` are:
-- `[1]`, range = 1 - 1 = 0
-- `[3]`, range = 3 - 3 = 0
-- `[3]`, range = 3 - 3 = 0
-- `[1, 3]`, range = 3 - 1 = 2
-- `[3, 3]`, range = 3 - 3 = 0
-- `[1, 3, 3]`, range = 3 - 1 = 2  
-**Total sum** = 0 + 0 + 0 + 2 + 0 + 2 = 4.
-
-### Example 3
-**Input:** `nums = [4, -2, -3, 4, 1]`  
-**Output:** `59`
-
----
-
-## Constraints
-- `1 <= nums.length <= 1000` (Note: Optimal solutions using Monotonic Stack can handle up to `10^5`)
+- `1 <= nums.length <= 1000`
 - `-10^9 <= nums[i] <= 10^9`
 
+### Examples
+
+- **Example 1:** `nums = [1,2,3]` → `4`. `[1,2]` and `[2,3]` have range 1, and `[1,2,3]` has range 2.
+- **Example 2:** `nums = [1,3,3]` → `4`. `[1,3]` and `[1,3,3]` have range 2.
+- **Example 3:** `nums = [4,-2,-3,4,1]` → `59`
+
+![Sum of subarray ranges: what it asks](svgs/sr_ask.svg)
+
+### Java code
+
+```java
+class Solution {
+    void nseorFun(int[] arr, int n, int[] nseor) {
+        Stack<Integer> s = new Stack<>();
+        for (int i = 0; i < n; i++) {
+            while (s.size() > 0 && arr[s.peek()] > arr[i]) {
+                nseor[s.peek()] = i;
+                s.pop();
+            }
+            s.push(i);
+        }
+    }
+
+    void ngeorFun(int[] arr, int n, int[] ngeor) {
+        Stack<Integer> s = new Stack<>();
+        for (int i = 0; i < n; i++) {
+            while (s.size() > 0 && arr[s.peek()] < arr[i]) {
+                ngeor[s.peek()] = i;
+                s.pop();
+            }
+            s.push(i);
+        }
+    }
+
+    void nseolFun(int[] arr, int n, int[] nseol) {
+        Stack<Integer> s = new Stack<>();
+        for (int i = n - 1; i >= 0; i--) {
+            while (s.size() > 0 && arr[s.peek()] >= arr[i]) {
+                nseol[s.peek()] = i;
+                s.pop();
+            }
+            s.push(i);
+        }
+    }
+
+    void ngeolFun(int[] arr, int n, int[] ngeol) {
+        Stack<Integer> s = new Stack<>();
+        for (int i = n - 1; i >= 0; i--) {
+            while (s.size() > 0 && arr[s.peek()] <= arr[i]) {
+                ngeol[s.peek()] = i;
+                s.pop();
+            }
+            s.push(i);
+        }
+    }
+
+    long sumSubarrayMins(int[] arr) {
+        int n = arr.length;
+        int[] nseol = new int[n];
+        int[] nseor = new int[n];
+        Arrays.fill(nseol, -1);
+        Arrays.fill(nseor, n);
+        nseolFun(arr, n, nseol);
+        nseorFun(arr, n, nseor);
+        long ans = 0;
+        for (int i = 0; i < n; i++) {
+            int left = i - nseol[i];
+            int right = nseor[i] - i;
+            long freq = left * right;
+            long tres = arr[i] * freq;
+            ans = ans + tres;
+        }
+        return ans;
+    }
+
+    long sumSubarrayMaxs(int[] arr) {
+        int n = arr.length;
+        int[] ngeol = new int[n];
+        int[] ngeor = new int[n];
+        Arrays.fill(ngeol, -1);
+        Arrays.fill(ngeor, n);
+        ngeolFun(arr, n, ngeol);
+        ngeorFun(arr, n, ngeor);
+        long ans = 0;
+        for (int i = 0; i < n; i++) {
+            int left = i - ngeol[i];
+            int right = ngeor[i] - i;
+            long freq = left * right;
+            long tres = arr[i] * freq;
+            ans = ans + tres;
+        }
+        return ans;
+    }
+
+    public long subArrayRanges(int[] nums) {
+        return sumSubarrayMaxs(nums) - sumSubarrayMins(nums);
+    }
+}
+```
+
+### The logic
+
+- The sum of `(max - min)` over all subarrays = **(sum of all maximums) - (sum of all minimums)**.
+- The sum of minimums is exactly Q5, without the modulo.
+- The sum of maximums is the same code with next **greater** on both sides. One side uses "or equal" for duplicates.
+
+![The logic: sum of maximums minus sum of minimums](svgs/sr_logic.svg)
+
+### Dry run
+
+![Sum of subarray ranges dry run](svgs/sr_dry.svg)
+
+### Time and space complexity
+
+- **Time:** `O(n)`. Four stack passes and two loops.
+- **Space:** `O(n)` for the four arrays and the stack.
+
+> **Note (tested):** correct for the given limit, `n <= 1000`. For `n = 10^5` it can be **wrong**: `left * right` is calculated as an `int` and can reach `2.5 * 10^9`. Writing `(long) left * right` fixes it.
+
+![Sum of subarray ranges edge cases](svgs/sredge_cases.svg)
+
 ---
 
-## Follow-up
-Can you find a solution with **O(n)** time complexity?
+# Q7. LC 402 — Remove K Digits (Medium)
 
-## Sol 
+### Problem description
 
-Here we need to find max nd min both for each subarray and return the sum of range
-
-So it is sum of all max - sum of all mins
-```cpp
-class Solution {
-    vector<int>nseol;
-    vector<int>nseor;
-    vector<int>ngeol;
-    vector<int>ngeor;
-    int MOD=1e9+7;
-    void nseorFun(vector<int> &arr,int n){
-        stack<int> s;
-        for(int i=0;i<n;i++){
-            while(s.size()>0 && arr[s.top()]>arr[i]){
-                nseor[s.top()]=i;
-                s.pop();
-            }
-            s.push(i);
-        }
-    }
-    void ngeorFun(vector<int> &arr,int n){
-        stack<int> s;
-        for(int i=0;i<n;i++){
-            while(s.size()>0 && arr[s.top()]<arr[i]){
-                ngeor[s.top()]=i;
-                s.pop();
-            }
-            s.push(i);
-        }
-    }
-
-    void nseolFun(vector<int> &arr,int n){
-        stack<int> s;
-        for(int i=n-1;i>=0;i--){
-            while(s.size()>0 && arr[s.top()]>=arr[i]){
-                nseol[s.top()]=i;
-                s.pop();
-            }
-            s.push(i);
-        }
-    }
-    void ngeolFun(vector<int> &arr,int n){
-        stack<int> s;
-        for(int i=n-1;i>=0;i--){
-            while(s.size()>0 && arr[s.top()]<=arr[i]){
-                ngeol[s.top()]=i;
-                s.pop();
-            }
-            s.push(i);
-        }
-    }
-   long long sumSubarrayMins(vector<int> &arr) {
-        int n=arr.size();
-        nseol.resize(n,-1);
-        nseor.resize(n,n);
-        nseolFun(arr,n);
-        nseorFun(arr,n);
-        long long ans=0;
-        for(int i=0;i<n;i++){
-            int left=i-nseol[i];
-            int right=nseor[i]-i;
-            long long freq=left *right;
-            long long tres=arr[i]*freq;
-            ans=ans+tres;
-        }
-        return ans;
-    }
-    long long sumSubarrayMaxs(vector<int> &arr) {
-        int n=arr.size();
-        ngeol.resize(n,-1);
-        ngeor.resize(n,n);
-        ngeolFun(arr,n);
-        ngeorFun(arr,n);
-        long long ans=0;
-        for(int i=0;i<n;i++){
-            int left=i-ngeol[i];
-            int right=ngeor[i]-i;
-            long long freq=left *right;
-            long long tres=arr[i]*freq;
-            ans=ans+tres;
-        }
-        return ans;
-    }
-public:
-    long long subArrayRanges(vector<int> &nums) {
-        return sumSubarrayMaxs(nums)-sumSubarrayMins(nums);
-    }
-};
-
-
-
-```
-or just use local variables
-```cpp
-
-class Solution {
- 
-
-    void nseorFun(vector<int> &arr,int n,vector<int> &nseor){
-        stack<int> s;
-        for(int i=0;i<n;i++){
-            while(s.size()>0 && arr[s.top()]>arr[i]){
-                nseor[s.top()]=i;
-                s.pop();
-            }
-            s.push(i);
-        }
-    }
-    void ngeorFun(vector<int> &arr,int n,vector<int> &ngeor){
-        stack<int> s;
-        for(int i=0;i<n;i++){
-            while(s.size()>0 && arr[s.top()]<arr[i]){
-                ngeor[s.top()]=i;
-                s.pop();
-            }
-            s.push(i);
-        }
-    }
-
-    void nseolFun(vector<int> &arr,int n,vector<int> &nseol){
-        stack<int> s;
-        for(int i=n-1;i>=0;i--){
-            while(s.size()>0 && arr[s.top()]>=arr[i]){
-                nseol[s.top()]=i;
-                s.pop();
-            }
-            s.push(i);
-        }
-    }
-    void ngeolFun(vector<int> &arr,int n,vector<int> &ngeol){
-        stack<int> s;
-        for(int i=n-1;i>=0;i--){
-            while(s.size()>0 && arr[s.top()]<=arr[i]){
-                ngeol[s.top()]=i;
-                s.pop();
-            }
-            s.push(i);
-        }
-    }
-   long long sumSubarrayMins(vector<int> &arr) {
-        int n=arr.size();
-        vector<int>nseol(n,-1);
-        vector<int>nseor(n,n);
-        nseolFun(arr,n,nseol);
-        nseorFun(arr,n,nseor);
-        long long ans=0;
-        for(int i=0;i<n;i++){
-            int left=i-nseol[i];
-            int right=nseor[i]-i;
-            long long freq=left *right;
-            long long tres=arr[i]*freq;
-            ans=ans+tres;
-        }
-        return ans;
-    }
-    long long sumSubarrayMaxs(vector<int> &arr) {
-        int n=arr.size();
-        vector<int>ngeol(n,-1);
-        vector<int>ngeor(n,n);
-        ngeolFun(arr,n,ngeol);
-        ngeorFun(arr,n,ngeor);
-        long long ans=0;
-        for(int i=0;i<n;i++){
-            int left=i-ngeol[i];
-            int right=ngeor[i]-i;
-            long long freq=left *right;
-            long long tres=arr[i]*freq;
-            ans=ans+tres;
-        }
-        return ans;
-    }
-public:
-    long long subArrayRanges(vector<int> &nums) {
-        return sumSubarrayMaxs(nums)-sumSubarrayMins(nums);
-    }
-};
-
-```
-
-# Q Remove K Digits
-
-## Problem Statement
 Given a string `num` representing a non-negative integer, and an integer `k`, return the smallest possible integer after removing `k` digits from `num`.
 
----
+### Constraints
 
-## Examples
+- `1 <= k <= num.length <= 10^5`
+- `num` consists of only digits.
+- `num` does not have any leading zeros except for the zero itself.
 
-### Example 1
-**Input:** `num = "1432219"`, `k = 3`  
-**Output:** `"1219"`  
-**Explanation:** Remove the three digits 4, 3, and 2 to form the new number 1219 which is the smallest.
+### Examples
 
-### Example 2
-**Input:** `num = "10200"`, `k = 1`  
-**Output:** `"200"`  
-**Explanation:** Remove the leading 1 and the resulting number is 0200, which learns to 200 after removing the leading zero.
+- **Example 1:** `num = "1432219"`, `k = 3` → `"1219"`. Remove 4, 3 and 2.
+- **Example 2:** `num = "10200"`, `k = 1` → `"200"`. Remove the leading 1. The number is `0200`, and the leading zero is dropped.
+- **Example 3:** `num = "10"`, `k = 2` → `"0"`. Nothing is left, which is 0.
 
-### Example 3
-**Input:** `num = "10"`, `k = 2`  
-**Output:** `"0"`  
-**Explanation:** Remove all the digits from the number and it is left with nothing which is 0.
+![Remove K digits: what it asks](svgs/rd_ask.svg)
 
----
+### Java code
 
-## Constraints
-* `1 <= k <= num.length <= 10^5`
-* `num` consists of only digits.
-* `num` does not have any leading zeros except for the number '0' itself.
-
-
-![alt text](Scanned_20260121-0030.jpg)
-
-
-```cpp
-
+```java
 class Solution {
-public:
-    string removeKdigits(string nums, int k) {
-        if(k==nums.size()) return "0";
-        stack<int> stk;
-        for(int i=0;i<nums.size();i++){
-            while(k>0 && stk.size()>0 && nums[stk.top()]>nums[i]){
+    public String removeKdigits(String nums, int k) {
+        if (k == nums.length()) return "0";
+        Stack<Integer> stk = new Stack<>();
+        for (int i = 0; i < nums.length(); i++) {
+            while (k > 0 && stk.size() > 0 && nums.charAt(stk.peek()) > nums.charAt(i)) {
                 stk.pop();
                 k--;
             }
             stk.push(i);
         }
 
-        while(k>0 && stk.size()>0){
+        // Digits never decreased: remove from the end
+        while (k > 0 && stk.size() > 0) {
             stk.pop();
             k--;
         }
-        if(stk.empty()) return "0";
-        string res = "";
-        while(!stk.empty()) {
-            res.push_back(nums[stk.top()]);
+        if (stk.isEmpty()) return "0";
+        StringBuilder res = new StringBuilder();
+        while (!stk.isEmpty()) {
+            res.append(nums.charAt(stk.peek()));
             stk.pop();
         }
-      
-        // Trimming the zeroes at the back
-        while(res.size() > 0 && 
-              res.back() == '0') {
 
-            res.pop_back();
+        // res is reversed, so the leading zeros are at the back
+        while (res.length() > 0 && res.charAt(res.length() - 1) == '0') {
+            res.deleteCharAt(res.length() - 1);
         }
-        
+
         // Reverse to get the actual number
-        reverse(res.begin(), res.end());
-        
+        res.reverse();
+
         // Edge case
-        if(res.empty()) return "0";
-        
-        // Return the stored result
-        return res;
+        if (res.length() == 0) return "0";
 
+        return res.toString();
     }
-};
-
+}
 ```
 
+### The logic
 
+- The digits on the **left** matter most, so make them as small as possible first.
+- If the top of the stack is **bigger** than the new digit, pop it. This uses one removal (`k--`).
+- If `k > 0` at the end, the digits never go down, so remove from the **end**.
+- The stack is read from top to bottom, so the result is reversed. Remove the zeros at the back (these are the leading zeros) and then reverse it.
+- If nothing is left, return `"0"`.
 
+A naive way is recursion with pick / not pick for every digit, which is up to `2^n` results.
 
+![The logic: a smaller digit pops the bigger ones before it](svgs/rd_logic.svg)
 
+### Dry run — Example 1
 
+![Remove K digits dry run on 1432219](svgs/rd_dry1.svg)
 
+### Dry run — Example 2
 
+![Remove K digits dry run on 10200](svgs/rd_dry2.svg)
 
+### Time and space complexity
 
+- **Time:** `O(n)`. Each digit is pushed once and popped at most once.
+- **Space:** `O(n)` for the stack and the result.
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+![Remove K digits edge cases](svgs/rdedge_cases.svg)
 
