@@ -1,121 +1,54 @@
-Q--> do avl tree asked in interviews to code?
+# AVL Tree
 
-### No.
+## Is an AVL tree asked to be coded in interviews?
 
-You will almost never be asked to write the code for an AVL Tree (or Red-Black Tree) from scratch in a 45-minute coding interview.
+**Almost never.** Writing a full AVL tree (LL, LR, RR, RL rotations, insert, delete) is 100+ lines of bug-free code, which does not fit a 45-minute interview, and it tests memory more than problem solving. In real code you use `TreeMap` / `TreeSet` (Java) or `std::set` (C++), which are self-balancing BSTs (red-black trees).
 
-Here is why, and what you actually need to know instead.
+What you **do** need:
 
----
-
-### 1. Why it is not asked
-* **Time Constraints:** Writing a fully functional AVL Tree with **Left-Left**, **Left-Right**, **Right-Right**, and **Right-Left** rotation logic takes 100+ lines of bug-free code. It is physically impossible to do this cleanly while explaining your thought process in 20-30 minutes.
-* **Too Much Memorization:** It tests your ability to memorize textbook code, not your problem-solving skills. Interviewers prefer problems that require logic (like "Lowest Common Ancestor" or "Burn Tree").
-* **Standard Libraries Exist:** In the real world, you use `std::set` (C++) or `TreeMap` (Java), which are already implemented as Self-Balancing BSTs (usually Red-Black Trees).
-
----
-
-### 2. What you DO need to know (The "Concept Check")
-While you won't code it, you must be able to answer conceptual questions about it during a System Design or C++ deep-dive interview:
-
-* **What is it?** A BST where the difference in height between left and right subtrees is at most **1** for every node.
-* **Time Complexity:**
-    * **Search:** $O(\log N)$ (Guaranteed, unlike normal BST which can be $O(N)$).
-    * **Insert/Delete:** $O(\log N)$.
-* **Rotations:** You might be asked to draw a rotation on a whiteboard or explain "Left Rotation" conceptually.
-    * *Example:* "If the tree becomes right-heavy, we rotate left to pull the parent down and the right child up."
-* **AVL vs. Red-Black:**
-    * **AVL:** Strictly balanced (better for lookup-heavy tasks).
-    * **Red-Black:** Loosely balanced (better for insertion-heavy tasks, less rotations needed).
+- **What it is:** a BST where, for every node, the heights of the left and right subtrees differ by at most **1**.
+- **Complexity:** search, insert and delete are all `O(log n)`, guaranteed (an ordinary BST can be `O(n)`).
+- **Rotations:** be able to draw a rotation and explain it, e.g. "the tree is right-heavy, so rotate left: the parent goes down, its right child comes up".
+- **AVL vs red-black:** AVL is more strictly balanced (better for lookup-heavy work); red-black is looser and does fewer rotations (better for insert-heavy work).
+- **Exception:** low-level systems or database-engine roles may ask for a single rotation function.
 
 ---
 
-### 3. The Only Exception
-If you are interviewing for a very specific **Low-Level Systems / Database Kernel** role (e.g., at NVIDIA, database teams at Oracle/Google), they might ask you to implement a simple **Left Rotation** function.
+## 1. Why AVL trees are needed
 
+In a BST (`left < node < right`) search, insert and delete cost `O(h)`, where `h` is the height. A balanced tree has `h = O(log n)`, but inserting sorted values into an ordinary BST builds a chain with `h = O(n)`, so every operation becomes `O(n)`.
 
-# 1. Why AVL Trees Are Needed
-
-## Ordinary BST Complexity
-
-In a Binary Search Tree:
-
-```text
-left subtree values  < node value
-right subtree values > node value
-```
-
-Search, insertion, and deletion take `O(h)`, where `h` is the tree height.
-
-For a balanced BST:
-
-```text
-h = O(log n)
-```
-
-But inserting already sorted data into an ordinary BST can create:
-
-```text
-10
-  \
-   20
-     \
-      30
-        \
-         40
-```
-
-Now:
-
-```text
-h = O(n)
-```
-
-and BST operations degrade to `O(n)`.
-
-## AVL Guarantee
-
-An AVL tree is a self-balancing BST. For every node:
+An **AVL tree** is a self-balancing BST. For every node:
 
 ```text
 |height(left subtree) - height(right subtree)| <= 1
 ```
 
-After insertion or deletion, rotations restore this condition while preserving inorder order.
+After an insert or a delete, **rotations** restore this rule without changing the inorder (sorted) order.
+
+![Why AVL](svgs/avl_why.svg)
 
 ---
 
-# 2. Height and Balance Factor
+## 2. Height and balance factor
 
-**Discussed around:** `~00:06:00`  
-**Implemented around:** `~00:21:00`
-
-## Convention Used
-
-These notes use:
+These notes use `height(null) = -1` and `height(leaf) = 0`, and
 
 ```text
-height(null) = -1
-height(leaf) = 0
+balance = height(left) - height(right)
 ```
 
-The balance factor is:
+| balance | meaning |
+|---|---|
+| `0` | both subtrees have the same height |
+| `1` | left side is one level taller |
+| `-1` | right side is one level taller |
+| `> 1` | left-heavy, **unbalanced** |
+| `< -1` | right-heavy, **unbalanced** |
 
-```text
-balance = left height - right height
-```
+![Height and balance factor](svgs/avl_balance.svg)
 
-Therefore:
-
-```text
-balance =  0 -> equal subtree heights
-balance =  1 -> left side is one level taller
-balance = -1 -> right side is one level taller
-balance >  1 -> left-heavy and unbalanced
-balance < -1 -> right-heavy and unbalanced
-```
-
-## AVL Node
+### AVL node
 
 ```java
 static class AVLNode {
@@ -134,7 +67,7 @@ static class AVLNode {
 }
 ```
 
-## Updating Height and Balance
+### Updating height and balance
 
 ```java
 static int height(AVLNode node) {
@@ -154,78 +87,35 @@ static void update(AVLNode node) {
 }
 ```
 
-## Important Ordering Rule
-
-After a rotation, update the lower/old root first, then the new root.
-
-The new root's height depends on the already-correct height of its child.
+**Ordering rule:** after a rotation, update the old (lower) root first, then the new root, because the new root's height depends on the already-correct height of its child.
 
 ---
 
-# 3. The Four Imbalance Cases
+## 3. The four imbalance cases
 
-**Discussed around:** `~00:15:00`
+The node's balance tells the heavy side. The heavy child's balance tells whether the path goes straight (one rotation) or bends (two rotations).
 
-The current node's balance tells us the heavy side. Its heavy child's balance tells us whether the path continues in the same direction or bends.
-
-| Case | Current node | Heavy child | Required operation |
+| Case | Node | Heavy child | Operation |
 |---|---|---|---|
 | LL | left-heavy | left-heavy or balanced | right rotation |
-| LR | left-heavy | right-heavy | left rotate child, then right rotate root |
+| LR | left-heavy | right-heavy | left-rotate the child, then right-rotate the node |
 | RR | right-heavy | right-heavy or balanced | left rotation |
-| RL | right-heavy | left-heavy | right rotate child, then left rotate root |
+| RL | right-heavy | left-heavy | right-rotate the child, then left-rotate the node |
 
-## Why Child Balance Can Be Zero
-
-During insertion, the heavy child's balance usually identifies LL/RR using `+1` or `-1`.
-
-During deletion, it may be `0`. Therefore robust conditions are:
+**Why the child balance can be 0:** after an insertion the heavy child is always `+1` or `-1`. After a **deletion** it can be `0`, so the safe tests are:
 
 ```text
-left-heavy root:
-    left child balance >= 0 -> LL
-    left child balance <  0 -> LR
-
-right-heavy root:
-    right child balance <= 0 -> RR
-    right child balance >  0 -> RL
+left-heavy node:   left child balance  >= 0 -> LL,   < 0 -> LR
+right-heavy node:  right child balance <= 0 -> RR,   > 0 -> RL
 ```
+
+![Which rotation](svgs/avl_rebalance.svg)
 
 ---
 
-# 4. Right Rotation
+## 4. Right rotation (LL case)
 
-**Implemented around:** `~00:30:00`
-
-## Used For
-
-The direct LL case:
-
-```text
-        A                         B
-       / \                       / \
-      B   T4    right(A)        T1  A
-     / \        -------->           / \
-    T1 T2                          T2 T4
-```
-
-## Pointer Changes
-
-Before changing pointers, save:
-
-```text
-B  = A.left
-T2 = B.right
-```
-
-Then:
-
-```text
-B.right = A
-A.left  = T2
-```
-
-## Java Implementation
+Save `b = a.left` and `transfer = b.right` **before** changing pointers, then set `b.right = a` and `a.left = transfer`. The subtree `transfer` must be re-attached, or it is lost.
 
 ```java
 static AVLNode rotateRight(AVLNode a) {
@@ -244,25 +134,13 @@ static AVLNode rotateRight(AVLNode a) {
 
 The method must return `b`, because `b` is now the root of this subtree.
 
+![Right rotation](svgs/avl_rotate_right.svg)
+
 ---
 
-# 5. Left Rotation
+## 5. Left rotation (RR case)
 
-**Implemented around:** `~00:33:00`
-
-## Used For
-
-The direct RR case:
-
-```text
-      A                              B
-     / \                            / \
-    T1  B       left(A)            A  T4
-       / \      -------->         / \
-      T2 T4                      T1 T2
-```
-
-## Java Implementation
+The mirror image: `b = a.right`, `transfer = b.left`, then `b.left = a`, `a.right = transfer`.
 
 ```java
 static AVLNode rotateLeft(AVLNode a) {
@@ -279,81 +157,45 @@ static AVLNode rotateLeft(AVLNode a) {
 }
 ```
 
-## Rotation Invariant
+![Left rotation](svgs/avl_rotate_left.svg)
 
-Rotations change the shape but preserve inorder order.
-
-Before and after either rotation:
-
-```text
-all values in T1 < B < all values in T2 < A < all values in T4
-```
-
-or its mirror.
-
-That is why the BST property remains valid.
+**Rotation invariant:** a rotation changes the shape but keeps the inorder order (`values of T1 < b < values of transfer < a < values of T4`, or its mirror), so the BST property stays valid.
 
 ---
 
-# 6. Double Rotations
+## 6. Double rotations
 
-**Discussed around:** `~00:39:00`
-
-## LR Case
-
-The root is left-heavy, but its left child is right-heavy:
-
-```text
-       A
-      /
-     B
-      \
-       C
-```
-
-First convert LR to LL:
+**LR:** the node is left-heavy but its left child is right-heavy (a bend). First turn LR into LL:
 
 ```java
 root.left = rotateLeft(root.left);
 ```
 
-Then fix LL:
+then fix LL:
 
 ```java
 return rotateRight(root);
 ```
 
-## RL Case
-
-The root is right-heavy, but its right child is left-heavy:
-
-```text
-    A
-     \
-      B
-     /
-    C
-```
-
-First convert RL to RR:
+**RL:** the node is right-heavy but its right child is left-heavy. First turn RL into RR:
 
 ```java
 root.right = rotateRight(root.right);
 ```
 
-Then:
+then:
 
 ```java
 return rotateLeft(root);
 ```
 
+![Double rotations](svgs/avl_double.svg)
+
 ---
 
-# 7. Unified Rebalancing Helper
+## 7. One rebalancing helper
 
-**Starts around:** `~00:24:00`
-
-Every insertion or deletion can call one common method:
+Every insertion and deletion calls this on each node on the way back up:
 
 ```java
 static AVLNode rebalance(AVLNode root) {
@@ -389,33 +231,45 @@ static AVLNode rebalance(AVLNode root) {
 }
 ```
 
-## Why Use `> 1` and `< -1`
-
-In a correctly maintained AVL insertion/deletion, imbalance normally reaches only `+2` or `-2`.
-
-Using:
+**Why `> 1` and `< -1`:** in a correctly maintained AVL tree the imbalance only reaches `+2` or `-2`. Testing
 
 ```java
 root.balance > 1
 root.balance < -1
 ```
 
-is more defensive than checking exactly `2` and `-2`, particularly when balancing an arbitrary existing BST.
+is more defensive than checking exactly `2` and `-2`, which helps when balancing an arbitrary BST (Q3).
 
 ---
 
-# Question 1 — Insert into an AVL Tree
+## Q1. Insert into an AVL tree
 
-**Starts around:** `~00:45:00`
+**Problem:** Given the root of an AVL tree and a value, insert the value and return the root, so that the tree is still a valid AVL tree (a BST with every `|balance| <= 1`). A value that is already present is ignored.
 
-## Algorithm
+**Constraints:**
+- Up to `10^5` insertions; values fit in an `int`.
+- After every insertion the tree must be height-balanced.
 
-1. Perform ordinary recursive BST insertion.
-2. On the way back from recursion, update each ancestor's metadata.
-3. Rebalance every ancestor.
-4. Return the possibly new subtree root.
+**Example 1:**
+```
+Input:  insert 30, 20, 10 into an empty tree
+Output: [20,10,30]
+Explanation: 30 -> 20 -> 10 is a chain (LL at 30), so 30 is rotated right.
+```
 
-## Java Implementation
+**Example 2:**
+```
+Input:  insert 10, 20, 30, 40, 50, 25
+Output: [30,20,40,10,25,null,50]
+```
+
+![The question](svgs/ins_question.svg)
+
+### Algorithm
+
+1. Do an ordinary recursive BST insertion.
+2. On the way back from the recursion, call `rebalance` on each ancestor (it updates height and balance first).
+3. Return the (possibly new) root of each subtree.
 
 ```java
 static AVLNode insert(AVLNode root, int value) {
@@ -436,127 +290,63 @@ static AVLNode insert(AVLNode root, int value) {
 }
 ```
 
-## Why the Return Assignment Matters
-
-A rotation changes the root of the affected subtree.
-
-Therefore:
+**Why the return value must be stored:** a rotation changes the root of the subtree, so
 
 ```java
 root.left = insert(root.left, value);
 ```
 
-is required. Calling `insert(root.left, value)` without assignment loses the new subtree root after a rotation.
-
-Similarly, the public/root call must keep the returned value:
+is required; calling `insert(root.left, value)` without the assignment loses the new subtree root. The top-level call must also keep the result:
 
 ```java
 root = insert(root, value);
 ```
 
-## Example: LL Insertion
+![Insert logic](svgs/ins_logic.svg)
 
-Insert:
+![Insert dry run](svgs/ins_dry.svg)
 
-```text
-30, 20, 10
-```
+**Time Complexity:** `O(log n)` per insertion: the tree stays balanced, so the path is `O(log n)` and each ancestor does `O(1)` work (at most one rebalance actually rotates, because the rotated subtree gets back its old height). **Space Complexity:** `O(log n)` recursion stack.
 
-Before rebalancing:
-
-```text
-    30
-   /
-  20
- /
-10
-```
-
-At node `30`:
-
-```text
-balance(30) = 2
-balance(20) = 1
-```
-
-This is LL, so right-rotate `30`:
-
-```text
-   20
-  /  \
-10   30
-```
-
-## Example: LR Insertion
-
-Insert:
-
-```text
-30, 10, 20
-```
-
-Before:
-
-```text
-    30
-   /
-  10
-    \
-     20
-```
-
-At node `30`:
-
-```text
-balance(30) = 2
-balance(10) = -1
-```
-
-Steps:
-
-1. left-rotate node `10`;
-2. right-rotate node `30`.
-
-Result:
-
-```text
-   20
-  /  \
-10   30
-```
-
-## Complexity
-
-Because the tree remains balanced:
-
-- Search path: `O(log n)`
-- Updating and rotating ancestors: `O(log n)`
-- Each ancestor needs at most a constant amount of rotation work
-- Total insertion: `O(log n)`
-- Recursive stack: `O(log n)`
-
-## Common Insertion Mistakes
-
-- Rebalancing before recursively inserting.
-- Forgetting to update height before checking balance.
-- Updating only the balance but not the height.
+**Common insertion mistakes:**
+- Rebalancing before the recursive insert.
+- Not updating the height before checking the balance.
+- Updating the balance but not the height.
 - Returning the old root after a rotation.
-- Forgetting to connect the recursive return value.
-- Using the inserted value alone to decide rotations during deletion; deletion requires child-balance checks.
+- Not storing the recursive return value.
+- Choosing the rotation from the inserted value; this breaks in deletion, where the child balances must be checked.
+
+![Edge cases](svgs/insedge_cases.svg)
 
 ---
 
-# Question 2 — Delete from an AVL Tree
+## Q2. Delete from an AVL tree
 
-**Starts around:** `~02:09:00`
+**Problem:** Given the root of an AVL tree and a value, delete the node with that value (if present) and return the root, so that the tree is still a valid AVL tree.
 
-## Step 1: Ordinary BST Deletion
+**Constraints:**
+- Up to `10^5` operations; values fit in an `int`.
+- The value may be absent; then the tree is unchanged.
 
-Find the node using BST ordering.
+**Example 1:**
+```
+Input:  root = [20,10,30,null,null,null,40], delete 10
+Output: [30,20,40]
+Explanation: 20 becomes right-heavy (RR), so it is rotated left.
+```
 
-### Zero or one child
+**Example 2:**
+```
+Input:  root = [8,5,11,3,7,10,12,2,4,6,null,9,null,null,null,1], delete 12
+Output: [5,3,8,2,4,7,10,1,null,null,null,6,null,9,11]
+Explanation: rotations are needed at two ancestors, 11 and then 8.
+```
 
-Return the surviving child:
+![The question](svgs/del_question.svg)
+
+### Step 1: ordinary BST deletion
+
+Find the node with BST ordering. With **zero or one child**, return the surviving child:
 
 ```java
 if (root.left == null) {
@@ -568,26 +358,19 @@ if (root.right == null) {
 }
 ```
 
-### Two children
+With **two children**, copy the maximum of the left subtree (predecessor) or the minimum of the right subtree (successor) into the node, then delete that value from where it was.
 
-Replace the value with:
+![Delete cases](svgs/del_logic.svg)
 
-- maximum of the left subtree, or
-- minimum of the right subtree.
+### Step 2: rebalance on the return path
 
-Then delete that replacement value from its original location.
-
-## Step 2: Rebalance on the Return Path
-
-Deletion can reduce the height of a subtree, making an ancestor unbalanced.
-
-After the ordinary BST deletion:
+Deletion can make a subtree shorter, which can unbalance an ancestor. After the BST deletion:
 
 ```java
 return rebalance(root);
 ```
 
-## Java Implementation
+### Java implementation
 
 ```java
 static AVLNode delete(AVLNode root, int value) {
@@ -624,80 +407,62 @@ static AVLNode maximum(AVLNode node) {
 }
 ```
 
-## Why Deletion Is More Subtle
+### Why deletion is more subtle
 
-Insertion adds one node to one path. After the first repair, higher ancestors are often already balanced.
+Insertion adds one node; after the first repair the subtree is back to its old height, so higher ancestors are fine. Deletion can make a subtree shorter **after** a rotation too, so several ancestors may need rotations. The recursion therefore rebalances every ancestor.
 
-Deletion can decrease subtree height and cause imbalance at several ancestors. The recursive return path must therefore rebalance every ancestor.
-
-## Child Balance of Zero
-
-After deletion, this is a valid LL-type configuration:
-
-```text
-root.balance      = 2
-root.left.balance = 0
-```
-
-It still requires a right rotation.
-
-That is why the conditions use:
+**Child balance 0:** after a deletion, `root.balance = 2` with `root.left.balance = 0` is possible. It is an LL case and needs a single right rotation. That is why the tests are
 
 ```java
 root.left.balance >= 0
 root.right.balance <= 0
 ```
 
-## Complexity
+![Child balance zero](svgs/del_zero.svg)
 
-- Time: `O(log n)`
-- Recursive stack: `O(log n)`
+![Delete dry run](svgs/del_dry.svg)
 
-## Common Deletion Mistakes
+**Time Complexity:** `O(log n)` per deletion (path length `O(log n)`, `O(1)` work per ancestor, up to `O(log n)` rotations in total). **Space Complexity:** `O(log n)` recursion stack.
 
-- Performing BST deletion but never rebalancing.
-- Returning early from a two-child case before rebalancing.
-- Copying the predecessor and not deleting its original occurrence.
-- Using strict `> 0`/`< 0` child-balance tests and mishandling a zero balance.
-- Rebalancing only the physically removed node instead of all ancestors.
+**Common deletion mistakes:**
+- Doing the BST deletion but never rebalancing.
+- Returning early in the two-children case before rebalancing.
+- Copying the predecessor but not deleting its original node.
+- Using strict `> 0` / `< 0` child tests, which mishandle a child balance of 0.
+- Rebalancing only near the removed node instead of all ancestors.
 
----
-
-# Question 3 — Balance a Binary Search Tree
-
-**LeetCode 1382 starts around:** `~02:24:00`
-
-## Problem
-
-Given the root of a possibly skewed BST, return any height-balanced BST containing the same node values.
-
-The inorder order must remain sorted, but the exact final shape is not unique.
-
-## Important Difference from Normal AVL Insertion
-
-An AVL insertion starts with a tree that is already balanced and introduces only one new node.
-
-LeetCode 1382 may provide an arbitrarily skewed tree whose balance factor is much larger than `2` in magnitude. A helper written only for the normal AVL invariant may need repeated rotations or careful bottom-up processing.
+![Edge cases](svgs/deledge_cases.svg)
 
 ---
 
-## Approach A — Inorder Array + Balanced Reconstruction
+## Q3. Balance a Binary Search Tree (LeetCode 1382)
 
-This is the simplest and most reliable interview solution.
+**Problem:** Given the `root` of a binary search tree, return a **balanced** binary search tree with the same node values. If there is more than one answer, return any of them. A BST is balanced if the depth of the two subtrees of every node never differs by more than `1`.
 
-### Observation
+**Constraints:**
+- The number of nodes in the tree is in the range `[1, 10^4]`.
+- `1 <= Node.val <= 10^5`
 
-Inorder traversal of a BST produces sorted values.
+**Example 1:**
+```
+Input:  root = [1,null,2,null,3,null,4,null,null]
+Output: [2,1,3,null,null,null,4]
+Explanation: [3,1,4,null,2] is also correct.
+```
 
-For a sorted range:
+**Example 2:**
+```
+Input:  root = [2,1,3]
+Output: [2,1,3]
+```
 
-1. choose its middle value as the root;
-2. recursively build the left half;
-3. recursively build the right half.
+![The question](svgs/bal_question.svg)
 
-Choosing the middle keeps subtree sizes as equal as possible.
+**Difference from AVL insertion:** an AVL insertion starts from a balanced tree and adds one node. Here the input can be a long chain whose balance is far beyond `±2`, so one rotation per node is not enough.
 
-### Java Implementation
+### Approach 1: inorder list + rebuild from the middle
+
+The inorder traversal of a BST is sorted. For a sorted range, make the middle value the root and build the left half and the right half recursively. Picking the middle keeps the two sides within one node of each other, so the result is balanced.
 
 ```java
 import java.util.*;
@@ -742,57 +507,35 @@ class Solution {
 }
 ```
 
-### Complexity
+![Rebuild dry run](svgs/bal_rebuild.svg)
 
-- Inorder traversal: `O(n)`
-- Reconstruction: `O(n)`
-- Total time: `O(n)`
-- Value array: `O(n)`
-- Recursion stack: `O(n)` for the initial skewed-tree inorder traversal in the worst case
+**Time Complexity:** `O(n)` (inorder `O(n)` + rebuild `O(n)`). **Space Complexity:** `O(n)` for the list, plus `O(n)` recursion stack for the inorder on a chain (the rebuild itself is only `O(log n)` deep).
 
-### Reusing Existing Nodes
-
-Instead of storing values, store node references:
+**Reusing the existing nodes:** store node references instead of values,
 
 ```java
 List<TreeNode> nodes
 ```
 
-Before rebuilding, assign new left and right links from the midpoint recursion. This avoids allocating new nodes but still uses an `O(n)` array.
+and set new `left`/`right` links during the middle recursion. No new nodes are allocated, but the list is still `O(n)`.
 
----
+### Approach 2: balancing with rotations
 
-## Approach B — Rotation-Based Balancing
-
-**Explored from:** `~02:39:00` onward
-
-The lecture reuses:
-
-- stored height;
-- balance-factor calculation;
-- left rotation;
-- right rotation;
-- the four-case rotation selector.
-
-The conceptual bottom-up plan is:
+Reuse the stored height, the balance factor, both rotations and the four-case selector, bottom-up:
 
 1. balance the left subtree;
 2. balance the right subtree;
-3. update the current node's height;
-4. rotate the current node if necessary;
-5. continue until the resulting subtree satisfies the balance condition.
+3. update the node's height;
+4. rotate the node if needed;
+5. repeat until this subtree satisfies the balance rule.
 
-## Rotation Helper for a Standard Tree Node
-
-If the platform's `TreeNode` does not contain a height field, maintain heights externally:
+LeetCode's `TreeNode` has no height field. Either keep the heights outside the node:
 
 ```java
 Map<TreeNode, Integer> heights = new IdentityHashMap<>();
 ```
 
-or recalculate them during a dedicated bottom-up transformation.
-
-A node type containing height makes the mechanics clearer:
+or copy the tree into a node type that stores the height, as here:
 
 ```java
 static AVLNode balanceWithRotations(AVLNode root) {
@@ -818,102 +561,24 @@ static AVLNode balanceWithRotations(AVLNode root) {
 }
 ```
 
-## Caution About the Rotation Approach
+![Rotations dry run](svgs/bal_rotations.svg)
 
-For ordinary AVL insertion/deletion, the precondition is that the tree was balanced before one local update.
+**Caution:** for an arbitrary chain, the balance can be much larger than `2`, one rotation does not finish the job, heights must be updated after every pointer change, and nodes moved by a rotation may still be unbalanced. That is why the loop balances the children again after each rotation.
 
-For an arbitrary skewed BST:
+**Time Complexity:** `O(n)` for an already balanced tree, but **`O(n^2)` in the worst case**: on a sorted chain the code makes about `2n^2` recursive calls (measured for n = 250 to 2000; about 7300 rotations for n = 1000), because every rotation re-walks both subtrees. **Space Complexity:** `O(h)` recursion stack, `O(n)` on the initial chain.
 
-- balance magnitude can be much greater than `2`;
-- one local rotation may not completely balance the subtree;
-- heights must be updated after every pointer change;
-- nodes displaced by a rotation may themselves still be unbalanced.
-
-The inorder-rebuild method is therefore shorter, easier to prove, and usually preferred for LeetCode 1382.
-
-## Space Trade-off
-
-| Approach | Time | Extra space | Reuses original structure? |
+| Approach | Time | Extra space | Reuses nodes? |
 |---|---:|---:|---|
-| Inorder array + rebuild | `O(n)` | `O(n)` | optionally |
-| Carefully implemented rotations | depends on implementation | `O(h)` stack plus height storage if needed | yes |
+| Inorder list + rebuild | `O(n)` | `O(n)` | optionally |
+| Rotations (code above) | `O(n^2)` worst case | `O(h)` stack + height per node | yes |
+
+The inorder rebuild is shorter, easier to prove, and the usual answer for LeetCode 1382.
+
+![Edge cases](svgs/baledge_cases.svg)
 
 ---
 
-# AVL Tree Rotations & Imbalance Resolution
-
-An AVL tree maintains height balance ($\text{Balance Factor} \in \{-1, 0, +1\}$) after insertions and deletions by applying **rotations**.
-
-$$\text{Balance Factor}(u) = \text{Height}(u.\text{left}) - \text{Height}(u.\text{right})$$
-
-There are **4 fundamental imbalance cases**, classified by which subtrees caused the imbalance:
-
----
-
-### 1. Single Rotations: LL and RR Cases
-
-When the newly inserted node is on the **outer** subtree of the heavy child (straight line), a single rotation restores balance in $\mathcal{O}(1)$ time.
-
-![AVL Tree Single Rotations](01_avl_single_rotations_ll_rr.svg)
-
-#### A. Left-Left (LL) Case
-- **Condition**: $\text{Balance}(\text{node}) > 1$ and $\text{Balance}(\text{node.left}) \ge 0$.
-- **Cause**: Left child's left subtree is heavier.
-- **Resolution**: **Right Rotation** (`rightRotate(root)`).
-  - The left child rises to become the new subtree root.
-  - The old root is rotated down to become the right child of the new root.
-  - Inorder traversal order is strictly preserved.
-
-#### B. Right-Right (RR) Case
-- **Condition**: $\text{Balance}(\text{node}) < -1$ and $\text{Balance}(\text{node.right}) \le 0$.
-- **Cause**: Right child's right subtree is heavier.
-- **Resolution**: **Left Rotation** (`leftRotate(root)`).
-  - The right child rises to become the new subtree root.
-  - The old root is rotated down to become the left child of the new root.
-
----
-
-### 2. Double Rotations: LR and RL Cases
-
-When the insertion creates a **zig-zag** shape on the inner subtree, a single rotation cannot balance the tree directly. We perform a **double rotation**:
-1. **Step 1**: Rotate the child to straighten the zig-zag into a line ($\text{LR} \rightarrow \text{LL}$ or $\text{RL} \rightarrow \text{RR}$).
-2. **Step 2**: Rotate the root using the existing single rotation function.
-
-![AVL Tree Double Rotations](02_avl_double_rotations_lr_rl.svg)
-
-#### A. Left-Right (LR) Case
-- **Condition**: $\text{Balance}(\text{node}) > 1$ and $\text{Balance}(\text{node.left}) < 0$.
-- **Cause**: Left child's right subtree is heavier.
-- **Resolution**:
-  1. `node.left = leftRotate(node.left)` $\rightarrow$ Converts LR into LL.
-  2. `return rightRotate(node)` $\rightarrow$ Balances the resulting LL tree.
-
-#### B. Right-Left (RL) Case
-- **Condition**: $\text{Balance}(\text{node}) < -1$ and $\text{Balance}(\text{node.right}) > 0$.
-- **Cause**: Right child's left subtree is heavier.
-- **Resolution**:
-  1. `node.right = rightRotate(node.right)` $\rightarrow$ Converts RL into RR.
-  2. `return leftRotate(node)` $\rightarrow$ Balances the resulting RR tree.
-
----
-
-### 3. Rotation Decision Matrix & Detection Logic
-
-![AVL Rotation Decision Matrix](03_avl_rotation_decision_matrix.svg)
-
-| Case | Parent Balance | Child Balance | Step 1 (Child) | Step 2 (Root) | Total Rotations |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **LL** | $> +1$ | $\ge 0$ | — | `rightRotate(node)` | 1 (Single) |
-| **LR** | $> +1$ | $< 0$ | `leftRotate(node.left)` | `rightRotate(node)` | 2 (Double) |
-| **RR** | $< -1$ | $\le 0$ | — | `leftRotate(node)` | 1 (Single) |
-| **RL** | $< -1$ | $> 0$ | `rightRotate(node.right)` | `leftRotate(node)` | 2 (Double) |
-
----
-
-
-
- 
-# Complete Reusable AVL Class
+## Complete reusable AVL class
 
 ```java
 public class AVLTree {
@@ -1065,79 +730,37 @@ public class AVLTree {
 
 ---
 
-# Rotation Decision Table
+## Revision
 
-| Root balance | Heavy-child balance | Case | Fix |
+### Rotation decision table
+
+| Node balance | Heavy-child balance | Case | Fix |
 |---:|---:|---|---|
 | `> 1` | `>= 0` | LL | rotate right |
 | `> 1` | `< 0` | LR | rotate left child, then rotate right |
 | `< -1` | `<= 0` | RR | rotate left |
 | `< -1` | `> 0` | RL | rotate right child, then rotate left |
 
-## Memory Shortcut
+**Memory shortcut:** same direction = one rotation; a bend = two rotations. The final rotation is always opposite to the heavy side (left-heavy → final right rotation, right-heavy → final left rotation).
 
-```text
-same direction  -> one rotation
-opposite bend   -> two rotations
-```
+### Invariants to check after every insert, delete or rotation
 
-The final rotation is always opposite to the root's heavy side:
+- **BST:** all left values `<` node value `<` all right values.
+- **Height:** `node.height = max(height(node.left), height(node.right)) + 1`.
+- **Balance:** `node.balance = height(node.left) - height(node.right)`.
+- **AVL:** `-1 <= node.balance <= 1`.
+- **Links:** no subtree is lost in a rotation; the transfer subtree is re-attached.
 
-```text
-left-heavy root  -> final right rotation
-right-heavy root -> final left rotation
-```
+### Common rotation bugs
 
----
-
-# AVL Invariants to Verify
-
-After every insertion, deletion, or rotation, check:
-
-## BST invariant
-
-```text
-all left values < node value < all right values
-```
-
-## Height invariant
-
-```text
-node.height =
-    max(height(node.left), height(node.right)) + 1
-```
-
-## Balance invariant
-
-```text
-node.balance =
-    height(node.left) - height(node.right)
-```
-
-## AVL invariant
-
-```text
--1 <= node.balance <= 1
-```
-
-## Link invariant
-
-No subtree is lost during rotation. The middle/transfer subtree must be reattached.
-
----
-
-# Common Rotation Bugs
-
-## 1. Losing the transfer subtree
-
-Incorrect:
+**1. Losing the transfer subtree.** Wrong:
 
 ```java
 b.right = a;
 a.left = null;
 ```
 
-Correct:
+Right:
 
 ```java
 AVLNode transfer = b.right;
@@ -1145,67 +768,43 @@ b.right = a;
 a.left = transfer;
 ```
 
-## 2. Updating heights in the wrong order
-
-After rotation:
+**2. Updating heights in the wrong order.** After a rotation:
 
 ```java
 update(oldRoot);
 update(newRoot);
 ```
 
-## 3. Not returning the new root
+**3. Not returning the new root.** Every rotation changes the subtree root.
 
-Every rotation changes the subtree root.
+**4. Stale balance factors.** Call `update(root)` before choosing a rotation.
 
-## 4. Using stale balance factors
+**5. Mixing up LR and RL.** LR: left child rotates left, then the node rotates right. RL: right child rotates right, then the node rotates left.
 
-Call `update(root)` before selecting a rotation.
+**6. Thinking a rotation changes only two links.** The transfer subtree moves too, and it must keep the BST order.
 
-## 5. Reversing LR and RL
+### Complexity summary
 
-```text
-LR: left child rotates left; root rotates right
-RL: right child rotates right; root rotates left
-```
-
-## 6. Assuming a rotation changes only two links
-
-The transfer subtree must preserve the complete BST ordering.
-
----
-
-# Complexity Summary
-
-| Operation | Ordinary skewed BST | AVL tree |
+| Operation | Ordinary BST (worst case) | AVL tree |
 |---|---:|---:|
-| Search | `O(n)` worst case | `O(log n)` |
-| Insert | `O(n)` worst case | `O(log n)` |
-| Delete | `O(n)` worst case | `O(log n)` |
-| Single rotation | — | `O(1)` |
-| Rebuild balanced BST from inorder | — | `O(n)` |
+| Search | `O(n)` | `O(log n)` |
+| Insert | `O(n)` | `O(log n)` |
+| Delete | `O(n)` | `O(log n)` |
+| One rotation | — | `O(1)` |
+| Rebuild a balanced BST from inorder | — | `O(n)` |
 
-AVL nodes use `O(1)` additional metadata per node for height/balance.
+Each AVL node stores `O(1)` extra data (height, balance).
 
----
+### Final checklist
 
-# Final Revision Checklist
-
-- An AVL tree is both a BST and height-balanced.
-- Use one consistent height convention.
-- Balance factor in this lecture is `left height - right height`.
-- Update height before checking balance.
-- LL requires a right rotation.
-- RR requires a left rotation.
-- LR requires left rotation on the child, then right rotation on the root.
-- RL requires right rotation on the child, then left rotation on the root.
-- Update the old root before the new root after rotation.
-- Insertion and deletion must return the possibly rotated subtree root.
-- Deletion must rebalance every ancestor on the return path.
-- Child balance `0` matters during AVL deletion.
-- For LeetCode 1382, inorder plus midpoint reconstruction is the cleanest `O(n)` solution.
-
-
-
-
-
+- An AVL tree is a BST that is also height-balanced.
+- Use one height convention everywhere (here `height(null) = -1`).
+- Balance factor = left height − right height.
+- Update the height before checking the balance.
+- LL → right rotation; RR → left rotation.
+- LR → rotate the child left, then the node right; RL → rotate the child right, then the node left.
+- After a rotation, update the old root before the new root.
+- Insert and delete must return the (possibly rotated) subtree root.
+- Delete must rebalance every ancestor on the way back.
+- A child balance of `0` only happens after a delete and is treated as LL / RR.
+- For LeetCode 1382, inorder + rebuild from the middle is the clean `O(n)` solution.

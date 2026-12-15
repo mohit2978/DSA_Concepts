@@ -643,7 +643,7 @@ class Solution {
 
 - **Time: `O(n)`.** Each node is visited once.
 - **Space: `O(h)`** for the recursion stack.
-![alt text](<005path sum _240401_000608(10).jpg>) ![alt text](<005path sum _240401_000608(11).jpg>) ![alt text](<005path sum _240401_000608(12).jpg>) ![alt text](<005path sum _240401_000608(13).jpg>) ![alt text](<005path sum _240401_000608(14).jpg>) ![alt text](<005path sum _240401_000608(15).jpg>)
+
 
 ## Is it DP on trees?
 

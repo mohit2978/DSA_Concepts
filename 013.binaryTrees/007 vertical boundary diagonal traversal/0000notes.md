@@ -494,10 +494,3 @@ Since the height of a tree ($H$) can at most be $N$ (in a skewed tree) and is us
 
 ![Boundary traversal edge cases](svgs/bdedge_cases.svg)
 
-# Handwritten pages
-
-### Q1. Vertical Order Traversal
-![alt text](002_3_hard_traversal_ques(3).jpg) ![alt text](002_3_hard_traversal_ques(4).jpg) ![alt text](002_3_hard_traversal_ques(5).jpg) ![alt text](002_3_hard_traversal_ques(6).jpg) ![alt text](002_3_hard_traversal_ques(7).jpg)
-
-### Q2. Diagonal Traversal
-![alt text](002_3_hard_traversal_ques(10).jpg) ![alt text](002_3_hard_traversal_ques(13).jpg) ![alt text](002_3_hard_traversal_ques(14).jpg) ![alt text](002_3_hard_traversal_ques(15).jpg) ![alt text](002_3_hard_traversal_ques(16).jpg)

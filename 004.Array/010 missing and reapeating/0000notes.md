@@ -233,28 +233,3 @@ class Solution {
 
 ![Repeating and missing number edge cases](svgs/mredge_cases.svg)
 
----
-
-# Handwritten pages
-
-> **Two corrections to these pages:**
-> - Page 2: `y = (a - b) / 2` has the wrong sign. It must be `y = (b - a) / 2`. The other formula there, `y = b - x`, is correct.
-> - Page 3: in `~(xr - 1)`, the bits to the right of the rightmost set bit are all **0**, not 1. The example on the same page, `0100111000`, shows it correctly.
-
-![Page 1](Scanned_20251210-2105-01.jpg)
-
-![Page 2](Scanned_20251210-2105-02.jpg)
-
-![Page 3](Scanned_20251210-2105-03.jpg)
-
-![Page 4](Scanned_20251210-2105-04.jpg)
-
-![Page 5](Scanned_20251210-2105-05.jpg)
-
-### Screenshots about `int` and `long long`
-
-> **Correction:** the second screenshot says `long long` is safe for `n` up to about `10^9`. For `n * (n+1) * (2n+1)` the real limit is about `1.66 * 10^6`. This is still enough here.
-
-![Why int fails](image.png)
-
-![Why long long fixes it](image-1.png)
