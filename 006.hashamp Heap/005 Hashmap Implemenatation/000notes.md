@@ -1,538 +1,339 @@
+# HashMap Implementation
 
-**Hash Map operations and their time complexities:**
-- Insert → O(1)
-- Delete → O(1)
-- Search on some index/key → O(1)
+1. How a HashMap works: hash function, collisions, load factor
+2. Chaining and open addressing (linear, quadratic, double hashing)
+3. HashMap from scratch: three versions
+4. LC 706 Design HashMap
+5. What interviewers ask about the internals
+6. Refresher: heap and heapSort
 
-All three are O(1) — this is the power of Hash Map.
+| Operation | Average | Worst case |
+|---|---|---|
+| insert, search, delete | `O(1)` | `O(n)`, when all keys are in one bucket |
 
 ---
+
+# Part 1. How a HashMap works
 
 ## Direct Access Table (DAT)
 
-**Problem:** Count the frequency of elements in: `0, 1, 8, 4, 6, 8, 9, 1, 1, 0, 1`
+**Problem:** count the frequency of the elements in `0, 1, 8, 4, 6, 8, 9, 1, 1, 0, 1`.
 
-**Solution approach:** Use a **Direct Access Table (DAT)**
-
-What is a DAT? It is:
-- Just a Hash Map where keys are numbers
-- OR simply a plain array (if the frequency/value range is not very large)
-
-**When can you use a plain array instead of a Hash Map?**
-When the key range is small and known. For example, if all elements are between 0–9, you can use an array of size 10 as your "hash map."
-
-**Rule:** For Count Sort type problems → Use DAT
-
----
-
-## How Hash Map Works Internally
-
-**The mechanism:**
-
-There is a **Pool of Keys** (e.g., A, B, C, D, E, F, G, H).
-
-These keys are passed through a **Hash Function**.
-
-The Hash Function is applied ON the key and returns a number (an array index).
-
-The value is then stored at that index in an array.
-
-**So:** Based on the value returned by the Hash Function, the value is placed at that array index. The value is stored in the array at that position.
-
-**Visually:**
-```
-Key (e.g., "C") → [Hash Function] → index 2 → Array[2] = value
-```
-
-This is why lookup is O(1) — given a key, apply the hash function, get the index directly, access the array at that index. No searching needed.
-
----
-
-## Collision & Chaining
-
-**Collision:** A collision occurs when **multiple keys map to the same array index** through the hash function.
-
-**Example:** If h("A") = 3 and h("G") = 3, both want to go to index 3 — that's a collision.
-
-**How to avoid collision?**
-Use a better hash function that distributes keys more uniformly.
-
-**But if collision still occurs, two main techniques to handle it:**
-
-**Technique 1 — Chaining:**
-- At each array index, instead of storing one value, store a **Linked List**
-- When multiple keys map to the same index, all their values go into the Linked List at that index
-- When searching, go to the index and then search within the Linked List
-
-**Interview Tip:**
-Chaining is the primary collision resolution technique expected in coding interviews because it is straightforward to implement and reason about.
-
-**Searching in Chaining:**
-We do searching within the Linked List at each index.
-
----
-
-## Chaining: Load Factor & Time Complexity
-
-**Linked List search takes O(N)** — but we try to keep the Linked List size limited.
-
-**How?** By keeping the Linked List of size λ (lambda). This limits the size of each LL, so:
-- Search time in each LL = O(λ)
-- Insert time = O(λ)
-- Delete time = O(λ)
-
-Since λ is limited (kept small by design), we say insert and delete time is effectively **O(1)**.
-
-**λ (lambda) is called the Load Factor.**
-
-The load factor = number of elements / table size. When it gets too large, the hash table **rehashes** (resizes) itself to keep λ small.
-
-**Other techniques for collision management exist**, such as Open Addressing, covered next.
-
----
-
-## Open Addressing: Introduction & Linear Probing Setup
-
-**Technique 2 — Open Addressing:**
-In open addressing, all elements are stored IN the array itself — no linked lists, no extra memory outside the array.
-
-When a collision occurs, we look for another empty slot in the array.
-
-**Example setup:**
-- Elements to insert: `11, 21, 44, 31, 22, 45, 43`
-- Table size: 10
-- Hash function: `h(x) = x % 10`
-
-**Starting insertions:**
-
-- 11 % 10 = 1 → 11 maps to index **1** ✓
-- 21 % 10 = 1 → collision! Index 1 is taken → 21 goes to **next empty space** → index **2** ✓
-
-**Key guarantee:** It is guaranteed that we will never have more elements than the table size. So we will always find an empty slot.
-
----
-
-## Linear Probing: Continuing Insertions
-
-Continuing with the remaining insertions:
-
-- 44 % 10 = 4 → maps to index **4** ✓
-- 31 % 10 = 1 → index 1 is filled → try index 2 → filled → try index 3 → **31 goes to 3** ✓
-
-**What is Linear Probing?**
-When a collision happens, we search **linearly** (one by one, +1 each time) for the next empty slot. This linear search for an empty probe space is called **Linear Probing**.
-
-**Table state so far:**
-
-```
-Index: 0  | 1  | 2  | 3  | 4  | 5 | 6 | 7 | 8 | 9
-Value: _  | 11 | 21 | 31 | 44 | _ | _ | _ | _ | _
-```
-
-**Now comes 22:**
-- 22 % 10 = 2 → index 2 is filled → linear probing → goes to next empty space → **index 5** ✓
-
-(Index 3 and 4 are also filled, so probing goes 2→3→4→5, landing at 5.)
-
----
-
-## Disadvantage of Linear Probing: Clustering
-
-**Disadvantage of Linear Probing → Clustering**
-
-Suppose indices 1, 2, 3, 6, 7 are already filled (a cluster exists).
-
-**Question:** What is the probability of the next new element going to index 4?
-
-At index 4, an element can arrive there if its hash maps to indices 1, 2, 3, OR 4 — because from any of those filled indices, linear probing will eventually push it to index 4.
-
-- Elements ending in 1 → hash to 1 → probe → land at 4
-- Elements ending in 2 → hash to 2 → probe → land at 4
-- Elements ending in 3 → hash to 3 → probe → land at 4
-- Elements ending in 4 → hash directly to 4
-
-So probability of landing at index 4 = **4/10 = 40%**
-
-Compare:
-- Index 5 → only elements ending in 5 → probability = **1/10 = 10%**
-- Index 8 → elements ending in 6, 7, 8 → probability = **3/10 = 30%**
-- Index 9 → only elements ending in 9 → probability = **1/10 = 10%**
-- Index 0 → only elements ending in 0 → probability = **1/10 = 10%**
-
-All these add up to 100%.
-
-**The problem:** The probability of getting filled NEAR the cluster (index 4) is **much higher** than other indices. So the cluster will keep growing!
-
----
-
-## Primary Clustering: The Snowball Effect
-
-**The real disadvantage:**
-The chances of getting filled near a cluster is MORE than at any other index.
-
-**Snowball analogy:**
-Imagine a snowball rolling on snow. As it rolls, it picks up more snow and gets bigger. The bigger it gets, the MORE snow it picks up per roll. It just keeps growing.
-
-Similarly:
-- A smaller cluster has less probability of attracting the next element
-- A larger cluster has MORE probability of attracting the next element
-- So larger clusters grow even faster — a self-reinforcing cycle
-
-This is called the **Clustering Effect** (or **Primary Clustering**) and we must avoid it.
-
-This is why we don't use Linear Probing in practice.
-
----
-
-## Search & Deletion in Linear Probing
-
-**Search in Linear Probing:**
-- Compute the hash index for the key
-- Start searching linearly from that index
-- Continue until: the value is found OR an **empty index** is found (if empty, the element doesn't exist)
-
-**Deletion — The Problem:**
-
-Suppose the table has: `11 | 21 | 31 | 41 | 55` at indices 1–5.
-
-Now delete **21** from index 2.
-
-Then search for **31**:
-- 31 % 10 = 1 → go to index 1 (found 11, not 31)
-- Linear probe → go to index 2 → it's EMPTY now (21 was deleted)
-- The algorithm concludes: **31 is not found** ❌
-
-But 31 IS there at index 3! The deletion of 21 created a false empty slot that terminated the search too early.
-
-**Solution → Use a Marker (Tombstone):**
-Instead of truly deleting (making the slot empty), we place a **Marker** (also called a tombstone) at the deleted slot. The marker means: "Something was here before, but it's been deleted."
-
-When searching and we encounter a Marker, we **continue searching** — we do NOT stop. We only stop if we find a genuinely empty slot (one that never had an element).
-
----
-
-## Tombstone Marker Behavior & Worst Case Analysis
-
-**Behavior on seeing a Marker during search:**
-On seeing a Marker → **continue the search** (don't stop, the element might be further ahead).
-
-**Time Complexity of Insert, Search, Delete in Open Addressing:**
-In the **worst case**, they can all become **O(N)** — this happens when only one giant cluster exists and every probe goes through it linearly. It's essentially a linear search at that point.
-
-**Clustering is the core problem here.** That's why we don't prefer Linear Probing.
-
----
-
-## Quadratic Probing (Solution to Primary Clustering)
-
-**Why Linear Probing fails:** Because we jump linearly (+1 each time), we create physical adjacent clusters (Primary Clustering).
-
-**Solution → Quadratic Probing:**
-Instead of jumping by 1 each time, we jump by **quadratic increments** (1, 4, 9, 16…).
-
-**Formula for Linear Probing:**
-`h(k, i) = (h(k) + i) mod TableSize`
-(where i = collision number: 1st collision i=1, 2nd collision i=2, etc.)
-
-**Formula for Quadratic Probing:**
-`h(k, i) = (h(k) + c₁·i + c₂·i²) % TableSize`
-
-This means:
-- 1st collision → jump by c₁·1 + c₂·1² positions
-- 2nd collision → jump by c₁·2 + c₂·4 positions
-- 3rd collision → jump by c₁·3 + c₂·9 positions
-- The jumps grow quadratically, spreading elements far apart
-
-**Result:** No physical adjacent clusters form. Elements spread out more.
-
----
-
-## Secondary Clustering in Quadratic Probing
-
-**Quadratic Probing solves Primary Clustering**, but introduces a new problem.
-
-Even though elements don't cluster physically (no adjacent filled slots), consider this:
-
-If two keys X and Y both hash to the **same initial index**, then:
-- They will both follow the **exact same probe sequence** after the collision
-- 1st probe → same position
-- 2nd probe → same position
-- And so on...
-
-They fight for the same slots even if they are physically far apart in the array. They create a **virtual cluster** — a "Secondary Cluster."
-
-**This is called Secondary Clustering.**
-
-Even though there are no contiguous physical clusters, if two elements map to the same initial index, they will follow the exact same probe sequence across the array. This forms a virtual cluster, known as **Secondary Clustering**.
-
----
-
-## Double Hashing: Solution to Secondary Clustering
-
-**Problem with Quadratic Probing:** Two keys colliding at the same index always follow the same probe sequence → Secondary Clustering.
-
-**Root cause:** The probe sequence after collision is the same for both keys because the jump formula only depends on the collision number `i`, not on the key itself.
-
-**Solution → Double Hashing:**
-Use a SECOND, DIFFERENT hash function `h'(k)` that depends on the KEY:
-
-`h(k, i) = (h(k) + i · h'(k)) mod TableSize`
-
-Where:
-- `h(k)` = primary hash function
-- `h'(k)` = secondary hash function (completely different from h(k))
-- `i` = collision number
-
-**Now:** If keys X and Y both collide at the same index, their jump sizes are different because `h'(X) ≠ h'(Y)`. So they follow **completely different probe sequences** after the collision.
-
-**No Secondary Clustering!**
-
-**Key Principle:** When two keys collide, their subsequent probe sequences must diverge. Double Hashing achieves this because the step size depends on the key itself.
-
----
-
-## Secondary Hash Function h'(k) Design & Triple Hashing
-
-**What should h'(k) be?**
-The secondary hash function `h'(k)` can be something like **SHA-256** or any function that guarantees:
-
-> Two different values (keys) will give two different outputs (indices).
-
-This ensures that colliding keys will always have different jump sizes and thus different probe sequences.
-
-**Triple Hashing:**
-Some people even use Triple Hashing — a third hash function. But:
-- More complex to implement
-- More time-consuming to compute
-- It's a **tradeoff**: more hash functions = better collision management but more complexity
-
-**General rule in practice:**
-We use **Double Hashing only** — it provides a good balance between collision management quality and implementation complexity. Triple hashing is rarely worth it.
-
----
-
-## Interview Context & Purpose
-
-**This entire material** (Heap, Recursion, Hash Map) is prepared for:
-- **Telephonic rounds** (phone interviews)
-- **Face-to-face rounds** at top product companies like **Facebook (Meta)** and **Amazon**
-
-This is interview-level DSA content — the depth of understanding expected for FAANG-level technical interviews.
-
-
-# HashMap Physics: Load Factors & Collisions
-
-### 1. The Workflow
-`Key` -> `Hash Function` -> `Index` -> `Storage`
-
-### 2. Load Factor ($\alpha$)
-- **Formula:** $n / m$ (Elements / Capacity).
-- **Threshold (0.75):** When reached, the map doubles in size (Rehash).
-- **Physics:** High load factor = High collisions = Slow performance.
-
-### 3. Collision Resolution
-1. **Chaining:** Use Linked Lists at each index. 
-   - *Pro Tip:* Java 8+ converts long lists (8+ items) into **Red-Black Trees** to keep search $O(\log N)$.
-2. **Open Addressing:** Find the next empty slot.
-   - Linear Probing: $i+1$
-   - Quadratic Probing: $i+k^2$
-   - Double Hashing: $i + k \cdot hash_2(key)$
-
-### 4. Complexity
-- **Average:** $O(1)$ for Search, Insert, and Delete.
-- **Worst Case:** $O(n)$ (When all keys collide into one slot).
-
-## HashMap Implementation — From Scratch
-
-HashMap implementation. HashMap is a table of Key & values.
-
-**HashMap fn →** `put()`, `containsKey()`, `keySet()`, `Set()`, `remove()`, `size()`
-
-**Eg:**
-
-```
-Key      Value
-India    135
-China    200
-Poland   80
-US       280
-```
-
-New we `put(India,140)` → put dekhega ki India hai ya nahi. If already hai toh it will update the India value. `we do put(Pak,50)` then it will be inserted.
-
-Put ke case chota hash fn decide karta hai key kis bucket mein jaegi.
-
-**`Set()`** → key jo hai Map mein jo uski value return ho jaegi & key nahi hai toh Null return hoga.
-
-**`containsKey()`** → return true if key hai Else return false.
-
-**`remove()`** → return value after deletion if key hai, then returns null.
-
-*In demo fn mein parameter Key jati hai. All 3 are `O(1)` operation.*
-
-**`keySet()`** → returns all Keys.
-
-New lets see how these fn work in `O(1)`:
+If the range of the values is **small and known**, a plain array is enough. The value itself is the index. This is called a Direct Access Table. It is used, for example, in Count Sort.
 
 ```java
-public void put(K key, V value) throws Exception { }
-public V get(K key) throws Exception { }
-public boolean containsKey(K key) { }
-public V remove(K key) throws Exception { }
-public ArrayList<K> keyset() throws Exception { }
+int[] arr = {0, 1, 8, 4, 6, 8, 9, 1, 1, 0, 1};
+int[] freq = new int[10];            // the values are 0 to 9
+for (int el : arr) {
+    freq[el]++;                      // the value itself is the index
+}
 ```
 
-**Syntax of various function. HashMap is implemented by Array of Linked List (Address of Array called as Buckets).**
+![Direct Access Table: the value is the index](svgs/hi_dat.svg)
 
-```
-[  0  |  1  |  2  |  3  ]
-   |     |     |     |
-(J,27) (Pak,50) (US,60) (NJ,3)
-   |                       |
-(C,140)                (Iceland,1)
-```
+- **Time:** `O(n)`. **Space:** `O(range)`.
 
-When we do `map.put(UK,200)`, there is Hash fn applied & that tells ki kaun se index ke jaega UK. If UK nahi pade if pade hai toh bataega kaun se index ke pade hai. Suppose hash fn gives bucket 3. So UK is compared with LL on bucket 3, if UK present or not — if UK nil hai toh update value of UK, else insert UK.
+## The hash function
 
-Hash fn chalane ko board sirf uhi bucket se compare karni baki sabse nahi.
+A DAT does not work for words or very large numbers. So the key goes through a **hash function**, which returns an array index:
 
-### Load Factor
+`key → hash function → index → place in the array`
 
-```
-n → Total Elements (Jo Add hui hai)   n = 8
-N → no. of buckets (Array indices)    N = 4
+The same key always gives the same index. So `get` can calculate the index and go there directly, without searching.
 
-λ = n/N = 8/4 = 2
-```
+![How a HashMap works inside](svgs/hi_flow.svg)
 
-Average no. of Elements per bucket or **Loading factor**.
+## Collisions and chaining
 
-Can we say `put` ki Complexity `O(λ)` hai kyoki uhne bucket ke elements se hi compare kiya:
+A **collision** happens when two different keys get the same index, for example `h("A") = 3` and `h("G") = 3`. A better hash function spreads the keys more evenly, but collisions can never be avoided completely.
 
-```
-λ ≤ k     k is Threshold value. λ hmeshe k se neeche hi rhega [kaise? will discuss later] [k is some constant]
+**Technique 1: chaining.** Every place of the array holds a **linked list**. All keys with the same index go into the same list. A search looks only through this one list.
 
-Get() → put Key in hash fn, hash fn tells bucket. Sirf bucket vale Elements se compare, so here TC also O(λ)
+Chaining is the technique that is usually expected in interviews, because it is easy to implement.
 
-ContainsKey() → put Key in hash fn. hash fn tells bucket no. Sirf jo usi bucket ke Element hain unse compare karo & if present hai then return true Else false, TC → O(λ)
+![Collision and chaining](svgs/hi_chain.svg)
 
-Remove() → Also same. if present hai then delete & return Value Else return null so TC → O(λ)
+## The load factor
 
-Size() → n hi size hai
+`λ = n / N` = number of elements / number of buckets
 
-keySet() → All keys ko store karlo ArrayList mein
-```
+- `λ` is the **average length of a list**. So `put`, `get`, `remove` and `containsKey` take `O(λ)`.
+- If `λ` becomes larger than a limit `k`, the number of buckets is **doubled**. This is called **rehashing**. The HashMap of Java uses the limit 0.75.
+- So `λ <= k`, a constant, and `O(λ) = O(1)`.
 
-**New Question is how to make `λ <= k`?** So for that we use a concept called as **Rehashing**.
+![The load factor](svgs/hi_load.svg)
 
-After every `put`, ya toh update hoga ya insert hoga & update hone se `n` toh same hi hai & `λ` bhi same hi rahega. If insert hua toh `n` bhi bda jayega → `λ` bhi bda jayega.
+> **Java 8 and later:** a list with 8 or more nodes is changed into a red-black tree, if the table has at least 64 buckets. Then the search in this bucket is `O(log n)`.
 
-**Now if `λ > k` then we do rehashing.**
+---
 
-```
-n = 8, N = 4, λ = 2, k = 2 suppose
-λ <= k
+# Part 2. Open addressing
 
-Now we insert 1 more Element so n = 9
+**Technique 2: open addressing.** There are no lists. All elements are stored in the array itself. After a collision, another empty place is searched. So there can never be more elements than places.
 
-λ = 9/4 = 2.25 > k
-```
+`i` is the number of the collision (1st collision: `i = 1`, and so on):
 
-**Now we do rehashing:** We create a new Array of double size of this & there we put all the Elements, so we increase `N`. The `λ, k` rehte same, the `N`, `2N` ho jaega.
+| Method | Index |
+|---|---|
+| Linear probing | `(h(k) + i) % size` |
+| Quadratic probing | `(h(k) + c1 * i + c2 * i^2) % size` |
+| Double hashing | `(h(k) + i * h2(k)) % size` |
 
-```
-N = 8 so λ = 9/8 = 1.11.... < k
-```
+## Linear probing
 
-Now we insert Each & Every Element of previous Array & fill the Elements in new array by `put()` call. Possible hai ki phle jaise nahi the & we get a different configuration:
+After a collision, try the next index: +1, +1, +1, … Example with `h(x) = x % 10` and the elements `11, 21, 44, 31, 22, 45, 43`:
 
-```
-[  0  |  1  |  2  |  3  |  4  |  5  |  6  |  7  ]
-  |     |     |     |     |     |
-                                   |
-```
+![Open addressing with linear probing](svgs/hi_linear.svg)
 
-So `λ < k` again → **Once in a while we do rehashing [a costly operation]**.
+### The problem: primary clustering
 
-```
-put(), get(), remove(), containsKey() → O(λ)
-```
+Filled places next to each other form a **cluster**. Every key that hashes into the cluster slides to its end. So the place behind a large cluster is filled with a higher probability, and the cluster grows faster and faster, like a snowball.
 
-`λ = O(k)` where `k` is some constant, so `λ = O(1)` for the set, containsKey is `O(1)`.
+Example: the indexes 1, 2, 3, 6, 7 are filled.
 
-`λ` is controlled by rehashing — Once in a while we do a costly operation like in ArrayList we double the size.
+| Next element lands at | Hash values | Probability |
+|---|---|---|
+| 4 | 1, 2, 3, 4 | 40% |
+| 8 | 6, 7, 8 | 30% |
+| 0, 5, 9 | only their own | 10% each |
 
-**Toh `λ` is controlled by rehashing which makes TC → `O(1)`.**
+![The problem of linear probing: clustering](svgs/hi_cluster.svg)
 
-### Given Code Skeleton
+### Search and delete: the tombstone
+
+- **Search:** start at the hash index and go on until the key is found or an **empty** place is reached.
+- **Delete:** the place must not become empty, because then a later search stops too early. Put a **marker** (tombstone) there. A search continues when it sees a marker.
+
+![Deleting in open addressing: the tombstone](svgs/hi_tomb.svg)
+
+**Time:** `O(1)` on average if the load factor is low. In the worst case `O(n)`, when there is one giant cluster.
+
+## Quadratic probing
+
+The jumps become larger: 1, 4, 9, 16, … So no long cluster grows around one place.
+
+**Careful:** quadratic probing does not always reach every place. It can fail to find a free place although there is one. With a prime number as table size and a load factor of at most 0.5, a free place is always found.
+
+![Quadratic probing](svgs/hi_quad.svg)
+
+## Secondary clustering and double hashing
+
+**Problem of quadratic probing:** two keys with the same start index follow exactly the same places. They fight for the same places all the time. This is **secondary clustering**. The reason is that the jump depends only on `i`, not on the key.
+
+**Solution: double hashing.** The size of the jump comes from a second hash function `h2(k)`. Two keys with the same start index usually get different jumps, so their ways separate.
+
+**Rules for `h2`:**
+- It must **never be 0**, otherwise the key stays at the same place.
+- It should reach every place of the table. This is the case when the table size is a prime number.
+- A common choice is `h2(k) = 1 + (k % (size - 1))`.
+
+![Secondary clustering and double hashing](svgs/hi_double.svg)
+
+**Triple hashing** is possible, but it needs more time and is more complex. Double hashing is normally enough.
+
+---
+
+# Part 3. HashMap from scratch
+
+A HashMap is an **array of linked lists**. The places of the array are called **buckets**.
+
+| Function | What it does | Time |
+|---|---|---|
+| `put(key, value)` | updates the value if the key is there, otherwise adds it | `O(λ)` |
+| `get(key)` | returns the value, or `null` | `O(λ)` |
+| `containsKey(key)` | `true` or `false` | `O(λ)` |
+| `remove(key)` | removes the pair and returns its value, or `null` | `O(λ)` |
+| `size()` | number of elements | `O(1)` |
+| `keyset()` | all keys in an ArrayList | `O(n + N)` |
+
+## Version 1 — with an index inside the bucket
+
+This is the recommended version.
+
+### Java code
 
 ```java
-import java.io.*;
 import java.util.*;
 
-public class Main {
-    public static class HashMap<K, V> {           // generic ✅ supports die hei as hashcode
-        private class HMNode {                      // kese ki bi bn
-            K key;
-            V value;                                 // n(nodes) attribute hai (int, String, boolean, int) dono
-            HMNode(K key, V value) {
-                this.key = key;
-                this.value = value;
-            }
-        }
+class HashMap<K, V> {
+    private class HMNode {
+        K key;
+        V value;
 
-        private int size;                            // n
-        private LinkedList<HMNode>[] buckets;         // N = buckets.length
-
-        public HashMap() {
-            initbuckets(4);                           // LL ko array hai buckets
-            size = 0;                                 // 9 bins ke buckets
-        }
-
-        private void initbuckets(int N) {
-            buckets = new LinkedList[N];
-            for (int bi = 0; bi < buckets.length; bi++) {
-                buckets[bi] = new LinkedList<>();     // while N LL initialise
-            }
-        }
-
-        public void put(K key, V value) throws Exception {
-            // write your code here
-        }
-
-        public V get(K key) throws Exception {
-            // write your code here
-        }
-
-        public boolean containsKey(K key) {
-            // write your code here
-        }
-
-        public V remove(K key) throws Exception {
-            // write your code here
-        }
-
-        public ArrayList<K> keyset() throws Exception {
-            // write your code here
-        }
-
-        public int size() {
-            // write your code here
-        }
-
-        public void display() {
-            System.out.println("Display Begins");
-            for (int bi = 0; bi < buckets.length; bi++) {
-                System.out.print("Bucket" + bi + " ");
-                for (HMNode node : buckets[bi]) {
-                    System.out.print(node.key + "@" + node.value + " ");
-                }
-                System.out.println(".");
-            }
-            System.out.println("Display Ends");
+        HMNode(K key, V value) {
+            this.key = key;
+            this.value = value;
         }
     }
 
+    private int size;                        // n
+    private LinkedList<HMNode>[] buckets;    // N = buckets.length
+
+    public HashMap() {
+        initbuckets(4);
+        size = 0;
+    }
+
+    private void initbuckets(int N) {
+        buckets = new LinkedList[N];
+        for (int bi = 0; bi < buckets.length; bi++) {
+            buckets[bi] = new LinkedList<>();
+        }
+    }
+
+    private int hashfn(K key) {
+        int hc = key.hashCode();
+        return Math.abs(hc) % buckets.length;
+    }
+
+    private int getIndexWithinBucket(K key, int bi) {
+        int di = 0;
+        for (HMNode node : buckets[bi]) {
+            if (node.key.equals(key)) {
+                return di;
+            }
+            di++;
+        }
+
+        return -1;
+    }
+
+    public void put(K key, V value) throws Exception {
+        int bi = hashfn(key);
+        int di = getIndexWithinBucket(key, bi);
+
+        if (di != -1) {
+            HMNode node = buckets[bi].get(di);
+            node.value = value;
+        } else {
+            HMNode node = new HMNode(key, value);
+            buckets[bi].add(node);
+            size++;
+        }
+
+        double lambda = size * 1.0 / buckets.length;
+        if (lambda > 2.0) {
+            rehash();
+        }
+    }
+
+    public V get(K key) throws Exception {
+        int bi = hashfn(key);
+        int di = getIndexWithinBucket(key, bi);
+
+        if (di != -1) {
+            HMNode node = buckets[bi].get(di);
+            return node.value;
+        } else {
+            return null;
+        }
+    }
+
+    public boolean containsKey(K key) {
+        int bi = hashfn(key);
+        int di = getIndexWithinBucket(key, bi);
+
+        if (di != -1) {
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    public V remove(K key) throws Exception {
+        int bi = hashfn(key);
+        int di = getIndexWithinBucket(key, bi);
+
+        if (di != -1) {
+            HMNode node = buckets[bi].remove(di);
+            size--;
+            return node.value;
+        } else {
+            return null;
+        }
+    }
+
+    public int size() {
+        return size;
+    }
+
+    public ArrayList<K> keyset() throws Exception {
+        ArrayList<K> keys = new ArrayList<>();
+        for (int i = 0; i < buckets.length; i++) {
+            for (HMNode node : buckets[i]) {
+                keys.add(node.key);
+            }
+        }
+        return keys;
+    }
+
+    private void rehash() throws Exception {
+        LinkedList<HMNode>[] oba = buckets;   // oba → old bucket array
+
+        initbuckets(oba.length * 2);
+        size = 0;
+
+        for (int i = 0; i < oba.length; i++) {
+            for (HMNode node : oba[i]) {
+                put(node.key, node.value);
+            }
+        }
+    }
+
+    public void display() {
+        System.out.println("Display Begins");
+        for (int bi = 0; bi < buckets.length; bi++) {
+            System.out.print("Bucket" + bi + " ");
+            for (HMNode node : buckets[bi]) {
+                System.out.print(node.key + "@" + node.value + " ");
+            }
+            System.out.println(".");
+        }
+        System.out.println("Display Ends");
+    }
+}
+```
+
+### The logic
+
+**`hashfn`: from the key to the bucket index.**
+- `hashCode()` returns any `int`, also a negative one.
+- `Math.abs` removes the minus sign, and `% buckets.length` makes an index from 0 to N − 1.
+
+> **A rare trap:** `Math.abs(Integer.MIN_VALUE)` is still negative. With 4, 8, 16, … buckets the result of `%` is 0, so version 1 works. With 10 buckets (versions 2 and 3) the index is −8, and the program stops with an `ArrayIndexOutOfBoundsException`. Always safe: `(hc & 0x7fffffff) % buckets.length`.
+
+![hashfn: from the key to the bucket](svgs/mp_hash.svg)
+
+**`put`:**
+1. `bi` = bucket index, from the hash function.
+2. `di` = data index, the position of the key inside this list, or −1.
+3. `di != -1`: update the value. Otherwise add a new node and do `size++`.
+4. If `λ = size / buckets.length` is larger than 2.0, call `rehash()`.
+
+![put: find the bucket, then update or add](svgs/mp_put.svg)
+
+**`rehash`:** keep the old array, create one with double the size, and `put` every old node again. The keys get new indexes, because now the remainder is calculated with the new length. With double the buckets, a key from bucket `i` goes to `i` or to `i + old length`.
+
+![rehash: double the buckets and put everything again](svgs/mp_rehash.svg)
+
+**`get`, `containsKey`, `remove`:** find `bi` and `di` in the same way. Only one bucket is searched.
+
+![get, containsKey, remove, keyset](svgs/mp_get.svg)
+
+### Time and space complexity
+
+- **Time:** `O(λ) = O(1)` on average, because rehashing keeps `λ <= 2`.
+- **Rehashing** costs `O(n)`, but it happens only when the number of elements has doubled. So it adds only `O(1)` per `put` on average, like the doubling of an ArrayList.
+- **Space:** `O(n + N)`
+
+![HashMap edge cases](svgs/mpedge_cases.svg)
+
+### A main program to try it
+
+```java
+import java.io.*;
+
+public class Main {
     public static void main(String[] args) throws Exception {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
         HashMap<String, Integer> map = new HashMap();
@@ -569,198 +370,11 @@ public class Main {
 }
 ```
 
-### The Hash Function
+---
 
-Lets see Hash fn. Java has a fn called `hashCode()` jo ek intgr return krta hai. Key & parameter mein sab letr `int, boolean, String`.
+## Version 2 — Integer keys, with rotation
 
-Ye jo `hashCode()` ne return kia vah kuch bhi ho sakta hai (even-vo bhi), sket, but sirf hume bucket index chahiye jo bucket.length se chota ho — that's why hum `Math.abs(hc) % buckets.length` return karte hai.
-
-```java
-int hc = key.hashCode();
-return Math.abs(hc) % bucket.length;
-```
-
-```java
-public void put(K key, V value) throws Exception {
-    int bi = hashfn(key);                    // bi = bucket index
-    int di = getIndexWithinBucket(key, bi);  // di = data index [index within bucket]
-}
-
-private int hashfn(K key) {
-    int hc = key.hashCode();
-    return Math.abs(hc) % buckets.length;
-}
-```
-
-Hme chahiye bucket length se chota banane do mod.
-
-**Now we do `map.put(S,7)`:**
-
-```
-int bi = hashfn(S)     bi = 2
-
-Now 2 ke LL ke loop lagega
-```
-
-```java
-private int getIndexWithinBucket(K key, int bi) {
-    int di = 0;
-    for (HMNode node : buckets[bi]) {
-        if (node.key.equals(key)) {
-            return di;
-        }
-        di++;
-    }
-
-    return -1;
-}
-```
-
-Loop within bucket index. If bi de hai toh return `di`. Else `-1`. If `-1` then do insert:
-
-```java
-public void put(K key, V value) throws Exception {
-    int bi = hashfn(key);
-    int di = getIndexWithinBucket(key, bi);
-
-    if (di != -1) {   // only update
-        HMNode node = buckets[bi].get(di);
-        node.value = value;
-    } else {
-        // insert
-    }
-}
-```
-
-Now lets see all case jo nahi pade hai hashfn nai hasCode() howshe same li'value return kreye for a Key. Ab insert kreye:
-
-```java
-} else {
-    HMNode node = new HMNode(key, value);
-    buckets[bi].add(node);
-    size++;
-}
-```
-
-*(Insert kia toh `size++` bhi kreye.)*
-
-**Now this is our `put` — how it looks like:**
-
-```java
-public void put(K key, V value) throws Exception {
-    int bi = hashfn(key);
-    int di = getIndexWithinBucket(key, bi);
-
-    if (di != -1) {
-        HMNode node = buckets[bi].get(di);
-        node.value = value;
-    } else {
-        HMNode node = new HMNode(key, value);
-        buckets[bi].add(node);
-        size++;
-    }
-
-    double lambda = size * 1.0 / buckets.length;
-    if (lambda > 2.0) {
-        rehash();   // we do it later
-    }
-}
-```
-
-**Now lets do `containsKey`** — easy after `put`:
-
-```java
-public boolean containsKey(K key) {
-    int bi = hashfn(key);
-    int di = getIndexWithinBucket(key, bi);
-
-    if (di != -1) {
-        return true;
-    } else {
-        return false;
-    }
-}
-```
-
-**Now we do `get` fn** — easy after `put`:
-
-```java
-public V get(K key) throws Exception {
-    int bi = hashfn(key);
-    int di = getIndexWithinBucket(key, bi);
-
-    if (di != -1) {
-        HMNode node = buckets[bi].get(di);
-        return node.value;
-    } else {
-        return null;
-    }
-}
-```
-
-Jane ki LL has fn same as of ArrayList — `we have get() & add() fn in both`.
-
-**Now lets do `remove`** — Same as of `set()`, but iske bar humein LL se remove kreye, `set()` nahi:
-
-```java
-public V remove(K key) throws Exception {
-    int bi = hashfn(key);
-    int di = getIndexWithinBucket(key, bi);
-
-    if (di != -1) {
-        HMNode node = buckets[bi].remove(di);
-        size--;
-        return node.value;
-    } else {
-        return null;
-    }
-}
-```
-
-`hash fn` chalane ko sirf uhi bucket se compare karni baki sabse nahi.
-
-**Very simple:**
-
-```java
-public int size() {
-    return size;
-}
-```
-
-Now lets see `keySet()` fn — Sb keys ek ArrayList mein return bani hai. Lets see on next page.
-
-```java
-public ArrayList<K> keyset() throws Exception {
-    ArrayList<K> keys = new ArrayList<>();
-    for (int i = 0; i < buckets.length; i++) {
-        for (HMNode node : buckets[i]) {
-            keys.add(node.key);
-        }
-    }
-    return keys;
-}
-```
-
-**Now lets see `rehash()` fn which keeps `λ` in its limit:**
-
-toh isme we create a new ArrayList of double size — array ke baad phir purani keys ko phirse naye array mein `put()` kar do!! Ab purani keys different locations ke jaenge — as length of Array bdal gyi, hash fn ki range bhi bdal gayi, isse Mod bhi badal gaya, which is double now.
-
-```java
-private void rehash() throws Exception {
-    LinkedList<HMNode>[] oba = buckets;   // oba → old bucket array
-
-    initbuckets(oba.length * 2);
-    size = 0;
-
-    for (int i = 0; i < oba.length; i++) {
-        for (HMNode node : oba[i]) {      // LL
-            put(node.key, node.value);    // b hia se put
-        }
-    }
-}
-```
-
-### Full Implementation (2nd pass)
+### Java code
 
 ```java
 import java.util.LinkedList;
@@ -937,7 +551,21 @@ public class HashMap {
 }
 ```
 
-### Client Test
+### The logic
+
+This version has no index inside the bucket. `containsKey` **rotates** the list: it moves the first node to the end until the key is at the front. Then `put`, `get` and `remove` simply use the first node.
+
+![Versions 2 and 3: the rotation trick](svgs/mp_rotate.svg)
+
+> **Problems found by testing:**
+> 1. **`remove` returns the key, not the value.** It should be `return group.removeFirst().value;`. With this change all tests pass.
+> 2. **Wrong load factor.** `group.size() / bucketLen` uses the length of **one** list, not the number of all elements. The answers are correct, but the lists become long: 391 nodes on average for 1 000 000 keys (version 1: 1.9). Correct: `this.totalNoOfNodes / (1.0 * this.bucketLen) > 0.75`.
+> 3. `putIfAbsent` never calls `rehash`.
+> 4. The key `Integer.MIN_VALUE` causes an exception (see `hashfn` above).
+
+![A wrong load factor makes the map slow](svgs/mp_lambda.svg)
+
+### Client
 
 ```java
 public class client {
@@ -959,313 +587,13 @@ public class client {
 }
 ```
 
-### Aside — Revisiting the Heap Implementation
+Output: `[200, 300, 100]`. The order comes from the rotation.
 
-Lets see Heap too — Heap already done but lets see refresh in code.
+---
 
-```java
-import java.util.ArrayList;
+## Version 3 — generic, with rotation
 
-public class heap {
-    // Data Members===========================================
-
-    private ArrayList<Integer> arr;
-    private int noOfEle = 0;
-    private boolean isMaxHeap = true;
-
-    // Constructors============================================
-
-    private void intialize(boolean isMaxHeap) {
-        this.arr = new ArrayList<>();
-        this.noOfEle = 0;
-        this.isMaxHeap = isMaxHeap;
-    }
-
-    public heap(boolean isMaxHeap) {
-        intialize(isMaxHeap);
-    }
-
-    public heap() {
-        this(true);
-    }
-
-    // Creating heap from Array, O(n)
-    public heap(int[] data, boolean isMaxHeap) {
-        this(isMaxHeap);
-
-        for (int ele : data)
-            this.arr.add(ele);
-
-        this.noOfEle = this.arr.size();
-
-        for (int i = this.noOfEle - 1; i >= 0; i--) { // NlogN -> N
-            downHeapify(i);
-        }
-    }
-
-    // exceptions.==============================================
-
-    private void UnderFlowPointerException() throws Exception {
-        if (this.noOfEle == 0)
-            throw new Exception("HeapUnderFlowException");
-    }
-
-    // Basics Functions.=========================================
-
-    public int size() {
-        return this.noOfEle;
-    }
-
-    public boolean isEmpty() {
-        return this.noOfEle == 0;
-    }
-
-    public int compareTo(int t, int o) {
-        if (isMaxHeap) {
-            return this.arr.get(t) - this.arr.get(o);
-        } else {
-            return this.arr.get(o) - this.arr.get(t);
-        }
-    }
-
-    private void swap(int i, int j) {
-        int e1 = this.arr.get(i);
-        int e2 = this.arr.get(j);
-
-        this.arr.set(i, e2);
-        this.arr.set(j, e1);
-    }
-
-    // O(LogN)
-    private void downHeapify(int pi) {
-        int maxIdx = pi, lci = 2 * pi + 1, rci = 2 * pi + 2;
-        if (lci < this.noOfEle && compareTo(lci, maxIdx) > 0)
-            maxIdx = lci;
-        if (rci < this.noOfEle && compareTo(rci, maxIdx) > 0)
-            maxIdx = rci;
-
-        if (maxIdx != pi) {
-            swap(pi, maxIdx);
-            downHeapify(maxIdx);
-        }
-    }
-
-    // O(LogN)
-    private void upheapify(int ci) {
-        int pi = (ci - 1) / 2;
-        if (compareTo(ci, pi) > 0) {
-            swap(ci, pi);
-            upheapify(pi);
-        }
-    }
-
-    // O(1)
-    public int peek() throws Exception {
-        UnderFlowPointerException();
-        return this.arr.get(0);
-    }
-
-    // O(LogN)
-    public int remove() throws Exception {
-        UnderFlowPointerException();
-
-        int rEle = this.arr.get(0);
-        swap(0, this.noOfEle - 1);
-        this.arr.remove(this.noOfEle - 1);
-
-        this.noOfEle--;
-        downHeapify(0);
-
-        return rEle;
-    }
-
-    // O(LogN)
-    public void add(int data) {
-        this.arr.add(data);
-        this.noOfEle++;
-        upheapify(this.noOfEle - 1);
-    }
-}
-```
-
-### Standalone `heapSort` utility
-
-`t → this`, `o → other`.
-
-```java
-public class heapSort {
-
-    public static int compareTo(int[] arr, int t, int o, boolean isIncreasing) {
-        if (isIncreasing) {
-            return arr[t] - arr[o];
-        } else {
-            return arr[o] - arr[t];
-        }
-    }
-
-    public static void downHeapify(int[] arr, int pi, int lidx, boolean isIncreasing) {
-        int maxIdx = pi, lci = 2 * pi + 1, rci = 2 * pi + 2;
-        if (lci <= lidx && compareTo(arr, lci, maxIdx, isIncreasing) > 0)
-            maxIdx = lci;
-        if (rci <= lidx && compareTo(arr, rci, maxIdx, isIncreasing) > 0)
-            maxIdx = rci;
-
-        if (pi != maxIdx) {
-            int temp = arr[pi];
-            arr[pi] = arr[maxIdx];
-            arr[maxIdx] = temp;
-            downHeapify(arr, maxIdx, lidx, isIncreasing);
-        }
-    }
-
-    public static void heapSort(int[] arr, boolean isIncreasing) {
-        int n = arr.length, lidx = n - 1;
-        for (int i = lidx; i >= 0; i--) {
-            downHeapify(arr, i, lidx, isIncreasing);
-        }
-
-        while (lidx >= 0) {
-            int temp = arr[lidx];
-            arr[lidx] = arr[0];
-            arr[0] = temp;
-            downHeapify(arr, 0, --lidx, isIncreasing);
-        }
-    }
-}
-```
-
-See `compareTo()` fn: `arr[t] - arr[o]` makes sure array is in Increasing Order; `arr[o] - arr[t]` is in decreasing Order. If `isIncreasing` is true then do `arr[t]-arr[o]` else `arr[o]-arr[t]`.
-
-**Complexity (HashMap operations):**
-- **Time:** `O(λ)` average for `put()`, `get()`, `containsKey()`, `remove()` — each only ever scans within the single bucket the key hashes to, never the whole table. Since rehashing keeps `λ = n/N` bounded by a constant `k`, this makes every operation effectively `O(1)` amortized. `size()` is `O(1)`. `keySet()` is `O(n)` — it must visit every node once across all buckets.
-- **Space:** `O(n + N)` — `n` nodes stored across `N` bucket headers (linked lists).
-- **Rehashing** itself costs `O(n)` (re-inserting every existing node into the doubled bucket array), but since it only triggers once `n` roughly doubles since the last rehash, this cost amortizes to `O(1)` extra per `put()`, exactly like `ArrayList` doubling.
-
-### Cpp code
-
-```cpp
-
-#include <iostream>
-#include <vector>
-#include <list>
-#include <string>
-#include <cmath>
-
-using namespace std;
-
-template <typename K, typename V>
-class MyHashMap {
-private:
-    struct Node {
-        K key;
-        V value;
-        Node(K k, V v) : key(k), value(v) {}
-    };
-
-    vector<list<Node>> buckets;
-    int noOfElements;
-    int bucketCount;
-    double loadFactorThreshold = 0.75;
-
-    // Helper to get bucket index
-    int getBucketIndex(K key) {
-        // C++ built-in hash function
-        size_t hc = hash<K>{}(key);
-        return hc % bucketCount;
-    }
-
-    void rehash() {
-        vector<list<Node>> oldBuckets = buckets;
-        
-        // Double the capacity
-        bucketCount *= 2;
-        buckets.assign(bucketCount, list<Node>());
-        noOfElements = 0;
-
-        for (auto& group : oldBuckets) {
-            for (auto& node : group) {
-                put(node.key, node.value);
-            }
-        }
-    }
-
-public:
-    MyHashMap(int initialCapacity = 10) {
-        this->bucketCount = initialCapacity;
-        this->noOfElements = 0;
-        buckets.assign(bucketCount, list<Node>());
-    }
-
-    void put(K key, V value) {
-        int bi = getBucketIndex(key);
-        
-        // Search if key exists
-        for (auto& node : buckets[bi]) {
-            if (node.key == key) {
-                node.value = value;
-                return;
-            }
-        }
-
-        // If not found, add new
-        buckets[bi].push_back(Node(key, value));
-        noOfElements++;
-
-        // Check Global Load Factor
-        if ((1.0 * noOfElements) / bucketCount > loadFactorThreshold) {
-            rehash();
-        }
-    }
-
-    V* get(K key) {
-        int bi = getBucketIndex(key);
-        for (auto& node : buckets[bi]) {
-            if (node.key == key) {
-                return &(node.value);
-            }
-        }
-        return nullptr; // Return pointer so we can return null if not found
-    }
-
-    bool containsKey(K key) {
-        int bi = getBucketIndex(key);
-        for (auto& node : buckets[bi]) {
-            if (node.key == key) return true;
-        }
-        return false;
-    }
-
-    bool remove(K key) {
-        int bi = getBucketIndex(key);
-        auto& group = buckets[bi];
-        for (auto it = group.begin(); it != group.end(); ++it) {
-            if (it->key == key) {
-                group.erase(it);
-                noOfElements--;
-                return true;
-            }
-        }
-        return false;
-    }
-
-    int size() { return noOfElements; }
-};
-
-int main() {
-    MyHashMap<string, int> map;
-    map.put("Apple", 100);
-    map.put("Banana", 200);
-    
-    if (map.containsKey("Apple")) {
-        cout << "Apple price: " << *map.get("Apple") << endl;
-    }
-
-    map.remove("Apple");
-    cout << "Size after removal: " << map.size() << endl;
-
-    return 0;
-}
-```
+The same logic as version 2, but for any key and value type.
 
 ### Java code
 
@@ -1441,12 +769,18 @@ public class HashMap<K, V> {
     }
 
 }
-
 ```
-### Client
+
+> **Problems found by testing:**
+> 1. **`containsKey` compares the keys with `==`.** It must be `group.getFirst().key.equals(key)`. With `==`, Strings and large Integers are often **not found**, and the same key is added twice. With `equals`, all tests pass.
+> 2. The load factor is wrong in the same way as in version 2. Correct: `if (this.NoOFElements > 0.75 * this.maxSizeOfBucket) rehash();`
+> 3. A key with the hash code `Integer.MIN_VALUE` causes an exception.
+
+![== or equals](svgs/mp_equals.svg)
+
+### Client — all positions of every character
 
 ```java
-
 import java.util.Scanner;
 import java.util.ArrayList;
 
@@ -1469,36 +803,28 @@ public class client {
     }
 }
 ```
-# Why Top-Tier Companies Care About HashMap Internals
 
-### 1. Security (Hash Flooding)
-- **Concept:** Attackers use keys with the same hash to force $O(N)$ complexity.
-- **Solution:** Use randomized hash seeds or switch to balanced trees (Red-Black Trees) for collisions.
+It works with `==` only because Java reuses the `Character` objects for normal letters.
 
-### 2. Hardware Optimization (Cache Locality)
-- **Concept:** Linear Probing is faster than Chaining on modern CPUs.
-- **Why:** The CPU loads chunks of memory (Cache Lines). If the next item is right next to the current one, the CPU doesn't have to go back to RAM.
+---
 
-### 3. Real-Time Reliability (Incremental Rehashing)
-- **Concept:** Moving 1 million items during a resize causes "Stop the World" pauses.
-- **Solution:** Move a few items at a time during normal `put` and `get` operations to smooth out latency.
+# Part 4. LC 706 — Design HashMap (Easy)
 
+### Problem description
 
-## LeetCode 706 — Design HashMap
+Design a HashMap without using any built-in hash table libraries. Implement the `MyHashMap` class:
 
-*(level1 mai tha ye vhi se dekh ke chep dia — this was already solved in Level 1, just pasted in here for reference.)*
-
-**Difficulty:** Easy
-
-Design a HashMap without using any built-in hash table libraries.
-
-Implement the `MyHashMap` class:
 - `MyHashMap()` initializes the object with an empty map.
-- `void put(int key, int value)` inserts a `(key, value)` pair into the HashMap. If the `key` already exists in the map, update the corresponding `value`.
-- `int get(int key)` returns the `value` to which the specified `key` is mapped, or `-1` if this map contains no mapping for the `key`.
-- `void remove(key)` removes the `key` and its corresponding `value` if the map contains the mapping for the `key`.
+- `void put(int key, int value)` inserts a `(key, value)` pair. If the `key` already exists, update its `value`.
+- `int get(int key)` returns the `value` of the `key`, or `-1` if the map does not contain the `key`.
+- `void remove(key)` removes the `key` and its `value` if the map contains the `key`.
 
-**Example 1:**
+### Constraints
+
+- `0 <= key, value <= 10^6`
+- At most `10^4` calls will be made to `put`, `get` and `remove`.
+
+### Example 1
 
 ```
 Input
@@ -1508,12 +834,9 @@ Output
 [null, null, null, 1, -1, null, 1, null, -1]
 ```
 
-**Constraints:**
-- `0 <= key, value <= 10^6`
-- At most `10^4` calls will be made to `put`, `get`, and `remove`.
+### Java code
 
 ```java
-
 class MyHashMap {
     private int size;
     private LinkedList<HMNode>[] bucket;
@@ -1586,16 +909,273 @@ class MyHashMap {
         }
     }
 }
-
-/**
- * Your MyHashMap object will be instantiated and called as such:
- * MyHashMap obj = new MyHashMap();
- * obj.put(key,value);
- * int param_2 = obj.get(key);
- * obj.remove(key);
- */
 ```
 
+### The logic
 
+The same idea as version 1. Two things are simpler:
+- The keys are never negative, so the index is just `key % bucket.length`.
+- The keys are `int`, so `==` is correct here.
 
+### Dry run — Example 1
 
+![LC 706 Design HashMap: Example 1](svgs/ld_dry.svg)
+
+### Dry run — collisions and a rehash
+
+![LC 706 dry run: collisions and a rehash](svgs/ld_dry2.svg)
+
+### Time and space complexity
+
+- **Time:** `O(1)` on average for every operation.
+- **Space:** `O(n + N)`
+
+![LC 706 edge cases](svgs/ldedge_cases.svg)
+
+---
+
+# Part 5. Questions about the internals
+
+### 1. Security: hash flooding
+
+An attacker sends many keys with the same hash value. All of them land in one bucket, and every operation becomes `O(n)`.
+
+**Solutions:** a random seed in the hash function, or a balanced tree instead of a long list.
+
+![Security: hash flooding](svgs/in_flood.svg)
+
+### 2. Hardware: cache lines
+
+Linear probing is often **faster** than chaining on modern CPUs. The CPU loads memory in blocks (cache lines). With linear probing, the next place is usually in the same block. With chaining, every node can be somewhere else in the memory.
+
+So linear probing is used in practice, but with a low load factor, so that the clusters stay small.
+
+![Hardware: cache lines](svgs/in_cache.svg)
+
+### 3. Real time: incremental rehashing
+
+Moving 1 000 000 elements at once makes a single `put` very slow.
+
+**Solution:** keep both tables for some time, and move only a few elements during each `put` and `get`.
+
+![Real time: incremental rehashing](svgs/in_incr.svg)
+
+---
+
+# Part 6. Refresher: heap and heapSort
+
+## Heap
+
+### Java code
+
+```java
+import java.util.ArrayList;
+
+public class heap {
+    // Data Members===========================================
+
+    private ArrayList<Integer> arr;
+    private int noOfEle = 0;
+    private boolean isMaxHeap = true;
+
+    // Constructors============================================
+
+    private void intialize(boolean isMaxHeap) {
+        this.arr = new ArrayList<>();
+        this.noOfEle = 0;
+        this.isMaxHeap = isMaxHeap;
+    }
+
+    public heap(boolean isMaxHeap) {
+        intialize(isMaxHeap);
+    }
+
+    public heap() {
+        this(true);
+    }
+
+    // Creating heap from Array, O(n)
+    public heap(int[] data, boolean isMaxHeap) {
+        this(isMaxHeap);
+
+        for (int ele : data)
+            this.arr.add(ele);
+
+        this.noOfEle = this.arr.size();
+
+        for (int i = this.noOfEle - 1; i >= 0; i--) { // NlogN -> N
+            downHeapify(i);
+        }
+    }
+
+    // exceptions.==============================================
+
+    private void UnderFlowPointerException() throws Exception {
+        if (this.noOfEle == 0)
+            throw new Exception("HeapUnderFlowException");
+    }
+
+    // Basics Functions.=========================================
+
+    public int size() {
+        return this.noOfEle;
+    }
+
+    public boolean isEmpty() {
+        return this.noOfEle == 0;
+    }
+
+    public int compareTo(int t, int o) {
+        if (isMaxHeap) {
+            return this.arr.get(t) - this.arr.get(o);
+        } else {
+            return this.arr.get(o) - this.arr.get(t);
+        }
+    }
+
+    private void swap(int i, int j) {
+        int e1 = this.arr.get(i);
+        int e2 = this.arr.get(j);
+
+        this.arr.set(i, e2);
+        this.arr.set(j, e1);
+    }
+
+    // O(LogN)
+    private void downHeapify(int pi) {
+        int maxIdx = pi, lci = 2 * pi + 1, rci = 2 * pi + 2;
+        if (lci < this.noOfEle && compareTo(lci, maxIdx) > 0)
+            maxIdx = lci;
+        if (rci < this.noOfEle && compareTo(rci, maxIdx) > 0)
+            maxIdx = rci;
+
+        if (maxIdx != pi) {
+            swap(pi, maxIdx);
+            downHeapify(maxIdx);
+        }
+    }
+
+    // O(LogN)
+    private void upheapify(int ci) {
+        int pi = (ci - 1) / 2;
+        if (compareTo(ci, pi) > 0) {
+            swap(ci, pi);
+            upheapify(pi);
+        }
+    }
+
+    // O(1)
+    public int peek() throws Exception {
+        UnderFlowPointerException();
+        return this.arr.get(0);
+    }
+
+    // O(LogN)
+    public int remove() throws Exception {
+        UnderFlowPointerException();
+
+        int rEle = this.arr.get(0);
+        swap(0, this.noOfEle - 1);
+        this.arr.remove(this.noOfEle - 1);
+
+        this.noOfEle--;
+        downHeapify(0);
+
+        return rEle;
+    }
+
+    // O(LogN)
+    public void add(int data) {
+        this.arr.add(data);
+        this.noOfEle++;
+        upheapify(this.noOfEle - 1);
+    }
+}
+```
+
+### The logic
+
+- The heap is stored in an ArrayList. Parent of `i`: `(i - 1) / 2`. Children of `i`: `2i + 1` and `2i + 2`.
+- `add`: put the element at the end, then `upheapify`: swap with the parent as long as it has a higher priority.
+- `remove`: swap the first and the last element, remove the last one, then `downHeapify` from the top.
+
+![Heap: add and upheapify](svgs/hq_add.svg)
+
+![Heap: remove and downHeapify](svgs/hq_remove.svg)
+
+### Time and space complexity
+
+| Function | Time |
+|---|---|
+| `peek`, `size`, `isEmpty` | `O(1)` |
+| `add`, `remove` | `O(log n)` |
+| build from an array | `O(n)` |
+
+- **Space:** `O(n)`
+
+> **Very large numbers:** `compareTo` subtracts two values. This can overflow. For example, after adding `Integer.MIN_VALUE` and `5`, the max heap returns the wrong top element. `Integer.compare(a, b)` is always safe.
+
+## heapSort
+
+### Java code
+
+```java
+public class heapSort {
+
+    public static int compareTo(int[] arr, int t, int o, boolean isIncreasing) {
+        if (isIncreasing) {
+            return arr[t] - arr[o];
+        } else {
+            return arr[o] - arr[t];
+        }
+    }
+
+    public static void downHeapify(int[] arr, int pi, int lidx, boolean isIncreasing) {
+        int maxIdx = pi, lci = 2 * pi + 1, rci = 2 * pi + 2;
+        if (lci <= lidx && compareTo(arr, lci, maxIdx, isIncreasing) > 0)
+            maxIdx = lci;
+        if (rci <= lidx && compareTo(arr, rci, maxIdx, isIncreasing) > 0)
+            maxIdx = rci;
+
+        if (pi != maxIdx) {
+            int temp = arr[pi];
+            arr[pi] = arr[maxIdx];
+            arr[maxIdx] = temp;
+            downHeapify(arr, maxIdx, lidx, isIncreasing);
+        }
+    }
+
+    public static void heapSort(int[] arr, boolean isIncreasing) {
+        int n = arr.length, lidx = n - 1;
+        for (int i = lidx; i >= 0; i--) {
+            downHeapify(arr, i, lidx, isIncreasing);
+        }
+
+        while (lidx >= 0) {
+            int temp = arr[lidx];
+            arr[lidx] = arr[0];
+            arr[0] = temp;
+            downHeapify(arr, 0, --lidx, isIncreasing);
+        }
+    }
+}
+```
+
+### The logic
+
+- `isIncreasing = true` uses `arr[t] - arr[o]`, a max heap, and sorts in increasing order.
+- `isIncreasing = false` uses `arr[o] - arr[t]`, a min heap, and sorts in decreasing order.
+- (`t` = this, `o` = other.)
+
+1. Build the heap.
+2. Swap the first element with the last one of the heap. It is now in its final place.
+3. Make the heap smaller by one, repair it with `downHeapify`, and repeat.
+
+### Dry run
+
+![heapSort dry run](svgs/hq_sort.svg)
+
+### Time and space complexity
+
+- **Time:** `O(n log n)`
+- **Space:** `O(log n)` for the recursion of `downHeapify`. No second array is needed.

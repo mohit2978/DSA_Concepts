@@ -399,7 +399,7 @@ public:
 
 > **Small note on BST:** going only left or only right in a BST takes `O(h)`, where `h` is the height. It is `O(log n)` only if the BST is **balanced**. A skewed BST takes `O(n)`.
 
-![alt text](<009sum of distance in tree_240401_000913.jpg>) ![alt text](<009sum of distance in tree_240401_000913(1).jpg>) ![alt text](<009sum of distance in tree_240401_000913(2).jpg>) ![alt text](<009sum of distance in tree_240401_000913(3).jpg>) ![alt text](<009sum of distance in tree_240401_000913(4).jpg>) ![alt text](<009sum of distance in tree_240401_000913(5).jpg>) ![alt text](<009sum of distance in tree_240401_000913(6).jpg>) ![alt text](<009sum of distance in tree_240401_000913(7).jpg>) ![alt text](<009sum of distance in tree_240401_000913(8).jpg>) ![alt text](<009sum of distance in tree_240401_000913(9).jpg>) ![alt text](<009sum of distance in tree_240401_000913(10).jpg>) ![alt text](<009sum of distance in tree_240401_000913(11).jpg>) ![alt text](<009sum of distance in tree_240401_000913(12).jpg>)
+
 
 ---
 
@@ -539,7 +539,6 @@ public:
 - **Time: `O(n)`.** The map is built once, and each node does `O(1)` work.
 - **Space: `O(n)`** for the map, plus `O(h)` for the recursion stack.
 
-![alt text](<009sum of distance in tree_240401_000913(13).jpg>) ![alt text](<009sum of distance in tree_240401_000913(14).jpg>) ![alt text](<009sum of distance in tree_240401_000913(15).jpg>)
 
 ---
 
@@ -689,5 +688,3 @@ public:
 
 - **Time: `O(n)`.** The map is built once, and each node does `O(1)` work. Without the map, searching in postorder makes it `O(n^2)` for a skewed tree.
 - **Space: `O(n)`** for the map, plus `O(h)` for the recursion stack.
-
-![alt text](<009sum of distance in tree_240401_000913(16).jpg>) ![alt text](<009sum of distance in tree_240401_000913(17).jpg>) ![alt text](<009sum of distance in tree_240401_000913(18).jpg>) ![alt text](<009sum of distance in tree_240401_000913(19).jpg>)

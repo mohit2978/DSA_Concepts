@@ -1101,9 +1101,3 @@ public class nQueens2 {
 ## Space Complexity
 
 ![10s space](svgs/10s_space.svg)
-
----
-
-# Handwritten pages
-
-![alt text](<004 30-4-2022 n queen_231229_115513.jpg>) ![alt text](<004 30-4-2022 n queen_231229_115513(1).jpg>) ![alt text](<004 30-4-2022 n queen_231229_115513(2).jpg>) ![alt text](<004 30-4-2022 n queen_231229_115513(3).jpg>) ![alt text](<004 30-4-2022 n queen_231229_115513(4).jpg>) ![alt text](<004 30-4-2022 n queen_231229_115513(5).jpg>) ![alt text](<004 30-4-2022 n queen_231229_115513(6).jpg>) ![alt text](<004 30-4-2022 n queen_231229_115513(7).jpg>) ![alt text](<004 30-4-2022 n queen_231229_115513(8).jpg>) ![alt text](<004 30-4-2022 n queen_231229_115513(9).jpg>) ![alt text](<004 30-4-2022 n queen_231229_115513(10).jpg>) ![alt text](<004 30-4-2022 n queen_231229_115513(11).jpg>) ![alt text](<004 30-4-2022 n queen_231229_115513(12).jpg>) ![alt text](<004 30-4-2022 n queen_231229_115513(13).jpg>) ![alt text](<004 30-4-2022 n queen_231229_115513(14).jpg>) ![alt text](<004 30-4-2022 n queen_231229_115513(15).jpg>) ![alt text](<004 30-4-2022 n queen_231229_115513(16).jpg>) ![alt text](<004 30-4-2022 n queen_231229_115513(17).jpg>) ![alt text](<004 30-4-2022 n queen_231229_115513(18).jpg>) ![alt text](<004 30-4-2022 n queen_231229_115513(19).jpg>) ![alt text](<004 30-4-2022 n queen_231229_115513(20).jpg>) ![alt text](<004 30-4-2022 n queen_231229_115513(21).jpg>) ![alt text](<004 30-4-2022 n queen_231229_115513(22).jpg>) ![alt text](<004 30-4-2022 n queen_231229_115513(23).jpg>) ![alt text](<004 30-4-2022 n queen_231229_115513(24).jpg>) ![alt text](<004 30-4-2022 n queen_231229_115513(25).jpg>) ![alt text](<004 30-4-2022 n queen_231229_115513(26).jpg>) ![alt text](<004 30-4-2022 n queen_231229_115513(27).jpg>) ![alt text](<004 30-4-2022 n queen_231229_115513(28).jpg>) ![alt text](<004 30-4-2022 n queen_231229_115513(29).jpg>) ![alt text](<004 30-4-2022 n queen_231229_115513(30).jpg>)

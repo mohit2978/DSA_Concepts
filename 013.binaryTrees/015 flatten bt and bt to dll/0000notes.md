@@ -294,7 +294,6 @@ public:
 
 **Time: `O(n)`. Space: `O(h)`** for the recursion stack, where `h` is the height of the tree.
 
-![alt text](<010flatten bt and bt to dll_240401_000940(3).jpg>)
 
 ## Approach 2: Right, left, node (reverse of preorder)
 
@@ -345,7 +344,6 @@ public:
 
 **Time: `O(n)`. Space: `O(h)`** for the recursion stack.
 
-![alt text](<010flatten bt and bt to dll_240401_000940(5).jpg>)
 
 ## Approach 3: Iterative, O(1) space (follow up)
 
@@ -448,7 +446,7 @@ tail and then tail to head, elements are displayed as in the output.
 
 ![CDLL, first attempt](svgs/03b_cdll_first_attempt_wrong.svg)
 
-![alt text](<010flatten bt and bt to dll_240401_000940(7).jpg>) ![alt text](<010flatten bt and bt to dll_240401_000940(8).jpg>)
+
 
 ## Correct approach: small circular lists and `concat`
 
@@ -559,7 +557,6 @@ public:
 
 **Time: `O(N)`.** Each `concat` changes only 4 pointers. **Space: `O(h)`** for the recursion stack.
 
-![alt text](<010flatten bt and bt to dll_240401_000940(9).jpg>) ![alt text](<010flatten bt and bt to dll_240401_000940(10).jpg>) ![alt text](<010flatten bt and bt to dll_240401_000940(11).jpg>) ![alt text](<010flatten bt and bt to dll_240401_000940(12).jpg>)
 
 ---
 
@@ -688,7 +685,6 @@ public:
 
 **Space: `O(N)`** for the map, plus `O(h)` for the recursion stack.
 
-![alt text](<010flatten bt and bt to dll_240401_000940(14).jpg>) ![alt text](<010flatten bt and bt to dll_240401_000940(15).jpg>) ![alt text](<010flatten bt and bt to dll_240401_000940(16).jpg>) ![alt text](<010flatten bt and bt to dll_240401_000940(17).jpg>)
 
 ---
 
@@ -800,4 +796,3 @@ public:
 
 **Time: `O(n)`.** Each node is visited once. **Space: `O(h)`** for the recursion stack.
 
- ![alt text](<010flatten bt and bt to dll_240401_000940(19).jpg>) ![alt text](<010flatten bt and bt to dll_240401_000940(20).jpg>) ![alt text](<010flatten bt and bt to dll_240401_000940(21).jpg>) ![alt text](<010flatten bt and bt to dll_240401_000940(22).jpg>)

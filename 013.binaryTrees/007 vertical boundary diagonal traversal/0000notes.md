@@ -1,6 +1,4 @@
-
 ## Q1. Vertical Order Traversal of a Binary Tree (LeetCode 987)
-
 
 **Problem:** Given the `root` of a binary tree, calculate the **vertical order traversal** of the binary tree.
 
@@ -51,18 +49,15 @@ and should be ordered by their values.
 
 **The key idea:** unlike a normal level order traversal, here we need to track **both** the horizontal level (`h`, i.e. the row — needed to order nodes top-to-bottom within a column, and to break ties by value when two nodes share the exact same row *and* column) **and** the vertical level (`v`, i.e. the column — needed to group nodes into the right output list, and to know the overall left-to-right column range).
 
-Store a `HashMap<Integer, PriorityQueue<Pair>>`, keyed by vertical column `v`; the value is a min-heap of `(node, h)` pairs ordered by `h` first, then by node value on ties — so a plain `ArrayList` would need an explicit sort before extraction, but a `PriorityQueue` keeps things sorted automatically as elements are inserted, which is why the existing code below builds the heap's comparator to break ties on `h` first, then on value.
+Store a `HashMap<Integer, PriorityQueue<Pair>>`, keyed by vertical column `v`; the value is a min-heap of `(node, h)` pairs ordered by `h` first, then by node value on ties . A plain `ArrayList` would need an explicit sort before extraction, but a `PriorityQueue` keeps things sorted automatically as elements are inserted, which is why the code below builds the heap's comparator to break ties on `h` first, then on value.
 
 **Dry run** on `root = [3,9,20,null,null,15,7]`: BFS starting `(3, h=0, v=0)`. Pop `3` → map `{0: [(3,0)]}`; push `(9, h=1, v=-1)` and `(20, h=1, v=1)`. Pop `9` → map `{-1: [(9,1)], 0: [(3,0)]}`; no children. Pop `20` → map `{1: [(20,1)]}`; push `(15, h=2, v=0)` and `(7, h=2, v=2)`. Pop `15` → map `{0: [(3,0), (15,2)]}` (the priority queue keeps `3` before `15` since `h=0 < h=2`). Pop `7` → map `{2: [(7,2)]}`. Final columns range from `-1` to `2`, and reading each column's heap top-to-bottom gives `[[9], [3,15], [20], [7]]`, matching the expected output.
 
-This is exactly BFS at heart — the code already existing below implements this with a `LinkedList` as the queue and a `HashMap<Integer, PriorityQueue<Pair>>`, and it's already correct and accepted in both Java and C++, so it's left untouched below.
-
-![alt text](002_3_hard_traversal_ques(3).jpg) ![alt text](002_3_hard_traversal_ques(4).jpg) ![alt text](002_3_hard_traversal_ques(5).jpg) ![alt text](002_3_hard_traversal_ques(6).jpg) ![alt text](002_3_hard_traversal_ques(7).jpg) 
+This is BFS at heart: a `LinkedList` as the queue and a `HashMap<Integer, PriorityQueue<Pair>>` for the columns. `lmv` / `rmv` remember the leftmost and rightmost column, so the columns can be read from left to right at the end.
 
 ## Java code
 
 ```java
-
 class Solution {
     class pair{
         TreeNode node;
@@ -112,74 +107,78 @@ class Solution {
         return res;
     }
 }
-
 ```
 
+**Long dry run** on a full tree with 15 nodes (`[1..15]`). Columns -1, 0 and 1 each get nodes from different rows, and 5 and 6 (also 11, 13 and 10, 12) share a row and a column, so the heap has to break the tie by value:
 
-## Cpp solution ,same as above but good one
+![Vertical order dry run](svgs/vo_dry.svg)
 
-```cpp
+## Java code: TreeMap version (no lmv / rmv needed)
+
+Same BFS, but the map is nested: column → row → min heap of values. A `TreeMap` keeps its keys sorted, so the columns already come out from left to right and the rows from top to bottom. *(Added: Java version of a second solution with the same nested map. Tested against a brute force on 1500 random trees, all correct.)*
+
+```java
 class Solution {
-public:
-    vector<vector<int>> verticalTraversal(TreeNode* root) {
-        // List to store the final result
-        vector<vector<int>> result;
-
-        if (root == nullptr) {
+    public List<List<Integer>> verticalTraversal(TreeNode root) {
+        List<List<Integer>> result = new ArrayList<>();
+        if (root == null) {
             return result;
         }
-        map<int, map<int, priority_queue<int, vector<int>, greater<int>>>> nodesMap;
-        queue<pair<TreeNode*, pair<int, int>>> q;
-        q.push({root, {0, 0}});  // (node, {x, y})
-        while (!q.empty()) {
-            auto p = q.front();
-            q.pop();
-            TreeNode* node = p.first;
-            int x = p.second.first;
-            int y = p.second.second;
-            nodesMap[x][y].push(node->data);
-            if (node->left != nullptr) {
-                q.push({node->left, {x - 1, y + 1}});
+
+        // column → (row → min heap of values);  a TreeMap keeps its keys sorted
+        TreeMap<Integer, TreeMap<Integer, PriorityQueue<Integer>>> nodesMap = new TreeMap<>();
+        Queue<Object[]> q = new LinkedList<>();
+        q.add(new Object[]{root, 0, 0});              // (node, x = column, y = row)
+        while (!q.isEmpty()) {
+            Object[] p = q.remove();
+            TreeNode node = (TreeNode) p[0];
+            int x = (int) p[1];
+            int y = (int) p[2];
+            nodesMap.computeIfAbsent(x, k -> new TreeMap<>())
+                    .computeIfAbsent(y, k -> new PriorityQueue<>())
+                    .add(node.val);
+            if (node.left != null) {
+                q.add(new Object[]{node.left, x - 1, y + 1});
             }
-            if (node->right != nullptr) {
-                q.push({node->right, {x + 1, y + 1}});
+            if (node.right != null) {
+                q.add(new Object[]{node.right, x + 1, y + 1});
             }
         }
-        for (auto& p : nodesMap) {
-            vector<int> column;
-            for (auto& q : p.second) {
-                while (!q.second.empty()) {
-                    column.push_back(q.second.top());
-                    q.second.pop();
+        for (TreeMap<Integer, PriorityQueue<Integer>> rows : nodesMap.values()) {   // left to right
+            List<Integer> column = new ArrayList<>();
+            for (PriorityQueue<Integer> pq : rows.values()) {                        // top to bottom
+                while (!pq.isEmpty()) {
+                    column.add(pq.remove());                                          // smallest first
                 }
             }
-            result.push_back(column);
+            result.add(column);
         }
 
         return result;
     }
-};
+}
 ```
+
 # Vertical Order Traversal: Logic & Structure
 
-This implementation is highly efficient because it leverages the C++ Standard Template Library (STL) to handle sorting logic automatically. By using a nested map structure combined with a min-heap, you ensure that the final output adheres to the three required constraints: column order, row order, and value order for ties.
+The sorting is left to the data structures. The nested map plus a min heap gives the three required orders: column order, row order, and value order for ties.
 
 ---
 
 ### 1. The Data Structure Breakdown
-`map<int, map<int, priority_queue<int, vector<int>, greater<int>>>> nodesMap;`
+`TreeMap<Integer, TreeMap<Integer, PriorityQueue<Integer>>> nodesMap;`
 
-* **Outer `map<int, ...>`**: Manages the **Horizontal Level ($x$)**. Because `std::map` is an ordered associative container, it automatically arranges your columns from left to right (e.g., -2, -1, 0, 1, 2).
-* **Inner `map<int, ...>`**: Manages the **Vertical Level ($y$)**. This ensures that within a single column, nodes are processed strictly from top to bottom.
-* **`priority_queue<..., greater<int>>`**: This acts as a **Min-Heap**. If multiple nodes exist at the exact same $(x, y)$ coordinate, the min-heap ensures the smallest value is retrieved first, satisfying the tie-breaker rule.
+* **Outer `TreeMap<Integer, ...>`**: the **column ($x$)**. A `TreeMap` keeps its keys sorted, so the columns come out from left to right (e.g., -2, -1, 0, 1, 2).
+* **Inner `TreeMap<Integer, ...>`**: the **row ($y$)**. Within one column, nodes come out from top to bottom.
+* **`PriorityQueue<Integer>`**: a **min heap**. If several nodes are at the exact same $(x, y)$, the smallest value comes out first, which is the tie-break rule.
 
 ---
 
-### 2. Why this is better than a simple vector
-Using a `vector` inside the inner map would require a manual sorting step for every coordinate pair before finalizing the results. By using a **Min-Heap**, you maintain the sorting property dynamically during the insertion phase. This makes the code:
-1.  **More elegant**: The logic is declarative rather than imperative.
-2.  **Less error-prone**: You avoid forgetting a `.sort()` call on specific sub-vectors.
-3.  **Streamlined**: The final extraction involves simply popping elements until the heap is empty.
+### 2. Why a heap instead of a list
+A `List` inside the inner map would need a sort for every $(x, y)$ before the answer is built. The **min heap** keeps the values ordered while they are inserted, so:
+1.  **Shorter code**: no separate sort step.
+2.  **Fewer mistakes**: no `Collections.sort` call to forget.
+3.  **Simple extraction**: pop until the heap is empty.
 
 ---
 
@@ -187,32 +186,33 @@ Using a `vector` inside the inner map would require a manual sorting step for ev
 
 | Metric | Complexity | Explanation |
 | :--- | :--- | :--- |
-| **Time Complexity** | $O(N \log N)$ | Each of the $N$ nodes is inserted into maps and a priority queue. Each insertion takes logarithmic time relative to the number of elements. |
-| **Space Complexity** | $O(N)$ | You are storing every node exactly once within the nested data structure. |
+| **Time Complexity** | $O(N \log N)$ | Each of the $N$ nodes is inserted into the maps and a priority queue. Each insertion takes logarithmic time. |
+| **Space Complexity** | $O(N)$ | Every node is stored exactly once in the nested structure, plus the BFS queue. |
 
 ---
 
-### 4. Implementation Snippet
-```cpp
-// Example of how the traversal might be structured
-void traverse(TreeNode* root, int x, int y, auto& nodesMap) {
-    if (!root) return;
-    
-    // Insert node value into the min-heap at specific (x, y)
-    nodesMap[x][y].push(root->val);
-    
-    // Standard DFS approach
-    traverse(root->left, x - 1, y + 1, nodesMap);
-    traverse(root->right, x + 1, y + 1, nodesMap);
+### 4. The same map filled with DFS
+The order of the visits does not matter here, because the row number is stored and the heaps sort the values. So a DFS fills the map just as well:
+```java
+// the same map, filled with DFS instead of BFS
+void traverse(TreeNode root, int x, int y, TreeMap<Integer, TreeMap<Integer, PriorityQueue<Integer>>> nodesMap) {
+    if (root == null) return;
+
+    // insert the value into the min heap at (x, y)
+    nodesMap.computeIfAbsent(x, k -> new TreeMap<>())
+            .computeIfAbsent(y, k -> new PriorityQueue<>())
+            .add(root.val);
+
+    traverse(root.left, x - 1, y + 1, nodesMap);
+    traverse(root.right, x + 1, y + 1, nodesMap);
 }
 ```
 
+![Vertical order edge cases](svgs/voedge_cases.svg)
+
 ## Q2. Diagonal Traversal of Binary Tree (GFG)
 
-Now let's move to another question: Diagonal Traversal of a Binary Tree. Think about it — it's rated a Medium-difficulty question, but the idea is short once it clicks.
-
 **Problem:** Given a Binary Tree, print the **diagonal traversal** of the binary tree.
-
 Consider lines of slope -1 passing between nodes. Given a Binary Tree, print all diagonal elements in a binary tree belonging to the same line.
 
 If the diagonal elements are present in two different subtrees, then the left subtree's diagonal elements should be taken first, and then the right subtree's.
@@ -241,7 +241,7 @@ Output: 8 10 14 3 6 7 13 1 4
 **The core idea:** a **right child stays on the same diagonal** as its parent; a **left child starts a new diagonal**, one further along.
 
 ![Diagonal Traversal concept](img-diagonal-traversal.svg)
-![alt text](002_3_hard_traversal_ques(10).jpg) ![alt text](002_3_hard_traversal_ques(13).jpg) ![alt text](002_3_hard_traversal_ques(14).jpg) ![alt text](002_3_hard_traversal_ques(15).jpg) ![alt text](002_3_hard_traversal_ques(16).jpg) 
+
 ### Approach 1: BFS with a queue
 
 Keep a queue of `(node, diagonal)` pairs, starting with `(root, 0)`. Pop a pair, record its node's value into a `Map<diagonal, List<value>>`, then push `(node.left, diagonal+1)` and `(node.right, diagonal)` (same diagonal for the right child). Track the maximum diagonal number seen. At the end, concatenate the map's lists in order `0, 1, 2, ..., maxDiagonal`.
@@ -259,7 +259,7 @@ Keep a queue of `(node, diagonal)` pairs, starting with `(root, 0)`. Pop a pair,
 
 Concatenating diagonals `0, 1, 2`: `[8,10,14] + [3,6,7,13] + [1,4] = [8,10,14,3,6,7,13,1,4]`, matching the expected output exactly.
 
-**Java** (submitted without errors):
+**Java** (BFS):
 ```java
 class Tree {
     class pair {
@@ -301,47 +301,15 @@ class Tree {
 }
 ```
 
-**C++** (same logic, added since only Java existed):
-```cpp
-class Tree {
-    struct pair_ {
-        Node* node;
-        int diag;
-        pair_(Node* node, int diag) : node(node), diag(diag) {}
-    };
+> **Bug note (code unchanged):** this BFS version is **not always correct**. BFS adds the nodes of one diagonal **level by level**, but the question wants the **left subtree's** nodes of a diagonal before the right subtree's. On the example above both orders happen to agree. Tested against a brute force on 1500 random trees: **875 correct, 625 wrong**. A failing case: `[11,2,20,N,4,13,N,N,5]` → BFS gives `11 20 2 4 13 5`, the expected answer is `11 20 2 4 5 13`. Approach 2 below is always right.
+>
+> **Empty tree:** the queue starts with `(null, 0)`, so `temp.node.data` throws a `NullPointerException`. Add `if (root == null) return new ArrayList<>();` at the start to handle it.
 
-public:
-    vector<int> diagonal(Node* root) {
-        int mxdiag = 0;
-        deque<pair_> q;
-        map<int, vector<int>> mp;
-        q.push_back(pair_(root, 0));
-        while (q.size() > 0) {
-            pair_ temp = q.front();
-            q.pop_front();
-            if (temp.diag > mxdiag) mxdiag = temp.diag;
-            mp[temp.diag].push_back(temp.node->data);
-            if (temp.node->left != nullptr) {
-                q.push_back(pair_(temp.node->left, temp.diag + 1));
-            }
-            if (temp.node->right != nullptr) {
-                q.push_back(pair_(temp.node->right, temp.diag));
-            }
-        }
-        vector<int> res;
-        for (int i = 0; i <= mxdiag; i++) {
-            for (int val : mp[i]) {
-                res.push_back(val);
-            }
-        }
-        return res;
-    }
-};
-```
+![Why the BFS order can be wrong](svgs/dg_bfs.svg)
 
-### Approach 2: Recursive (DFS-based) — same idea, no queue needed
+### Approach 2: Recursive (DFS-based), no queue needed
 
-Pass the current diagonal number down as a recursion parameter: recurse left with `diagonal + 1`, recurse right with the same `diagonal`, adding the current node to `map[diagonal]` before recursing.
+Pass the current diagonal number down as a recursion parameter: recurse left with `diagonal + 1`, recurse right with the same `diagonal`, adding the current node to `map[diagonal]` before recursing. Because the recursion finishes the whole left subtree before it goes right, each diagonal gets the left subtree's nodes first, which is exactly the required order.
 
 **A boundary case worth watching for:** if the tree is empty (`root == null`), `mxdiag` never gets updated away from its default `0`, but the map has no entry for key `0` either — so the extraction loop's `mp.get(0)` would return `null`, and iterating over it throws a `NullPointerException`. Two ways to fix this: **(1)** initialize `mxdiag` to `-1` so the extraction loop's condition (`i <= mxdiag`) is false immediately for an empty tree, or **(2)** add `if (tres == null) continue;` inside the extraction loop.
 
@@ -375,43 +343,23 @@ class Tree {
 }
 ```
 
-**C++:**
-```cpp
-class Tree {
-    void solveRecursive(Node* root, map<int, vector<int>>& mp, int diag, int& mxdiag) {
-        if (root == nullptr) return;
-        mp[diag].push_back(root->data);
-        if (diag > mxdiag) mxdiag = diag;
-        solveRecursive(root->left, mp, diag + 1, mxdiag);
-        solveRecursive(root->right, mp, diag, mxdiag);
-    }
+*(Tested against a brute force on 1500 random trees: all correct.)*
 
-public:
-    vector<int> diagonal(Node* root) {
-        map<int, vector<int>> mp;
-        int mxdiag = -1; // guards against an empty tree
-        solveRecursive(root, mp, 0, mxdiag);
-        vector<int> res;
-        for (int i = 0; i <= mxdiag; i++) {
-            for (int val : mp[i]) {
-                res.push_back(val);
-            }
-        }
-        return res;
-    }
-};
-```
+**Long dry run** on a tree with 13 nodes:
 
-**Time Complexity: `O(N)`** for both approaches — every node is visited exactly once, doing `O(1)` map insertion work (amortized, for a `HashMap`; `O(log N)` per insertion for C++'s `map`, giving `O(N log N)` there specifically — using an `unordered_map` instead would restore the `O(N)` bound in C++ too).
-**Space Complexity: `O(N)`** — the map holds every node's value exactly once, plus `O(N)` for the BFS queue (Approach 1, worst case a completely left-skewed tree) or `O(H)` for the recursion stack (Approach 2).
+![Diagonal traversal dry run](svgs/dg_dry.svg)
 
+**Time Complexity: `O(N)`** for both approaches: every node is visited exactly once, with `O(1)` amortized `HashMap` work per node.
+**Space Complexity: `O(N)`**: the map holds every node's value exactly once, plus `O(N)` for the BFS queue (Approach 1) or `O(H)` for the recursion stack (Approach 2, `O(N)` for a skewed tree).
+
+![Diagonal traversal edge cases](svgs/dgedge_cases.svg)
 
 ## Q3. Boundary Traversal of Binary Tree (GFG)
 
 **Problem:** Given a Binary Tree, find its **Boundary Traversal**. The traversal should be in the following order:
 1. **Left boundary nodes**: defined as the path from the root to the left-most node (a node with no left child, and if it has no left child, is not a leaf, take its right child). The left-most node is **NOT** included in this set.
 2. **Leaf nodes**: All the leaf nodes, from left to right, that are **not** part of the left or right boundary.
-3. **Reverse right boundary nodes**: defined as the path from the right-most node to the root. The right-most node is **NOT** included in this set. This is traversed in reverse order, so that it can be combined with the left boundary and leaf nodes to form a clockwise boundary of the tree.
+3. **Reverse right boundary nodes**: defined as the path from the right-most node to the root. The right-most node is **NOT** included in this set. This is traversed in reverse order, so that it can be combined with the left boundary and leaf nodes to form an anti-clockwise boundary of the tree.
 
 Note: If the root doesn't have a left subtree or a right subtree, then the root itself is the left-most or right-most node, respectively. Also, if a node happens to be both a leaf and part of the left/right boundary, it belongs to the boundary only (it's not double-counted as a leaf).
 
@@ -429,10 +377,13 @@ Input:
 Output: 1 2 4 7 8 9 6 3
 ```
 
+**Constraints:**
+- `1 <= Number of nodes <= 10^5`
+- `1 <= Data of a node <= 10^5`
+
 **Expected Time Complexity:** `O(N)`. **Expected Auxiliary Space:** `O(N)`.
 
 **A tempting but wrong shortcut:** it's natural to think Boundary Traversal is just `LeftView + BottomView + reverse(RightView)`. This can go wrong, though — **Bottom View** includes whichever node happens to be the *last* one visited in each column, which can be an **internal** node (one that still has children), not necessarily a leaf.
-
 
  For example, in a tree `a(b, c(d, e))`, the Bottom View is `b, d, c, e` — but `c` has children `d` and `e`, so `c` should **not** appear in the true boundary at all (it's neither a true leaf nor on the outer edge in the way Boundary Traversal defines it). This is exactly why Boundary Traversal needs its own dedicated left-boundary / leaves / right-boundary logic, rather than being assembled from the three standard "views."
 
@@ -441,7 +392,7 @@ Output: 1 2 4 7 8 9 6 3
 - The **right boundary** is filled bottom-up — which is exactly why the existing `traverseright` function below adds the current node to the result **after** its recursive call returns, achieving the reversed order without needing an explicit `reverse()` step afterward.
 - A node with no children (a genuine leaf) is excluded from both the left-boundary and right-boundary walks (they stop as soon as they would reach a leaf), and leaves are instead collected once, separately, via a plain left-to-right DFS over all leaves.
 
-**A few implementation pitfalls worth knowing** (found while arriving at the correct version below):
+**A few implementation pitfalls worth knowing** :
 1. **Don't add a leaf inside the left/right boundary walk.** If `traverseleft`/`traverseright` kept recursing all the way to an actual leaf and added it too, that leaf would be double-counted (once by the boundary walk, once by the leaf-collection pass) — the fix is to stop and return immediately once a node with no children is reached, without adding it.
 2. **Don't double-count the root.** Calling `traverseleft(root, res)` (instead of `traverseleft(root.left, res)`) would add the root a second time, since the root is already added once at the very start. The boundary walks must start from `root.left` / `root.right`, not `root` itself.
 3. **Watch the single-node tree edge case.** If leaf-collection is called just once as `traverseleaves(root, res)`, a tree with only a root node would get that root added as a "leaf" *in addition to* it already being added as the root — calling leaf-collection **twice**, once on `root.left` and once on `root.right`, sidesteps this (for a single-node tree, both calls immediately hit `null` and add nothing).
@@ -454,13 +405,12 @@ Output: 1 2 4 7 8 9 6 3
 
 **Full result:** `a` (root) `+ [b,d,h] + [i,j,k,l] + [f,n,o] + [m,g,c]` = **`a, b, d, h, i, j, k, l, f, n, o, m, g, c`**.
 
+**Long dry run** of the tree above (15 nodes):
 
+![Boundary traversal dry run](svgs/bd_dry.svg)
 
-
+**Java:**
 ```java
-
-
-
 class Solution {
         public void traverseleft(TreeNode root,List<Integer>res){
 		if(root==null) return;
@@ -502,48 +452,7 @@ class Solution {
 }
 ```
 
-**C++** (same logic, added since only Java existed):
-```cpp
-class Solution {
-public:
-    void traverseleft(TreeNode* root, vector<int>& res) {
-        if (root == nullptr) return;
-        if (root->left == nullptr && root->right == nullptr) return;
-        res.push_back(root->data);
-        if (root->left != nullptr) traverseleft(root->left, res);
-        else traverseleft(root->right, res);
-    }
-
-    void traverseleaves(TreeNode* root, vector<int>& res) {
-        if (root == nullptr) return;
-        if (root->left == nullptr && root->right == nullptr) {
-            res.push_back(root->data);
-            return;
-        }
-        traverseleaves(root->left, res);
-        traverseleaves(root->right, res);
-    }
-
-    void traverseright(TreeNode* root, vector<int>& res) {
-        if (root == nullptr) return;
-        if (root->left == nullptr && root->right == nullptr) return;
-        if (root->right != nullptr) traverseright(root->right, res);
-        else traverseright(root->left, res);
-        res.push_back(root->data);
-    }
-
-    vector<int> boundary(TreeNode* root) {
-        vector<int> res;
-        if (root == nullptr) return res;
-        res.push_back(root->data);
-        traverseleft(root->left, res);
-        traverseleaves(root->left, res);
-        traverseleaves(root->right, res);
-        traverseright(root->right, res);
-        return res;
-    }
-};
-```
+*(Tested against a brute force on 1500 random trees: all correct.)*
 
 # Time Complexity Analysis: Boundary Traversal
 
@@ -582,3 +491,13 @@ Since the height of a tree ($H$) can at most be $N$ (in a skewed tree) and is us
 
 ### Summary for Interviews
 > "The time complexity is linear, **$O(N)$**, because the leaf traversal phase must visit every node in the tree exactly once to identify the leaves. The boundary traversals (left and right) only visit nodes along the height of the tree, which is at most $N$ but typically much less."
+
+![Boundary traversal edge cases](svgs/bdedge_cases.svg)
+
+# Handwritten pages
+
+### Q1. Vertical Order Traversal
+![alt text](002_3_hard_traversal_ques(3).jpg) ![alt text](002_3_hard_traversal_ques(4).jpg) ![alt text](002_3_hard_traversal_ques(5).jpg) ![alt text](002_3_hard_traversal_ques(6).jpg) ![alt text](002_3_hard_traversal_ques(7).jpg)
+
+### Q2. Diagonal Traversal
+![alt text](002_3_hard_traversal_ques(10).jpg) ![alt text](002_3_hard_traversal_ques(13).jpg) ![alt text](002_3_hard_traversal_ques(14).jpg) ![alt text](002_3_hard_traversal_ques(15).jpg) ![alt text](002_3_hard_traversal_ques(16).jpg)

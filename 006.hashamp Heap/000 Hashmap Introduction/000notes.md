@@ -1,24 +1,26 @@
+# HashMap Introduction
 
-## HashMap Basics
+1. HashMap basics: `put`, `get`, `containsKey`, `keySet`, `remove`
+2. Q1. Highest frequency character
+3. Q2. Common elements of two arrays (LC 349 and LC 350)
 
-HashMap is a table-like Data Structure.
+---
 
-```
-RollNo -> Name
-1      -> Abhishek
-2      -> Aman
-3      -> Anushka
-4      -> Anushka
-5      -> Mohit
-```
+# HashMap basics
 
-**Key is unique** — see, `RollNo` is unique — but **value is not** — here two `Anushka` values repeat. If there are 2 values one is `key` & the other is called `value`.
+A HashMap is a table-like data structure. It stores pairs: **key → value**.
 
-`put()` is the function we use to put values in a HashMap.
+- **Keys are unique.** In the picture, each `RollNo` appears only once.
+- **Values may repeat.** Two students can have the same grade.
+- A HashMap is **key-indexed**: the "index" of a HashMap is the key. So the key can be a word, a character or any number.
+- The Dictionary of Python is the same idea.
+
+![HashMap: key to value](svgs/hm_table.svg)
+
+### `put(key, value)` — add or update
 
 ```java
 import java.util.*;
-import java.io.*;
 
 public class Main {
     public static void main(String[] args) throws Exception {
@@ -27,46 +29,49 @@ public class Main {
         pmap.put("China", 200);
         pmap.put("Aus", 50);
         pmap.put("Utopia", 0);
+
+        System.out.println(pmap);   // {China=200, Utopia=0, Aus=50, India=130}
+
+        pmap.put("India", 140);     // updates India from 130 to 140
     }
 }
 ```
 
-`HashMap` of `<String, Integer>` here.
+- If the key is **not** in the map, `put` **adds** it.
+- If the key **is** already in the map, `put` **updates** its value.
 
-### Updating a value
+![put: add or update](svgs/hm_put.svg)
 
-```java
-System.out.println(pmap);
-// Output: {China=200, Utopia=0, Aus=50, India=130}
-```
-
-To update a value we again use `put()` only — if we do again `pmap.put("India", 140);` it will update India from `130` to `140`.
-
-**`put(key, value)` is only used to update as well as add:**
-- if no key already, then it adds
-- if already there is a key, then it updates
+### `get(key)` and `containsKey(key)`
 
 ```java
-int iPop = pmap.get("India");
-System.out.println(iPop);   // -> to get value use get() fn
+int iPop = pmap.get("India");                   // 140
+System.out.println(pmap.containsKey("China"));  // true
+System.out.println(pmap.containsKey("US"));     // false
+System.out.println(pmap.get("US"));             // null
 ```
 
+- For a missing key, `get()` returns **`null`**. It does not throw an exception by itself.
+- But `int x = pmap.get("US");` throws a **`NullPointerException`**, because `null` cannot be changed into an `int`.
+- So test with `containsKey()` first, or use `pmap.getOrDefault("US", 0)`.
 
-All functionn of HashMap are of `O(1)`.
+![get and containsKey](svgs/hm_get.svg)
 
-If we do `get()` on some key which is not present in table, then it gives `NullPointerException` — so before `get()` some value we must ensure that the key is present inside table.
+### Why is it `O(1)`? The buckets
 
-Also we can use `containsKey()` fn before `get()` — if `containsKey()` returns `true` then only do `get()`, else **not**.
+- Inside, a HashMap is an array. Each place is called a **bucket**. A new HashMap starts with 16 buckets.
+- From the key, Java calculates a number (`hashCode()`), and from that the bucket number. So it goes directly to the right bucket, without searching through the other keys.
+- Two keys can land in the same bucket. This is a **collision**, and both are stored there.
 
-```java
-System.out.println(pmap.containsKey("US"));
-```
+![Why is it O(1): the buckets](svgs/hm_bucket.svg)
 
-### Getting All Keys — `keySet()`
+### The order is not guaranteed
 
-To get all keys we use `keySet()` fn. To store all keys we use a Datastructure called as **Set**. **Set is an ArrayList but it uses unique values only.**
+The map is printed in the order of the buckets, **not** in the order in which the keys were added. So never rely on the order of a HashMap.
 
-You can't do `get(i)` on a Set, but you can do loop on it (a `for-each` loop).
+![Why the order looks random](svgs/hm_order.svg)
+
+### `keySet()` — all keys
 
 ```java
 Set<String> keys = pmap.keySet();
@@ -75,37 +80,61 @@ for (String key : keys) {
 }
 ```
 
-You can't control the order in which we get keys — jo pehle hi transverse (traverse) kar liya usko baad mein aaye & jo baad mein daali (added later), voh pehle aa jaaye — i.e. the iteration order of a HashMap/Set is **not guaranteed** to match insertion order.
+- All keys are returned as a **Set**. A Set holds every value only once.
+- A Set has no index, so `keys.get(i)` does not exist. Use a `for-each` loop.
 
-`pmap.containsKey("India")` → `true` as it has India as Key. `pmap.containsKey("China")` → `false` as not has China as Key.
+![keySet: visit all keys](svgs/hm_keyset.svg)
 
-All of these fn are of `O(1)` except `keySet()` — that is `O(n)`, `n` is no. of characters of string, hone ke liye loop lagana padta hai (a loop is needed to fetch all keys).
-
-### Removing an entry — `remove()`
+### `remove(key)`
 
 ```java
 pmap.remove("China");
-System.out.println(pmap);
+System.out.println(pmap);                       // {Utopia=0, Aus=50, India=140}
+System.out.println(pmap.containsKey("China"));  // false
 ```
 
-It will remove whole Key-Value pair of `"China"` from the Map.
+It removes the whole pair: the key and its value.
 
-**All the function of HashMap are of `O(1)`. HashMap & Dictionary of Python are same. Both have all operation of `O(1)` — insert, get & remove.**
+![remove a key](svgs/hm_remove.svg)
+
+### Time complexity of the functions
+
+| Function | Time |
+|---|---|
+| `put`, `get`, `containsKey`, `remove` | `O(1)` on average |
+| loop over `keySet()` | `O(n)`, where `n` is the number of keys |
+
+`O(1)` is the average. If very many keys land in the same bucket, a single operation becomes slower.
 
 ---
 
-## Q1. Highest Frequency Character
+# Q1. Highest Frequency Character
 
-**Practice Question:** Given a string, find the character that occurred the highest number of times in the string.
+### Problem description
 
-**Sol:** Use HashMap — Key is character name & Value of HashMap is frequency of that character.
+Given a string, find the character that occurs the highest number of times.
 
-**TC Expected:** `O(n)`
-**SC:** `O(n)` — `n` is no. of characters (distinct characters) of string.
+### Constraints
 
-Question ensures that all characters have different frequency. This question is just to get familiar with HashMap.
+- All characters have different frequencies, so there is only one answer.
+- The string is not empty.
 
-### My Code
+### Examples
+
+- **Example 1:** `"banana"` → `a` (3 times)
+- **Example 2:** `"abracadabra"` → `a` (5 times)
+
+![Highest frequency character: what it asks](svgs/fq_ask.svg)
+
+### The logic
+
+Use a HashMap: the **key** is the character, and the **value** is its frequency.
+1. Go through the string. A new character is put with 1. For a known character, add 1 to its count.
+2. Go through the keys and keep the one with the largest count.
+
+![The logic: count first, then find the maximum](svgs/fq_logic.svg)
+
+### Java code — solution 1
 
 ```java
 import java.io.*;
@@ -141,7 +170,9 @@ public class Main {
 }
 ```
 
-### Another Code
+### Java code — solution 2
+
+The first loop is the same. The maximum is searched by going through the **string** again.
 
 ```java
 import java.io.*;
@@ -177,9 +208,9 @@ public class Main {
 }
 ```
 
-**That loop in Sir's code is not optimal**, as string ke har character ke liye chalta hai (it runs for every character of the string), but we need to go do only unique character of string.
+### Improvement of solution 2: loop over the keys only
 
-**More optimal:**
+The second loop of solution 2 runs for every character of the string. It is enough to test each **unique** character once:
 
 ```java
 char mfch = str.charAt(0);
@@ -191,67 +222,107 @@ for (char ch : uChars) {
 }
 ```
 
-Some people use an array of 26 elements that also works as HashMap & is faster than HashMap, but that approach is less readable & used in Competitive Programming.
+![Second loop: over the string or over the keys](svgs/fq_unique.svg)
 
-**HashMap is key-indexed [index of HashMap is key].**
+### An array of 26 instead of a HashMap
 
-**Complexity:**
-- **Time:** `O(n)` — a single pass over the string to build the frequency map (`O(1)` per character, amortized), then a single pass over the *unique* characters (bounded by the string length, but in practice much smaller) to find the max.
-- **Space:** `O(n)`, more precisely `O(k)` where `k` is the number of distinct characters in the string (bounded by the alphabet size, e.g. 26 for lowercase letters).
+If the string has only the letters `a` to `z`, an array with 26 places also works as a HashMap and is faster. It is less readable, and it is often used in competitive programming.
+
+```java
+char mfch = str.charAt(0);
+int[] freq = new int[26];                 // index 0 = 'a', index 25 = 'z'
+for (int i = 0; i < str.length(); i++) {
+    freq[str.charAt(i) - 'a']++;
+}
+for (int i = 0; i < 26; i++) {
+    if (freq[i] > freq[mfch - 'a']) {
+        mfch = (char) ('a' + i);
+    }
+}
+```
+
+![An array of 26 as a simple HashMap](svgs/fq_array.svg)
+
+### Dry run — Example 1
+
+![Dry run on banana](svgs/fq_dry1.svg)
+
+### Dry run — Example 2
+
+![Dry run on abracadabra](svgs/fq_dry2.svg)
+
+### Time and space complexity
+
+`n` is the length of the string, and `k` is the number of different characters.
+
+- **Time:** `O(n)`. One pass over the string, then one pass over the keys.
+- **Space:** `O(k)`, for example at most 26 for lowercase letters.
+
+> **Equal frequencies:** the question does not allow them. If they appear, the solutions can give different answers. For `"bbaa"`, solution 1 prints `a` and solution 2 prints `b`.
+
+![Highest frequency character edge cases](svgs/fqedge_cases.svg)
 
 ---
 
-## Q2. Get Common Elements (GCE)
+# Q2. Common Elements of Two Arrays (LC 349 and LC 350)
 
-**Practice Question:** LeetCode 349 — Intersection of Two Arrays / LeetCode 350 — Intersection of Two Arrays II
+### Problem description
 
-Reading input recap:
+Given two arrays, find their common elements. There are two versions:
+
+- **Output 1 (LC 349, Intersection of Two Arrays, Easy):** each common value **once**.
+- **Output 2 (LC 350, Intersection of Two Arrays II, Easy):** each common value **as many times as it appears in both** arrays.
+
+The result may be in any order.
+
+### Constraints
+
+- `1 <= a1.length, a2.length <= 1000`
+- `0 <= a1[i], a2[i] <= 1000`
+
+### Example
+
+```
+a1 = 1, 1, 1, 2, 2, 3, 5
+a2 = 1, 1, 2, 2, 2, 4, 5
+```
+
+- **Output 1** → `1, 2, 5`
+- **Output 2** → `1, 1, 2, 2, 5`
+
+![Common elements: two different outputs](svgs/ia_ask.svg)
+
+---
+
+## Output 1 — LC 349: each common value once
+
+### Java code
 
 ```java
-String s1 = scn.next();       // "abc"      (stops at whitespace)
-String s2 = scn.nextLine();   // "abc def"  (reads the full line)
+class Solution {
+    public int[] intersection(int[] a1, int[] a2) {
+        ArrayList<Integer> res = new ArrayList<>();
+        HashMap<Integer, Integer> freqmap = new HashMap<>();
+        for (int i = 0; i < a1.length; i++) {
+            if (freqmap.containsKey(a1[i]) == false)
+                freqmap.put(a1[i], 1);
+        }
+        for (int i = 0; i < a2.length; i++) {
+            if (freqmap.containsKey(a2[i]) == true) {
+                res.add(a2[i]);
+                freqmap.remove(a2[i]);
+            }
+        }
+        int[] arr = new int[res.size()];
+        for (int i = 0; i < arr.length; i++) {
+            arr[i] = res.get(i);
+        }
+        return arr;
+    }
+}
 ```
 
-Get Common Elements (GCE). Given 2 arrays:
-
-```
-one = 1, 1, 1, 2, 2, 3, 5
-two = 1, 1, 2, 2, 2, 4, 5
-```
-
-i) **Output 1** → `1, 2, 5` (common elements, just print them — each **once**)
-
-ii) **Output 2** → `1, 1, 2, 2, 5` (intersection of the elements — with multiplicity, i.e. as many times as it shows in **both** arrays)
-
-### Approach for Output 1 (distinct common elements)
-
-Make a Map using array `one`:
-
-```
-1 -> 3
-2 -> 2
-3 -> 1
-5 -> 1
-```
-
-Now on array `two`, iterate as follows: at `1`, see map, found `1` — print & **delete `1` entirely from map**.
-
-```
-1 -> ✗ (deleted)
-2 -> 2
-3 -> 1
-5 -> 1
-```
-
-Again `1` — see map, it has `1`? — no (already deleted) — skip (rest of the `1`s will not find in map).
-
-At `2` — decrease... wait, for output 1 we don't decrease frequency, we just check presence & delete entirely & print once. `4` — not in map, skip. At `5` — `5` is in map, print & delete `(5, 0)` from the table.
-
-At last the element remains to check: found → print key, delete it from map (`if (freq == 0) delete from map` — for output 1, since frequency doesn't matter, presence-check + full delete is enough).
-
-So `(1, 2, 5)` printed.
-
-### Full Code — Output 1 variant
+The same idea as a full program that prints the values:
 
 ```java
 import java.io.*;
@@ -290,41 +361,30 @@ public class Main {
 }
 ```
 
-For `o/p1`: here we are not incrementing freq for all elements of `a1[i]`, we just make sure it is in map with freq of `1` — as there is no role of frequency, we need not to increase the freq or decrease it in this question (for the "distinct common elements" variant).
+### The logic
 
-**LeetCode 349 — Intersection of Two Arrays:** we want intersection of two arrays — this output 2 is called as **intersection of two arrays**. This is a good question.
+- Put every value of `a1` into the map. Only "is it there?" matters, so the frequency is always 1 and is never increased.
+- Go through `a2`. If the value is in the map, add it to the result and **remove it from the map**.
+- The next copy of the same value is not found any more, so it is not added twice.
 
-```java
-class Solution {
-    public int[] intersection(int[] a1, int[] a2) {
-        ArrayList<Integer> res = new ArrayList<>();
-        HashMap<Integer, Integer> freqmap = new HashMap<>();
-        for (int i = 0; i < a1.length; i++) {
-            if (freqmap.containsKey(a1[i]) == false)
-                freqmap.put(a1[i], 1);
-        }
-        for (int i = 0; i < a2.length; i++) {
-            if (freqmap.containsKey(a2[i]) == true) {
-                res.add(a2[i]);
-                freqmap.remove(a2[i]);
-            }
-        }
-        int[] arr = new int[res.size()];
-        for (int i = 0; i < arr.length; i++) {
-            arr[i] = res.get(i);
-        }
-        return arr;
-    }
-}
-```
+![LC 349 logic: find it, then delete it](svgs/ia_logic.svg)
 
-*(Accepted — Runtime: 4 ms, faster than 53.92%; Memory: 44 MB.)*
+### Dry run
 
-### Approach for Output 2 (intersection with multiplicity)
+![LC 349 dry run](svgs/ia_dry.svg)
 
-Now let's do decreasing order — bade se chote (build the map from `one` counting frequency properly this time), and for each element of `two` found in map: decrease frequency & print it, then delete only if frequency hits `0`, else put back the decremented value.
+### Time and space complexity
 
-**LeetCode 350 — Intersection of Two Arrays II:**
+- **Time:** `O(n + m)`, one pass over each array.
+- **Space:** `O(n)` for the map.
+
+![LC 349 edge cases](svgs/iaedge_cases.svg)
+
+---
+
+## Output 2 — LC 350: with repetitions
+
+### Java code
 
 ```java
 class Solution {
@@ -360,23 +420,32 @@ class Solution {
 }
 ```
 
-*(Accepted — Runtime: 8 ms, faster than 15.12%; Memory: 43.7 MB.)*
+### The logic
 
-These two LC submissions are not good enough but yet submitted.
+- Count the frequency of every value in `a1`. The frequency is the number of copies that are still available.
+- Go through `a2`. If the value is in the map, add it to the result and use one copy: decrease the frequency by 1.
+- If the frequency becomes 0, remove the key. Otherwise put the smaller frequency back.
 
-### A Better Approach — Two Pointers (when arrays are sorted)
+![LC 350 logic: frequency is the number of copies still available](svgs/ib_logic.svg)
 
-Traverse array by `for (int val : arr) { }` — this is easy. **If arrays are sorted, no need of other DS** (no HashMap needed) — see:
+### Dry run
 
-```
-a1 = 1, 1, 1, 2, 2, 2, 2, 2, 3, 3, 4, 5, 6
-a2 = 1, 1, 2, 2, 3, 4, 4, 4, 7
-```
+![LC 350 dry run](svgs/ib_dry.svg)
 
-Walk two pointers `i` (on `a1`) and `j` (on `a2`) simultaneously:
+### Time and space complexity
 
+- **Time:** `O(n + m)`
+- **Space:** `O(n)` for the map.
 
-![Two-Pointer Intersection on Sorted Arrays Dry Run](01_two_pointer_intersection_dryrun.svg)
+![LC 350 edge cases](svgs/ibedge_cases.svg)
+
+---
+
+## Two pointers — when both arrays are sorted
+
+If the arrays are already sorted, no HashMap is needed. This solution gives **Output 2** (with repetitions).
+
+### Java code
 
 ```java
 // Two-pointer approach (when a1 and a2 are already sorted)
@@ -398,8 +467,43 @@ public static List<Integer> intersectSorted(int[] a1, int[] a2) {
 }
 ```
 
-**Complexity:**
-- **Time (HashMap approach):** `O(n + m)` — one pass to build the frequency map from `a1` (`O(n)`), one pass over `a2` doing `O(1)` map lookups/updates (`O(m)`).
-- **Space (HashMap approach):** `O(n)` for the frequency map.
-- **Time (two-pointer approach, sorted arrays):** `O(n + m)` — each pointer only ever moves forward, so together they take at most `n + m` steps total.
-- **Space (two-pointer approach):** `O(1)` extra — no auxiliary HashMap needed at all, since sorted order lets us compare directly.
+### The logic
+
+Use one pointer in each array:
+- **Equal:** a common element. Add it and move **both** pointers.
+- **Not equal:** move the pointer of the **smaller** value. It can never find a partner, because everything later in the other array is even larger.
+- Stop when one array is finished.
+
+![Two pointers logic: the smaller side moves](svgs/tp_logic.svg)
+
+### Dry run
+
+```
+a1 = 1, 1, 1, 2, 2, 2, 2, 2, 3, 3, 4, 5, 6
+a2 = 1, 1, 2, 2, 3, 4, 4, 4, 7
+```
+
+![Two pointers dry run](svgs/tp_dry.svg)
+
+### Time and space complexity
+
+- **Time:** `O(n + m)`, because each pointer only moves forward.
+- **Space:** `O(1)` extra, without the result.
+- If the arrays are **not** sorted, sorting them first costs `O(n log n + m log m)`.
+
+![Two pointers edge cases](svgs/tpedge_cases.svg)
+
+---
+
+# Reading input with Scanner
+
+For the input line `abc def`:
+
+```java
+String s1 = scn.next();       // "abc"      stops at the space
+String s2 = scn.nextLine();   // " def"     reads the REST of the same line
+```
+
+If `nextLine()` is called first, it reads the full line `"abc def"`.
+
+**Common mistake:** after `nextInt()` or `next()`, the end of the line is still waiting. The following `nextLine()` then returns only the rest of that line, which is often empty. Call `nextLine()` once more to get the next line.

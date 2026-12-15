@@ -507,8 +507,3 @@ class Solution {
 
 Next practice: LeetCode 472 (Concatenated Words).
 
----
-
-# Handwritten pages
-
-![alt text](<005 sudoku solver word break_231229_131220.jpg>) ![alt text](<005 sudoku solver word break_231229_131220(1).jpg>) ![alt text](<005 sudoku solver word break_231229_131220(2).jpg>) ![alt text](<005 sudoku solver word break_231229_131220(3).jpg>) ![alt text](<005 sudoku solver word break_231229_131220(4).jpg>) ![alt text](<005 sudoku solver word break_231229_131220(5).jpg>) ![alt text](<005 sudoku solver word break_231229_131220(6).jpg>) ![alt text](<005 sudoku solver word break_231229_131220(7).jpg>) ![alt text](<005 sudoku solver word break_231229_131220(8).jpg>) ![alt text](<005 sudoku solver word break_231229_131220(9).jpg>) ![alt text](<005 sudoku solver word break_231229_131220(10).jpg>) ![alt text](<005 sudoku solver word break_231229_131220(11).jpg>) ![alt text](<005 sudoku solver word break_231229_131220(12).jpg>) ![alt text](<005 sudoku solver word break_231229_131220(13).jpg>)

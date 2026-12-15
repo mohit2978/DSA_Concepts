@@ -842,9 +842,3 @@ class Solution {
 - `freq` or `lastSeen` holds only 3 numbers.
 
 ---
-
-# Old handwritten pages
-
-Everything above covers these pages. Delete this section together with the jpg files after checking.
-
-![alt text](<004variable size sliding window-map_240508_003646(8).jpg>) ![alt text](<004variable size sliding window-map_240508_003646(9).jpg>) ![alt text](<004variable size sliding window-map_240508_003646(10).jpg>) ![alt text](<004variable size sliding window-map_240508_003646(11).jpg>) ![alt text](<004variable size sliding window-map_240508_003646(12).jpg>) ![alt text](<004variable size sliding window-map_240508_003646(13).jpg>) ![alt text](<004variable size sliding window-map_240508_003646(14).jpg>) ![alt text](<004variable size sliding window-map_240508_003646(15).jpg>) ![alt text](<02 longest reapeating_250711_225039.jpg>) ![alt text](<004variable size sliding window-map_240508_003646(22).jpg>) ![alt text](<004variable size sliding window-map_240508_003646(23).jpg>) ![alt text](<004variable size sliding window-map_240508_003646(24).jpg>) ![alt text](<004variable size sliding window-map_240508_003646(25).jpg>) ![alt text](<004variable size sliding window-map_240508_003646(26).jpg>) ![alt text](<004variable size sliding window-map_240508_003646(27).jpg>) ![alt text](<004variable size sliding window-map_240508_003646(28).jpg>) ![alt text](<004variable size sliding window-map_240508_003646(29).jpg>) ![alt text](<004variable size sliding window-map_240508_003646(30).jpg>) ![alt text](<004variable size sliding window-map_240508_003646(31).jpg>) ![alt text](<004variable size sliding window-map_240508_003646(32).jpg>) ![alt text](<004variable size sliding window-map_240508_003646(33).jpg>) ![alt text](<004variable size sliding window-map_240508_003646(34).jpg>) ![alt text](<004variable size sliding window-map_240508_003646(35).jpg>)

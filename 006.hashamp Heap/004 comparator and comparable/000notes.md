@@ -1,28 +1,31 @@
+# Comparable and Comparator
 
-A class `Student` with attributes:
+1. `toString()`: how an object is printed
+2. `Comparable`: the natural order, written inside the class
+3. `Comparator`: more orders, written outside the class
+4. Sorting by name with `String.compareTo`
+5. A generic priority queue that supports both
 
-```
-name
-height
-weight
-```
+---
 
-Now we will create a object of class `Student`, say `s`:
+# Part 1. toString()
+
+A class `Student` has the attributes `name`, `height` and `weight`:
 
 ```java
 Student s = new Student("A", 179, 80);
 //                        ↑ height  ↑ weight
 ```
 
-Now if we do `System.out.println(s);` → then gives some thing but not object.
+`System.out.println(s)` prints whatever `s.toString()` returns. Without our own `toString()`, Java prints the class name and a hash code, for example `Main$Student@4517d9a3`, and not the data.
 
-`System.out.println()` → print statement. So in class `Student` we have `toString()` function which prints student as string. The print statement will print return value of `toString()`.
-
-If you do `public static toString() { return "hello"; }` then o/p by `System.out.println(s)` will be `"hello"`. But we want to print the object `s`, so we return:
+So we override it. It must be `public String toString()`: **not** `static`, and it returns a `String`. To print the data, it returns:
 
 ```java
 this.name + " " + this.ht + " " + this.wt;
 ```
+
+> **Correction:** the old text wrote `public static toString()`. This does not compile: `toString` must not be static, and it needs the return type `String`.
 
 ```java
 static class Student {
@@ -47,12 +50,18 @@ public static void main(String[] args) throws Exception {
 }
 ```
 
-### Sorting an array of Students
+Output: `A-> 179,80`
 
-Now we have a Student array & we need to `sort()` them on base of height.
+![toString: what println prints](svgs/cc_tostring.svg)
+
+---
+
+# Part 2. Comparable: the natural order
+
+We have an array of students and want them ordered by height:
 
 ```java
-Students[] students = new Students[5];
+Student[] students = new Student[5];
 students[0] = new Student("A", 180, 75);
 students[1] = new Student("B", 150, 85);
 students[2] = new Student("C", 185, 72);
@@ -60,20 +69,21 @@ students[3] = new Student("D", 165, 65);
 students[4] = new Student("E", 177, 55);
 ```
 
-We created student array & added objects to the indexes, now we need to sort them on base of height.
+A `PriorityQueue` of objects must know how to compare two of them. One way: the class implements **`Comparable`** and its method `compareTo`.
 
-Priority Queue (collection wali) use Comparable
+**`a.compareTo(b)` returns an `int`. Only its sign matters:**
 
-Now we need to make the class `Comparable` so that we can add objects in Priority Queue & Priority Queue sorts them on base of height.
+| Result | Meaning |
+|---|---|
+| negative | `a` comes first (higher priority) |
+| zero | equal |
+| positive | `b` comes first |
 
+`return this.ht - other.ht;` puts the smaller height first.
 
+![Comparable: compareTo and its sign](svgs/cc_comparable.svg)
 
-
-### The `Comparable` Interface
-
-It sorts on base of height of student.
-
-### Full Working Program
+### Full program
 
 ```java
 import java.util.*;
@@ -121,43 +131,50 @@ public class Main {
 }
 ```
 
-**Output:** `B 150 85` `D 165 65` `E 177 55` `A 180 75` `C 185 72`
+**Output:** `B 150 85`, `D 165 65`, `E 177 55`, `A 180 75`, `C 185 72`
 
+A `PriorityQueue` does **not** sort its elements inside. It only keeps the smallest at the top. Removing the elements one by one gives them in sorted order.
 
+![A PriorityQueue of students by height](svgs/cc_pq_dry.svg)
 
-### Now we want to sort on base of weight — enter `Comparator`
+---
 
-Now we want to sort on base of weight. You will change `compareTo()` of course. Now I say I want kbhi height ke base pe or kbhi weight ke base pe — or I say I have 2 arrays, one we need sort on base of height and one on base of weight. So now what to do?
+# Part 3. Comparator: more than one order
 
-Now we make another class which implements `Comparator` interface, & it has fn `compare` which has both Student object (as it is outside class so no `this` is used here) & it compares both on base of weight.
+`compareTo` can have only **one** order. What if we need students by height in one place and by weight in another?
+
+A **`Comparator`** is a **separate class** with the method `compare(s1, s2)`. It is outside `Student`, so it gets both students as parameters and does not use `this`:
 
 ```java
 static class StudentWeightComparator implements Comparator<Student> {
     public int compare(Student s1, Student s2) {
-        return s1.weight - s2.weight;
+        return s1.wt - s2.wt;
     }
 }
 ```
 
-```
-if s1.weight > s2.weight return +ve
-if s1.weight < s2.weight return -ve
-```
+- `s1.wt > s2.wt` → positive → `s2` first
+- `s1.wt < s2.wt` → negative → `s1` first
 
-Else — we have to make 2 Priority Queue to sort on different basis.
+> **Correction:** the fields are called `wt` and `ht`. The old snippet used `s1.weight`, which does not compile.
+
+A `PriorityQueue` that gets a Comparator uses it **instead of** `compareTo`:
 
 ```java
 PriorityQueue<Student> pqHt = new PriorityQueue<>();
 PriorityQueue<Student> pqWt = new PriorityQueue<>(new StudentWeightComparator());
 ```
 
+| | Comparable | Comparator |
+|---|---|---|
+| Where | inside the class | in a separate class |
+| Method | `compareTo(other)` | `compare(s1, s2)` |
+| How many | one order (the natural order) | as many as you want |
+| Used by | `new PriorityQueue<>()` | `new PriorityQueue<>(new MyComparator())` |
 
+![Comparator: a second order outside the class](svgs/cc_comparator.svg)
 
-**It says Priority Queue you have to use that Comparator class to compare things, not that Comparable interface.**
-
-**Two things we have:** Comparable is in class; Comparator & Comparable — Comparator outside class.
-
-### Full example — 2 attributes, 2 PriorityQueues
+### Full example: 2 orders, 2 PriorityQueues
 
 ```java
 import java.util.*;
@@ -224,26 +241,19 @@ public class Main {
 **Output:**
 
 ```
-sort according to height          sort according to weight
-B 150 85 33                       E 177 55 88
-D 165 65 75                       D 165 65 75
-E 177 55 88                       C 185 72 99
-A 180 75 90                       A 180 75 90
-C 185 72 99                       B 150 85 33
+Sort on base of height      Sort on base of weight
+B 150 85                    E 177 55
+D 165 65                    D 165 65
+E 177 55                    C 185 72
+A 180 75                    A 180 75
+C 185 72                    B 150 85
 ```
 
-### Sorting on 3+ attributes
+> **Correction:** the old output showed a fourth number (marks) in every line. This program has no marks. The output above is what it really prints.
 
-Now in Student class we have 4 attributes:
+### 3 orders: height, weight and marks
 
-```
-① name    ③ weight
-② height  ④ Marks
-```
-
-Now sort accordingly to all 3 (height, weight & marks) — as in previous we have 2 Priority Queue for sorting according to 2 attributes, here we will have 3 Priority Queues.
-
-Now we will sort according to height in class, so use Comparable interface & sort according to weight & Marks & use Comparator interface for them:
+Height is the natural order (`Comparable`). Weight and marks get one `Comparator` each, so there are three PriorityQueues:
 
 ```java
 import java.util.*;
@@ -331,9 +341,14 @@ sort according to weight:  E D C A B
 sort according to marks:   B D E A C
 ```
 
-### Sorting by Name — using String's own `Comparable`
+---
 
-String class mein already `compareTo` implemented hai, toh hum use call karte hai:
+# Part 4. Sorting by name: String.compareTo
+
+`String` already implements `Comparable<String>`. Its `compareTo` compares character by character:
+- The first **different** character decides: `"apple".compareTo("apricot")` = `'p' - 'r'` = −2.
+- If one word ends first, the shorter word comes first: `"app".compareTo("apple")` = 3 − 5 = −2.
+- Capital letters come before small letters: `"B".compareTo("a")` = 66 − 97 = −31.
 
 ```java
 /*
@@ -341,9 +356,7 @@ String class mein already `compareTo` implemented hai, toh hum use call karte ha
  */
 ```
 
-*(Original `java.lang.String` source: it compares character-by-character; jo character different hai, use compare kar ke chota vale ko phle put kar dega.)*
-
-Toh String ko lie hum khud se kuch likhne ki jo pehle hai use case karna hai:
+So to order students by name, we use it inside our own `compareTo`:
 
 ```java
 public int compareTo(Student other) {
@@ -351,17 +364,17 @@ public int compareTo(Student other) {
 }
 ```
 
-**Output (Sort by Name):** `A` `B` `C` `D` `E`
+**Output (by name):** `A`, `B`, `C`, `D`, `E`
 
-Class hi used to compare Strings.
+![String compareTo: sorting by name](svgs/cc_string.svg)
 
 ---
 
-## Building a Generic Priority Queue From Scratch
+# Part 5. A generic priority queue from scratch
 
-Now I have made everything outside class Student, so used 3 classes that implement Comparator.
+### First version: only for int
 
-### First pass — `MyPriorityQueue` for `int`
+The same min heap as in the heap implementation notes:
 
 ```java
 public static class PriorityQueue {
@@ -440,11 +453,9 @@ public static class PriorityQueue {
 }
 ```
 
-Just the previous program where we have made our own Priority Queue using Heap.
+### Make it generic: MyPriorityQueue&lt;T&gt;
 
-### Second pass — make it generic: `MyPriorityQueue<T>`
-
-We have to make a generic Priority Queue, so put `<T>` — it says that at instantiation, main mein kuch bhi accept karungi. ArrayList bhi `T` ki ho jaegi & previous constructor bhi hata do. Swap mein change:
+`<T>` means: the type is chosen when the queue is created. The ArrayList becomes `ArrayList<T>`, and `swap` uses `T`:
 
 ```java
 public static class MyPriorityQueue<T> {
@@ -478,7 +489,7 @@ public static class MyPriorityQueue<T> {
 }
 ```
 
-Also change in `add()`/`remove()` — now `add` takes `T` type value & return type of `remove` is `T` too, & `T` also for `peek()` too:
+`add` takes a `T`, and `remove` and `peek` return a `T`. For an empty queue they return `null`:
 
 ```java
 public T remove() {
@@ -494,13 +505,11 @@ public T peek() {
 }
 ```
 
-`(i-1)` returns the value, where `null` return hoga.
+### Comparing two T values
 
-### Comparing generic `T` objects
-
-As `T` type ke hai objects, so we need to compare them. Now how to compare? For comparison we have `Comparator`, but if `Comparator` null then? Then we use `Comparable`.
-
-For comparing we use another fn `isSmaller()` & then we use `Comparator` if it is available, else we use `Comparable`. We check element at `i` is smaller than element at `j`.
+`T` can be any class, so `<` cannot be used. Every comparison goes through one function, `isSmaller(i, j)`: is the element at index `i` smaller than the element at index `j`?
+- If a **Comparator** was given, use it.
+- Otherwise, use the **Comparable** of `T`.
 
 ```java
 boolean isSmaller(int i, int j) {
@@ -525,11 +534,7 @@ boolean isSmaller(int i, int j) {
 }
 ```
 
-This fn we are going to use everywhere we want to compare. If condition is written as `cdata < pardata` or `isSmaller(cdata, pardata) == true`.
-
-Now we need to provide Comparator support. If we have made no-comparator constructor at line 10 will be called, else line 15 constructor is called.
-
-We have made a variable of Comparator type in class `MyPriorityQueue`, & in constructor we need to initialise that:
+The queue keeps the Comparator in a field. The constructor without a parameter sets it to `null`, and the constructor with a Comparator stores it:
 
 ```java
 public static class MyPriorityQueue<T> {
@@ -548,9 +553,7 @@ public static class MyPriorityQueue<T> {
 }
 ```
 
-### Fixing `upheapify`/`downheapify` to use `isSmaller()`
-
-**Changes to be made:** it is still wrong as `issmaller` fn takes indexes, so only pass `(li, priority)` in line 60 & in line 61 only `(ri, priority)`:
+`upheapify` and `downheapify` now call `isSmaller` with **indexes** (for example `isSmaller(li, priority)`), not with values:
 
 ```java
 public void upheapify(int i) {
@@ -577,7 +580,9 @@ public void downheapify(int i) {
 }
 ```
 
-### Full `MyPriorityQueue<T>` — code working, perfect
+![The generic priority queue: Comparator or Comparable](svgs/cc_generic.svg)
+
+### Full MyPriorityQueue&lt;T&gt;
 
 ```java
 public static class MyPriorityQueue<T> {
@@ -675,7 +680,9 @@ public static class MyPriorityQueue<T> {
 }
 ```
 
-Now we create Student class:
+### Student with 3 Comparators
+
+The natural order (`Comparable`) is now the **name**. Height, weight and marks get a `Comparator` each:
 
 ```java
 static class Student implements Comparable<Student> {
@@ -719,7 +726,7 @@ static class comparemarks implements Comparator<Student> {
 }
 ```
 
-Here on this page we have `main()` function:
+### main
 
 ```java
 public static void main(String[] args) {
@@ -771,22 +778,30 @@ public static void main(String[] args) {
 **Output:**
 
 ```
-Sort on base of name         Sort on base of height        Sort on base of weight        Sort on base of marks
-A 177 55 88                  O 150 85 33                    A 177 55 88                    O 150 85 33
-E 180 75 90                  M 165 65 75                    M 165 65 75                    M 165 65 75
-M 165 65 75                  A 177 55 88                    R 185 72 99                    A 177 55 88
-O 150 85 33                  E 180 75 90                    E 180 75 90                    E 180 75 90
-R 185 72 99                  R 185 72 99                    O 150 85 33                    R 185 72 99
+Sort on base of name    Sort on base of height    Sort on base of weight    Sort on base of marks
+A 177 55 88             O 150 85 33               A 177 55 88               O 150 85 33
+E 180 75 90             M 165 65 75               M 165 65 75               M 165 65 75
+M 165 65 75             A 177 55 88               R 185 72 99               A 177 55 88
+O 150 85 33             E 180 75 90               E 180 75 90               E 180 75 90
+R 185 72 99             R 185 72 99               O 150 85 33               R 185 72 99
 ```
 
-### Q&A — why doesn't `Comparator` need typecasting, but `Comparable` does?
+### Why does Comparable need a cast, but Comparator does not?
 
-Comparator mein typecast nahi kiya, but Comparable mein kiya? Why?
+- `cmp` has the type `Comparator`, so the compiler knows that `cmp.compare(ith, jth)` exists. No cast is needed.
+- `T` has no bound, so the compiler does not know that a `T` has a `compareTo` method. That is why `ith` is cast to `Comparable` first. If `T` does not implement `Comparable` and no Comparator was given, this cast fails with a `ClassCastException`.
+- With `class MyPriorityQueue<T extends Comparable<T>>` no cast would be needed, but then the queue could not be used for classes that have only a Comparator.
 
-`Comparator` already class nahi hai but `Comparable` nahi (i.e. `Comparator` here is passed in as an already-typed helper class instance, so its `compare(T, T)` signature already matches — no cast needed). `T` ko compare nahi kar sakta isliye usko typecast karna pada, but `Comparable` `T` ke saath cast ho jaega (i.e. since `T` itself doesn't extend `Comparable` generically, we must cast the raw `T` object down to the raw `Comparable` interface before calling `compareTo()` on it).
+### Reverse order and overflow
 
-Collections: `reverseOrder()` hume ek `Comparator` return karta hai, jisme jo humne code likha hai uske ulta likha hota hai (bade vale ko chota jaisa dikhata hai) — i.e. `Collections.reverseOrder()` gives back a `Comparator` that flips the usual ordering, so the largest is treated as if it were the smallest, giving a max-heap instead of a min-heap.
+- `Collections.reverseOrder()` returns a Comparator with the opposite order. The largest gets the highest priority, so the queue becomes a **max heap**: `new PriorityQueue<>(Collections.reverseOrder())`.
+- `return a - b;` can **overflow** for very large or very small values. For example, `Integer.MIN_VALUE - 5` gives a positive number, so the order becomes wrong. `Integer.compare(a, b)` is always safe. For heights, weights and marks, `a - b` is fine.
 
-**Complexity (for the final `MyPriorityQueue<T>`):**
-- **Time:** `add()` and `remove()` are `O(log n)` — same array-as-complete-binary-tree reasoning as the earlier Heap Implementation notes; `isSmaller()` itself is `O(1)` (a single `Comparator.compare()` call or `Comparable.compareTo()` call), so it doesn't change the asymptotic bound of `upheapify()`/`downheapify()`. `peek()` and `size()` are `O(1)`.
-- **Space:** `O(n)` for the underlying `ArrayList<T>`.
+![Overflow and reverse order](svgs/cc_overflow.svg)
+
+### Time and space complexity of MyPriorityQueue&lt;T&gt;
+
+- **Time:** `add` and `remove` are `O(log n)`, the same as in the heap implementation notes. `isSmaller` is `O(1)`, one `compare` or `compareTo` call, so it does not change this. `peek` and `size` are `O(1)`.
+- **Space:** `O(n)` for the `ArrayList<T>`.
+
+![Comparable and Comparator edge cases](svgs/ccedge_cases.svg)

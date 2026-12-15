@@ -971,10 +971,3 @@ class Solution {
 
 ![8s space](svgs/8s_space.svg)
 
----
-
-
-
-
-
-![alt text](<003 Coin change continued _231126_234039(9).jpg>) ![alt text](<003 Coin change continued _231126_234039(10).jpg>) ![alt text](<003 Coin change continued _231126_234039(11).jpg>) ![alt text](<003 Coin change continued _231126_234039(12).jpg>) ![alt text](<003 Coin change continued _231126_234039(13).jpg>) ![alt text](<003 Coin change continued _231126_234039(14).jpg>) ![alt text](<003 Coin change continued _231126_234039(15).jpg>) ![alt text](<003 Coin change continued _231126_234039(16).jpg>) ![alt text](<003 Coin change continued _231126_234039(17).jpg>) ![alt text](<003 Coin change continued _231126_234039(18).jpg>) ![alt text](<003 Coin change continued _231126_234039(19).jpg>) ![alt text](<003 Coin change continued _231126_234039(20).jpg>) ![alt text](<003 Coin change continued _231126_234039(21).jpg>) ![alt text](<003 Coin change continued _231126_234039(22).jpg>) ![alt text](<003 Coin change continued _231126_234039(23).jpg>) ![alt text](<003 Coin change continued _231126_234039(24).jpg>) ![alt text](<003 Coin change continued _231126_234039(25).jpg>) ![alt text](<003 Coin change continued _231126_234039(26).jpg>) ![alt text](<003 Coin change continued _231126_234039(27).jpg>) ![alt text](<003 Coin change continued _231126_234039(28).jpg>) ![alt text](<003 Coin change continued _231126_234039(29).jpg>) ![alt text](<003 Coin change continued _231126_234039(30).jpg>)
