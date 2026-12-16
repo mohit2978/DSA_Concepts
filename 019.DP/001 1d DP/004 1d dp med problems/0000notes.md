@@ -107,6 +107,81 @@ class Solution {
 
 ![Jump Game II edge cases](svgs/jgedge_cases.svg)
 
+### What if we start from `n - 1`? (added)
+
+Yes, it works. The DP is flipped:
+
+| | Your version | Starting from `n - 1` |
+|---|---|---|
+| State | `solve(i)` = fewest jumps from `i` **to the end** | `solve(i)` = fewest jumps **from index 0** to `i` |
+| Question at `i` | "where can I jump to?" (look forward) | "who can jump to me?" (look backward) |
+| Choices | every `i + j`, `j = 1 … nums[i]` | every `k < i` with `k + nums[k] >= i` |
+| Base case | `solve(n - 1) = 0` | `solve(0) = 0` |
+| Answer | `solve(0)` | `solve(n - 1)` |
+
+Both are correct, because a shortest path from `0` to `n - 1` read backwards is still a shortest path; only the direction of the question changes. In the flipped version, index `i` cannot see how far it can jump *to*; it has to scan all earlier indices and check which of them can reach it.
+
+![What if we start from n - 1](svgs/jgb_flip.svg)
+
+**Memoization, starting the call at `n - 1`:**
+
+```java
+class Solution {
+    // solve(i) = the fewest jumps to get from index 0 to index i
+    int solve(int[] nums, int i, int[] dp) {
+        if (i == 0) return 0;
+        if (dp[i] != -1) return dp[i];
+        int best = 10001;
+        for (int k = 0; k < i; k++) {
+            if (k + nums[k] >= i) {          // from k we can land on i
+                best = Math.min(best, solve(nums, k, dp));
+            }
+        }
+        return dp[i] = best + 1;
+    }
+
+    public int jump(int[] nums) {
+        int[] dp = new int[nums.length];
+        Arrays.fill(dp, -1);
+        return solve(nums, nums.length - 1, dp);
+    }
+}
+```
+
+**Tabulation (fill `dp` from left to right, since `dp[i]` needs smaller indices):**
+
+```java
+class Solution {
+    public int jump(int[] nums) {
+        int n = nums.length;
+        int[] dp = new int[n];            // dp[i] = fewest jumps from 0 to i
+        dp[0] = 0;
+        for (int i = 1; i < n; i++) {
+            dp[i] = 10001;
+            for (int k = 0; k < i; k++) {
+                if (k + nums[k] >= i) {   // from k we can land on i
+                    dp[i] = Math.min(dp[i], dp[k] + 1);
+                }
+            }
+        }
+        return dp[n - 1];
+    }
+}
+```
+
+![Dry run: dp from 0 to i](svgs/jgb_dry.svg)
+
+**Time and space complexity:**
+
+| Version | Time | Space | Why |
+|---|---|---|---|
+| Memoization from `n - 1` | `O(n^2)` | `O(n)` dp + `O(n)` stack | each `i` scans every `k < i` |
+| Tabulation | `O(n^2)` | `O(n)` | same scan, no recursion |
+
+For `n = 10^4` that is about `5 · 10^7` checks, which is fast. The original direction costs `O(n · M)` instead, because `i` only looks at its own `nums[i]` targets; the flipped direction cannot do that, since it does not know in advance which `k` can reach `i`.
+
+> **Tested:** both versions return the same answer as the original memoization on 1500 random arrays and the examples (`[2,3,1,1,4]` → 2, `[2,3,0,1,4]` → 2, `[2,3,1,1,2,4,2,0,1,1]` → 4). They also ran on `n = 10^4` arrays (all 1s, all 1000s, random) without errors. The memoized one still recurses up to `n` deep on all 1s; the tabulation has no recursion at all.
+
 ---
 
 # Q2. LC 198 — House Robber (Medium)
