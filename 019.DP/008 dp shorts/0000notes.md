@@ -667,15 +667,3 @@ Count the elements from 1 here.
 
 ![Reservoir sampling with k slots edge cases](svgs/rkedge_cases.svg)
 
----
-
-# Handwritten pages
-
-### Q5 — Reservoir sampling and LC 382
-![alt text](DpReservoirSampling_240901_131216_260207_164209_27.png) ![alt text](DpReservoirSampling_240901_131216_260207_164209_28.png) ![alt text](DpReservoirSampling_240901_131216_260207_164209_29.png) ![alt text](DpReservoirSampling_240901_131216_260207_164209_30.png) ![alt text](DpReservoirSampling_240901_131216_260207_164209_31.png) ![alt text](DpReservoirSampling_240901_131216_260207_164209_32.png) ![alt text](DpReservoirSampling_240901_131216_260207_164209_33.png) ![alt text](DpReservoirSampling_240901_131216_260207_164209_34.png) ![alt text](DpReservoirSampling_240901_131216_260207_164209_35.png)
-
-### Q6 — Random Pick Index
-![alt text](DpReservoirSampling_240901_131216_260207_164209_36.png) ![alt text](DpReservoirSampling_240901_131216_260207_164209_37.png)
-
-### Q7 — Reservoir sampling with K slots
-![alt text](DpReservoirSampling_240901_131216_260207_164209_38.png) ![alt text](DpReservoirSampling_240901_131216_260207_164209_39.png) ![alt text](DpReservoirSampling_240901_131216_260207_164209_40.png) ![alt text](DpReservoirSampling_240901_131216_260207_164209_41.png) ![alt text](DpReservoirSampling_240901_131216_260207_164209_42.png)
