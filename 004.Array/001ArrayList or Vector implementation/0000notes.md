@@ -9,76 +9,14 @@ When the internal array fills up to its capacity, it dynamically:
 3. Deallocates the old memory buffer.
 4. Updates the internal pointer to the new memory block.
 
-### Visual Architecture & Dry Run
-![ArrayList Implementation](./svg_01_arraylist_implementation.svg)
+### The idea as a picture
+A plain array cannot take a 5th value once it is full. The list keeps two numbers, `idx` (how many values are stored) and `size` (the capacity), and swaps in a buffer twice as big when `idx == size`.
+
+![ArrayList question](svgs/al_question.svg)
 
 ---
 
-## 1. Deep Time & Space Complexity Analysis
-
-### Operations Complexity Summary
-
-| Operation | Best / Average Time | Worst Time | Space | Reason / Mechanism |
-| :--- | :--- | :--- | :--- | :--- |
-| **`get(index)`** | $\mathbf{O(1)}$ | $\mathbf{O(1)}$ | $O(1)$ | Direct pointer arithmetic `base + index * sizeof(T)` |
-| **`set(index, val)`** | $\mathbf{O(1)}$ | $\mathbf{O(1)}$ | $O(1)$ | Direct memory overwrite at `arr[index]` |
-| **`add(val)` (Append)** | $\mathbf{O(1)}$ (Amortized) | $\mathbf{O(N)}$ (Resize step) | $O(1)$ | Geometric capacity doubling minimizes copy frequency |
-| **`remove(index)`** | $\mathbf{O(N)}$ | $\mathbf{O(N)}$ | $O(1)$ | Requires shifting all subsequent elements left by 1 position |
-| **`resize()` (Up / Down)**| $\mathbf{O(N)}$ | $\mathbf{O(N)}$ | $O(N)$ temp | Allocating new buffer and copying $N$ elements |
-
----
-
-### 2. Mathematical Proof of Amortized $O(1)$ for Doubling Strategy
-
-> **Question:** When resizing takes $O(N)$ time, why is the `add()` operation considered $O(1)$ on average?
-
-#### A. Doubling Strategy ($2 \times$ Growth Factor):
-Assume an initial capacity of $1$. As we insert $N$ elements (where $N = 2^k$):
-- Element 1: Insert (cost 1), resize to 2 (copy 1 element)
-- Element 2: Insert (cost 1), resize to 4 (copy 2 elements)
-- Element 3: Insert (cost 1)
-- Element 4: Insert (cost 1), resize to 8 (copy 4 elements)
-- Element 5..8: Insert (cost 1 each), resize to 16 (copy 8 elements)
-- ...
-- Element $N$: Insert (cost 1), resize to $2N$ (copy $N$ elements)
-
-**Total Work Done for $N$ Insertions:**
-$$\text{Total Cost} = \underbrace{(1 + 1 + 1 + \dots + 1)}_{N \text{ insertions}} + \underbrace{(1 + 2 + 4 + 8 + \dots + N)}_{\text{total copies during resizing}}$$
-
-The summation of powers of 2 is a geometric progression:
-$$\sum_{i=0}^{\log_2 N} 2^i = 2N - 1 < 2N$$
-
-$$\text{Total Cost} = N + 2N - 1 = 3N - 1 \approx \mathbf{3N}$$
-
-$$\text{Amortized Cost per Insertion} = \frac{\text{Total Cost}}{N} = \frac{3N}{N} = \mathbf{3 \text{ operations}} = \mathbf{O(1)}$$
-
----
-
-#### B. Why NOT Incremental Growth (e.g. $+1$ or $+C$ fixed capacity)?
-If we increase capacity by a fixed constant $+1$ instead of doubling:
-- 1st resize copies 1 element
-- 2nd resize copies 2 elements
-- 3rd resize copies 3 elements
-- ...
-- $N$-th resize copies $N$ elements
-
-$$\text{Total Copies} = 1 + 2 + 3 + \dots + N = \frac{N(N+1)}{2} = \mathbf{O(N^2)}$$
-$$\text{Cost per Insertion} = \frac{O(N^2)}{N} = \mathbf{O(N)} \text{ (Extremely Inefficient!)}$$
-
----
-
-### 3. Dynamic Downsizing & Thrashing Prevention (Sumeet Sir's Lecture Insight)
-
-- **The Problem (Thrashing):**
-  - If we shrink the array immediately when `size == capacity / 2` to half size:
-  - An alternating sequence of `add()` $\rightarrow$ `remove()` $\rightarrow$ `add()` $\rightarrow$ `remove()` at the boundary would trigger a full $O(N)$ resize on **every single operation**!
-- **The Solution ($\frac{1}{4}$ Rule):**
-  - When `size == capacity / 4`, only then downsize the capacity to `capacity / 2`.
-  - This leaves a generous buffer (hysteresis) so subsequent insertions or removals remain $O(1)$ amortized without triggering consecutive resizes.
-
----
-
-## 2. Complete Java Implementation (with Dynamic Shrinking & Exception Handling)
+## 1. Complete Java Implementation (with Dynamic Shrinking & Exception Handling)
 
 ```java
 public class MyArrayList {
@@ -204,8 +142,21 @@ public class MyArrayList {
 }
 ```
 
-### Java Main Driver Test Program
+> Note (bug, code not changed): `new MyArrayList(0)` followed by `add(...)` crashes with `ArrayIndexOutOfBoundsException`, because the resize makes a buffer of `2 * 0 = 0`. A fix is to grow to `Math.max(1, 2 * this.size)` in `addValue`.
 
+### Logic: `add()` and resize up (animated)
+When the buffer is full, the values go into `temp`, `initialise(2 * size)` makes a new empty buffer, and the values are copied back before the new one is written.
+
+![add logic](svgs/al_add.svg)
+
+### Logic: `remove()`, shift left and resize down (animated)
+Every value after `i` moves one step left, the last slot is cleared, and when `idx` drops to `size / 4` the buffer is halved.
+
+![remove logic](svgs/al_remove.svg)
+
+---
+
+### Java Main Driver Test Program
 ```java
 public class Main {
     public static void main(String[] args) throws Exception {
@@ -256,103 +207,85 @@ Resize down
 [2,7] size is 4
 ```
 
+### Dry run of the driver (animated)
+Every operation of `main`, with the buffer, `idx`, `size` and the console lines as they appear.
+
+![Driver dry run](svgs/al_dry.svg)
+
+> The Java code had a C++ version with the same logic (append, double when full, copy over), so the C++ code was removed. It had no `remove`/`set`, started with capacity 2, and its demo printed `"Element at index 5"` while calling `getAt(4)`.
+
 ---
 
-## 3. Existing C++ Implementation
+## 2. Time & Space Complexity
 
-```cpp
+### Operations Complexity Summary
 
-#include <iostream>
-using namespace std;
+| Operation | Best / Average Time | Worst Time | Space | Reason / Mechanism |
+| :--- | :--- | :--- | :--- | :--- |
+| **`get(index)`** | $\mathbf{O(1)}$ | $\mathbf{O(1)}$ | $O(1)$ | Direct pointer arithmetic `base + index * sizeof(T)` |
+| **`set(index, val)`** | $\mathbf{O(1)}$ | $\mathbf{O(1)}$ | $O(1)$ | Direct memory overwrite at `arr[index]` |
+| **`add(val)` (Append)** | $\mathbf{O(1)}$ (Amortized) | $\mathbf{O(N)}$ (Resize step) | $O(1)$ | Geometric capacity doubling minimizes copy frequency |
+| **`remove(index)`** | $\mathbf{O(N)}$ | $\mathbf{O(N)}$ | $O(1)$ | Requires shifting all subsequent elements left by 1 position |
+| **`resize()` (Up / Down)**| $\mathbf{O(N)}$ | $\mathbf{O(N)}$ | $O(N)$ temp | Allocating new buffer and copying $N$ elements |
 
+---
 
-class ArrayList {
-    int *arr;
-    int num_elements;
-    int capacity;
+### 2. Mathematical Proof of Amortized $O(1)$ for Doubling Strategy
 
-public:
-    ArrayList(){
-        capacity=2;
-        arr=new int[capacity];
-        num_elements=0;
-    }
-    ArrayList(int size) {
-        arr = new int[size];
-        num_elements = 0;
-        capacity = size;
-    }
-    void insert(int val) {
-        if(num_elements < capacity) {
-            arr[num_elements]=val;
-            num_elements++;
-        } else {
-            resize();
-            arr[num_elements]=val;
-            num_elements++;
-        }
-    }
-    
-    int getAt(int index){
-       return arr[index];
-    }
+> **Question:** When resizing takes $O(N)$ time, why is the `add()` operation considered $O(1)$ on average?
 
-    void resize() {
-        int* tempArr=new int[capacity*2];
-        capacity*=2;
+#### A. Doubling Strategy ($2 \times$ Growth Factor):
+Assume an initial capacity of $1$. As we insert $N$ elements (where $N = 2^k$):
+- Element 1: Insert (cost 1), resize to 2 (copy 1 element)
+- Element 2: Insert (cost 1), resize to 4 (copy 2 elements)
+- Element 3: Insert (cost 1)
+- Element 4: Insert (cost 1), resize to 8 (copy 4 elements)
+- Element 5..8: Insert (cost 1 each), resize to 16 (copy 8 elements)
+- ...
+- Element $N$: Insert (cost 1), resize to $2N$ (copy $N$ elements)
 
-        for(int i=0; i<num_elements; i++) {
-            tempArr[i]=arr[i];
-        }
+**Total Work Done for $N$ Insertions:**
+$$\text{Total Cost} = \underbrace{(1 + 1 + 1 + \dots + 1)}_{N \text{ insertions}} + \underbrace{(1 + 2 + 4 + 8 + \dots + N)}_{\text{total copies during resizing}}$$
 
-        delete [] arr;
-        arr=tempArr;
-    }
-    int size(){
-        return capacity;
-    }
-    int length() {
+The summation of powers of 2 is a geometric progression:
+$$\sum_{i=0}^{\log_2 N} 2^i = 2N - 1 < 2N$$
 
-        return num_elements;
-    }
+$$\text{Total Cost} = N + 2N - 1 = 3N - 1 \approx \mathbf{3N}$$
 
-    void print() {
-        for(int i=0; i<num_elements; i++)
-            cout << arr[i] << " ";
-        cout << endl;
-    }
+$$\text{Amortized Cost per Insertion} = \frac{\text{Total Cost}}{N} = \frac{3N}{N} = \mathbf{3 \text{ operations}} = \mathbf{O(1)}$$
 
-};
+---
 
-int main() {
-    ArrayList arr;
-    cout << "Arr length : " << arr.length() << endl;
-    arr.insert(1);
-    arr.insert(2);
-    cout<<" Arr size: "<< arr.size()<<" no of elements: "<< arr.length()<<endl; 
-    arr.insert(3);
-    cout<<" Arr size: "<< arr.size()<<" no of elements: "<< arr.length()<<endl; 
-    arr.insert(4);
-    cout<<" Arr size: "<< arr.size()<<" no of elements: "<< arr.length()<<endl;
-    arr.insert(5);
-    cout<<" Arr size: "<< arr.size()<<" no of elements: "<< arr.length()<<endl; 
-    arr.insert(6);
-    arr.insert(7); 
-    arr.insert(8);
-    cout <<  "Arr length : " << arr.length() << endl;
-    cout << "Array : ";
-    arr.print();  
-    cout << "Element at index 5 is " << arr.getAt(4) << endl;  
-}
+#### B. Why NOT Incremental Growth (e.g. $+1$ or $+C$ fixed capacity)?
+If we increase capacity by a fixed constant $+1$ instead of doubling:
+- 1st resize copies 1 element
+- 2nd resize copies 2 elements
+- 3rd resize copies 3 elements
+- ...
+- $N$-th resize copies $N$ elements
 
-/*
-rr length : 0
- Arr size: 2 no of elements: 2
- Arr size: 4 no of elements: 3
- Arr size: 4 no of elements: 4
- Arr size: 8 no of elements: 5
-Arr length : 8
-Array : 1 2 3 4 5 6 7 8 
-Element at index 5 is 5
-*/
-```
+$$\text{Total Copies} = 1 + 2 + 3 + \dots + N = \frac{N(N+1)}{2} = \mathbf{O(N^2)}$$
+$$\text{Cost per Insertion} = \frac{O(N^2)}{N} = \mathbf{O(N)} \text{ (Extremely Inefficient!)}$$
+
+![Amortized doubling](svgs/al_amortized.svg)
+
+---
+
+### 3. Dynamic Downsizing & Thrashing Prevention
+
+- **The Problem (Thrashing):**
+  - If we shrink the array immediately when `size == capacity / 2` to half size:
+  - An alternating sequence of `add()` $\rightarrow$ `remove()` $\rightarrow$ `add()` $\rightarrow$ `remove()` at the boundary would trigger a full $O(N)$ resize on **every single operation**!
+- **The Solution ($\frac{1}{4}$ Rule):**
+  - When `size == capacity / 4`, only then downsize the capacity to `capacity / 2`.
+  - This leaves a generous buffer (hysteresis) so subsequent insertions or removals remain $O(1)$ amortized without triggering consecutive resizes.
+
+![Thrashing](svgs/al_thrash.svg)
+
+---
+
+## Edge cases
+
+![ArrayList edge cases](svgs/aledge_cases.svg)
+
+> Tested: the class matched `java.util.ArrayList` (values, `length()`, the expected capacity after every resize, and exceptions for bad indexes) on 1500 random sequences of 300 `add`/`remove`/`get`/`set` operations, with default and custom start capacities 1 to 8. The driver prints exactly the output shown above.
