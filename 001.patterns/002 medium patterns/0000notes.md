@@ -123,6 +123,8 @@ letters, and the shape repeats every `cycle` indexes. So for row `r`:
 - the top row (r = 0) and the bottom row (r = numRows − 1) have only those;
 - every middle row also has one **diagonal** letter per cycle, at `j + cycle − 2r` (going up from the bottom, it is `r` steps before the next cycle starts at `j − r + cycle`, so `j − r + cycle − r`).
 
+`cycle = 2 * numRows - 2` as cycle has 2 elements in each row but 1st and last row does not have 2 elements just single elemnet there
+
 Read row by row this way and you build the answer directly.
 
 ```java
@@ -146,6 +148,56 @@ class Solution {
     }
 }
 ```
+
+#### Where does `diag = j + cycle - 2 * r` come from?
+
+We stand on the vertical letter at index `j` in row `r` and want the index of the diagonal letter in the **same row**. We know two things: moving one step along the zigzag changes the index by 1, and two neighbouring tops (row 0) are exactly `cycle` indexes apart.
+
+**Way 1: go through the next top**
+
+| Step | Index | Reason |
+|---|---|---|
+| start | `j` | vertical letter in row `r` |
+| go up `r` steps | `j - r` | the top of this V is `r` rows above |
+| jump to the next top | `j - r + cycle` | the shape repeats every `cycle` indexes |
+| walk back `r` steps | `j - r + cycle - r` | from that top, row `r` on the diagonal is `r` steps earlier |
+
+```
+diag = j - r + cycle - r
+     = j + cycle - 2 * r
+```
+
+So the `2 * r` is one `r` to reach the top of this V, plus one `r` to come back from the next top.
+
+Example (`numRows = 5`, `cycle = 8`, `r = 2`, `j = 2`): top = 0, next top = 8, back 2 → **6**. The formula gives 2 + 8 − 4 = 6.
+
+![Why diag = j + cycle - 2r](svgs/zz_diag_why.svg)
+
+**Way 2: count the steps down and up**
+
+From row `r`, the bottom row is `numRows - 1 - r` steps down. Coming back up to row `r` on the diagonal takes the same number of steps:
+
+```
+gap = 2 * (numRows - 1 - r)
+    = (2 * numRows - 2) - 2 * r
+    = cycle - 2 * r
+
+diag = j + gap = j + cycle - 2 * r
+```
+
+Each row lower saves one step down and one step up, so the gap shrinks by 2 per row: 6, 4, 2 for rows 1, 2, 3.
+
+![Same formula by counting steps](svgs/zz_diag_steps.svg)
+
+**Why the `if` is needed**
+
+- `r = 0`: the gap is `cycle`, so `diag = j + cycle`. That is the next vertical letter, which the loop adds anyway.
+- `r = numRows - 1`: the gap is 0, so `diag = j`. That is the letter just added.
+- `diag < n`: the last V may be cut short, so its diagonal letter may not exist.
+
+Without the first two checks, letters in the top and bottom rows would be added twice.
+
+![Why the top and bottom rows are skipped](svgs/zz_diag_ends.svg)
 
 #### Logic (animated)
 
