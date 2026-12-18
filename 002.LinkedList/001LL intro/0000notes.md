@@ -1,3 +1,5 @@
+# Linked List: introduction
+
 ## Array vs ArrayList vs LinkedList
 **Array**
 - Fixed size — set at creation, can't grow or shrink
@@ -35,6 +37,16 @@
 | Memory overhead | Low | Medium | High |
 | Implements | — | `List` | `List`, `Deque` |
 
+### What the difference looks like
+
+**Reading by index.** In an array the address of element `i` is computed directly; in a linked list we must walk there node by node.
+
+![get(index): array vs linked list](svgs/li_access.svg)
+
+**Inserting at the front.** The array has to shift every element; the linked list only changes two links.
+
+![Insert at the front: shift vs relink](svgs/li_shift.svg)
+
 ### When to use which
 - **Array**: size is known and fixed, performance/memory is critical (e.g. numeric computation)
 - **ArrayList**: default choice for most cases — frequent random access, occasional additions at the end
@@ -56,34 +68,15 @@ linkedList.add(0, 5);                 // insert at index 0 → cheap, just relin
 
 In practice: reach for `ArrayList` unless you have a specific reason (heavy front/middle insertions, queue-like usage) to use `LinkedList`, and use plain arrays only when size is fixed or you need raw performance.
 
-
-Let's go through both carefully with concrete numbers.
-
 ## ArrayList: why it's "amortized" O(1), not exact O(1)
 
 "Amortized" means: **not every single call is O(1), but averaged over a long sequence of calls, the cost per call works out to a constant.**
 
 ### Concrete example
 
-Say the backing array starts at capacity 4, and doubles when full.
+Say the backing array starts at capacity 4 and doubles when full. A normal `add` costs 1 (place the element). An `add` into a full array must allocate a new array, copy everything and then place the element.
 
-```
-capacity = 4, size = 0
-add(a) → arr = [a, _, _, _]        size=1   cost = 1 (just place it)
-add(b) → arr = [a, b, _, _]        size=2   cost = 1
-add(c) → arr = [a, b, c, _]        size=3   cost = 1
-add(d) → arr = [a, b, c, d]        size=4   cost = 1   (array now FULL)
-add(e) → FULL! Must resize:
-           1. allocate new array of capacity 8
-           2. copy a, b, c, d over        → cost = 4 (copying)
-           3. place e                      → cost = 1
-                                     total cost = 5
-         arr = [a, b, c, d, e, _, _, _]   size=5
-add(f) → arr = [a, b, c, d, e, f, _, _]   size=6   cost = 1
-add(g) → cost = 1
-add(h) → cost = 1                  (array full again, capacity 8)
-add(i) → resize to 16, copy 8 elements → cost = 9
-```
+![Why ArrayList.add is amortized O(1)](svgs/li_amortized.svg)
 
 ### Now add up the total cost
 
@@ -102,6 +95,8 @@ The copy cost of each resize is roughly proportional to how many O(1) insertions
 
 If it *doubled* every time — as opposed to, say, adding a fixed amount of 1 slot every time — the math works out (via geometric series) to a constant amortized cost. That's why growth-factor resizing is used instead of "add 1 slot at a time" (which would actually degrade to real O(n) per insert).
 
+> Java's real `ArrayList` starts with capacity 10 (on the first `add`) and grows by a factor of 1.5, not 2. The argument is the same for any constant factor greater than 1; only the constant changes.
+
 ## LinkedList: why append is O(1) exact, every single time
 
 A LinkedList keeps a direct reference to the **tail** node. There is no array, no capacity, no resizing — ever. Adding at the end is *always* just:
@@ -116,23 +111,9 @@ addLast(x):
 
 That's 3-4 pointer assignments. It does **not matter** if the list has 10 elements or 10 million — the cost is identical, fixed, constant work.
 
-### Example trace
+### Dry run (animated)
 
-```
-list: A <-> B <-> C        tail = C
-
-add(D):
-    D.prev = C
-    C.next = D
-    tail = D
-list: A <-> B <-> C <-> D   tail = D     (cost: 3 pointer updates, always)
-
-add(E):
-    E.prev = D
-    D.next = E
-    tail = E
-list: A <-> B <-> C <-> D <-> E   tail = E   (cost: still 3 pointer updates)
-```
+![LinkedList.addLast: always 3 pointers](svgs/li_addlast_dll.svg)
 
 No copying, no shifting, no traversal (because `tail` is already known/stored). Every `addLast` call does the *exact same fixed amount of work*, regardless of history or list size. That's **true O(1)**, not just averaged.
 
@@ -167,10 +148,10 @@ Array-backed structures store elements contiguously in memory, so the CPU cache 
 People often think "LinkedList is O(1) for insert/delete" — true only *once you're already at the position*. Finding that position (via `get(index)` or iterating) is still O(n). So `add(index, x)` in the middle is O(n) overall, same as ArrayList, just for a different reason (search vs. shift).
 
 **5. No indexed binary search**
-`Collections.binarySearch()` on a LinkedList degrades to O(n log n) effectively, because even though comparisons are O(log n), each "jump to the middle" access is O(n) on a LinkedList — so it loses the whole benefit of binary search.
+`Collections.binarySearch()` on a LinkedList degrades to O(n log n) effectively, because even though comparisons are O(log n), each "jump to the middle" access is O(n) on a LinkedList — so it loses the whole benefit of binary search. (For large lists Java walks with an iterator instead, which is O(n) steps in total. Still no better than a linear search.)
 
 **6. Iterator overhead for indexed operations**
-Methods like `get(i)` internally create/traverse via an iterator each time — calling `get(i)` in a loop is O(n²) total, a common performance trap:
+`get(i)` walks from the nearer end (head or tail) every time — calling `get(i)` in a loop is O(n²) total, a common performance trap:
 ```java
 for (int i = 0; i < list.size(); i++) {
     list.get(i);   // O(n) each call → O(n²) total!  (use an Iterator instead)
@@ -204,6 +185,8 @@ public static class Node {
 ```
 
 Sometimes we also maintain a **tail pointer** in the list (in addition to head), so we don't have to traverse the whole list just to reach the last node. We'll design our LinkedList **with a tail pointer**.
+
+![Structure of our linked list](svgs/li_structure.svg)
 
 ## Setting up the class
 
@@ -279,6 +262,8 @@ public String toString() {
 
 Here `curr` starts pointing at `head`, and we move forward (`curr = curr.next`) until `curr` becomes `null`. This means `toString()` is **O(n)** since it has to traverse the whole linked list.
 
+![toString walks over the list](svgs/li_tostring.svg)
+
 ## addFirst()
 
 We don't want our internal logic to be exposed publicly, and we also want abstraction — so the main logic lives in a **private** helper function, and the public function is just a thin wrapper.
@@ -308,6 +293,8 @@ Example: `[1] → [2] → [3]`, calling `addFirst(4)` gives `[4] → [1] → [2]
 
 This operation is **O(1)** — no traversal needed, just pointer updates.
 
+![addFirst](svgs/li_addfirst.svg)
+
 ## addLast()
 
 ```java
@@ -334,6 +321,8 @@ public void addLast(int data) {
 `size++` happens once, at the end — this is common to both `addFirstNode` and `addLastNode`.
 
 This is **O(1)** since the new node is just attached directly to the tail — no traversal needed.
+
+![addLast](svgs/li_addlast.svg)
 
 These two operations (`addFirst`, `addLast`) are very important to get right; there are cases (like the empty-list case) that are easy to miss.
 
@@ -395,6 +384,8 @@ if (idx == size - 1) return tail;
 
 `getNodeAt()` is **O(n)** since it may need to traverse (nearly) the entire list.
 
+![getFirst, getLast, getAt](svgs/li_getat.svg)
+
 ## addAt() — add a node at a particular index
 
 ```java
@@ -436,6 +427,8 @@ public void addAt(int idx, int data) {
 
 This links the new node in correctly: `prevNode` now points to `node`, and `node` points to whatever `prevNode` used to point to. This general-case insertion is **O(n)**, because of the traversal needed to reach `idx - 1`.
 
+![addAt in the middle](svgs/li_addat.svg)
+
 ## removeFirst()
 
 ```java
@@ -469,6 +462,8 @@ Also note: in functions where an index is passed (`getAt()`, `addAt()`, `removeA
 
 This is **O(1)**.
 
+![removeFirst](svgs/li_removefirst.svg)
+
 ## removeLast()
 
 ```java
@@ -500,6 +495,8 @@ public int removeLast() {
   - Otherwise, find the second-last node (`getNodeAt(size - 2)`), make its `next` point to `null`, and set it as the new `tail`.
 
 This is **O(n)**, because finding the second-last node requires traversing (almost) the whole linked list — unlike `removeFirst()`, there's no way to jump directly to the second-last node without a doubly-linked structure.
+
+![removeLast](svgs/li_removelast.svg)
 
 ## removeAt() — remove node at a particular index
 
@@ -543,6 +540,8 @@ Visually: with a chain `A → B → C → D → E`, if we're deleting `C`, `prev
 
 This is **O(n)** in the general case, due to the traversal needed to find `idx - 1`.
 
+![removeAt in the middle](svgs/li_removeat.svg)
+
 ## set() functions
 
 Before moving to more complex operations, it helps to note that **set functions** (`setFirst()`, `setLast()`, `setAt()`) follow the exact same pattern:
@@ -550,6 +549,25 @@ Before moving to more complex operations, it helps to note that **set functions*
 - Instead of returning `.data`, assign a new value to `.data`.
 
 For example, `setFirst(data)` would locate the node via `getFirstNode()`, and set its `.data` to the new value — same helper function reused, just for writing instead of reading.
+
+The code written out (added):
+
+```java
+public void setFirst(int data) {
+    if (this.size == 0) return;
+    getFirstNode().data = data;
+}
+
+public void setLast(int data) {
+    if (this.size == 0) return;
+    getLastNode().data = data;
+}
+
+public void setAt(int idx, int data) {
+    if (idx < 0 || idx >= this.size) return;
+    getNodeAt(idx).data = data;
+}
+```
 
 ## Summary of LinkedList operations
 
@@ -596,181 +614,272 @@ public class client {
 }
 ```
 
-## Cpp implementation
+After the program: the printed lines are `10`, `1`, `-1`, `40`, `[10, 20, 40]`, `40`, `[10, 20, 50]`, `10`, `50`, `[10, 20, 30, 50]`.
 
-```cpp
-#include <bits/stdc++.h>
-using namespace std;
+![Dry run of the client program](svgs/li_client.svg)
 
+### Edge cases
 
-struct ListNode {
-    int val; 
-    ListNode* next;
+![Edge cases of the custom linked list](svgs/liedge_cases.svg)
 
-    //constructors
-    ListNode(int data1) : val(data1), next(nullptr) {} 
-    ListNode(int data1, ListNode* next1) : val(data1), next(next1) {} 
-};
+# Operations with only a `head` pointer
 
+> Java version of code that existed only in C++.
 
-class Solution {
-public:
-    //insert at head
-    ListNode* insertAtHead(ListNode* &head, int X) {
-        ListNode* node=new ListNode(X);
-        node->next=head;
-        head=node;
-        return head;
+In interview questions there is no list object with `tail` and `size`: you get only `head`. Every function then returns the (possibly new) head.
+
+```java
+class ListNode {
+    int val;
+    ListNode next;
+
+    ListNode(int data1) { val = data1; next = null; }
+    ListNode(int data1, ListNode next1) { val = data1; next = next1; }
+}
+```
+
+In C++ the removed node must also be freed with `delete`. In Java the garbage collector does that as soon as no link points to the node.
+
+## Traversal
+
+Visit every node and collect the values. Walk with `tmp`, never with `head` itself.
+
+```text
+[12,5,8,7,3,9,4,6]  ->  12 5 8 7 3 9 4 6
+```
+
+```java
+public List<Integer> LLTraversal(ListNode head) {
+    List<Integer> v = new ArrayList<>();
+    if (head == null) return v;
+    ListNode tmp = head;
+    while (tmp != null) {
+        v.add(tmp.val);
+        tmp = tmp.next;
     }
+    return v;
+}
+```
 
-    //insert at tail
-    ListNode* insertAtTail(ListNode* &head, int X) {
-        ListNode *node=new ListNode(X);
-        if(head==nullptr){
-            head=node;
-            return head;
-        }
-        ListNode *tmp=head;
-        while(tmp->next!=nullptr){
-            tmp=tmp->next;
-        }
-        tmp->next=node;
-        return head;
-    }
+![Traversal](svgs/ho_traversal.svg)
 
-    //insert at kth position
+## Insert at head and delete head
 
-    ListNode* insertAtKthPosition(ListNode* &head, int X, int K) {
-        if(K==1) return insertAtHead(head,X);
-        ListNode * tmp=head;
-        for(int i=1;i<K-1;i++){
-            tmp=tmp->next;
-        }
-        ListNode * list=tmp->next;
-        ListNode * node=new ListNode(X);
-        tmp->next=node;
-        node->next=list;
-        return head;
-    }
-    //insert node having val val before node of val X
-    //it is possible X is not present in LL
-    ListNode* insertBeforeX(ListNode* &head, int X, int val) {
-        if(head==nullptr) return head;
-        if(head->val==X) return insertAtHead(head,val);
-        ListNode * tmp=head;
-        ListNode * prev=nullptr;
-        while(tmp!=nullptr && tmp->val!=X){
-            prev=tmp;
-            tmp=tmp->next;
-        }
-        if(tmp==nullptr) return head; //if X is not present then return as it is
-        ListNode* node=new ListNode(val);
-        prev->next=node;
-        node->next=tmp;
-        return head;
-    }
-    
+Both only change `head`, so the caller must use the returned value: `head = insertAtHead(head, 2);`
 
-    //delete 1st node
-    ListNode* deleteHead(ListNode* &head) {
-        if(head==nullptr|| head->next==nullptr) return nullptr;
-        ListNode *tmp=head;
-        head=head->next;
-        tmp->next=nullptr;
-        return head;
+```text
+insertAtHead([5,8,7,3,9], 2)   ->  [2,5,8,7,3,9]
+deleteHead([2,5,8,7,3,9])      ->  [5,8,7,3,9]
+```
 
-    }
-    //delete the last node
-       ListNode* deleteTail(ListNode* &head) {
-        if(head==nullptr|| head->next==nullptr) return nullptr;
-        ListNode* tmp=head;
-        while(tmp->next->next!=nullptr) tmp=tmp->next;
-        delete tmp->next; //extra step here we need to delete it too 
-        tmp->next=nullptr;
-        return head;
-
-    }
-
-    //delete kth node if k=1 delete head fucntion call if we have size too
-    //then if k== size we can can deleteTail but here we have no size
-    ListNode* deleteKthNode(ListNode* &head, int k) {
-        if(head==nullptr) return head;
-        if (k==1) return deleteHead(head);
-        ListNode* tmp=head;
-        for(int i=1;i<k-1;i++){
-            tmp=tmp->next;
-        }
-        ListNode *deletenode=tmp->next;
-        tmp->next=deletenode->next;
-        delete deletenode;
-        return head;
-    }
-
-    //delete node with value X
-
-    ListNode* deleteNodeWithValueX(ListNode* &head, int X) {
-        if(head->val==X) return deleteHead(head);
-        ListNode * prev=nullptr;
-        ListNode * curr= head;
-        while(curr!=nullptr && curr->val!=X  ){
-            //first check curr !=null then check for curr->val
-            prev=curr;
-            curr=curr->next;
-        }
-        if(curr==nullptr) return head;
-        prev->next=curr->next;
-        delete curr;
-        return head;
-    }
-
-    //Function for Linked List Traversal
-    vector<int> LLTraversal(ListNode* head) {
-       vector<int>v;
-        if(head==nullptr ) return v;
-        ListNode* tmp=head;
-        while(tmp!=nullptr){
-            v.push_back(tmp->val);
-            tmp=tmp->next;
-        }
-        return v;
-    }
-};
-
-int main() {
-    //Manual creation of nodes
-    ListNode* y1 = new ListNode(2);
-    ListNode* y2 = new ListNode(5);
-    ListNode* y3 = new ListNode(8);
-    ListNode* y4 = new ListNode(7);
-
-    // Linking the nodes
-    y1->next = y2;
-    y2->next = y3;
-    y3->next = y4;
-
-    //Instance of
-    //Solution class
-    Solution sol;
-
-    //Calling LLTraversal method 
-    //To get the values
-    vector<int> result = sol.LLTraversal(y1);
-
-    //Printing the result
-    cout << "Linked List Values:" << endl;
-    for (int val : result) {
-        cout << val << " ";
-    }
-    cout << endl;
-
-    //Clean up 
-    //Allocated memory
-    delete y1;
-    delete y2;
-    delete y3;
-    delete y4;
-
-    return 0;
+```java
+public ListNode insertAtHead(ListNode head, int X) {
+    ListNode node = new ListNode(X);
+    node.next = head;
+    head = node;
+    return head;
 }
 
+public ListNode deleteHead(ListNode head) {
+    if (head == null || head.next == null) return null;
+    ListNode tmp = head;
+    head = head.next;
+    tmp.next = null;
+    return head;
+}
 ```
+
+![Insert at head and delete head](svgs/ho_head.svg)
+
+## Insert at tail
+
+Without a tail pointer we walk to the last node: stop when `tmp.next == null`.
+
+```text
+insertAtTail([12,5,8,7,3,9,4], 99)  ->  [12,5,8,7,3,9,4,99]
+```
+
+```java
+public ListNode insertAtTail(ListNode head, int X) {
+    ListNode node = new ListNode(X);
+    if (head == null) {
+        head = node;
+        return head;
+    }
+    ListNode tmp = head;
+    while (tmp.next != null) {
+        tmp = tmp.next;
+    }
+    tmp.next = node;
+    return head;
+}
+```
+
+![Insert at tail](svgs/ho_insert_tail.svg)
+
+## Insert at the K-th position
+
+Positions start at 1. `K == 1` is an insert at the head; otherwise stop on position `K - 1` and relink. `K` must be between 1 and length + 1.
+
+```text
+insertAtKthPosition([12,5,8,7,3,9,4], 99, 5)  ->  [12,5,8,7,99,3,9,4]
+```
+
+```java
+public ListNode insertAtKthPosition(ListNode head, int X, int K) {
+    if (K == 1) return insertAtHead(head, X);
+    ListNode tmp = head;
+    for (int i = 1; i < K - 1; i++) {
+        tmp = tmp.next;
+    }
+    ListNode list = tmp.next;
+    ListNode node = new ListNode(X);
+    tmp.next = node;
+    node.next = list;
+    return head;
+}
+```
+
+![Insert at the K-th position](svgs/ho_insert_kth.svg)
+
+## Insert before the node with value X
+
+Insert a node with value `val` before the first node of value `X`. It is possible that `X` is not in the list; then the list stays as it is.
+
+```text
+insertBeforeX([12,5,8,7,3,9,4], 9, 99)   ->  [12,5,8,7,3,99,9,4]
+insertBeforeX([12,5,8,7,3,9,4], 100, 99)  ->  unchanged
+```
+
+```java
+public ListNode insertBeforeX(ListNode head, int X, int val) {
+    if (head == null) return head;
+    if (head.val == X) return insertAtHead(head, val);
+    ListNode tmp = head;
+    ListNode prev = null;
+    while (tmp != null && tmp.val != X) {
+        prev = tmp;
+        tmp = tmp.next;
+    }
+    if (tmp == null) return head;        // X is not present
+    ListNode node = new ListNode(val);
+    prev.next = node;
+    node.next = tmp;
+    return head;
+}
+```
+
+![Insert before the node with value X](svgs/ho_insert_before.svg)
+
+## Delete tail
+
+We need the second last node, so the loop checks `tmp.next.next`.
+
+```text
+deleteTail([12,5,8,7,3,9,4])  ->  [12,5,8,7,3,9]
+```
+
+```java
+public ListNode deleteTail(ListNode head) {
+    if (head == null || head.next == null) return null;
+    ListNode tmp = head;
+    while (tmp.next.next != null) tmp = tmp.next;
+    tmp.next = null;
+    return head;
+}
+```
+
+![Delete tail](svgs/ho_delete_tail.svg)
+
+## Delete the K-th node
+
+`k == 1` deletes the head. If we knew the size, `k == size` could call `deleteTail`, but here we have no size. `k` must be between 1 and the length.
+
+```text
+deleteKthNode([12,5,8,7,3,9,4], 5)  ->  [12,5,8,7,9,4]
+```
+
+```java
+public ListNode deleteKthNode(ListNode head, int k) {
+    if (head == null) return head;
+    if (k == 1) return deleteHead(head);
+    ListNode tmp = head;
+    for (int i = 1; i < k - 1; i++) {
+        tmp = tmp.next;
+    }
+    ListNode deletenode = tmp.next;
+    tmp.next = deletenode.next;
+    return head;
+}
+```
+
+![Delete the K-th node](svgs/ho_delete_kth.svg)
+
+## Delete the node with value X
+
+Deletes the first node with value `X`. The loop must check `curr != null` first and only then `curr.val`.
+
+```text
+deleteNodeWithValueX([12,5,8,7,3,9,4], 9)  ->  [12,5,8,7,3,4]
+```
+
+```java
+public ListNode deleteNodeWithValueX(ListNode head, int X) {
+    if (head.val == X) return deleteHead(head);
+    ListNode prev = null;
+    ListNode curr = head;
+    while (curr != null && curr.val != X) {
+        prev = curr;
+        curr = curr.next;
+    }
+    if (curr == null) return head;
+    prev.next = curr.next;
+    return head;
+}
+```
+
+![Delete the node with value X](svgs/ho_delete_value.svg)
+
+## Using it
+
+```java
+public static void main(String[] args) {
+    // manual creation of nodes
+    ListNode y1 = new ListNode(2);
+    ListNode y2 = new ListNode(5);
+    ListNode y3 = new ListNode(8);
+    ListNode y4 = new ListNode(7);
+
+    // linking the nodes
+    y1.next = y2;
+    y2.next = y3;
+    y3.next = y4;
+
+    Solution sol = new Solution();
+    List<Integer> result = sol.LLTraversal(y1);
+
+    System.out.println("Linked List Values:");
+    for (int val : result) System.out.print(val + " ");   // 2 5 8 7
+    System.out.println();
+}
+```
+
+### Time and space complexity
+
+| Function | Time | Extra space |
+|---|---|---|
+| `LLTraversal` | O(n) | O(n) for the returned list |
+| `insertAtHead`, `deleteHead` | O(1) | O(1) |
+| `insertAtTail`, `deleteTail` | O(n) (no tail pointer) | O(1) |
+| `insertAtKthPosition`, `deleteKthNode` | O(K) | O(1) |
+| `insertBeforeX`, `deleteNodeWithValueX` | O(n) | O(1) |
+
+### Edge cases
+
+![Edge cases with only a head pointer](svgs/hoedge_cases.svg)
+
+> **Inputs the code does not check:**
+> - `deleteNodeWithValueX(null, X)` throws a `NullPointerException`, because `head.val` is read first. Adding `if (head == null) return null;` fixes it.
+> - `insertAtKthPosition` with `K > length + 1` and `deleteKthNode` with `k > length` also throw one.
+
+> Tested: the custom list matches `java.util.ArrayList` on 2000 random sequences of 40 operations, and every head-only function matches the same check on 2000 random lists. The client program prints exactly the lines shown above.

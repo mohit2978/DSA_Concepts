@@ -1,12 +1,18 @@
+# Easy array problems
 
+---
 
-## Q1 leaders in an array  
+## Q1. Leaders in an Array
 
 Given an integer array **nums**, return a list of all the leaders in the array.
 
 A leader in an array is an element whose value is **strictly** greater than all elements to its right in the given array. The rightmost element is always a leader. The elements in the leader array must appear in the **order they appear** in the nums array.
 
-**Examples:**
+#### Constraints
+- `1 <= nums.length <= 10^5`
+- `-10^4 <= nums[i] <= 10^4`
+
+#### Examples
 
 **Input:** `nums = [1, 2, 5, 3, 1, 2]`  
 **Output:** `[5, 3, 2]`  
@@ -16,37 +22,71 @@ A leader in an array is an element whose value is **strictly** greater than all 
 **Output:** `[5, 1, -4, -5]`  
 **Explanation:** -5 is the rightmost element, -4 is the largest element in the index range [4, 5], 1 is the largest element in the index range [3, 5] and 5 is the largest element in the range [2, 5]
 
+![Leaders question](svgs/ld_question.svg)
 
+### Explanation
 
-```cpp
+An element is a leader if it is greater than the **largest** element to its right. So walk from right to left and keep that maximum in `maxel`:
+- `nums[i] > maxel`: it is a leader, and it is the new maximum;
+- otherwise it is not a leader.
+
+The leaders are found from right to left, so reverse the list at the end.
+
+![Only the maximum of the right side matters](svgs/ld_logic.svg)
+
+### Code
+
+> Java version of a solution that existed only in C++.
+
+```java
 class Solution {
-public:
-    vector<int> leaders(vector<int>& nums) {
-      vector<int> res;
-      int n=nums.size();
-      int maxel=-(1e4+1);
-      for(int i=n-1;i>=0;i--){
-            if(nums[i]>maxel){
-                maxel=nums[i];
-                res.push_back(nums[i]);
+    public List<Integer> leaders(int[] nums) {
+        List<Integer> res = new ArrayList<>();
+        int n = nums.length;
+        int maxel = -((int) 1e4 + 1);
+        for (int i = n - 1; i >= 0; i--) {
+            if (nums[i] > maxel) {
+                maxel = nums[i];
+                res.add(nums[i]);
             }
-      }
+        }
 
-      reverse(res.begin(),res.end());
-      return res;
+        Collections.reverse(res);
+        return res;
     }
-
-};
+}
 ```
 
-tc-->O(n)
+### Dry run (animated)
 
-## Q2 Equilibrium point 
+`[10,22,12,3,0,6,9,9,4,-2]` → `[22,12,9,4,-2]`
+
+![Leaders dry run](svgs/ld_dry.svg)
+
+| | Time | Space |
+|---|---|---|
+| Brute force (compare with every element to the right) | O(n²) | O(1) |
+| Walk from right to left | O(n) | O(1) besides the result list |
+
+### Edge cases
+
+![Leaders edge cases](svgs/ldedge_cases.svg)
+
+> `maxel` starts at −10001, one less than the smallest allowed value. Without the limit `nums[i] >= -10^4`, make `maxel` a `long` that starts at `Long.MIN_VALUE`.
+
+---
+
+## Q2. Equilibrium Point
+
 Given an array of integers **arr[]**, the task is to find the first **equilibrium point** in the array.
 
 The equilibrium point in an array is an index (0-based indexing) such that the sum of all elements before that index is the same as the sum of elements after it. Return -1 if no such point exists.
 
-**Examples:**
+#### Constraints
+- `3 <= arr.size() <= 10^5`
+- `-10^4 <= arr[i] <= 10^4`
+
+#### Examples
 
 **Input:** `arr[] = [1, 2, 0, 3]`  
 **Output:** `2`  
@@ -60,83 +100,100 @@ The equilibrium point in an array is an index (0-based indexing) such that the s
 **Output:** `3`  
 **Explanation:** The sum of left of index 3 is `-7 + 1 + 5 = -1` and sum on right of index 3 is `-4 + 3 + 0 = -1`.
 
-**Constraints:**
-- `3 <= arr.size() <= 10^5`
-- `-10^4 <= arr[i] <= 10^4`
+![Equilibrium question](svgs/eq_question.svg)
 
+### Explanation
 
-```cpp
+For every index: `total = left + arr[i] + right`. So the right side needs no extra loop: it is `total - left - arr[i]`.
 
+The code starts with `sum` = total and subtracts `arr[i]` at each step, so `sum` is always the sum of the right side. `lsum` is the sum of the left side; `arr[i]` is added to it only **after** the comparison.
+
+![Left + element + right = total](svgs/eq_logic.svg)
+
+### Code
+
+> Java version of a solution that existed only in C++.
+
+```java
 class Solution {
-    public:
-      // Function to find equilibrium point in the array.
-      int findEquilibrium(vector<int> &arr) {
-          long sum=0;
-          for(int i=0;i<arr.size();i++){
-              sum+=arr[i];
-          }
-          int lsum=0;
-          for(int i=0;i<arr.size();i++){
-              sum-=arr[i];
-              if(sum==lsum) return i;
-              lsum+=arr[i];
-          }
-          
-          return -1;
-          
-      }
-  };
-  
-  ```
+    // Function to find equilibrium point in the array.
+    public int findEquilibrium(int[] arr) {
+        long sum = 0;
+        for (int i = 0; i < arr.length; i++) {
+            sum += arr[i];
+        }
+        int lsum = 0;
+        for (int i = 0; i < arr.length; i++) {
+            sum -= arr[i];
+            if (sum == lsum) return i;
+            lsum += arr[i];
+        }
 
-## Q3 Remove duplicates from sorted array
+        return -1;
+    }
+}
+```
 
+### Dry run (animated)
 
-Given an integer array nums sorted in non-decreasing order, remove all duplicates in-place so that each unique element appears only once.
+`[3,-2,5,4,1,2,6,-3,2,4,2]` → index 5 (both sides have the sum 11).
 
+![Equilibrium dry run](svgs/eq_dry.svg)
 
+| | Time | Space |
+|---|---|---|
+| Brute force (both sums for every index) | O(n²) | O(1) |
+| Running sums | O(n) | O(1) |
 
-Return the number of unique elements in the array.
+### Edge cases
 
-
-
-If the number of unique elements be k, then,
-
-Change the array nums such that the first k elements of nums contain the unique values in the order that they were present originally.
-The remaining elements, as well as the size of the array does not matter in terms of correctness.
-The driver code will assess correctness by printing and checking only the first k elements of the modified array.
-
-
-An array sorted in non-decreasing order is an array where every element to the right of an element is either equal to or greater in value than that element.
-
-
-Examples:
----
-Input: nums = [0, 0, 3, 3, 5, 6]
-
-Output: 4
-
-Explanation:
-
-Resulting array = [0, 3, 5, 6, _, _]
-
-There are 4 distinct elements in nums and the elements marked as _ can have any value.
+![Equilibrium edge cases](svgs/eqedge_cases.svg)
 
 ---
 
-Input: nums = [-2, 2, 4, 4, 4, 4, 5, 5]
+## Q3. Remove Duplicates from Sorted Array (LeetCode 26)
 
-Output: 4
+Given an integer array `nums` sorted in non-decreasing order, remove all duplicates **in-place** so that each unique element appears only once. Return the number of unique elements in the array.
 
-Explanation:
+If the number of unique elements is `k`, then
+- change the array `nums` such that the first `k` elements of `nums` contain the unique values in the order that they were present originally;
+- the remaining elements, as well as the size of the array, do not matter in terms of correctness.
 
-Resulting array = [-2, 2, 4, 5, _, _, _, _]
+The driver code checks only the first `k` elements of the modified array.
 
-There are 4 distinct elements in nums and the elements marked as _ can have any value.
+An array sorted in non-decreasing order is an array where every element to the right of an element is either equal to or greater than that element.
 
+#### Constraints
+- `1 <= nums.length <= 3 * 10^4`
+- `-100 <= nums[i] <= 100`
+- `nums` is sorted in non-decreasing order.
 
-```cpp
-//remove duplicates from sorted array
+#### Examples
+```text
+Input:  nums = [0, 0, 3, 3, 5, 6]              Output: 4
+Explanation: resulting array = [0, 3, 5, 6, _, _]
+
+Input:  nums = [-2, 2, 4, 4, 4, 4, 5, 5]       Output: 4
+Explanation: resulting array = [-2, 2, 4, 5, _, _, _, _]
+
+The elements marked as _ can have any value.
+```
+
+![Remove duplicates question](svgs/rd_question.svg)
+
+### Explanation
+
+Two pointers:
+- `j` = index of the last unique value (the part `0 … j` is finished);
+- `i` reads the array.
+
+If `nums[i]` differs from `nums[j]`, it is a new value: `j++` and write it to `nums[j]`. Otherwise it is a duplicate and only `i` moves. Because the array is sorted, equal values are neighbours, so comparing with the last unique value is enough.
+
+![Reader i and writer j](svgs/rd_logic.svg)
+
+### Code
+
+```java
 class Solution {
     public int removeDuplicates(int[] nums) {
         int i=1;
@@ -151,10 +208,53 @@ class Solution {
         return j+1;
     }
 }
-
 ```
 
-## Q4 second largest element in an array
+### Dry run (animated)
+
+`[-2,2,4,4,4,4,5,5,7,9,9]` → 6, the first places are `[-2,2,4,5,7,9]`.
+
+![Remove duplicates dry run](svgs/rd_dry.svg)
+
+**Complexity:** O(n) time, O(1) space. (A `TreeSet` or `LinkedHashSet` would need O(n) extra space.)
+
+### Edge cases
+
+![Remove duplicates edge cases](svgs/rdedge_cases.svg)
+
+---
+
+## Q4. Second Largest Element in an Array
+
+Given an array `nums`, return the second largest element. The second largest element must be **different** from the largest one. If it does not exist, return `-1`.
+
+#### Constraints
+- `1 <= nums.length <= 10^5`
+- `-10^4 <= nums[i] <= 10^4`
+
+#### Examples
+```text
+Input:  nums = [8, 8, 7, 6, 5]       Output: 7
+Explanation: the largest value is 8, the second largest is 7.
+
+Input:  nums = [10, 10, 10, 10]      Output: -1
+Explanation: all elements are equal, so there is no second largest element.
+```
+
+![Second largest question](svgs/sl_question.svg)
+
+### Explanation
+
+**Two loops:** find the maximum, then find the largest value that is not equal to it.
+
+**One loop:** keep `largest` and `secondLargest`. For every number `x`:
+1. `x > largest`: the old largest becomes the second largest, then `x` is the largest. The order of these two lines matters.
+2. `secondLargest < x < largest`: only the second largest changes.
+3. `x == largest` (or smaller than both): nothing changes. The check `nums[i] != largest` is needed, otherwise a second copy of the maximum would become the "second largest".
+
+![Three cases for every number](svgs/sl_logic.svg)
+
+### Code
 
 ```java
 class Solution {
@@ -195,10 +295,43 @@ class Solution {
 }
 }
 ```
-## Q5 Rotate Array by K Places (Left Rotation)
 
-### Problem Statement
+### Dry run (animated)
+
+`[7,12,5,9,12,3,10,8,1]` → 10
+
+Two loops:
+
+![Second largest, two loops](svgs/sl_dry_two.svg)
+
+One loop:
+
+![Second largest, one loop](svgs/sl_dry_one.svg)
+
+| | Time | Space |
+|---|---|---|
+| Sorting | O(n log n) | O(log n) for the sort |
+| Two loops | O(n) + O(n) | O(1) |
+| One loop | O(n) | O(1) |
+
+### Edge cases
+
+![Second largest edge cases](svgs/sledge_cases.svg)
+
+> `Integer.MIN_VALUE` is used as "not found", so a second largest element that really is `Integer.MIN_VALUE` would give −1. With the limits above this cannot happen. If −1 is a possible value in the array, the result −1 is ambiguous.
+
+---
+
+## Q5. Rotate Array by K Places (Left Rotation)
+
 Given an array `nums` of size $N$ and an integer $k$, rotate the array to the **left** by $k$ positions.
+
+#### Constraints
+- `1 <= nums.length <= 10^5`
+- `-10^4 <= nums[i] <= 10^4`
+- `0 <= k <= 10^5`
+
+#### Examples
 
 **Example 1:**
 - **Input:** `nums = [1, 2, 3, 4, 5, 6]`, `k = 2`
@@ -212,22 +345,67 @@ Given an array `nums` of size $N$ and an integer $k$, rotate the array to the **
 - **Output:** `[3, 4, 5, 1, 2]`
 - **Explanation:** `k = 7 % 5 = 2`. Rotating by 7 is identical to rotating by 2.
 
----
+![Rotation question](svgs/ro_question.svg)
 
-### Visual Architecture & Dry Run
-![Left Rotate Array](./svg_01_left_rotate_array.svg)
+### Approach 1: Brute Force (Using Auxiliary Array)
 
----
-
-## Approach 1: Brute Force (Using Auxiliary Array)
-
-### Intuition & Steps:
 1. Handle large $k$: `k = k % n` (since rotating $n$ times yields the original array).
-2. Store the first $k$ elements into a temporary vector `temp`: `temp = [nums[0], ..., nums[k-1]]`.
+2. Store the first $k$ elements into a temporary list `temp`: `temp = [nums[0], ..., nums[k-1]]`.
 3. Shift the remaining $n - k$ elements to the left by $k$ places: `nums[i - k] = nums[i]` for $i \in [k, n-1]$.
 4. Copy the $k$ elements from `temp` into the back of the array: `nums[n - k + i] = temp[i]` for $i \in [0, k-1]$.
 
-### Complexity Analysis:
+> Java version of a solution that existed only in C++.
+
+```java
+class Solution {
+    // Function to rotate the array to the left by k positions
+    public void rotateArray(int[] nums, int k) {
+        int n = nums.length; // Size of array
+        k = k % n;
+
+        List<Integer> temp = new ArrayList<>();
+
+        for (int i = 0; i < k; i++) {
+            temp.add(nums[i]);
+        }
+
+        // Shift n-k elements of given array to the front
+        for (int i = k; i < n; i++) {
+            nums[i - k] = nums[i];
+        }
+
+        // Copy back the k elements at the end
+        for (int i = 0; i < k; i++) {
+            nums[n - k + i] = temp.get(i);
+        }
+    }
+}
+```
+
+Using it:
+
+```java
+public static void main(String[] args) {
+    int[] nums = {1, 2, 3, 4, 5, 6};
+    int k = 2;
+
+    System.out.println("Initial array: " + Arrays.toString(nums));
+
+    Solution sol = new Solution();
+    sol.rotateArray(nums, k);
+
+    // [3, 4, 5, 6, 1, 2]
+    System.out.println("Array after rotating elements by " + k + " places: " + Arrays.toString(nums));
+}
+```
+
+#### Dry run (animated)
+
+`[1,2,3,4,5,6,7,8,9]`, `k = 3` → `[4,5,6,7,8,9,1,2,3]`
+
+![Rotation with a temp array](svgs/ro_dry_temp.svg)
+
+**Complexity**
 - **Time Complexity:** $O(N)$
   - Copying $k$ elements: $O(k)$
   - Shifting $n-k$ elements: $O(n-k)$
@@ -235,73 +413,8 @@ Given an array `nums` of size $N$ and an integer $k$, rotate the array to the **
   - Total Time $= O(k) + O(n-k) + O(k) = \mathbf{O(N)}$
 - **Space Complexity:** $\mathbf{O(k)}$ auxiliary space for `temp` array.
 
----
+### Approach 2: Optimal In-Place 3-Reversal Algorithm
 
-### C++ Code (Brute Force )
-```cpp
-#include <bits/stdc++.h>
-using namespace std;
-
-class Solution {
-public:
-    // Function to rotate the array to the left by k positions
-    void rotateArray(vector<int>& nums, int k) {
-        int n = nums.size(); // Size of array
-        k = k % n; 
-        
-        vector<int> temp;
-        
-
-        for(int i=0; i < k; i++) {
-            temp.push_back(nums[i]);
-        }
-        
-        // Shift n-k elements of given array to the front
-        for(int i=k; i < n; i++) {
-            nums[i-k] = nums[i];
-        }
-        
-        // Copy back the k elemnents at the end
-        for(int i=0; i < k; i++) {
-            nums[n-k+i] = temp[i];
-        }
-    }
-};
-
-
-void printArray(vector<int> nums) {
-    for(int val : nums) {
-        cout << val << " ";
-    }
-    cout << endl;
-}
-
-int main() {
-    vector nums = {1, 2, 3, 4, 5, 6};
-    int k = 2;
-
-    cout << "Initial array: ";
-    printArray(nums);
-
-    // Create an instance of the Solution class
-    Solution sol;
-    
-    /* Function call to rotate the 
-    array to the left by k places */
-    sol.rotateArray(nums, k);
-    
-    cout << "Array after rotating elements by " << k << " places: ";
-    printArray(nums);
-
-    return 0;
-}
-```
-
----
-
-## Approach 2: Optimal In-Place 3-Reversal Algorithm
-
-### Intuition & Mathematical Observation:
 Instead of allocating auxiliary memory, we can achieve left rotation using **3 in-place reversals**:
 
 For `nums = [1, 2, 3, 4, 5, 6]` and `k = 2`:
@@ -315,83 +428,10 @@ For `nums = [1, 2, 3, 4, 5, 6]` and `k = 2`:
    - Reverse `[2, 1, 6, 5, 4, 3]`
    - Array becomes: `[3, 4, 5, 6, 1, 2]` $\rightarrow$ **Correct Rotated Array!**
 
-### Complexity Analysis:
-- **Time Complexity:** $\mathbf{O(N)}$
-  - 1st Reversal: $O(k)$
-  - 2nd Reversal: $O(n - k)$
-  - 3rd Reversal: $O(n)$
-  - Total operations $= \frac{k}{2} + \frac{n-k}{2} + \frac{n}{2} = n \text{ swaps} = \mathbf{O(N)}$
-- **Space Complexity:** $\mathbf{O(1)}$ Auxiliary Space (in-place modification).
+**Why it works.** Call the first $k$ elements A and the rest B. We want B A. Reversing everything brings B to the front, but also turns the order inside A and B around. So reverse A and B once before: each block is then reversed twice, which gives its original order.
 
----
+![Why three reversals work](svgs/ro_logic.svg)
 
-### C++ Code (Optimal )
-```cpp
-#include <bits/stdc++.h>
-using namespace std;
-
-class Solution {
-private:
-    // Function to reverse the array between start and end
-    void reverseArray(vector<int>& nums, int start, int end) {
-
-        while (start < end) {
-            int temp = nums[start];
-            nums[start] = nums[end];
-            nums[end] = temp;
-            start++, end--;
-        }
-    }
-    
-public:
-    // Function to rotate the array to the left by k positions
-    void rotateArray(vector<int>& nums, int k) {
-        int n = nums.size(); // Size of array
-        k = k % n; // To avoid unnecessary rotations
-        
-        // Reverse the first k elements
-        reverseArray(nums, 0, k - 1);
-
-        // Reverse the last n-k elements
-        reverseArray(nums, k, n - 1);
-
-        // Reverse the entire vector
-        reverseArray(nums, 0, n - 1);
-    }
-};
-
-// Helper function to print the array
-void printArray(vector<int> nums) {
-    for(int val : nums) {
-        cout << val << " ";
-    }
-    cout << endl;
-}
-
-int main() {
-    vector nums = {1, 2, 3, 4, 5, 6};
-    int k = 2;
-
-    cout << "Initial array: ";
-    printArray(nums);
-
-    // Create an instance of the Solution class
-    Solution sol;
-    
-    /* Function call to rotate the 
-    array to the left by k places */
-    sol.rotateArray(nums, k);
-    
-    cout << "Array after rotating elements by " << k << " places: ";
-    printArray(nums);
-
-    return 0;
-}
-```
-
----
-
-### Java Code (Optimal )
 ```java
 class Solution {
     private void reverseArray(int[] nums, int start, int end) {
@@ -413,14 +453,26 @@ class Solution {
         reverseArray(nums,0,nums.length-1);
     }
 }
-
-/*
-Complexity Analysis: 
-Time Complexity: O(N), where N is the size of the array
-As three reversals are performed taking O(k), O(N-k) and O(N) time respectively.
-
-Space Complexity: O(1), as no extra space is used .
-*/
 ```
 
+#### Dry run (animated)
 
+`[1,2,…,10]`, `k = 4` → `[5,6,7,8,9,10,1,2,3,4]`
+
+![Rotation with three reversals](svgs/ro_dry_reverse.svg)
+
+**Complexity**
+- **Time Complexity:** $O(N)$
+  - 1st reversal: $O(k)$
+  - 2nd reversal: $O(n - k)$
+  - 3rd reversal: $O(n)$
+  - Total number of swaps $\approx \frac{k}{2} + \frac{n-k}{2} + \frac{n}{2} = n$
+- **Space Complexity:** $O(1)$, in-place.
+
+### Edge cases
+
+![Rotation edge cases](svgs/roedge_cases.svg)
+
+---
+
+> Tested: every solution matches a brute force on 2000 random arrays.

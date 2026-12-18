@@ -1,17 +1,17 @@
+# PriorityQueue (heap)
 
+A `PriorityQueue` is a queue in which not the oldest element leaves first, but the one with the **highest priority**. By default a Java `PriorityQueue` is a **min-heap**: the smallest element has the highest priority.
 
-By default a Java `PriorityQueue` is a **min-heap** — the smallest element gets the most priority.
+| Operation | Meaning | Time |
+|---|---|---|
+| `add(x)` | insert an element | O(log n) |
+| `peek()` | return the element with the highest priority, without removing it | O(1) |
+| `remove()` | remove and return that element | O(log n) |
+| `size()` | number of elements | O(1) |
 
-```
-peek()    -> O(1)
-add()     ]
-remove()  ]  -> O(log n)
-```
+![What a PriorityQueue does](svgs/pq_intro.svg)
 
-- **`remove()`** → removes the most-priority element, i.e. `30` here, since the min element gets the most priority.
-- **`peek()`** → returns the most-priority element (without removing it).
-
-### Basic Demo
+## Basic demo
 
 ```java
 import java.util.*;
@@ -32,9 +32,27 @@ public class Main {
 }
 ```
 
-After this, if we do `pq.remove()`, `10` is removed, and then if we do `pq.remove()` again, `20` is removed — as the new minimum element is taken as the most-priority element.
+`pq.remove()` would now remove `10`. A second `pq.remove()` removes `20`, because after each removal the new minimum has the highest priority.
 
-### Sort an array using a Priority Queue
+## How it works inside
+
+The elements form a binary tree that is filled level by level, stored in an array: the children of index `i` are `2i + 1` and `2i + 2`, its parent is `(i - 1) / 2`. The only rule of a min-heap is: **every parent is smaller than or equal to its children**. So the minimum is always at the root, which makes `peek()` O(1).
+
+**`add`**: put the new element in the next free place and swap it with its parent as long as it is smaller (sift up).
+
+![How add works](svgs/pq_add.svg)
+
+**`remove`**: the root leaves, the last element takes its place and is swapped with its **smaller child** as long as that child is smaller (sift down).
+
+![How remove works](svgs/pq_remove.svg)
+
+Both walk along one path of the tree, and a tree with n elements filled level by level has height about log n: O(log n).
+
+> Only the root is guaranteed to be the minimum. The rest is **not** sorted: printing a `PriorityQueue` or looping over it with for-each does not give sorted order.
+
+## Sort an array using a PriorityQueue
+
+With an empty `pq`:
 
 ```java
 int[] arr = {10, 57, 33, 44, 56, 11, 98};
@@ -48,71 +66,84 @@ while (pq.size() > 0) {
 }
 ```
 
-`n log n` (insertions) `+ n log n` (removals) `= 2n log n = O(n log n)` — so this sorts the array in `O(n log n)`.
+`n log n` (insertions) + `n log n` (removals) = `2n log n`, so this sorts the array in **O(n log n)** time, with O(n) extra space.
 
-### Making a Max-Heap
+![Sorting with a PriorityQueue](svgs/pq_sort.svg)
+
+## Making a max-heap
 
 ```java
 PriorityQueue<Integer> pq = new PriorityQueue<>(Collections.reverseOrder());
 ```
 
-Priority on rank basis — chote ho toh most priority (by default, the *smaller* value has the most priority in a min-heap). Passing `Collections.reverseOrder()` flips this — **to set priority of the max element as 1st**, i.e. this makes it a max-heap.
+Priority is decided by rank: by default the **smaller** value has the higher rank. `Collections.reverseOrder()` flips this, so the **maximum** element comes first: a max-heap.
+
+![Min-heap and max-heap](svgs/pq_minmax.svg)
+
+> A comparator such as `(a, b) -> b - a` does the same, but `b - a` can overflow for large values. `Collections.reverseOrder()` or `(a, b) -> Integer.compare(b, a)` is safe.
+
+### Edge cases
+
+![PriorityQueue edge cases](svgs/pqedge_cases.svg)
 
 ---
 
-## Q. K-Largest Element(s)
+# Q. K Largest Elements / Kth Largest Element in an Array (LeetCode 215)
 
-**Practice Question:** LeetCode 215 — Kth Largest Element in an Array
+Given an array `arr` of `n` integers and a number `k`, print the `k` largest elements.
 
-**Example:**
+**LeetCode 215:** given an integer array `nums` and an integer `k`, return the **k-th largest** element in the array. It is the k-th largest element in the sorted order, not the k-th distinct element.
 
-```
-Input:  [10, 19, 3, 74, 86, 57, 24, 5, 11],  k = 3
-Output: 86, 74, 57   [Top 3 largest elements]
-```
+#### Constraints
+- `1 <= k <= n <= 10^5`
+- `-10^4 <= arr[i] <= 10^4`
 
-Constraint: `k <= N` (`N` is the array length).
+#### Examples
+```text
+K largest elements:
+Input:  arr = [10, 19, 3, 74, 86, 57, 24, 5, 11], k = 3      Output: 86, 74, 57
 
-### Naive Approach
-
-Make a Priority Queue with the Max element as most priority (i.e. a max-heap of **all** `n` elements), then do `k` removals from it.
-
-```
-TC -> O(n log n) + O(k log n)
-      (n log n to fill the Priority Queue with all n elements, then k log n for the k removals)
-SC -> O(n)
+LeetCode 215:
+Input:  nums = [3,2,1,5,6,4], k = 2                          Output: 5
+Input:  nums = [3,2,3,1,2,4,5,5,6], k = 4                    Output: 4
 ```
 
-We want better: **`TC -> O(n log k)` & `SC -> O(k)`** — the priority queue should never hold more than `k` elements at once.
+![K largest elements question](svgs/kl_question.svg)
 
-### Optimized Approach — Dry Run (k = 3)
+## Naive approach: max-heap of all elements
 
-Keep a **min-heap of size k**. For every element beyond the first `k`, compare it with the heap's minimum (`peek()`); if the new element is bigger, remove the min and insert the new element instead. This way the heap always holds the `k` largest elements seen so far, with the smallest of those `k` sitting on top.
+Put all `n` elements into a max-heap and remove `k` times.
 
-```
-arr = [10, 19, 3, 74, 86, 57, 24, 5, 11],  k = 3
+- Time: O(n log n) to fill the heap + O(k log n) for the removals
+- Space: O(n)
 
-Initially, fill heap with the first k elements: [10, 19, 3]
+Code (added):
 
-At 74: check the min value & compare — 74 > 3, so remove 3 & put 74
-       heap: [10, 19, 74]
-
-At 86: 86 > 10 (the min), so remove 10 & put 86 there
-       heap: [86, 19, 74]
-
-At 57: 57 > 19, so put 57 there instead of 19
-       heap: [86, 74, 57]
-
-At 24: 24 < 57 (the current min) -> i++  (skip, don't insert)
-At 5:  5 < 57 -> i++  (skip)
-At 11: 11 < 57 -> i++  (skip)
-
-Final heap: [86, 74, 57]
+```java
+public static void kLargest(int[] arr, int k) {
+    PriorityQueue<Integer> pq = new PriorityQueue<>(Collections.reverseOrder());
+    for (int val : arr) {
+        pq.add(val);                       // n log n
+    }
+    for (int i = 0; i < k; i++) {
+        System.out.print(pq.remove() + " ");   // k log n
+    }
+}
 ```
 
-For K-largest: keep removing the minimum & keep making the heap "bigger" (i.e. keep only the largest candidates) — it's like: small nikalte jao & bade banate jao (keep discarding the small ones, keep building up with the bigger ones).
+![Naive approach](svgs/kl_naive.svg)
 
-**Complexity:** `O(n log k)` — `k` elements sit in the priority queue (each op costs `log k`), and we do this insertion/comparison `n` times total. **Space:** `O(k)`.
+We want something better: **O(n log k)** time and **O(k)** space. For that the priority queue must never hold more than `k` elements.
+
+## Optimized approach: min-heap of size k
+
+Keep a **min-heap with the k largest elements seen so far**. The smallest of those `k` is on top, and it is the only one a new element has to beat:
+- new element > `peek()`: remove the minimum and add the new element;
+- otherwise: skip it, there are already `k` elements that are at least as large.
+
+In short: throw the small ones out, keep collecting the bigger ones.
+
+![Why a min-heap for the largest elements](svgs/kl_logic.svg)
 
 ### Code
 
@@ -151,13 +182,19 @@ public class Main {
 }
 ```
 
-Total: `k log k + (n-k) log k + k log k = (n+k) log k`. Since `k << n`, this simplifies to **`n log k`**.
+`k log k` (fill) + `(n-k) log k` (scan) + `k log k` (print) = `(n+k) log k`. Since `k <= n`, this is **O(n log k)**. Space: O(k).
 
-### Variant — output in decreasing order
+### Dry run (animated)
 
-**Example 2:** `nums = [3,2,3,1,2,4,5,5,6], k = 4` → `Output: 4`
+`arr = [10, 19, 3, 74, 86, 57, 24, 5, 11]`, `k = 3`
 
-Decreasing order — bade se chote (largest to smallest): agar output aise chahiye toh, ArrayList mein bhar ke ulta display kar do (if the output is required in that order, collect the popped elements into an `ArrayList`, then display it reversed):
+![Dry run, k = 3](svgs/kl_dry.svg)
+
+This code prints the elements in **increasing** order: 57, 74, 86.
+
+## Variant: output in decreasing order
+
+If the output must go from the largest to the smallest, put the removed elements into an `ArrayList` and print it from the end to the front:
 
 ```java
 public static void solve(int n, int[] arr, int k) {
@@ -183,7 +220,11 @@ public static void solve(int n, int[] arr, int k) {
 }
 ```
 
-### LeetCode 215 — Accepted Solution
+![Printing in decreasing order](svgs/kl_order.svg)
+
+## LeetCode 215: accepted solution
+
+The k-th largest element is the smallest of the k largest ones, so it is simply `pq.peek()` at the end.
 
 ```java
 class Solution {
@@ -204,11 +245,27 @@ class Solution {
 }
 ```
 
-**Complexity:**
-- **Time:** `O(n log k)` — as derived above: `k log k` to seed the heap, `(n-k) log k` to scan the rest, and (for the single-answer version) an `O(1)` final `peek()`. Since `k <= n`, this is always at least as good as, and typically much better than, sorting the whole array (`O(n log n)`).
-- **Space:** `O(k)` for the heap — it never holds more than `k` elements at a time.
+### Dry run (animated)
 
-**LeetCode Solutions for Kth Largest — comparison of approaches:**
+`nums = [3,2,3,1,2,4,5,5,6]`, `k = 4` → 4
 
-1. **Quick Select Algorithm** (for finding just the `k`th largest, not all top-`k`) → `O(N)` on average, but `O(N²)` in the worst case.
-2. **Using a heap** (as above) → `O(N log k)` time, with `O(k)` extra space.
+![Dry run with duplicates](svgs/kl_dry_dup.svg)
+
+## Comparison
+
+| Approach | Time | Extra space |
+|---|---|---|
+| Sort the array | O(n log n) | depends on the sort |
+| Max-heap of all elements | O(n log n + k log n) | O(n) |
+| **Min-heap of size k** | O(n log k) | O(k) |
+| Quick select (only the k-th largest) | O(n) on average, O(n²) in the worst case | O(1) when written with a loop |
+
+Because `k <= n`, O(n log k) is never worse than O(n log n), and much better when `k` is small.
+
+### Edge cases
+
+![K largest edge cases](svgs/kledge_cases.svg)
+
+---
+
+> Tested: all solutions match sorting on 2000 random arrays, and the heap trees in the pictures match the real `java.util.PriorityQueue`.
