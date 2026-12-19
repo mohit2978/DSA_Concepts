@@ -1,284 +1,391 @@
-# Q1 Add a node to BST
+# BST: easy questions
 
-![alt text](Scanned_20260208-1843-03.jpg)
-## My code 1
+| Q | Question | Main idea |
+| :-- | :-- | :-- |
+| 1 | [Insert a node](#q1-insert-a-node-into-a-bst) | walk down to the empty place |
+| 2 | [Delete a node](#q2-delete-a-node-from-a-bst) | hang the right subtree below the left one |
+| 3 | [Two sum](#q3-two-sum-in-a-bst) | two BST iterators |
+| 4 | [Floor and ceil](#q4-floor-and-ceil-in-a-bst) | one walk from the root, keep the best value |
+| 5 | [Inorder successor and predecessor](#q5-inorder-successor-and-predecessor-in-a-bst) | subtree first, otherwise an ancestor |
+| 6 | [k-th smallest and k-th largest](#q6-k-th-smallest-and-k-th-largest-in-a-bst) | BST iterator, stop after k steps |
+| 7 | [Correct a BST with two nodes swapped](#q7-correct-a-bst-with-two-nodes-swapped) | find the drops in the inorder |
+| 8 | [Largest BST in a binary tree](#q8-largest-bst-in-a-binary-tree) | postorder, return {min, max, size} |
 
-```cpp
-/**
- * Definition for a binary tree node.
- * struct TreeNode {
- *     int data;
- *     TreeNode *left;
- *     TreeNode *right;
- *      TreeNode(int val) : data(val) , left(nullptr) , right(nullptr) {}
- * };
- **/
+In all complexities, $n$ is the number of nodes and $h$ is the height: $h = O(\log n)$ in a balanced tree, $h = O(n)$ in a chain.
 
+All solutions below existed only in C++. They are now the Java versions with the same logic. Code marked **added** is new.
+
+Node used everywhere:
+
+```java
+class TreeNode {
+    int data;
+    TreeNode left, right;
+    TreeNode(int val) { data = val; }
+}
+```
+
+---
+
+# Q1 Insert a node into a BST
+
+(LeetCode 701)
+
+### Problem statement
+
+Given the root of a BST and a value `val` that is not in the tree, insert `val` and return the root. The tree must still be a BST. Any valid result is accepted.
+
+### Constraints
+
+- $0 \leq$ number of nodes $\leq 10^4$
+- all values are distinct, and `val` is not in the tree
+
+### Example
+
+```text
+Input:  root = [4, 2, 7, 1, 3], val = 5
+Output: [4, 2, 7, 1, 3, 5]
+```
+
+![Insert question](svgs/in_question.svg)
+
+### Logic
+
+Every value can be inserted as a **leaf**. Compare with the current node, go left or right, and put the new node where the path ends.
+
+![Why it is always a leaf](svgs/in_logic.svg)
+
+### First version
+
+It looks one step ahead: if the needed child is missing, attach the new node there.
+
+```java
 class Solution {
-public:
-    TreeNode* insertIntoBST(TreeNode* root, int val) {
-        if(root==nullptr) return root;
-        if(root->left==nullptr && root->right==nullptr){
-            if(val>root->data) root->right=new TreeNode(val);
-            else root->left=new TreeNode(val);
+    public TreeNode insertIntoBST(TreeNode root, int val) {
+        if (root == null) return root;
+        if (root.left == null && root.right == null) {
+            if (val > root.data) root.right = new TreeNode(val);
+            else root.left = new TreeNode(val);
             return root;
         }
-        if(root->right==nullptr && val>root->data){
-            root->right=new TreeNode(val);
+        if (root.right == null && val > root.data) {
+            root.right = new TreeNode(val);
             return root;
         }
-        
-        if(root->left==nullptr && val<root->data){
-            root->left=new TreeNode(val);
+        if (root.left == null && val < root.data) {
+            root.left = new TreeNode(val);
             return root;
         }
-        if(val>root->data) insertIntoBST(root->right,val);
-        else insertIntoBST(root->left,val);
+        if (val > root.data) insertIntoBST(root.right, val);
+        else insertIntoBST(root.left, val);
         return root;
     }
-};
+}
 ```
-## Perfect code
 
-```cpp
-/**
- * Definition for a binary tree node.
- * struct TreeNode {
- *     int data;
- *     TreeNode *left;
- *     TreeNode *right;
- *      TreeNode(int val) : data(val) , left(nullptr) , right(nullptr) {}
- * };
- **/
+> **Bug:** for an empty tree it returns `null`, but the answer is a tree with one node. The first line should be `if (root == null) return new TreeNode(val);`.
 
+![Insert dry run, first version](svgs/in_dry_first.svg)
+
+### Better version
+
+Go down until `null`, create the node there, and let every caller store what comes back. The three extra checks and the empty tree problem disappear.
+
+```java
 class Solution {
-public:
-    TreeNode* insertIntoBST(TreeNode* root, int val) {
-// 1. Base Case: We reached the correct insertion point
-        if (root == nullptr) {
+    public TreeNode insertIntoBST(TreeNode root, int val) {
+        // 1. Base case: we reached the correct insertion point
+        if (root == null) {
             return new TreeNode(val);
         }
 
-        // 2. Navigation: Choose left or right
-        if (val > root->data) {
-            // Re-assign right child to catch the newly created node
-            root->right = insertIntoBST(root->right, val);
+        // 2. Navigation: choose left or right
+        if (val > root.data) {
+            // store the right child again to catch the newly created node
+            root.right = insertIntoBST(root.right, val);
         } else {
-            // Re-assign left child to catch the newly created node
-            root->left = insertIntoBST(root->left, val);
+            // store the left child again to catch the newly created node
+            root.left = insertIntoBST(root.left, val);
         }
 
-        // 3. Return: Return the original root back up the stack
+        // 3. Return the original root back up the stack
         return root;
     }
-};
+}
 ```
-# Q2 Deletion of node in BST 
- 
- ![alt text](Scanned_20260208-1843-04.jpg)
-  ![alt text](Scanned_20260208-1843-05.jpg)
- Ai given idea i just written code
 
-```cpp
-/**
- * Definition for a binary tree node.
- * struct TreeNode {
- *     int data;
- *     TreeNode *left;
- *     TreeNode *right;
- *      TreeNode(int val) : data(val) , left(nullptr) , right(nullptr) {}
- * };
- **/
+![Insert dry run](svgs/in_dry.svg)
 
-class Solution {
-public:
-    TreeNode* deleteNode(TreeNode* root, int key) {
-        if(root==nullptr) return root;
-        if(root->data==key){
-            if(root->left==nullptr) return root->right;
-            if(root->right==nullptr) return root->left;
-            TreeNode *leftnode=root->left;
-            TreeNode *rnode=root->right;
-            TreeNode * lnode=leftnode;
-            while(lnode->right!=nullptr){
-                lnode=lnode->right;
-            }
-            lnode->right=rnode;
-            return leftnode;
-        }
-        if(key>root->data) root->right=deleteNode(root->right,key);
-        else root->left=deleteNode(root->left,key);
-        return root;
-    }
-};
-```
-# Q3 target sum or Two sum in BST
+### Complexity
 
-### Problem Statement
-Given the root of a binary search tree and an integer `k`. Return `true` if there exist two elements in the BST such that their sum is equal to `k` otherwise `false`.
+- **Time:** $O(h)$, one path from the root down.
+- **Space:** $O(h)$ for the recursion.
 
-### Examples
+### Edge cases
 
-**Example 1:**
-```text
-Input: root = [5, 3, 6, 2, 4, null, 7] , k = 9
-Output: true
-Explanation: The BST contains multiple pair of nodes that sum up to k.
-3 + 6 => 9.
-5 + 4 => 9.
-2 + 7 => 9.
-```
+![Insert edge cases](svgs/inedge_cases.svg)
+
+---
+
+# Q2 Delete a node from a BST
+
+(LeetCode 450)
+
+### Problem statement
+
+Given the root of a BST and a `key`, delete the node with this key and return the root. If the key is not in the tree, nothing changes. Any valid BST is accepted.
 
 ### Constraints
+
+- $0 \leq$ number of nodes $\leq 10^4$
+- all values are distinct
+
+### Example
+
+```text
+Input:  root = [8, 4, 12, 2, 6, null, 14], key = 4
+Output: [8, 2, 12, null, 6, null, 14]
+```
+
+![Delete question](svgs/de_question.svg)
+
+### Logic
+
+1. Search the key as in any BST.
+2. No left child: return the right child (this also covers a leaf, then it is `null`).
+3. No right child: return the left child.
+4. Two children: the left child takes the place of the deleted node. Now two subtrees want to be on its right side. There are two ways:
+   - **Way 1:** the old right subtree becomes its right child. Its own old right subtree is hung on the left of the **smallest** node of the right subtree (the inorder successor of the deleted node).
+   - **Way 2:** it keeps its own subtrees. The whole right subtree is hung on the right of the **rightmost** node of the left subtree (the inorder predecessor of the deleted node). Only two links change, so this is the nicer one.
+
+![Two ways to keep both subtrees](svgs/de_logic.svg)
+
+### Code, way 2
+
+```java
+class Solution {
+    public TreeNode deleteNode(TreeNode root, int key) {
+        if (root == null) return root;
+        if (root.data == key) {
+            if (root.left == null) return root.right;
+            if (root.right == null) return root.left;
+            TreeNode leftnode = root.left;
+            TreeNode rnode = root.right;
+            TreeNode lnode = leftnode;
+            while (lnode.right != null) {
+                lnode = lnode.right;
+            }
+            lnode.right = rnode;
+            return leftnode;
+        }
+        if (key > root.data) root.right = deleteNode(root.right, key);
+        else root.left = deleteNode(root.left, key);
+        return root;
+    }
+}
+```
+
+![Delete dry run, way 2](svgs/de_dry.svg)
+
+### Code, way 1 (added)
+
+```java
+class Solution {
+    public TreeNode deleteNode(TreeNode root, int key) {
+        if (root == null) return root;
+        if (root.data == key) {
+            if (root.left == null) return root.right;
+            if (root.right == null) return root.left;
+            TreeNode leftnode = root.left;
+            TreeNode smallest = root.right;
+            while (smallest.left != null) {
+                smallest = smallest.left;
+            }
+            smallest.left = leftnode.right;
+            leftnode.right = root.right;
+            return leftnode;
+        }
+        if (key > root.data) root.right = deleteNode(root.right, key);
+        else root.left = deleteNode(root.left, key);
+        return root;
+    }
+}
+```
+
+![Delete dry run, way 1](svgs/de_dry_way1.svg)
+
+### Complexity
+
+- **Time:** $O(h)$. Searching the key and then walking to the end of one side is together one path down.
+- **Space:** $O(h)$ for the recursion.
+
+Both ways can make the tree deeper. Many deletions can turn a balanced tree into a long one.
+
+### Edge cases
+
+![Delete edge cases](svgs/deedge_cases.svg)
+
+---
+
+# Q3 Two sum in a BST
+
+(LeetCode 653)
+
+### Problem statement
+
+Given the root of a binary search tree and an integer `k`, return `true` if there are two elements in the BST whose sum is equal to `k`, otherwise `false`.
+
+### Constraints
+
 - $1 \leq \text{Number of Nodes} \leq 10^4$
 - $-10^4 \leq \text{Node.val} \leq 10^4$
 - $-10^5 \leq k \leq 10^5$
 
-Brute be like for every node try to find  node hvaing data (tar-node->data) this is O($n^2$)
+### Example
 
-Better be get inorder and then apply 2 sum!!O(n)
+```text
+Input:  root = [5, 3, 6, 2, 4, null, 7], k = 9
+Output: true
+Explanation: several pairs have the sum 9:
+3 + 6 = 9
+5 + 4 = 9
+2 + 7 = 9
+```
 
-For next approach see `BST itrator` in 001 notes
+![Two sum question](svgs/ts_question.svg)
 
-So here we use that approach 
+### Approaches
 
-My approach 
-```cpp
-/**
- * Definition for a binary tree node.
- * struct TreeNode {
- *     int data;
- *     TreeNode *left;
- *     TreeNode *right;
- *      TreeNode(int val) : data(val) , left(nullptr) , right(nullptr) {}
- * };
- **/
+| Approach | Time | Space |
+| :-- | :-- | :-- |
+| Brute force: for every node search `k - node.data` | $O(n \cdot h)$, so $O(n^2)$ for a chain | $O(h)$ |
+| Better: inorder list, then two pointers | $O(n)$ | $O(n)$ |
+| Best: two BST iterators | $O(n)$ | $O(h)$ |
+
+### Logic
+
+![Why two pointers never skip a pair](svgs/ts_logic.svg)
+
+The two pointers come from a **BST iterator**. See also *BST Iterator* in the [intro notes](../001%20intro%20LCA%20BST%20iterator/0000notes.md).
+
+![BST iterator](svgs/ts_iterator.svg)
+
+### First version: one class with two stacks
+
+```java
 class BSTIterator {
-    stack<TreeNode*> stk1;
-    stack<TreeNode*> stk2;
+    Stack<TreeNode> stk1 = new Stack<>();
+    Stack<TreeNode> stk2 = new Stack<>();
 
-   public:
-    BSTIterator(TreeNode* root) {
-        TreeNode* curr = root;
-        while (curr != nullptr) {
+    public BSTIterator(TreeNode root) {
+        TreeNode curr = root;
+        while (curr != null) {
             stk1.push(curr);
-            curr = curr->left;
+            curr = curr.left;
         }
         curr = root;
-        while (curr != nullptr) {
+        while (curr != null) {
             stk2.push(curr);
-            curr = curr->right;
+            curr = curr.right;
         }
     }
 
-    bool hasNext() {
+    public boolean hasNext() {
         if (!stk1.empty()) return true;
         return false;
     }
-    bool hasPrev() {
+
+    public boolean hasPrev() {
         if (!stk2.empty()) return true;
         return false;
     }
 
-    TreeNode * next() {
-        if (stk1.empty()) return nullptr;
-        TreeNode* node = stk1.top();
-        stk1.pop();
-        TreeNode* curr = node->right;
-        while (curr != nullptr) {
+    public TreeNode next() {
+        if (stk1.empty()) return null;
+        TreeNode node = stk1.pop();
+        TreeNode curr = node.right;
+        while (curr != null) {
             stk1.push(curr);
-            curr = curr->left;
+            curr = curr.left;
         }
         return node;
     }
 
-    TreeNode * prev() {
-        if (stk2.empty()) return nullptr;;
-        TreeNode* node = stk2.top();
-        stk2.pop();
-        TreeNode* curr = node->left;
-        while (curr != nullptr) {
+    public TreeNode prev() {
+        if (stk2.empty()) return null;
+        TreeNode node = stk2.pop();
+        TreeNode curr = node.left;
+        while (curr != null) {
             stk2.push(curr);
-            curr = curr->right;
+            curr = curr.right;
         }
         return node;
     }
-};
+}
+
 class Solution {
-   public:
-    bool twoSumBST(TreeNode* root, int k) {
-        if(root->left==nullptr && root->right==nullptr) return false;
-        BSTIterator it(root);
-        TreeNode * v1=it.next();
-        TreeNode * v2=it.prev();
-        while(v1->data+v2->data!=k){
-            if(v1->data +v2->data <k ) v1=it.next();
-            else v2=it.prev();
-            if(v1==v2) return false;
+    public boolean twoSumBST(TreeNode root, int k) {
+        if (root.left == null && root.right == null) return false;
+        BSTIterator it = new BSTIterator(root);
+        TreeNode v1 = it.next();
+        TreeNode v2 = it.prev();
+        while (v1.data + v2.data != k) {
+            if (v1.data + v2.data < k) v1 = it.next();
+            else v2 = it.prev();
+            if (v1 == v2) return false;
         }
         return true;
     }
-};
+}
 ```
-Approach given 
 
-```cpp
-#include <bits/stdc++.h>
-using namespace std;
+### Second version: one iterator class with a `reverse` flag
 
-// Definition for a binary tree node.
-struct TreeNode {
-    int data;
-    TreeNode *left;
-    TreeNode *right;
-    TreeNode(int val) : data(val), left(nullptr), right(nullptr) {}
-};
-
-// BST Iterator to iterate in the inorder and reverse inorder manner
+```java
+// BST iterator for the inorder and the reverse inorder
 class BSTIterator {
-    stack<TreeNode*> st;
-    bool reverse;
-    
-    // Helper function to push all left or right nodes
-    void pushAll(TreeNode* node) {
-        while (node != nullptr) {
-            st.push(node);
-            node = (reverse) ? node->right : node->left;
-        }
-    }
-    
-public:
-    BSTIterator(TreeNode* root, bool isReverse) : reverse(isReverse) {
+    private Stack<TreeNode> st = new Stack<>();
+    private boolean reverse;
+    // reverse = false:  left, root, right   (increasing order)
+    // reverse = true:   right, root, left   (decreasing order)
+
+    public BSTIterator(TreeNode root, boolean isReverse) {
+        reverse = isReverse;
         pushAll(root);
     }
-    
-    // Check if there are more elements in the BST
-    bool hasNext() {
+
+    // push all left nodes, or all right nodes if reverse
+    private void pushAll(TreeNode node) {
+        while (node != null) {
+            st.push(node);
+            node = reverse ? node.right : node.left;
+        }
+    }
+
+    // are there more elements?
+    public boolean hasNext() {
         return !st.empty();
     }
-    
-    // Get the next element in the inorder or reverse inorder traversal
-    int next() {
-        TreeNode* node = st.top();
-        st.pop();
-        if (!reverse) pushAll(node->right);
-        else pushAll(node->left);
-        return node->data;
+
+    // next element of the inorder or the reverse inorder
+    public int next() {
+        TreeNode node = st.pop();
+        if (!reverse) pushAll(node.right);
+        else pushAll(node.left);
+        return node.data;
     }
-};
+}
 
 class Solution {
-public:
-    bool twoSumBST(TreeNode* root, int k) {
-        if (!root) return false;
-        
-        // Initialize two iterators
-        BSTIterator l(root, false); // normal inorder
-        BSTIterator r(root, true);  // reverse inorder
-        
+    public boolean twoSumBST(TreeNode root, int k) {
+        if (root == null) return false;
+
+        BSTIterator l = new BSTIterator(root, false); // smallest to largest
+        BSTIterator r = new BSTIterator(root, true);  // largest to smallest
+
         int i = l.next();
         int j = r.next();
-        
+
         while (i < j) {
             if (i + j == k) return true;
             else if (i + j < k) i = l.next();
@@ -286,767 +393,604 @@ public:
         }
         return false;
     }
-};
-
-int main() {
-    // Create the tree
-    TreeNode* root = new TreeNode(5);
-    root->left = new TreeNode(3);
-    root->right = new TreeNode(6);
-    root->left->left = new TreeNode(2);
-    root->left->right = new TreeNode(4);
-    root->right->right = new TreeNode(7);
-
-    // Create solution instance
-    Solution solution;
-    int k = 9;
-    
-    // Check if there exist two elements in the BST such that their sum is equal to k
-    bool result = solution.twoSumBST(root, k);
-    cout << (result ? "True" : "False") << endl;
-    return 0;
-}
-
-```
-Me: Compare both
-
-AI :
-You are comparing a **"Monolithic"** approach (Solution 1) vs. a **"Modular/Flag-based"** approach (Solution 2).
-
-**Solution 2 is significantly better.** It is the standard, "Senior Engineer" implementation that you would be expected to write in an interview at Google, Meta, or Amazon.
-
-Here is the deep dive into why Solution 1 is dangerous and why Solution 2 is the correct pattern.
-
-### 1. The Critical Crash Risk in Solution 1
-Look at your `while` loop in Solution 1:
-
-```cpp
-TreeNode * v1 = it.next();
-TreeNode * v2 = it.prev();
-
-// DANGER ZONE
-while(v1->data + v2->data != k) {  // <--- SEGFAULT WAITING TO HAPPEN
-    if(v1->data + v2->data < k) v1 = it.next();
-    else v2 = it.prev();
-    
-    if(v1 == v2) return false; 
 }
 ```
-### The Bug
-* **The Bug:** If `it.next()` runs out of nodes (or `it.prev()` does), it returns `nullptr`.
-* The very next line `while(v1->data ...)` tries to access `data` on a `nullptr`.
-* **Result:** Runtime Error (Segmentation Fault).
-* Even if logic dictates they should meet, relying on that without a `nullptr` check is bad engineering practice.
 
-### 2. Design Pattern: "Separation of Concerns"
-* **Solution 1 (Bad):** You jammed two different logic flows (Forward and Backward) into a single class with two stacks.
-    * **Memory Waste:** If I only need a forward iterator, I still carry the code/overhead for the backward stack logic.
-    * **Complexity:** The class is harder to read. You have duplicated logic (`curr = curr->left` vs `curr = curr->right`) hardcoded in multiple places.
-* **Solution 2 (Good):** It uses a single class `BSTIterator` that behaves differently based on a `reverse` flag.
-    * **Reusability:** You create two instances: `l` (Forward) and `r` (Backward).
-    * **Cleanliness:** The `pushAll` helper function removes code duplication.
+The same loop with an extra `hasNext()` check before every `next()` (it uses the same `BSTIterator`):
 
-### 3. The "Two Pointer" Logic
-* **Solution 1:** uses `TreeNode*` pointers.
-    * Comparing `v1 == v2` checks memory addresses. This works, but it's brittle.
-* **Solution 2:** uses `int` values (data).
-    * It uses `next()` to get the integer directly.
-    * It maintains the iterator state internally.
-    * The loop `while (i < j)` is standard Two Sum logic and much easier to reason about than pointer comparisons.
+```java
+class SolutionWithChecks {
+    public boolean findTarget(TreeNode root, int k) {
+        if (root == null) return false;
 
-### Verdict: Adopt Solution 2
-* Solution 2 is the canonical "Next Element" iterator pattern.
+        BSTIterator l = new BSTIterator(root, false);
+        BSTIterator r = new BSTIterator(root, true);
 
-### Ai code
+        int i = l.next(); // smallest value
+        int j = r.next(); // largest value
 
-```cpp
-class BSTIterator {
-    stack<TreeNode*> st;
-    // 'reverse' = true means we are doing "Right -> Root -> Left" (Decreasing order)
-    // 'reverse' = false means we are doing "Left -> Root -> Right" (Increasing order)
-    bool reverse; 
-
-public:
-    BSTIterator(TreeNode* root, bool isReverse) {
-        reverse = isReverse;
-        pushAll(root);
-    }
-
-    bool hasNext() {
-        return !st.empty();
-    }
-
-    int next() {
-        TreeNode* node = st.top();
-        st.pop();
-        
-        // If we are going forward (!reverse), we went Left, processed Root, now go Right.
-        // If we are going backward (reverse), we went Right, processed Root, now go Left.
-        if (!reverse) pushAll(node->right);
-        else pushAll(node->left);
-        
-        return node->data;
-    }
-
-private:
-    void pushAll(TreeNode* node) {
-        while (node != nullptr) {
-            st.push(node);
-            // Logic Flip:
-            // If reverse is true, we want biggest first, so we keep going Right.
-            // If reverse is false, we want smallest first, so we keep going Left.
-            if (reverse) node = node->right;
-            else node = node->left;
-        }
-    }
-};
-
-class Solution {
-public:
-    bool findTarget(TreeNode* root, int k) {
-        if (!root) return false;
-
-        // 1. Initialize Left Iterator (Smallest -> Largest)
-        BSTIterator l(root, false);
-        // 2. Initialize Right Iterator (Largest -> Smallest)
-        BSTIterator r(root, true);
-
-        int i = l.next(); // Smallest value
-        int j = r.next(); // Largest value
-
-        // 3. Standard Two Sum Loop
-        // We compare values (i < j) because BST contains sorted distinct values (usually).
-        // Note: If duplicates exist, this logic still holds for sum finding.
         while (i < j) {
             if (i + j == k) return true;
-            
+
             if (i + j < k) {
-                // Sum is too small? Need larger number. Move Left Iterator forward.
-                if (!l.hasNext()) break; 
+                // sum too small: move the left iterator forward
+                if (!l.hasNext()) break;
                 i = l.next();
             } else {
-                // Sum is too big? Need smaller number. Move Right Iterator backward.
+                // sum too big: move the right iterator backward
                 if (!r.hasNext()) break;
                 j = r.next();
             }
         }
         return false;
     }
-};
-```
-### Interview Tip
-When the interviewer asks **"What is the Time and Space Complexity?"**
-
-* **Time:** $O(N)$.
-    * *Wait, isn't next() doing a while loop?* Yes, but mostly `next()` is $O(1)$.
-    * **Amortized Analysis:** Each node is pushed onto the stack exactly once and popped exactly once. So for $N$ nodes, total operations are $2N$. Average per `next()` is $O(1)$.
-
-* **Space:** $O(H)$ (Height of the tree).
-    * We store the path from root to leaf in the stack. $O(\log N)$ for balanced, $O(N)$ for skewed.
-
->Note: We can use BST iterator in many questions remember!!!
-
-# Q4 Floor and Ceil in a BST
-
-
-
-### **Problem Statement**
-Given a binary search tree (BST) and a key, find the **floor** and **ceil** values of that key in the BST.
-
-- **Floor Value:** The largest value in the BST that is smaller than or equal to the key.
-- **Ceil Value:** The smallest value in the BST that is greater than or equal to the key.
-
-If either the floor or ceil value does not exist, return -1 for that specific value.
-
----
-
-### **Example 1**
-**Input:** `root = [10, 5, 15, 2, 6]`, `key = 7`  
-**Output:** `Floor: 6, Ceil: 10`  
-**Explanation:** - The values in the BST are `{2, 5, 6, 10, 15}`.
-- The largest value $\le 7$ is 6.
-- The smallest value $\ge 7$ is 10.
-
-### **Example 2**
-**Input:** `root = [10, 5, 15, 2, 6]`, `key = 1`  
-**Output:** `Floor: -1, Ceil: 2`  
-**Explanation:** - There is no value $\le 1$ in the BST, so Floor is -1.
-- The smallest value $\ge 1$ is 2.
-
----
-
-### **Constraints**
-- The number of nodes in the tree is in the range `[1, 10^5]`.
-- `1 <= Node.val <= 10^9`
-- `1 <= key <= 10^9`
-
----
-
-![alt text](Scanned_20260208-1843-01.jpg) ![alt text](Scanned_20260208-1843-02.jpg)
-
-Two pass solution
-```cpp
-/**
- * Definition for a binary tree node.
- * class TreeNode {
- *     int data;
- *     TreeNode *left;
- *     TreeNode *right;
- *      TreeNode(int val) : data(val) , left(nullptr) , right(nullptr) {}
- * };
- **/
-
-class Solution{	
-    int floorval=-1;
-    int ceilval=1e7+1;
-    void getFloor(TreeNode* root,int val){
-        if(root==nullptr){
-            return;
-        }
-        if(root->data==val){
-            floorval=val;
-            return;
-        }
-        else if(root->data<val){
-            floorval=max(floorval,root->data);
-            getFloor(root->right,val);
-        }else getFloor(root->left,val);
-    }
-      void getCeil(TreeNode* root,int val){
-        if(root==nullptr){
-            return;
-        }
-        if(root->data==val){
-            ceilval=val;
-            return;
-        }
-        else if(root->data>val){
-            ceilval=min(ceilval,root->data);
-            getCeil(root->left,val);
-        }else getCeil(root->right,val);
-    }
-	
-	public:
-		vector<int> floorCeilOfBST(TreeNode* root,int key){
-			getFloor(root,key);
-            getCeil(root,key);
-			ceilval=(ceilval==1e7+1)?-1:ceilval;
-            return {floorval,ceilval};
-		}
-};
+}
 ```
 
-One pass solution
+### Dry run
 
-```cpp
-/**
- * Definition for a binary tree node.
- * class TreeNode {
- *     int data;
- *     TreeNode *left;
- *     TreeNode *right;
- *      TreeNode(int val) : data(val) , left(nullptr) , right(nullptr) {}
- * };
- **/
+Both versions make the same moves.
 
-class Solution{	
-    int floorval=-1;
-    int ceilval=1e7+1;
-      void getCeil(TreeNode* root,int val){
-        if(root==nullptr){
-            return;
-        }
-        if(root->data==val){
-            ceilval=val;
-			floorval=val;
-            return;
-        }
-        else if(root->data>val){
-            ceilval=min(ceilval,root->data);
-            getCeil(root->left,val);
-        }else {
-			floorval=max(floorval,root->data);
-			getCeil(root->right,val);
-		}
-    }
-	
-	public:
-		vector<int> floorCeilOfBST(TreeNode* root,int key){
-			//getFloor(root,key);
-            getCeil(root,key);
-			ceilval=(ceilval==1e7+1)?-1:ceilval;
-            return {floorval,ceilval};
-		}
-};
+![Two sum dry run](svgs/ts_dry.svg)
+
+### Comparison
+
+| | First version | Second version |
+| :-- | :-- | :-- |
+| Iterator | one class with two stacks | one class, two objects |
+| Only one direction needed | the other stack is still built | create only one iterator |
+| Repeated code | left and right loops written twice | one `pushAll` with a flag |
+| End of the loop | `v1 == v2`, the same node | `i < j`, the same as in a sorted array |
+| Empty tree | `NullPointerException` at `root.left` | returns `false` |
+
+> **Correction:** it looks as if `next()` could return `null` and crash the first version. This can not happen for a tree with at least two nodes. `v1` and `v2` start at the two ends and only one of them moves by one value per step, so they always meet at the same node first, and the loop returns `false` there. For the same reason the `hasNext()` checks in the last code are never needed. Only the empty tree is a problem, and the constraints exclude it.
+
+The second version is still the better one to write in an interview, because the iterator can be reused in many questions.
+
+### Complexity
+
+- **Time:** $O(n)$. One `next()` call can push many nodes, but each node is pushed once and popped once per iterator. So `next()` is $O(1)$ on average (amortized).
+- **Space:** $O(h)$ for the two stacks: $O(\log n)$ if balanced, $O(n)$ for a chain.
+
+### Edge cases
+
+![Two sum edge cases](svgs/tsedge_cases.svg)
+
+---
+
+# Q4 Floor and ceil in a BST
+
+### Problem statement
+
+Given a binary search tree and a key, find the **floor** and **ceil** values of that key in the BST.
+
+- **Floor:** the largest value in the BST that is smaller than or equal to the key.
+- **Ceil:** the smallest value in the BST that is greater than or equal to the key.
+
+If the floor or the ceil does not exist, return -1 for that value.
+
+### Constraints
+
+- The number of nodes is in the range $[1, 10^5]$.
+- $1 \leq$ `Node.val` $\leq 10^9$
+- $1 \leq$ `key` $\leq 10^9$
+
+### Examples
+
+```text
+Input:  root = [10, 5, 15, 2, 6], key = 7
+Output: Floor: 6, Ceil: 10
+Explanation: the values are {2, 5, 6, 10, 15}. The largest value <= 7 is 6, the smallest value >= 7 is 10.
+
+Input:  root = [10, 5, 15, 2, 6], key = 1
+Output: Floor: -1, Ceil: 2
+Explanation: there is no value <= 1. The smallest value >= 1 is 2.
 ```
-# Q5 Inorder Successor and Predecessor in BST
 
+![Floor and ceil question](svgs/fc_question.svg)
 
+### Logic
 
----
+**Floor**, starting with "nothing found":
 
-### **Problem Statement**
-Given a binary search tree (BST) and a key, find the **Inorder Successor** and **Inorder Predecessor** of the given key in the BST.
+- `node > key`: too large for a floor. We need a value `<= key`, so go **left**.
+- `node < key`: a possible floor, `floorval = max(floorval, node)`. Now we want a larger one, so go **right**.
+- `node == key`: this is the floor. Stop.
 
-- **Inorder Predecessor:** The node with the largest value that is strictly smaller than the key.
-- **Inorder Successor:** The node with the smallest value that is strictly greater than the key.
+**Ceil** is the mirror image:
 
-If either the predecessor or successor does not exist, return -1 for that specific value.
+- `node < key`: too small for a ceil, so go **right**.
+- `node > key`: a possible ceil, `ceilval = min(ceilval, node)`. Now we want a smaller one, so go **left**.
+- `node == key`: this is the ceil. Stop.
 
----
+![Which side can still be better](svgs/fc_logic.svg)
 
-### **Example 1**
-**Input:** `root = [10, 5, 15, 2, 6, 12, 20]`, `key = 10`  
-**Output:** `Predecessor: 6, Successor: 12`  
-**Explanation:** - Inorder traversal: `[2, 5, 6, 10, 12, 15, 20]`
-- Node before 10 is 6.
-- Node after 10 is 12.
+### Two pass solution
 
-### **Example 2**
-**Input:** `root = [10, 5, 15, 2, 6, 12, 20]`, `key = 2`  
-**Output:** `Predecessor: -1, Successor: 5`  
-**Explanation:** - Inorder traversal: `[2, 5, 6, 10, 12, 15, 20]`
-- 2 is the first node, so Predecessor is -1.
-- Node after 2 is 5.
-
----
-
-### **Constraints**
-- The number of nodes in the tree is in the range `[1, 10^5]`.
-- `1 <= Node.val <= 10^9`
-- `1 <= key <= 10^9`
-
----
-Brute--> get inorder get inorder succesor and predecessor
-
-Better--> 3 traversals 
-
-See in morris traversal it is morris predecessor which we use, there we need to go from bottom left to next up!! But here we using general predecessor 
-
-if we have child then normal morris predecessor 
-
-if not then our parent is our predecesoor if we are on right of our parent ,and if we are on left than parent is our succesor
-
-```cpp
-
-/**
- * Definition for a binary tree node.
- * struct TreeNode {
- *     int data;
- *     TreeNode *left;
- *     TreeNode *right;
- *      TreeNode(int val) : data(val) , left(nullptr) , right(nullptr) {}
- * };
- **/
-
+```java
 class Solution {
-    TreeNode* ancpred = nullptr;
-    TreeNode* ancsucc = nullptr;
-    TreeNode* inorderPred(TreeNode* node) {
-        if (node->left == nullptr) return nullptr;
-        TreeNode* curr = node->left;
-        while (curr->right != nullptr) curr = curr->right;
+    int floorval = -1;
+    int ceilval = (int) 1e7 + 1;
+
+    void getFloor(TreeNode root, int val) {
+        if (root == null) {
+            return;
+        }
+        if (root.data == val) {
+            floorval = val;
+            return;
+        } else if (root.data < val) {
+            floorval = Math.max(floorval, root.data);
+            getFloor(root.right, val);
+        } else getFloor(root.left, val);
+    }
+
+    void getCeil(TreeNode root, int val) {
+        if (root == null) {
+            return;
+        }
+        if (root.data == val) {
+            ceilval = val;
+            return;
+        } else if (root.data > val) {
+            ceilval = Math.min(ceilval, root.data);
+            getCeil(root.left, val);
+        } else getCeil(root.right, val);
+    }
+
+    public int[] floorCeilOfBST(TreeNode root, int key) {
+        getFloor(root, key);
+        getCeil(root, key);
+        ceilval = (ceilval == (int) 1e7 + 1) ? -1 : ceilval;
+        return new int[]{floorval, ceilval};
+    }
+}
+```
+
+First pass, floor of 65:
+
+![Floor dry run](svgs/fc_dry_floor.svg)
+
+Second pass, ceil of 65:
+
+![Ceil dry run](svgs/fc_dry_ceil.svg)
+
+### One pass solution
+
+Both searches walk the same path, so one walk can update both values.
+
+```java
+class Solution {
+    int floorval = -1;
+    int ceilval = (int) 1e7 + 1;
+
+    void getCeil(TreeNode root, int val) {
+        if (root == null) {
+            return;
+        }
+        if (root.data == val) {
+            ceilval = val;
+            floorval = val;
+            return;
+        } else if (root.data > val) {
+            ceilval = Math.min(ceilval, root.data);
+            getCeil(root.left, val);
+        } else {
+            floorval = Math.max(floorval, root.data);
+            getCeil(root.right, val);
+        }
+    }
+
+    public int[] floorCeilOfBST(TreeNode root, int key) {
+        getCeil(root, key);
+        ceilval = (ceilval == (int) 1e7 + 1) ? -1 : ceilval;
+        return new int[]{floorval, ceilval};
+    }
+}
+```
+
+![One pass dry run](svgs/fc_dry_one.svg)
+
+> **Bug in both solutions:** the start value `1e7 + 1` is too small, because values go up to $10^9$. Example: `root = [20000000]`, `key = 5`. The ceil is 20000000, but `min(10000001, 20000000)` stays at the start value and the result is -1. Use `Integer.MAX_VALUE` as the start value in both places.
+>
+> The two values are also fields of the class, so a second call on the same object starts with old values.
+
+### Version without these two problems (added)
+
+On the way down every new candidate is automatically better than the last one, so `max` and `min` are not needed.
+
+```java
+class Solution {
+    public int[] floorCeilOfBST(TreeNode root, int key) {
+        int floorval = -1, ceilval = -1;
+        while (root != null) {
+            if (root.data == key) return new int[]{key, key};
+            if (root.data < key) {
+                floorval = root.data;
+                root = root.right;
+            } else {
+                ceilval = root.data;
+                root = root.left;
+            }
+        }
+        return new int[]{floorval, ceilval};
+    }
+}
+```
+
+### Complexity
+
+| Solution | Time | Space |
+| :-- | :-- | :-- |
+| Two pass | $O(h)$ | $O(h)$ recursion |
+| One pass | $O(h)$ | $O(h)$ recursion |
+| Loop | $O(h)$ | $O(1)$ |
+
+### Edge cases
+
+![Floor and ceil edge cases](svgs/fcedge_cases.svg)
+
+---
+
+# Q5 Inorder successor and predecessor in a BST
+
+### Problem statement
+
+Given a binary search tree and a key, find the **inorder successor** and the **inorder predecessor** of the key.
+
+- **Inorder predecessor:** the node with the largest value that is strictly smaller than the key.
+- **Inorder successor:** the node with the smallest value that is strictly greater than the key.
+
+If one of them does not exist, return -1 for it.
+
+### Constraints
+
+- The number of nodes is in the range $[1, 10^5]$.
+- $1 \leq$ `Node.val` $\leq 10^9$
+- $1 \leq$ `key` $\leq 10^9$
+
+### Examples
+
+```text
+Input:  root = [10, 5, 15, 2, 6, 12, 20], key = 10
+Output: Predecessor: 6, Successor: 12
+Explanation: the inorder is [2, 5, 6, 10, 12, 15, 20]. 6 is before 10, and 12 is after 10.
+
+Input:  root = [10, 5, 15, 2, 6, 12, 20], key = 2
+Output: Predecessor: -1, Successor: 5
+Explanation: 2 is the first value, so there is no predecessor. 5 comes after 2.
+```
+
+![Predecessor and successor question](svgs/ps_question.svg)
+
+### Logic
+
+**Brute force:** write the inorder into a list and look at the neighbours of the key: $O(n)$ time and space.
+
+**Better:** three short walks: find the key, then the predecessor, then the successor.
+
+- The key has a **left child**: the predecessor is the largest value of the left subtree. This is the same predecessor as in Morris traversal.
+- The key has **no left child**: the predecessor is an ancestor. It is the **last node where we turned right** on the way to the key.
+- The successor is the mirror image: smallest value of the right subtree, otherwise the **last node where we turned left**.
+
+For a missing child it is tempting to take only the parent. That is right only if the last turn was in the fitting direction. Otherwise the ancestor is further up, as for 56 below.
+
+![Subtree first, otherwise an ancestor](svgs/ps_logic.svg)
+
+### Code
+
+```java
+class Solution {
+    TreeNode ancpred = null;
+    TreeNode ancsucc = null;
+
+    TreeNode inorderPred(TreeNode node) {
+        if (node.left == null) return null;
+        TreeNode curr = node.left;
+        while (curr.right != null) curr = curr.right;
         return curr;
     }
-    TreeNode* inorderSucc(TreeNode* node) {
-        if (node->right == nullptr) return nullptr;
-        TreeNode* curr = node->right;
-        while (curr->left != nullptr) curr = curr->left;
+
+    TreeNode inorderSucc(TreeNode node) {
+        if (node.right == null) return null;
+        TreeNode curr = node.right;
+        while (curr.left != null) curr = curr.left;
         return curr;
     }
-    TreeNode* find(TreeNode* root, int val) {
-        if (root == nullptr) return root;
-        if (val == root->data) return root;
-        if (val > root->data) {
+
+    TreeNode find(TreeNode root, int val) {
+        if (root == null) return root;
+        if (val == root.data) return root;
+        if (val > root.data) {
             ancpred = root;
-            return find(root->right, val);
+            return find(root.right, val);
         } else {
             ancsucc = root;
-            return find(root->left, val);
+            return find(root.left, val);
         }
     }
 
-   public:
-    vector<int> succPredBST(TreeNode* root, int key) {
-        TreeNode* node = find(root, key);
-        vector<int> res(2, -1);
-		if(node==nullptr) return res;
-        TreeNode* pred = inorderPred(node);
-        TreeNode* succ = inorderSucc(node);
-        if (pred != nullptr)
-            res[0] = pred->data;
-        else if (ancpred != nullptr)
-            res[0] = ancpred->data;
-        if (succ != nullptr)
-            res[1] = succ->data;
-        else if (ancsucc != nullptr)
-            res[1] = ancsucc->data;
+    public int[] succPredBST(TreeNode root, int key) {
+        TreeNode node = find(root, key);
+        int[] res = {-1, -1};
+        if (node == null) return res;
+        TreeNode pred = inorderPred(node);
+        TreeNode succ = inorderSucc(node);
+        if (pred != null)
+            res[0] = pred.data;
+        else if (ancpred != null)
+            res[0] = ancpred.data;
+        if (succ != null)
+            res[1] = succ.data;
+        else if (ancsucc != null)
+            res[1] = ancsucc.data;
         return res;
     }
-};
+}
 ```
 
-# Q6 kth smallest and kth largest in BST 
+`ancpred` and `ancsucc` are fields. Use a new `Solution` object for every call, or set them to `null` first.
 
-Brute --> find inorder and find kth smallest and largest 
+### Dry runs
 
+Key with both children:
 
-Optimal--> use BST iterator
+![Dry run, values in the subtrees](svgs/ps_dry_subtree.svg)
 
+Key is a leaf, and the predecessor is not the parent:
 
-```cpp
-/**
- * Definition for a binary tree node.
- * struct TreeNode {
- *     int data;
- *     TreeNode *left;
- *     TreeNode *right;
- *      TreeNode(int val) : data(val) , left(nullptr) , right(nullptr) {}
- * };
- **/
- class BSTIterator {
-    stack<TreeNode*> st;
-    bool reverse;
-    
-    // Helper function to push all left or right nodes
-    void pushAll(TreeNode* node) {
-        while (node != nullptr) {
+![Dry run, values are ancestors](svgs/ps_dry_ancestor.svg)
+
+### Complexity
+
+- **Time:** $O(h)$. Each of the three walks goes only down.
+- **Space:** $O(h)$ for the recursion of `find`.
+
+### Edge cases
+
+![Predecessor and successor edge cases](svgs/psedge_cases.svg)
+
+---
+
+# Q6 k-th smallest and k-th largest in a BST
+
+(LeetCode 230 asks only for the k-th smallest.)
+
+### Problem statement
+
+Given the root of a BST and an integer `k`, return the k-th smallest and the k-th largest value (1-indexed) as `[smallest, largest]`.
+
+### Constraints
+
+- $1 \leq k \leq$ number of nodes
+
+### Example
+
+```text
+Input:  root = [3, 1, 4, null, 2], k = 1
+Output: [1, 4]
+```
+
+![k-th smallest and largest question](svgs/kt_question.svg)
+
+### Logic
+
+**Brute force:** write the inorder into a list and take index `k - 1` and `n - k`.
+
+**Optimal:** use a BST iterator from each end, and stop after `k` steps.
+
+![Why an iterator is enough](svgs/kt_logic.svg)
+
+### Iterator solution
+
+```java
+class BSTIterator {
+    private Stack<TreeNode> st = new Stack<>();
+    private boolean reverse;
+
+    // push all left nodes, or all right nodes if reverse
+    private void pushAll(TreeNode node) {
+        while (node != null) {
             st.push(node);
-            node = (reverse) ? node->right : node->left;
+            node = reverse ? node.right : node.left;
         }
     }
-    
-public:
-    BSTIterator(TreeNode* root, bool isReverse) {
-		this->reverse=isReverse;
+
+    public BSTIterator(TreeNode root, boolean isReverse) {
+        this.reverse = isReverse;
         pushAll(root);
     }
-    
-    // Check if there are more elements in the BST
-    bool hasNext() {
+
+    public boolean hasNext() {
         return !st.empty();
     }
-    
-    // Get the next element in the inorder or reverse inorder traversal
-    int next() {
-        TreeNode* node = st.top();
-        st.pop();
-        if (!reverse) pushAll(node->right);
-        else pushAll(node->left);
-        return node->data;
+
+    public int next() {
+        TreeNode node = st.pop();
+        if (!reverse) pushAll(node.right);
+        else pushAll(node.left);
+        return node.data;
     }
-};
-
+}
 
 class Solution {
-public:
-	vector<int> kLargesSmall(TreeNode* root,int k){
-		vector<int>res;
-		BSTIterator it1=BSTIterator(root,false);
-		BSTIterator it2=BSTIterator(root,true);
-		while(k>0){
-			int v1=it1.next();
-			int v2=it2.next();
-			if(k==1){
-				res.push_back(v1);
-				res.push_back(v2);
-			}
-			k--;
-		}
-		return res;
-
-	}
-};
+    public List<Integer> kLargesSmall(TreeNode root, int k) {
+        List<Integer> res = new ArrayList<>();
+        BSTIterator it1 = new BSTIterator(root, false);
+        BSTIterator it2 = new BSTIterator(root, true);
+        while (k > 0) {
+            int v1 = it1.next();
+            int v2 = it2.next();
+            if (k == 1) {
+                res.add(v1);
+                res.add(v2);
+            }
+            k--;
+        }
+        return res;
+    }
+}
 ```
-## Striver sol
 
-```cpp
-#include <bits/stdc++.h>
-using namespace std;
+![k-th dry run, iterators](svgs/kt_dry.svg)
 
-// Definition for a binary tree node.
-  struct TreeNode {
-      int data;
-      TreeNode *left;
-      TreeNode *right;
-      TreeNode(int val) : data(val), left(nullptr), right(nullptr) {}
- };
- 
+### Recursive solution
+
+```java
 class Solution {
-public:
-    // Function to find the kth smallest element
-    int kthSmallest(TreeNode* root, int k) {
-        this->k = k;
-        this->result = -1;
+    private int k;
+    private int result;
+
+    // k-th smallest element
+    public int kthSmallest(TreeNode root, int k) {
+        this.k = k;
+        this.result = -1;
         inorder(root);
         return result;
     }
 
-    // Function to find the kth largest element
-    int kthLargest(TreeNode* root, int k) {
-        this->k = k;
-        this->result = -1;
-        reverse_inorder(root);
+    // k-th largest element
+    public int kthLargest(TreeNode root, int k) {
+        this.k = k;
+        this.result = -1;
+        reverseInorder(root);
         return result;
     }
 
-    // Function to return kth smallest and kth largest elements
-    vector<int> kLargesSmall(TreeNode* root, int k) {
-        return {kthSmallest(root, k), kthLargest(root, k)};
+    public List<Integer> kLargesSmall(TreeNode root, int k) {
+        return Arrays.asList(kthSmallest(root, k), kthLargest(root, k));
     }
 
-private:
-    int k;
-    int result;
-
-    // Helper function for inorder traversal
-    void inorder(TreeNode* node) {
-        if (node != nullptr) {
-            inorder(node->left);
+    private void inorder(TreeNode node) {
+        if (node != null) {
+            inorder(node.left);
             if (--k == 0) {
-                result = node->data;
+                result = node.data;
                 return;
             }
-            inorder(node->right);
+            inorder(node.right);
         }
     }
 
-    // Helper function for reverse inorder traversal
-    void reverse_inorder(TreeNode* node) {
-        if (node != nullptr) {
-            reverse_inorder(node->right);
+    private void reverseInorder(TreeNode node) {
+        if (node != null) {
+            reverseInorder(node.right);
             if (--k == 0) {
-                result = node->data;
+                result = node.data;
                 return;
             }
-            reverse_inorder(node->left);
+            reverseInorder(node.left);
         }
     }
-};
-
-// Main method to demonstrate the function
-int main() {
-    // Constructing the tree: [3, 1, 4, nullptr, 2]
-    TreeNode* root = new TreeNode(3);
-    root->left = new TreeNode(1);
-    root->left->right = new TreeNode(2);
-    root->right = new TreeNode(4);
-    
-    Solution solution;
-    int k = 1;
-    vector<int> result = solution.kLargesSmall(root, k);
-    
-    // Output the result
-    cout << "[" << result[0] << ", " << result[1] << "]" << endl; // Output: [1, 4]
-    
-    return 0;
-}
-
-```
-
-## Ai review
-
-
-Here sol2 is BST iterator and sol1 is above one !!
-
-
-This is another classic comparison between **"Competitive Programming Style"** (Solution 1) and **"Software Engineering Style"** (Solution 2).
-
-### **Verdict:** Solution 2 (Iterator Approach) is the winner for Senior Interviews.
-
-Here is the detailed breakdown of why Solution 2 is better, despite Solution 1 being shorter.
-
-### 1. The "State" Trap (Solution 1's Weakness)
-Look at how Solution 1 works:
-
-```cpp
-// Solution 1
-private:
-    int k;       // <--- GLOBAL STATE
-    int result;  // <--- GLOBAL STATE
-
-    void inorder(...) {
-        if (--k == 0) ... // Modifying global state deep in recursion
-    }
- ```
-
-* **The Problem:** The class is **Stateful**.
-* **Concurrency Risk:** If two threads call `kthSmallest` on the same Solution object at the same time, the `this->k` variable will be overwritten by both, leading to garbage results.
-* **Reusability:** You cannot easily pause the traversal. You have to run the recursion from start to finish every time.
-
-### 2. The Power of Abstraction (Solution 2's Strength)
-Solution 2 separates the **"Logic of Traversal"** from the **"Business Logic."**
-
-* **The Iterator (The Tool):** Handles the complex stack logic to move through the tree. It doesn't care *why* you are traversing, just *how*.
-* **The Solution (The User):** Just asks for `next()`. It doesn't care *how* the tree is traversed, just that it gets the next value.
-
-**Why Interviewers Love This:**
-* It shows you know how to build **Reusable Components**.
-    * Need to solve "Two Sum BST"? **Use the Iterator.**
-    * Need "Flatten BST to List"? **Use the Iterator.**
-    * Need "K-th Smallest"? **Use the Iterator.**
-* You wrote the Iterator **once**, and now you can solve 10 different LeetCode problems with it. Solution 1 only solves one problem.
-
-### 3. Efficiency & Control
-* **Solution 1:** Calls `kthSmallest` (recurses depth $K$), then calls `kthLargest` (recurses depth $K$ again). It effectively does the setup and teardown twice.
-* **Solution 2:**
-
-```cpp
-while(k > 0) {
-    int v1 = it1.next(); // Step forward from left
-    int v2 = it2.next(); // Step backward from right
-    if (k == 1) res = {v1, v2};
-    k--;
 }
 ```
 
-It traverses both ends simultaneously in a single loop. It is cleaner and easier to reason about the runtime.
+**Hidden cost:** `return` at `k == 0` leaves only the current call. The parents continue, and `k` becomes negative.
 
-### Comparison Summary
+![k-th dry run, recursion](svgs/kt_dry_rec.svg)
 
-| Feature | Solution 1 (Recursive) | Solution 2 (Iterator) |
-| :--- | :--- | :--- |
-| **Code Style** | Scripting / CP Style | Production / Library Style |
-| **Thread Safety** | **Unsafe** (Uses shared class variables) | **Safe** (State is encapsulated in local iterator objects) |
-| **Flexibility** | **Low** (Hardcoded to find K-th) | **High** (Can pause, resume, or stop anytime) |
-| **Memory** | $O(H)$ (Recursion Stack) | $O(H)$ (Explicit Stack) |
-| **Verdict** | Good for "Easy" questions. | Required for "System Design" or "Hard" questions. |
+**Can the recursion stop early?** Yes. Change the first line of both helpers to `if (node == null || k <= 0) return;`. The calls that are already open still finish, but no new subtree is entered. The time becomes $O(h + k)$.
 
-### Suggestion for the Interview
-If you are asked this question:
-1.  Start by mentioning **Solution 2**: *"I can solve this using a custom BST Iterator. This allows us to traverse the tree inorder and reverse-inorder simultaneously, which is cleaner and thread-safe."*
-2.  Write the **Iterator Class**.
-3.  Implement the logic.
+### Comparison
 
-This proves you aren't just memorizing recursive algorithms, but actually designing data structures. **Solution 2 is the way to go.**
+| | Iterator | Recursive |
+| :-- | :-- | :-- |
+| Time | $O(h + k)$, only the needed nodes | $O(n)$, two walks over almost the whole tree |
+| Space | $O(h)$, two stacks | $O(h)$, call stack |
+| State | inside the iterator objects | in the fields `k` and `result` of the class |
+| Two threads, same object | safe | not safe, both change `k` |
+| Pause or stop | at any time | only with an extra check |
+| Reuse | two sum, k-th element, recover BST, flatten | only this question |
 
+In an interview: name the iterator approach first, write the iterator class, then the short loop.
 
-### Here is the breakdown of the Time and Space complexity for both approaches.
+### Edge cases
 
-There is a hidden performance trap in Solution 1 that makes Solution 2 strictly superior.
+![k-th edge cases](svgs/ktedge_cases.svg)
 
-#### 1. Solution 1: Recursive (DFS)
-* **Time Complexity:** $O(N)$ (Linear)
-    * **The Trap:** Your recursive code does not stop when it finds the $k$-th element.
-    * The line `if (--k == 0) return;` only exits the current function call.
-    * The recursion unwinds to the parent, which then proceeds to visit the right subtree.
-    * Since `k` is now 0 (or negative), the remaining calls continue to run until the entire tree is visited.
-    * **Best Case (Optimized Code):** If you added complex logic to "hard stop" the recursion immediately (e.g., checking `k < 0` at the start of every call), it could be $O(k)$. But as written, it is $O(N)$.
-    * **Total Operations:** $2 \times N$ (Once for `kthSmallest`, once for `kthLargest`).
+---
 
-* **Space Complexity:** $O(H)$
-    * $H$ is the height of the tree ($\log N$ for balanced, $N$ for skewed).
-    * This is the cost of the Recursion Stack stored in memory.
+# Q7 Correct a BST with two nodes swapped
 
-#### 2. Solution 2: Iterator (Stack-based)
-* **Time Complexity:** $O(H + k)$
-    * **Initialization ($O(H)$):** The constructor goes straight to the leftmost/rightmost node, pushing $H$ nodes onto the stack.
-    * **Traversal ($O(k)$):** You call `next()` exactly $k$ times.
-    * Each `next()` operation is **Amortized** $O(1)$. (Each node is pushed and popped exactly once).
-    * **Why it wins:** It is **"Lazy."** It only does the exact amount of work needed to find the $k$-th element and then stops immediately. It never touches the rest of the tree ($N - k$ nodes are ignored).
+(LeetCode 99)
 
-* **Space Complexity:** $O(H)$
-    * We use an Explicit Stack to simulate recursion.
-    * In the worst case (skewed tree), the stack holds $N$ nodes. In a balanced tree, it holds $\log N$.
-    * Since you create two iterators, it is technically $2 \times H$, which simplifies to $O(H)$.
+### Problem statement
 
-### Comparison Summary
-
-| Metric | Solution 1 (Recursive) | Solution 2 (Iterator) | Winner |
-| :--- | :--- | :--- | :--- |
-| **Time** | $O(N)$ (Visits entire tree) | $O(H + k)$ (Visits only needed nodes) | **Solution 2** |
-| **Space** | $O(H)$ (System Stack) | $O(H)$ (Heap Stack) | **Tie** |
-| **Control** | Hard to stop early | Easy to pause/stop | **Solution 2** |
-
-### The "Senior Engineer" Insight
-If an interviewer asks: **"Can we optimize Solution 1 to be O(k)?"**
-
-You answer: *"Yes, we can add a check `if (k <= 0) return;` at the very top of the recursion to force an early exit. However, Solution 2 (Iterator) achieves this naturally without cluttering the logic with global flags."*
-
-
-# Q7 Correct BST with two nodes swapped
-
-### Problem Statement
-Given the root of a binary search tree (BST), where the values of exactly two nodes of the tree were swapped by mistake.
-
-Recover the tree without changing its structure.
-
-### Examples
-
-**Example 1**
-```text
-Input : root = [1, 3, null, null, 2]
-Output : [3, 1, null, null, 2]
-Explanation :
-3 cannot be a left child of 1 because 3 > 1. Swapping 1 and 3 makes the BST valid.
-
-```
+Given the root of a binary search tree, where the values of exactly two nodes were swapped by mistake, recover the tree without changing its structure.
 
 ### Constraints
+
 - $1 \leq \text{Number of Nodes} \leq 10^4$
 - $-2^{31} \leq \text{Node.val} \leq 2^{31} - 1$
 
+### Example
 
-## Mysol
+```text
+Input:  root = [1, 3, null, null, 2]
+Output: [3, 1, null, null, 2]
+Explanation: 3 cannot be a left child of 1 because 3 > 1. Swapping 1 and 3 makes the BST valid.
+```
 
-```cpp
-/**
- * Definition for a binary tree node.
- * struct TreeNode {
- *     int data;
- *     TreeNode *left;
- *     TreeNode *right;
- *      TreeNode(int val) : data(val) , left(nullptr) , right(nullptr) {}
- * };
- **/
+![Recover BST question](svgs/rc_question.svg)
+
+### Logic
+
+The inorder of a BST is increasing. Two swapped values make one or two **drops**, places where a value is smaller than the one before it.
+
+- First drop: `first = prev` (the value that is too large), and `second = curr`.
+- Second drop, if there is one: `second = curr` (the value that is too small).
+- Swap the values of `first` and `second`.
+
+![One drop or two drops](svgs/rc_logic.svg)
+
+### Iterator solution
+
+Here `next()` returns the **node**, because its value has to be changed later.
+
+```java
 class BSTIterator {
-    stack<TreeNode*> st;
-    bool reverse;
+    private Stack<TreeNode> st = new Stack<>();
+    private boolean reverse;
 
-    // Helper function to push all left or right nodes
-    void pushAll(TreeNode* node) {
-        while (node != nullptr) {
+    // push all left nodes, or all right nodes if reverse
+    private void pushAll(TreeNode node) {
+        while (node != null) {
             st.push(node);
-            node = (reverse) ? node->right : node->left;
+            node = reverse ? node.right : node.left;
         }
     }
 
-   public:
-    BSTIterator(TreeNode* root, bool isReverse) {
-        this->reverse = isReverse;
+    public BSTIterator(TreeNode root, boolean isReverse) {
+        this.reverse = isReverse;
         pushAll(root);
     }
 
-    // Check if there are more elements in the BST
-    bool hasNext() { return !st.empty(); }
+    public boolean hasNext() { return !st.empty(); }
 
-    // Get the next element in the inorder or reverse inorder traversal
-    TreeNode* next() {
-        if(st.empty()) return nullptr;
-        TreeNode* node = st.top();
-        st.pop();
+    public TreeNode next() {
+        if (st.empty()) return null;
+        TreeNode node = st.pop();
         if (!reverse)
-            pushAll(node->right);
+            pushAll(node.right);
         else
-            pushAll(node->left);
+            pushAll(node.left);
         return node;
     }
-};
+}
 
 class Solution {
-   public:
-    void recoverTree(TreeNode* root) {
-        if (root == nullptr) return;
-        BSTIterator it = BSTIterator(root, false);
-        TreeNode* prev = it.next();
+    public void recoverTree(TreeNode root) {
+        if (root == null) return;
+        BSTIterator it = new BSTIterator(root, false);
+        TreeNode prev = it.next();
 
-        TreeNode* curr = nullptr;
-        TreeNode* first = nullptr;
-        TreeNode* second = nullptr;
+        TreeNode curr = null;
+        TreeNode first = null;
+        TreeNode second = null;
         while (it.hasNext()) {
             curr = it.next();
-            if (prev->data > curr->data) {
-                if (first == nullptr) {
+            if (prev.data > curr.data) {
+                if (first == null) {
                     first = prev;
                     second = curr;
                 } else {
@@ -1055,359 +999,229 @@ class Solution {
                 }
             }
             prev = curr;
-            
         }
-        if(first && second) swap(first->data, second->data); // swpa if both exists
+        if (first != null && second != null) { // swap if both exist
+            int temp = first.data;
+            first.data = second.data;
+            second.data = temp;
+        }
     }
-};
+}
 ```
 
-### This code is Correct and Interview-Ready.
+Two drops:
 
-You have successfully implemented the Morris Traversal logic (using a Stack Iterator instead of threads) to solve the problem in $O(N)$ time and $O(H)$ space.
+![Recover dry run, two drops](svgs/rc_dry.svg)
 
-### Why this is a "Strong Hire" Solution:
+One drop, because the swapped values are neighbours in the inorder:
 
-* **Modular Design:** You reused your `BSTIterator` class. This shows you write clean, maintainable code rather than a monolithic script.
-* **Correct Violation Logic:**
-    * You correctly identified that `first` is set only on the first violation.
-    * You correctly identified that `second` is updated on every violation (which handles both the adjacent and non-adjacent swap cases).
-    * You included the break optimization when the second violation is found.
-* **Safety Checks:** You added `if (st.empty()) return nullptr;` in `next()`, which prevents the crash we discussed earlier.
+![Recover dry run, one drop](svgs/rc_dry_adjacent.svg)
 
+### Recursive solution
 
-## Striver solution
+It uses three variables. `middle` is used only if there is no second drop.
 
-```cpp
-#include <bits/stdc++.h>
-using namespace std;
-
-/**
- * Definition for a binary tree node.
- */
-struct TreeNode {
-    int data;
-    TreeNode *left;
-    TreeNode *right;
-    TreeNode(int val) : data(val), left(nullptr), right(nullptr) {}
-};
-
+```java
 class Solution {
-public:
-    void recoverTree(TreeNode* root) {
-        TreeNode *first = nullptr, *middle = nullptr, *last = nullptr, *prev = nullptr;
+    private TreeNode first, middle, last, prev;
 
-        // Helper function for inorder traversal
-        function<void(TreeNode*)> inorder = [&](TreeNode* node) {
-            if (!node) return;
+    public void recoverTree(TreeNode root) {
+        first = middle = last = prev = null;
 
-            // Traverse the left subtree
-            inorder(node->left);
+        inorder(root); // find the two nodes
 
-            // Identify the nodes that are out of order
-            if (prev && prev->data > node->data) {
-                if (!first) {
-                    first = prev;  // First out-of-order node
-                    middle = node; // Middle node in case nodes are adjacent
-                } else {
-                    last = node;   // Last out-of-order node
-                }
-            }
-
-            prev = node; // Update prev node to the current node
-            inorder(node->right); // Traverse the right subtree
-        };
-
-        inorder(root); // Perform the inorder traversal to find the two nodes
-
-        // Correct the BST by swapping the misplaced nodes
-        if (first && last) {
-            swap(first->data, last->data); // Non-adjacent nodes
-        } else if (first && middle) {
-            swap(first->data, middle->data); // Adjacent nodes
+        if (first != null && last != null) {
+            swap(first, last);   // not neighbours
+        } else if (first != null && middle != null) {
+            swap(first, middle); // neighbours
         }
     }
-};
 
-// Helper function to insert nodes in the tree for testing purposes
-TreeNode* insertLevelOrder(vector<int>& arr, int i) {
-    if (i >= arr.size() || arr[i] == -1) return nullptr;
-    TreeNode* root = new TreeNode(arr[i]);
-    root->left = insertLevelOrder(arr, 2 * i + 1);
-    root->right = insertLevelOrder(arr, 2 * i + 2);
-    return root;
-}
+    private void inorder(TreeNode node) {
+        if (node == null) return;
 
-// Helper function to print inorder traversal of the tree
-void inorderPrint(TreeNode* root) {
-    if (root) {
-        inorderPrint(root->left);
-        cout << root->data << " ";
-        inorderPrint(root->right);
+        inorder(node.left);
+
+        if (prev != null && prev.data > node.data) {
+            if (first == null) {
+                first = prev;  // first wrong node
+                middle = node; // in case the nodes are neighbours
+            } else {
+                last = node;   // last wrong node
+            }
+        }
+
+        prev = node;
+        inorder(node.right);
+    }
+
+    private void swap(TreeNode a, TreeNode b) {
+        int temp = a.data;
+        a.data = b.data;
+        b.data = temp;
     }
 }
-
-int main() {
-    // Example input tree: [1, 3, -1, -1, 2]
-    vector<int> nodes = {1, 3, -1, -1, 2};
-    TreeNode* root = insertLevelOrder(nodes, 0);
-
-    // Solution instance
-    Solution sol;
-    sol.recoverTree(root);
-
-    // Print corrected tree
-    inorderPrint(root);
-
-    return 0;
-}
-
 ```
 
-Sol2-->BST iterator 
-sol1--> striver one
+![Recover dry run, recursive](svgs/rc_dry_rec.svg)
 
-## Ai review
+### Comparison
 
-Both solutions are correct and will pass, but **Solution 2 is the superior "Engineering" solution.**
+| | Iterator | Recursive |
+| :-- | :-- | :-- |
+| Variables | `first`, `second`: one rule for both cases | `first`, `middle`, `last`: two cases at the end |
+| Stops at the second drop | yes, `break` | no, it visits all nodes |
+| Very deep tree | stack on the heap, no `StackOverflowError` | can overflow the call stack |
+| Reuse | the iterator is a separate tool | the logic is inside the inorder |
 
-Here is the comparison of why Solution 2 (the Iterator approach) is better for interviews, specifically focusing on the variable logic.
+The iterator solution is a normal inorder with an explicit stack. A **Morris traversal** with the same `first` / `second` rule would need only $O(1)$ space.
 
-### 1. Variable Logic: The "Middle" vs "Second"
-* **Solution 1 (Recursive)** uses three variables: `first`, `middle`, and `last`.
-    * It treats "Adjacent Swaps" and "Non-Adjacent Swaps" as two different cases.
-    * It requires a complex final check: `if (first && last) swap(...) else if (first && middle) swap(...)`.
-* **Solution 2 (Iterator)** uses only two variables: `first` and `second`.
-    * It unifies both cases.
-    * **Logic:** When we find the first violation, `second` is set to the current node. If we find a second violation later, we just update `second` to the new node.
-    * This removes the need for `middle` and the complex `else if` check at the end. It's cleaner logic.
+### Complexity
 
-### 2. Stack Depth & Safety
-* **Solution 1:** Uses **System Stack (Recursion)**.
-    * If the tree is skewed ($N=100,000$), this will crash (**Stack Overflow**) on production systems with limited stack size.
-* **Solution 2:** Uses **Heap Memory (Explicit Stack)**.
-    * This is robust. It will never cause a Stack Overflow.
-    * It allows you to pause the recovery process if needed (e.g., "process 100 nodes, then yield").
+- **Time:** $O(n)$
+- **Space:** $O(h)$
 
-### 3. Modularity
-* **Solution 1:** The logic is hard-coded into the inorder lambda. You cannot reuse this traversal logic for other problems (like "Kth Smallest").
-* **Solution 2:** The `BSTIterator` is a reusable tool. You wrote it once, and now you can use it for Recovery, Search, Kth-Smallest, etc. This shows **Software Design** skills.
+### Edge cases
 
-### Final Verdict
-**Solution 2 is the winner.**
+![Recover BST edge cases](svgs/rcedge_cases.svg)
 
-It demonstrates that you can:
-* Write modular, reusable code.
-* Manage memory explicitly (avoiding recursion depth issues).
-* Simplify logic (using 2 pointers instead of 3).
+---
 
-### Interview Tip
-If an interviewer asks, **"Why did you use an Iterator instead of simple recursion?"**
+# Q8 Largest BST in a binary tree
 
-You say: *"Recursion is risky for deep trees due to Stack Overflow. The Iterator approach moves the storage to the Heap, which is safer. Also, unifies the logic for adjacent and non-adjacent swaps into a single `second` pointer update, making the code cleaner."*
+(LeetCode 333)
 
+### Problem statement
 
+Given the root of a binary tree with integer values, return the size of the largest subtree that is also a BST.
 
+A binary search tree has these properties:
 
-# Q8 Largest BST in Binary Tree
-
-### Problem Statement
-Given a root of Binary Tree, where the nodes have integer values. Return the size of the largest subtree of the binary tree which is also a BST.
-
-A binary search tree (BST) is a binary tree data structure which has the following properties:
-* The left subtree of a node contains only nodes with data less than the node's data.
-* The right subtree of a node contains only nodes with data greater than the node's data.
-* Both the left and right subtrees must also be binary search trees.
-
-### Examples
-
-**Example 1:**
-```text
-Input: root = [2, 1, 3]
-Output: 3
-Explanation: The given complete binary tree is a BST consisting of 3 nodes.
-
-```
+- The left subtree of a node contains only values less than the node's value.
+- The right subtree of a node contains only values greater than the node's value.
+- Both subtrees are also binary search trees.
 
 ### Constraints
+
 - $1 \leq \text{Number of Nodes} \leq 10^4$
 - $1 \leq \text{Node.val} \leq 10^5$
 
-Q--> why not 4 length include 50 too10,30,40,50. why it output is 3??
-
-
-This is the most common confusion with this problem!
-The reason you cannot include 50 is due to the strict definition of a "Subtree."
-
-### 1. The Definition of "Largest BST Subtree"
-In this problem, a "Subtree" is defined as a node and **ALL** of its descendants. You cannot pick and choose which children to keep. It is an **"All or Nothing"** deal.
-* If you include Node 50, you **MUST** include both its Left Child (30 and its kids) **AND** its Right Child (20).
-
-### 2. The "Killer" Node: 20
-Let's look at the tree rooted at 50:
+### Examples
 
 ```text
-      50  <-- Root
-     /  \
-   30    20  <-- The Problem
-  /  \
-10    40
+Input:  root = [2, 1, 3]
+Output: 3
+Explanation: the whole tree is a BST with 3 nodes.
+
+Input:  root = [50, 30, 20, 10, 40]
+Output: 3
+Explanation: the subtree of 30 (10, 30, 40) is the largest BST.
 ```
-* **BST Rule:** For any node, the Right Child must be **GREATER** than the Root.
-* **The Check:** Is 20 > 50?
-* **The Result:** **NO**. (20 is smaller than 50).
 
-### 3. The Verdict
-Because the Right Child (20) violates the BST rule, the entire triangle rooted at 50 is declared **"Invalid."**
-Even though the left side (10, 30, 40) is perfect, and even though 50 is larger than 40, the presence of that single "bad" node (20) on the right ruins the validity for the top root.
+![Largest BST question](svgs/lb_question.svg)
 
-**Therefore:**
-* **Tree rooted at 50:** **INVALID** (Size 0 for contest purposes).
-* **Tree rooted at 30:** **VALID** (10 < 30 < 40). Size = 3.
-* **Tree rooted at 20:** **VALID** (Leaf). Size = 1.
+### Why is the second answer 3 and not 4 (10, 30, 40, 50)?
 
-**Winner:** Subtree rooted at 30 (Size 3).
+A subtree is a node and **all** of its descendants. If you take 50, you must also take its right child 20.
 
-Q--> can we use inorder here??
+- Tree of 50: the right child must be greater than 50, but 20 < 50. Not a BST.
+- Tree of 30: 10 < 30 < 40. A BST of size 3.
+- Tree of 20: a leaf, a BST of size 1.
 
-### No
-### 1. The "Information Dependency" (Why Preorder/Inorder Fail)
-To decide if Node 50 is the root of a valid BST, you need to know:
-* Is the Left Child a BST?
-* Is the Right Child a BST?
-* What is the Max of the Left?
-* What is the Min of the Right?
+The largest one has size 3.
 
-**Inorder Traversal Order:** Left -> Root -> Right
-* When you are at the Root, you know about the Left child.
-* **BUT**, you haven't visited the Right child yet!
-* You cannot make a decision about the Root until you have processed the Right child.
+### Logic: every node reports to its parent
 
-**Post-Order Traversal Order:** Left -> Right -> Root
-* When you are at the Root, you have already finished visiting Left **AND** Right.
-* You have all the data you need. This is why Post-Order is the only efficient ($O(N)$) way to solve this.
+![What every node reports](svgs/lb_logic.svg)
 
-### 2. Can we brute force it with Inorder?
-Technically, yes, but it is slow ($O(N^2)$).
-* You could write a function `isValidBST(node)` that uses Inorder traversal.
-* Then you call this function on every single node in the tree.
-* **Result:** $O(N^2)$ Time Complexity. (Too slow for interviews).
+Each node returns three values for its subtree:
 
-### Summary Table
+- `minNode`: the smallest value
+- `maxNode`: the largest value
+- `maxSize`: the size of the largest BST found inside
 
-| Traversal | Information Flow | Suitability for "Largest BST Subtree" |
-| :--- | :--- | :--- |
-| **Inorder** | Left -> Root -> Right | **Fails.** Parent doesn't know about Right child yet. Flattens structure. |
-| **Preorder** | Root -> Left -> Right | **Fails.** Parent knows nothing about children yet. |
-| **Post-Order** | Left -> Right -> Root | **Perfect.** Children report status to Parent before Parent processes. |
-| **Morris** | (Complex Threading) | **Fails.** Modifies tree structure, making it impossible to calculate subtree sizes accurately. |
+A node is the root of a BST if `left.maxNode < node.data && node.data < right.minNode`. No extra `isBST` flag is needed: a broken subtree returns `MIN_VALUE, MAX_VALUE`, and then this check is false for every ancestor.
 
-### Rule of Thumb:
-* If the problem asks about **"Subtrees"** (Sum, Average, Count, Largest BST), always use **Post-Order Traversal (DP)**.
-* If the problem asks about **"Sequence"** (Kth Smallest, Validate Global BST), use **Inorder**.
+### Which traversal fits?
 
+| Traversal | Order | Fits? |
+| :-- | :-- | :-- |
+| Preorder | root, left, right | No. The node knows nothing about its children yet. |
+| Inorder | left, root, right | No. The right child has not been visited yet. |
+| **Postorder** | left, right, root | **Yes.** Both children have reported. |
+| Morris inorder | left, root, right | No. Same problem as inorder. |
 
-```cpp
-/**
- * Definition for a binary tree node.
- * struct TreeNode {
- *     int data;
- *     TreeNode *left;
- *     TreeNode *right;
- *      TreeNode(int val) : data(val) , left(nullptr) , right(nullptr) {}
- * };
- **/
+Brute force is possible: call `isValidBST` (for example with an inorder) for every node. This is $O(n^2)$ in the worst case.
+
+**Rule of thumb:**
+
+- Question about **subtrees** (sum, count, largest BST): postorder.
+- Question about the **sorted sequence** (k-th smallest, validate the whole BST): inorder.
+
+### Code
+
+```java
 class NodeValue {
-public:
     int maxNode, minNode, maxSize;
-    
+
     NodeValue(int minNode, int maxNode, int maxSize) {
-        this->maxNode = maxNode;
-        this->minNode = minNode;
-        this->maxSize = maxSize;
+        this.maxNode = maxNode;
+        this.minNode = minNode;
+        this.maxSize = maxSize;
     }
-};
-class Solution{
-	NodeValue helper(TreeNode* node) {
-       
-        if (!node) {
-            return NodeValue(INT_MAX, INT_MIN, 0);
+}
+
+class Solution {
+    NodeValue helper(TreeNode node) {
+        if (node == null) {
+            return new NodeValue(Integer.MAX_VALUE, Integer.MIN_VALUE, 0);
         }
-        
-        // Post-Order Traversal: Get info from children first
-        auto left = helper(node->left);
-        auto right = helper(node->right);
-        
-        // Logic: Am I a valid BST root?
-        // 1. My value must be greater than max of left subtree
-        // 2. My value must be smaller than min of right subtree
-        if (left.maxNode < node->data && node->data < right.minNode) {
-            
-            // If valid, I combine the sizes + 1 (myself)
-            // My new min is left.min (or myself if left is empty)
-            // My new max is right.max (or myself if right is empty)
-            return NodeValue(
-                min(node->data, left.minNode), 
-                max(node->data, right.maxNode), 
+
+        // postorder: get the information from the children first
+        NodeValue left = helper(node.left);
+        NodeValue right = helper(node.right);
+
+        // is this node the root of a BST?
+        // 1. greater than the maximum of the left subtree
+        // 2. smaller than the minimum of the right subtree
+        if (left.maxNode < node.data && node.data < right.minNode) {
+            // the new min is left.minNode (or the node itself if left is empty)
+            // the new max is right.maxNode (or the node itself if right is empty)
+            return new NodeValue(
+                Math.min(node.data, left.minNode),
+                Math.max(node.data, right.maxNode),
                 left.maxSize + right.maxSize + 1
             );
         }
-        
-        // If INVALID, we return a "garbage" range (INT_MIN, INT_MAX)
-        // This ensures my parent can NEVER be a valid BST.
-        // We propagate the largest size found so far in children.
-        return NodeValue(INT_MIN, INT_MAX, max(left.maxSize, right.maxSize));
+
+        // not a BST: return an impossible range, so that the parent can never be a BST
+        // and pass on the largest size found so far
+        return new NodeValue(Integer.MIN_VALUE, Integer.MAX_VALUE, Math.max(left.maxSize, right.maxSize));
     }
-	public:
-		int largestBST(TreeNode* root){
-			return helper(root).maxSize;
-		}
-};
+
+    public int largestBST(TreeNode root) {
+        return helper(root).maxSize;
+    }
+}
 ```
 
-Q--> is it dp on treees??
+![Largest BST dry run](svgs/lb_dry.svg)
 
-YES, this is a classic example of **"DP on Trees"** (Dynamic Programming on Trees).
+### Is this DP on trees?
 
-Specifically, it falls under the category of **Post-Order Traversal DP** (or Bottom-Up DP).
+Yes. It is a bottom-up (postorder) DP:
 
-### Why is this considered DP?
-In Dynamic Programming, we solve a problem by combining the solutions of its sub-problems.
-* **The State:** The `NodeValue` object `{minNode, maxNode, maxSize}` represents the "DP State" for the current subtree.
-* **Optimal Substructure:** To know if the tree rooted at `Node` is a valid BST, we strictly depend on the answers from `Node->left` and `Node->right`.
-* **Bottom-Up Computation:** We calculate the answer for the leaves first, then pass that information up to the parents.
+- **State:** `{minNode, maxNode, maxSize}` of a subtree.
+- **Transition:** the state of a node depends only on the states of its two children.
+- **Order:** leaves first, then upwards.
 
-### How this DP works (The Logic Breakdown)
-This code is an optimized $O(N)$ solution that replaces the brute-force $O(N^2)$ approach.
+Other questions with the same pattern: Binary Tree Maximum Path Sum (LeetCode 124), Diameter of Binary Tree (LeetCode 543), Balanced Binary Tree (LeetCode 110).
 
-#### State Definition (`NodeValue`):
-Each node returns a "Report Card" to its parent containing:
-* `minNode`: The smallest value in my entire subtree.
-* `maxNode`: The largest value in my entire subtree.
-* `maxSize`: The size of the largest BST found inside my subtree.
+### Complexity
 
-#### Transitions (The `if` condition):
-A node can only extend a BST if three conditions are met:
-1. The **Left Child** is a valid BST (implied by the range check).
-2. The **Right Child** is a valid BST (implied by the range check).
-3. $Left.Max < Current.Value < Right.Min$.
+- **Time:** $O(n)$, every node is visited once.
+- **Space:** $O(h)$ for the recursion.
 
-#### The "Clever" Trick (Using Infinity as a Flag):
-Instead of adding a boolean `isBST` variable, this code uses `INT_MIN` and `INT_MAX` as "poison."
-* If a subtree is **Invalid**, it returns `{INT_MIN, INT_MAX, size}`.
-* When the parent checks `left.maxNode < node->data`, it sees `INT_MAX < node->data`, which is **False**.
-* The parent immediately knows *"My child is broken, so I am broken too."*
+### Edge cases
 
-### Complexity Analysis
-* **Time Complexity:** $O(N)$. We visit every node exactly once. This is the hallmark of Tree DP.
-* **Space Complexity:** $O(H)$. The recursion stack depth.
-
-### Summary
-You have correctly identified this as DP on Trees. It is a very common interview pattern. Other problems that use this exact same pattern include:
-* **Binary Tree Maximum Path Sum** (LeetCode 124)
-* **Diameter of Binary Tree** (LeetCode 543)
-* **Balanced Binary Tree** (LeetCode 110)
-
-
-
-
+![Largest BST edge cases](svgs/lbedge_cases.svg)
