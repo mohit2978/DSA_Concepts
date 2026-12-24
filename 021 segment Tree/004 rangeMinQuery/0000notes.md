@@ -1,5 +1,3 @@
-
-
 ## Q1. Range Minimum Queries
 
 Given an array `arr` of `n` integers, your task is to process queries of the following types:
@@ -13,7 +11,7 @@ Return an array containing answers for **type 2 queries** respectively.
 
 * `1 <= n, queries.length <= 10^5`
 * `1 <= a <= b <= n`
-* `1 <= u <= n`
+* `1 <= k <= n`   (the old notes said `1 <= u <= n`; `k` is the position, `u` is the new value)
 * `1 <= arri , u <= 10^9`
 
 ### Example
@@ -36,62 +34,19 @@ queries = [
 [2, 1, 3]
 ```
 
-Reading the queries (they are **1-based**, which is why the code subtracts 1):
+The queries are **1-based**, which is why the code subtracts 1:
 
-```text
-[2, 1, 4]  →  type 2: min of arr[1..4] = min(3, 2, 4, 5) = 2
-[2, 5, 6]  →  type 2: min of arr[5..6] = min(1, 1)       = 1
-[1, 2, 3]  →  type 1: set position 2 to 3, so arr becomes
-                      [3, 3, 4, 5, 1, 1, 5, 3]
-[2, 1, 4]  →  type 2: min of arr[1..4] = min(3, 3, 4, 5) = 3
-```
+![Range min question](svgs/rm_question.svg)
 
 ### Dry run
 
-![Range minimum query dry run](img-rmq-dryrun.svg)
+The min-tree for `arr = [3, 2, 4, 5, 1, 1, 5, 3]`: same shape as the sum tree, **parent = min(left, right)**:
 
-The min-tree for `arr = [3, 2, 4, 5, 1, 1, 5, 3]` — same shape as the sum tree, **parent = min(left, right)**:
+![Build with min](svgs/rm_build.svg)
 
-```text
-                        1  (0,7)
-                     /         \
-             2 (0,3)             1 (4,7)
-             /     \             /     \
-      2 (0,1)   4 (2,3)   1 (4,5)   3 (6,7)
-      /   \      /   \     /   \     /   \
-     3     2    4     5   1     1   5     3
-   (0,0)(1,1)(2,2)(3,3)(4,4)(5,5)(6,6)(7,7)
-```
+All four queries in one dry run: `[2, 1, 4]` becomes 0-based `(0, 3)` and is a full overlap at `(0,3)`. `[2, 5, 6]` becomes `(4, 5)`. The update `[1, 2, 3]` sets index 1 to 3 and only touches the path `(0,7) → (0,3) → (0,1) → (1,1)`. After that `[2, 1, 4]` gives **3**, because `(0,3)` now holds 3.
 
-**Query `[2, 1, 4]`** — 1-based `[1,4]` becomes 0-based `(0,3)`:
-
-```text
-(0,7) vs (0,3)  → partial, explore both
-    (0,3) vs (0,3)  → FULL overlap → return 2
-    (4,7) vs (0,3)  → NO overlap   → return INT_MAX
-min(2, INT_MAX) = 2
-```
-
-**Query `[2, 5, 6]`** — 0-based `(4,5)`:
-
-```text
-(0,7) partial → (0,3) NO overlap → INT_MAX
-              → (4,7) partial
-                    (4,5) FULL overlap → return 1
-                    (6,7) NO overlap   → INT_MAX
-answer = 1
-```
-
-**Update `[1, 2, 3]`** — set position 2 (1-based) = index 1 to the value 3. Only the path `(0,7) → (0,3) → (0,1) → (1,1)` is touched:
-
-```text
-leaf (1,1):  2 → 3
-(0,1) = min(3, 3) = 3
-(0,3) = min(3, 4) = 3
-(0,7) = min(3, 1) = 1
-```
-
-**Query `[2, 1, 4]` again** — `(0,3)` now holds 3, so the answer is **3**.
+![Dry run of all queries](svgs/rm_dry.svg)
 
 Final output: **`[2, 1, 3]`** — the update query itself produces no output.
 
@@ -100,16 +55,16 @@ Final output: **`[2, 1, 3]`** — the update query itself produces no output.
 * the merge becomes `segtree[i] = min(segtree[2i+1], segtree[2i+2])`;
 * the "no overlap" branch returns **`INT_MAX`** instead of `0`, because **`INT_MAX` is the identity for `min`** (`min(x, INT_MAX) = x`), exactly as `0` is the identity for `+`. Returning `0` here would be a silent bug — every query would come back as 0.
 
+A Fenwick tree can not be used here.
 
-
-cannot use fenwick tree here 
+![Why a Fenwick tree fails](svgs/rm_fenwick.svg)
 
 # Why Fenwick Trees Fail at Range Minimum Query (RMQ)
 
 This is the "Million Dollar Question" that separates those who memorize code from those who understand **Internal Physics**. The short answer: **Fenwick Trees require the operation to be "Invertible."**
 
 * **Addition** has an inverse (Subtraction).
-* **Multiplication** has an inverse (Division).
+* **Multiplication** has an inverse (Division), but only when no value is 0.
 * **Minimum (Min)** does **not** have an inverse.
 
 ---
@@ -172,7 +127,6 @@ The Physics of the Fenwick Tree makes it a **One-Way Accumulator**.
 - You *can* use a Fenwick Tree for Min if the values **only ever decrease**. 
 - If you only make numbers smaller, the "Manager" just checks: `new_min = min(old_manager_min, new_value)`. 
 - But as soon as you try to make a number **larger**, the physics breaks.
-
 
 # Opposite vs. Inverse: Why Max Cannot "Undo" Min
 
@@ -409,43 +363,8 @@ class Solution {
 * **Type 1 (update) — `O(log N)` time, `O(log N)` stack.** A single index is either entirely left or entirely right of `mid`, so exactly one root-to-leaf path is walked; each ancestor is then re-mined in `O(1)` while unwinding.
 * **Type 2 (min query) — `O(log N)` time, `O(log N)` stack.** At any level at most **2 nodes** partially overlap the query — a range is a line and a line has 2 ends — and every other node answers in `O(1)`. Two chains of depth `log N` gives `O(log N)`.
 * **Overall — `O(N + Q log N)` time, `O(N)` space.** With `N` and `Q` both up to `10^5` that is about `1.8 × 10^6` operations.
-* **Why the update is what forces a Segment Tree here.** A **Sparse Table** answers static RMQ in `O(1)` per query after `O(N log N)` preprocessing — strictly better than this — but it cannot handle updates at all, since a changed value invalidates every overlapping block. A **Fenwick Tree** is also out (see the reasoning below): `min` has no inverse, so the `Query(R) − Query(L−1)` trick it depends on simply does not exist. The Segment Tree is the only one of the three that gives `O(log N)` for **both** operations.
+* **Why the update is what forces a Segment Tree here.** A **Sparse Table** answers static RMQ in `O(1)` per query after `O(N log N)` preprocessing — strictly better than this — but it cannot handle updates at all, since a changed value invalidates every overlapping block. A **Fenwick Tree** is also out (see the reasoning above): `min` has no inverse, so the `Query(R) − Query(L−1)` trick it depends on simply does not exist. The Segment Tree is the only one of the three that gives `O(log N)` for **both** operations.
 
+### Edge cases
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+![Edge cases](svgs/rmedge_cases.svg)

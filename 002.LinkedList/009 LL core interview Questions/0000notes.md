@@ -1,76 +1,58 @@
-# Linked List Extra Practice & Core Interview Questions
+# Linked List: extra practice and core interview questions
 
----
+| Q | Question | Main idea |
+| :-- | :-- | :-- |
+| 1 | [Sort a list of 0s, 1s and 2s](#question-1-sort-a-linked-list-of-0s-1s-and-2s) | three lists with dummy nodes |
+| 2 | [Add 1 to a number](#question-2-add-1-to-a-number-represented-as-a-linked-list) | the carry comes from the end |
+| 3 | [Segregate even and odd values](#question-3-segregate-even-and-odd-nodes-by-value) | two lists with dummy nodes |
+| 4 | [Detect and remove a loop](#question-4-detect-and-remove-a-loop) | Floyd, then stop one step before the loop start |
+| 5 | [Is the list circular?](#question-5-check-if-a-linked-list-is-circular) | walk until `next == head` |
+| 6 | [Intersection of two sorted lists](#question-6-intersection-of-two-sorted-linked-lists) | two pointers, as in merging |
 
-# Question 1: Sort a Linked List of 0s, 1s, and 2s (LeetCode / GFG) [Medium]
+Nodes used below:
 
-### Problem Statement
-Given a linked list of $N$ nodes where each node contains only integers `0`, `1`, or `2`. Sort the linked list in-place so that all 0s appear first, followed by all 1s, and then all 2s.
-
----
-
-### Visual Dry Run & 3-Bucket Partitioning
-
-![Sort 0-1-2 Linked List](./svg_01_sort_012_pointers.svg)
-
----
-
-### Approach 1: Brute Force (Count Frequencies & Overwrite)
-
-#### C++ Implementation
-```cpp
-
-class Solution {
-public:
-    ListNode* sortList(ListNode* head) {
-        int c0 = 0, c1 = 0, c2 = 0;
-        ListNode* temp = head;
-
-        // Pass 1: Count occurrences of 0, 1, and 2
-        while (temp != nullptr) {
-            if (temp->val == 0) c0++;
-            else if (temp->val == 1) c1++;
-            else if (temp->val == 2) c2++;
-            temp = temp->next;
-        }
-
-        temp = head;
-
-        // Pass 2: Overwrite values based on counts
-        while (temp != nullptr) {
-            if (c0 > 0) {
-                temp->val = 0;
-                c0--;
-            } else if (c1 > 0) {
-                temp->val = 1;
-                c1--;
-            } else if (c2 > 0) {
-                temp->val = 2;
-                c2--;
-            }
-            temp = temp->next;
-        }
-
-        return head;
-    }
-};
-
-void printList(ListNode* head) {
-    while (head != nullptr) {
-        cout << head->val << " ";
-        head = head->next;
-    }
-    cout << endl;
+```java
+class ListNode {            // Questions 1 to 3
+    int val;
+    ListNode next;
+    ListNode(int val) { this.val = val; }
 }
 
-ListNode* newNode(int data) {
-    return new ListNode(data);
+class Node {                // Questions 4 to 6
+    int data;
+    Node next;
+    Node(int data) { this.data = data; }
 }
-
-
 ```
 
-#### Java Implementation (Brute Force)
+---
+
+# Question 1: Sort a linked list of 0s, 1s and 2s
+
+(GFG) [Medium]
+
+### Problem statement
+
+Given a linked list of $N$ nodes where each node contains only `0`, `1` or `2`, sort the list so that all 0s come first, then all 1s, then all 2s.
+
+### Constraints
+
+- $1 \le N \le 10^6$
+- `Node.val` is 0, 1 or 2
+
+### Example
+
+```text
+Input:  1 -> 2 -> 0 -> 1 -> 2 -> 0 -> 1
+Output: 0 -> 0 -> 1 -> 1 -> 1 -> 2 -> 2
+```
+
+![Sort 0 1 2 question](svgs/sz_question.svg)
+
+### Approach 1: brute force (count and overwrite)
+
+Count the 0s, 1s and 2s in a first pass. In a second pass, write `c0` zeros, then `c1` ones, then `c2` twos into the nodes.
+
 ```java
 class Solution {
     public ListNode sortList(ListNode head) {
@@ -104,66 +86,12 @@ class Solution {
 }
 ```
 
----
+![Dry run, count and overwrite](svgs/sz_dry_count.svg)
 
-### Approach 2: Optimal (Single-Pass In-Place Pointer Manipulation with 3 Dummy Nodes)
+### Approach 2: optimal (one pass, three dummy nodes)
 
-Instead of overwriting values, we partition the nodes into 3 distinct lists using 3 dummy heads (`zeroHead`, `oneHead`, `twoHead`), and splice them together at the end in $O(1)$ extra space and $O(N)$ single pass time.
+Instead of overwriting values, move every node to the end of one of three lists (`zeroHead`, `oneHead`, `twoHead`). At the end, join the three lists. This is one pass, and only the three dummy nodes are extra.
 
-#### C++ Implementation (Optimal)
-```cpp
-#include <bits/stdc++.h>
-using namespace std;
-
-class Solution {
-public:
-    ListNode* sortList(ListNode* head) {
-        if (head == nullptr || head->next == nullptr)
-            return head;
-
-        // Dummy nodes for 3 buckets
-        ListNode* zeroHead = new ListNode(-1);
-        ListNode* oneHead = new ListNode(-1);
-        ListNode* twoHead = new ListNode(-1);
-
-        ListNode* zero = zeroHead;
-        ListNode* one = oneHead;
-        ListNode* two = twoHead;
-        ListNode* temp = head;
-
-        // Distribute nodes into 3 separate chains
-        while (temp != nullptr) {
-            if (temp->val == 0) {
-                zero->next = temp;
-                zero = temp;
-            } else if (temp->val == 1) {
-                one->next = temp;
-                one = temp;
-            } else if (temp->val == 2) {
-                two->next = temp;
-                two = temp;
-            }
-            temp = temp->next;
-        }
-
-        // Connect the 3 chains together handling empty bucket edge cases
-        zero->next = (oneHead->next) ? oneHead->next : twoHead->next;
-        one->next = twoHead->next;
-        two->next = nullptr;
-
-        ListNode* newHead = zeroHead->next;
-
-        // Clean up dummy nodes
-        delete zeroHead;
-        delete oneHead;
-        delete twoHead;
-
-        return newHead;
-    }
-};
-```
-
-#### Java Implementation (Optimal)
 ```java
 class Solution {
     public ListNode sortList(ListNode head) {
@@ -204,77 +132,52 @@ class Solution {
 }
 ```
 
----
+![Dry run, three dummy nodes](svgs/sz_dry_dummy.svg)
 
-### Complexity Analysis
-- **Time Complexity:** $O(N)$ — exactly one single pass through the linked list.
-- **Space Complexity:** $O(1)$ — in-place pointer relinking with zero dynamically allocated extra nodes.
+### Complexity
 
----
+| Approach | Time | Space |
+| :-- | :-- | :-- |
+| Count and overwrite | $O(N)$, two passes | $O(1)$ |
+| Three dummy nodes | $O(N)$, one pass | $O(1)$, only 3 dummy nodes |
 
-# Question 2: Add 1 to a Number Represented as Linked List (LeetCode 369 / GFG) [Medium]
+The first approach changes the **values**. If the values belong to bigger objects, or changing the data is not allowed, use the second one, which only changes the links.
 
-### Problem Statement
-A number $N$ is represented in a linked list such that each node contains a single digit. The most significant digit (MSB) is at the head of the list, and the least significant digit (LSB) is at the tail. Add 1 to the number and return the head of the modified linked list.
+### Edge cases
 
----
-
-### Visual Dry Run & Propagation
-
-![Add 1 to Linked List](./svg_02_add_one_to_ll.svg)
+![Sort 0 1 2 edge cases](svgs/szedge_cases.svg)
 
 ---
 
-### Approach 1: Iterative (Reverse $\rightarrow$ Add 1 with Carry $\rightarrow$ Reverse Back)
+# Question 2: Add 1 to a number represented as a linked list
 
-#### C++ Implementation
-```cpp
-class Solution {
-private:
-    ListNode* reverse(ListNode* head) {
-        ListNode* curr = head;
-        ListNode* prev = nullptr;
-        while (curr != nullptr) {
-            ListNode* nextTemp = curr->next;
-            curr->next = prev;
-            prev = curr;
-            curr = nextTemp;
-        }
-        return prev;
-    }
+(LeetCode 369 / GFG) [Medium]
 
-public:
-    ListNode* addOne(ListNode* head) {
-        if (!head) return new ListNode(1);
+### Problem statement
 
-        // 1. Reverse to reach LSB first
-        ListNode* h = reverse(head);
+A number $N$ is stored in a linked list with one digit per node. The most significant digit is at the head and the least significant digit is at the tail. Add 1 to the number and return the head of the changed list.
 
-        // 2. Add 1 using carry-first approach
-        ListNode* curr = h;
-        ListNode* prev = nullptr;
-        int carry = 1; // Initial +1
+### Constraints
 
-        while (curr != nullptr && carry > 0) {
-            int sum = curr->val + carry;
-            curr->val = sum % 10;
-            carry = sum / 10;
-            prev = curr;
-            curr = curr->next;
-        }
+- $1 \le$ number of nodes $\le 10^5$
+- every node holds a digit 0 to 9
+- the number has no leading zeros, except the number 0 itself
 
-        // 3. Handle overflow carry (e.g. 999 -> 1000)
-        if (carry > 0) {
-            prev->next = new ListNode(carry);
-        }
+### Examples
 
-        // 4. Reverse back to restore MSB at head
-        return reverse(h);
-    }
-};
+```text
+Input:  1 -> 2 -> 9 -> 9        Output: 1 -> 3 -> 0 -> 0
+Input:  9 -> 9 -> 9             Output: 1 -> 0 -> 0 -> 0
 ```
 
-#### Java Implementation (Iterative)
+![Add 1 question](svgs/ad_question.svg)
+
+### Logic
+
+![Where the carry comes from](svgs/ad_logic.svg)
+
+### Approach 1: iterative (reverse, add 1 with carry, reverse back)
+
 ```java
 class Solution {
     private ListNode reverse(ListNode head) {
@@ -312,37 +215,10 @@ class Solution {
 }
 ```
 
----
+![Dry run, iterative](svgs/ad_dry_iter.svg)
 
-### Approach 2: Recursive Backtracking (Post-Order Traversal)
+### Approach 2: recursion (carry on the way back)
 
-#### C++ Implementation (Recursive)
-```cpp
-class Solution {
-private:
-    int addHelper(ListNode* node) {
-        if (node == nullptr) return 1; // Base case: return +1 for LSB
-
-        int carry = addHelper(node->next);
-        int sum = node->val + carry;
-        node->val = sum % 10;
-        return sum / 10;
-    }
-
-public:
-    ListNode* addOne(ListNode* head) {
-        int carry = addHelper(head);
-        if (carry > 0) {
-            ListNode* newHead = new ListNode(carry);
-            newHead->next = head;
-            return newHead;
-        }
-        return head;
-    }
-};
-```
-
-#### Java Implementation (Recursive)
 ```java
 class Solution {
     private int addHelper(ListNode node) {
@@ -366,81 +242,52 @@ class Solution {
 }
 ```
 
+![Dry run, recursion](svgs/ad_dry_rec.svg)
+
+### Complexity
+
+| Approach | Time | Space |
+| :-- | :-- | :-- |
+| Iterative | $O(N)$: reverse, add, reverse | $O(1)$ |
+| Recursive | $O(N)$: one walk down and back | $O(N)$ call stack |
+
+For $10^5$ nodes the recursion is deep enough to risk a `StackOverflowError`. The iterative version is the safer one.
+
+### Edge cases
+
+![Add 1 edge cases](svgs/adedge_cases.svg)
+
 ---
 
-### Complexity Analysis
-- **Iterative Approach:**
-  - **Time:** $O(N)$ (3 passes: reverse, add, reverse).
-  - **Space:** $O(1)$ auxiliary memory.
-- **Recursive Approach:**
-  - **Time:** $O(N)$ (1 pass traversal).
-  - **Space:** $O(N)$ recursion call stack.
+# Question 3: Segregate even and odd nodes (by value)
 
----
+(GFG) [Medium]
 
-# Question 3: Segregate Even and Odd Nodes in a Linked List (by Value) (GFG) [Medium]
+### Problem statement
 
-### Problem Statement
-Given a singly linked list, modify the list such that all the even numbers appear before all the odd numbers in the modified list. The relative order of appearance of numbers within each segregation must remain identical to the original list.
+Given a singly linked list, change it so that all even numbers come before all odd numbers. The order inside the even group and inside the odd group must stay the same as in the original list.
 
-**Constraints:**
+### Constraints
+
 - $0 \le N \le 10^6$
 - $0 \le \text{Node.data} \le 10^6$
 
-**Example 1:**
-- **Input:** `1 -> 7 -> 2 -> 6 -> 3 -> 5 -> 4 -> null`
-- **Output:** `2 -> 6 -> 4 -> 1 -> 7 -> 3 -> 5 -> null`
-- **Explanation:** Even values `(2, 6, 4)` appear first in their original order, followed by odd values `(1, 7, 3, 5)`.
+### Example
 
----
-
-### Visual Dry Run & Two-Chain Partitioning
-
-![Segregate Even and Odd Nodes](./svg_03_segregate_even_odd_values.svg)
-
----
-
-### C++ Implementation
-```cpp
-class Solution {
-public:
-    ListNode* segregateEvenOdd(ListNode* head) {
-        if (head == nullptr || head->next == nullptr) return head;
-
-        ListNode* evenHead = new ListNode(-1);
-        ListNode* oddHead = new ListNode(-1);
-        ListNode* even = evenHead;
-        ListNode* odd = oddHead;
-
-        ListNode* curr = head;
-        while (curr != nullptr) {
-            if (curr->val % 2 == 0) {
-                even->next = curr;
-                even = even->next;
-            } else {
-                odd->next = curr;
-                odd = odd->next;
-            }
-            curr = curr->next;
-        }
-
-        // Join even list to odd list
-        even->next = oddHead->next;
-        // Terminate odd list to prevent cycles
-        odd->next = nullptr;
-
-        ListNode* result = evenHead->next;
-        delete evenHead;
-        delete oddHead;
-
-        return result;
-    }
-};
+```text
+Input:  1 -> 7 -> 2 -> 6 -> 3 -> 5 -> 4 -> null
+Output: 2 -> 6 -> 4 -> 1 -> 7 -> 3 -> 5 -> null
+Explanation: the even values (2, 6, 4) come first in their old order, then the odd values (1, 7, 3, 5).
 ```
 
----
+![Segregate even odd question](svgs/eo_question.svg)
 
-### Java Implementation (From Notes)
+### Logic
+
+The same idea as the optimal approach of Question 1, with two dummy nodes instead of three. Every node is appended to the even list or to the odd list. Then the end of the even list is joined to the start of the odd list.
+
+### Code
+
 ```java
 class Solution {
     public static ListNode segregateEvenOdd(ListNode head) {
@@ -469,92 +316,55 @@ class Solution {
 }
 ```
 
----
+`odd.next = null` is needed. The last odd node can still point to a node that is now in the even list, and that would make a cycle.
 
-### Complexity Analysis
-- **Time Complexity:** $O(N)$ — single pass partition.
-- **Space Complexity:** $O(1)$ — in-place pointer relinking.
+![Segregate even odd dry run](svgs/eo_dry.svg)
 
----
+### Complexity
 
-# Question 4: Detect and Remove Loop / Cycle in Linked List (GFG) [Hard]
+- **Time:** $O(N)$, one pass.
+- **Space:** $O(1)$, only the links change.
 
-### Problem Statement
-You are given a singly linked list of integers. Determine if it contains a cycle or not. If there is a cycle, remove the cycle (break the loop) and return the modified list.
+### Edge cases
 
----
-
-### Visual Analysis & Unlinking Conditions
-
-![Detect and Remove Loop](./svg_04_detect_and_remove_loop.svg)
+![Segregate even odd edge cases](svgs/eoedge_cases.svg)
 
 ---
 
-### Handwritten Intuition & Derivation from Notes
+# Question 4: Detect and remove a loop
 
-1. **Phase 1: Floyd's Detection**:
-   - `slow` moves 1 step, `fast` moves 2 steps. If they meet at `meetingPoint`, a cycle exists.
-2. **Phase 2: The Critical Edge Case (`meetingPoint == head`)**:
-   - If the loop starts at `head` (the whole list is circular), `slow` at `head` and `meetingPoint` at `head` are already equal!
-   - Checking `meetingPoint.next != slow.next` would break `head.next = null`, destroying the list.
-   - **Fix:** If `meetingPoint == head`, walk a pointer `curr` from `head` until `curr.next == head` (reaching the list's last node), and set `curr.next = null`.
-3. **Phase 3: Standard Intermediate Loop Entry**:
-   - Start `slow = head` and keep `meetingPoint` at intersection.
-   - Advance both simultaneously while `meetingPoint.next != slow.next`.
-   - When they stop, `meetingPoint` points precisely to the **tail node** whose `.next` points to loop start.
-   - Set `meetingPoint.next = null` to safely remove the cycle.
+(GFG) [Hard]
 
----
+### Problem statement
 
-### C++ Implementation
-```cpp
-class Solution {
-private:
-    ListNode* detectCycle(ListNode* head) {
-        if (!head || !head->next) return nullptr;
-        ListNode* slow = head;
-        ListNode* fast = head;
+You are given a singly linked list of integers. Find out if it contains a loop (cycle). If it does, remove the loop by setting the `next` of the last node to `null`, and return `true`. Otherwise return `false`.
 
-        while (fast != nullptr && fast->next != nullptr) {
-            slow = slow->next;
-            fast = fast->next->next;
-            if (slow == fast) return slow;
-        }
-        return nullptr;
-    }
+### Constraints
 
-public:
-    bool detectAndRemoveCycle(ListNode* head) {
-        if (!head || !head->next) return false;
+- $1 \le N \le 10^5$
+- the loop, if there is one, can start at any node, including the head
 
-        ListNode* meetingPoint = detectCycle(head);
-        if (meetingPoint == nullptr) return false;
+### Example
 
-        // Edge Case: Entire list is circular (loop starts at head)
-        if (meetingPoint == head) {
-            ListNode* curr = head;
-            while (curr->next != head) {
-                curr = curr->next;
-            }
-            curr->next = nullptr;
-            return true;
-        }
-
-        // Standard Case: Loop starts at an intermediate node
-        ListNode* slow = head;
-        while (meetingPoint->next != slow->next) {
-            meetingPoint = meetingPoint->next;
-            slow = slow->next;
-        }
-        meetingPoint->next = nullptr;
-        return true;
-    }
-};
+```text
+Input:  3 -> 8 -> 1 -> 6 -> 5 -> 9 -> 2 -> 7 -> 4 -> 10 -> 11 -> 12, and 12 points back to 5
+Output: true, and now 12 -> null
 ```
 
----
+![Detect and remove loop question](svgs/lo_question.svg)
 
-### Java Implementation
+### Logic
+
+1. **Phase 1, Floyd's detection:** `slow` moves 1 step and `fast` moves 2 steps. If they meet at `meetingPoint`, there is a loop.
+2. **Phase 2, special case `meetingPoint == head`:** this happens when the loop starts at the head, so the whole list is circular. Here `slow` (set to `head`) and `meetingPoint` are already the same node, so the general loop below would not stop at the right place. Walk `curr` from `head` until `curr.next == head`. That is the last node, so set `curr.next = null`.
+3. **Phase 3, general case:** set `slow = head` and keep `meetingPoint` where they met. Move both one step at a time while `meetingPoint.next != slow.next`. When they stop, `meetingPoint` is the **last node**, whose `next` is the loop start. Set `meetingPoint.next = null`.
+
+Why does phase 3 work? The steps from the head to the loop start are the same as the steps from the meeting point to the loop start, plus some full rounds.
+
+![Why both pointers meet at the loop start](svgs/lo_logic.svg)
+
+### Code
+
 ```java
 class Solution {
     private static Node detectCycle(Node head) {
@@ -598,47 +408,48 @@ class Solution {
 }
 ```
 
----
+Loop starting in the middle:
 
-### Complexity Analysis
-- **Time Complexity:** $O(N)$ — Floyd's cycle detection $O(N)$ + tail discovery $O(N)$.
-- **Space Complexity:** $O(1)$ — constant extra space.
+![Dry run, loop in the middle](svgs/lo_dry.svg)
 
----
+Loop starting at the head:
 
-# Question 5: Check If Linked List is Circular (GFG) [Basic / Easy]
+![Dry run, loop at the head](svgs/lo_dry_head.svg)
 
-### Problem Statement
-Given `head`, the head of a singly linked list, determine if the linked list is circular or not. A linked list is called circular if it is not NULL terminated and its last node points back to `head`. An empty linked list is considered circular.
+### Complexity
 
----
+- **Time:** $O(N)$. Floyd's detection is $O(N)$, and finding the last node is $O(N)$ too.
+- **Space:** $O(1)$.
 
-### Visual & Algorithm Flow
+### Edge cases
 
-![Check Circular and Intersection](./svg_05_check_circular_and_sorted_intersection.svg)
+![Detect and remove loop edge cases](svgs/loedge_cases.svg)
 
 ---
 
-### C++ Implementation
-```cpp
-class Solution {
-public:
-    bool isCircular(ListNode* head) {
-        if (head == nullptr) return true; // Empty list is circular by definition
+# Question 5: Check if a linked list is circular
 
-        ListNode* curr = head;
-        while (curr != nullptr) {
-            if (curr->next == head) return true;
-            curr = curr->next;
-        }
-        return false;
-    }
-};
+(GFG) [Basic / Easy]
+
+### Problem statement
+
+Given `head`, the head of a singly linked list, find out if the list is circular. A linked list is circular if it does not end with `null` and its last node points back to `head`. An empty linked list counts as circular.
+
+### Constraints
+
+- $0 \le N \le 10^5$
+
+### Examples
+
+```text
+Input:  1 -> 2 -> 3 -> 4 -> 5, and 5 points back to 1     Output: true
+Input:  1 -> 2 -> 3 -> 4 -> 5 -> null                     Output: false
 ```
 
----
+![Circular list question](svgs/ci_question.svg)
 
-### Java Implementation
+### Code
+
 ```java
 class Solution {
     public boolean isCircular(Node head) {
@@ -654,68 +465,79 @@ class Solution {
 }
 ```
 
+![Circular list dry run](svgs/ci_dry.svg)
+
+> **Careful:** if the list has a loop that does **not** go back to the head (for example `1 -> 2 -> 3 -> 4 -> 2`), `curr` never becomes `null` and never sees `head`. The `while` loop then runs forever. The GFG version only gives lists that end with `null` or go back to the head, so the code above passes there. For any list, use Floyd first.
+
+### Version for any list (added)
+
+```java
+class Solution {
+    public boolean isCircularSafe(Node head) {
+        if (head == null) return true;
+        Node slow = head, fast = head;
+        while (fast != null && fast.next != null) {
+            slow = slow.next;
+            fast = fast.next.next;
+            if (slow == fast) break;
+        }
+        if (fast == null || fast.next == null) return false; // ends with null
+
+        // there is a loop: circular only if head is inside the loop
+        Node curr = slow;
+        do {
+            if (curr == head) return true;
+            curr = curr.next;
+        } while (curr != slow);
+        return false;
+    }
+}
+```
+
+### Complexity
+
+- **Time:** $O(N)$. It walks until `null` or back to `head`.
+- **Space:** $O(1)$.
+
+### Edge cases
+
+![Circular list edge cases](svgs/ciedge_cases.svg)
+
 ---
 
-### Complexity Analysis
-- **Time Complexity:** $O(N)$ — traverses nodes until reaching `null` or `head`.
-- **Space Complexity:** $O(1)$ — uses only a single pointer.
+# Question 6: Intersection of two sorted linked lists
 
----
+(GFG) [Easy]
 
-# Question 6: Intersection of Two Sorted Linked Lists (GFG) [Easy]
+### Problem statement
 
-Merge two sorted List
+Given two linked lists sorted in increasing order, create a new list with the values that are in both lists. The new list must use its own nodes, and the original lists must not be changed.
 
-### Problem Statement
-Given two linked lists sorted in increasing order, create a new list representing the intersection of the two lists. The new list should be constructed with its own memory — the original lists must not be modified.
+### Constraints
 
-**Constraints:**
 - $1 \le \text{size of lists} \le 5000$
 - $1 \le \text{Node.data} \le 1000$
 
-**Example 1:**
-- **Input:**
-  - $L_1 = 1 \rightarrow 2 \rightarrow 3 \rightarrow 4 \rightarrow 6$
-  - $L_2 = 2 \rightarrow 4 \rightarrow 6 \rightarrow 8$
-- **Output:** $2 \rightarrow 4 \rightarrow 6$
-- **Explanation:** $2, 4,$ and $6$ are the common elements in both lists.
+### Example
 
----
-
-### C++ Implementation
-```cpp
-class Solution {
-public:
-    ListNode* findIntersection(ListNode* head1, ListNode* head2) {
-        ListNode* h1 = head1;
-        ListNode* h2 = head2;
-
-        ListNode* dummy = new ListNode(-1);
-        ListNode* res = dummy;
-
-        while (h1 != nullptr && h2 != nullptr) {
-            if (h1->val == h2->val) {
-                res->next = new ListNode(h1->val);
-                res = res->next;
-                h1 = h1->next;
-                h2 = h2->next;
-            } else if (h1->val < h2->val) {
-                h1 = h1->next; // Advance smaller pointer
-            } else {
-                h2 = h2->next;
-            }
-        }
-
-        ListNode* result = dummy->next;
-        delete dummy;
-        return result;
-    }
-};
+```text
+Input:  L1 = 1 -> 2 -> 3 -> 4 -> 6
+        L2 = 2 -> 4 -> 6 -> 8
+Output: 2 -> 4 -> 6
+Explanation: 2, 4 and 6 are in both lists.
 ```
 
----
+![Intersection question](svgs/in_question.svg)
 
-### Java Implementation
+### Logic
+
+This works like merging two sorted lists. Compare the two current values:
+
+- equal: copy the value into the new list and move both pointers
+- otherwise: move the pointer with the smaller value, because that value can not appear in the other list any more
+
+### Code
+
 ```java
 class Solution {
     public static Node findIntersection(Node head1, Node head2) {
@@ -743,8 +565,13 @@ class Solution {
 }
 ```
 
----
+![Intersection dry run](svgs/in_dry.svg)
 
-### Complexity Analysis
-- **Time Complexity:** $O(N + M)$ where $N$ and $M$ are lengths of list 1 and list 2.
-- **Space Complexity:** $O(\min(N, M))$ to construct the new intersection linked list.
+### Complexity
+
+- **Time:** $O(N + M)$, where $N$ and $M$ are the lengths of the two lists.
+- **Space:** $O(\min(N, M))$ for the new list.
+
+### Edge cases
+
+![Intersection edge cases](svgs/inedge_cases.svg)

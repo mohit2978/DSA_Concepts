@@ -29,40 +29,15 @@ So a prefix-sum array is only good when the array never changes. The moment upda
 * At each level we are dividing the array in half, so the **height of the tree is `O(log N)`**.
 * It is a **height-balanced tree**: `| height(left subtree) − height(right subtree) | <= 1`.
 
-The splitting is exactly the **Merge Sort partition**:
+The splitting is exactly the **Merge Sort partition**: `1, 3, 2 | 4, 6, 5`, then each half again, down to single elements. Written as ranges: `[0-5]` → `[0-2]`, `[3-5]` → … → `[0-0]`, `[1-1]`, ….
 
-```text
-                1, 3, 2 | 4, 6, 5
-               /                 \
-         1, 3, 2                 4, 6, 5
-        /      \                /      \
-     1, 3       2            4, 6       5
-    /    \                  /    \
-   1      3                4      6
-```
+![Merge sort partition](svgs/sg_partition.svg)
 
-and the same thing written as ranges:
-
-```text
-                  [0-5]
-                 /     \
-            [0-2]       [3-5]
-           /     \     /     \
-      [0-1]  [2-2]  [3-4]  [5-5]
-      /   \         /   \
-  [0-0] [1-1]   [3-3] [4-4]
-```
-
-Since the leaves are the array elements themselves:
-
-```text
-RangeSum(1, 1) = S[1-1]
-RangeSum(1, 2) = S[1-2]
-```
+Since the leaves are the array elements themselves, `RangeSum(1, 1) = S[1-1]` and `RangeSum(1, 2) = S[1-2]`.
 
 ## Building the tree
 
-![Building a segment tree](img-segment-tree-build.svg)
+![Building a segment tree](svgs/sg_build.svg)
 
 We **partition top-down**, and then **fill the values bottom-up** while coming back out of the recursion:
 
@@ -80,12 +55,9 @@ The **root contains the whole array's answer**, and the **left and right subtree
 
 For an array of size `N` we take a Segment Tree array of length **`4N`**.
 
-For `arr = [1, 3, 2, 4, 6, 5]` the tree maps onto indices like this:
+For `arr = [1, 3, 2, 4, 6, 5]` the tree maps onto indices like this (index 0 to 14: `21, 6, 15, 4, 2, 10, 5, 1, 3, -, -, 4, 6, -, -`):
 
-```text
- index:   0    1    2    3    4    5    6    7    8    9   10   11   12   13   14
- value:  21    6   15    4    2   10    5    1    3    -    -    4    6    -    -
-```
+![Tree stored in an array](svgs/sg_array.svg)
 
 * The root sits at index `0`.
 * For a node at index `i`, the **left child is `2i + 1`** and the **right child is `2i + 2`**.
@@ -93,7 +65,7 @@ For `arr = [1, 3, 2, 4, 6, 5]` the tree maps onto indices like this:
 
 ## How many nodes are needed?
 
-![Node count derivation](img-node-count-derivation.svg)
+![Node count](svgs/sg_nodes.svg)
 
 Array size = `N`. So leaf nodes = `N`, and at each level going up we have half the nodes of the level below:
 
@@ -118,7 +90,6 @@ We need to **call recursively to build the tree**. Note the shape of the recursi
 * so the **root is updated at the POST call**.
 
 **Base case:** `if (l == r)` → a single element.
-
 
 ```cpp
 
@@ -164,36 +135,13 @@ void buildTree(int[] nums, int s, int e, int i) {
 
 ## Update Query
 
-
 A **prefix sum array will take `O(N)` to update the whole array**, so update is much better here. Also note there is **no partial-overlap case in update**, so it is the easier of the two to understand — get this one first.
-
-![Update query dry run](img-update-query-dryrun.svg)
 
 ### Dry run — `a = [3, 1, 2, 7]`, update index 1
 
-The tree for `a = [3, 1, 2, 7]`:
+Going **down** to find the leaf: at the root `(0,3)`, `mid = 1` and `idx <= mid`, so go **left**. At `(0,1)`, `mid = 0` and `idx > mid`, so go **right**. At `(1,1)` update: `segTree[i] = val`. In the dry run the new value is 5.
 
-```text
-              13   (0,3)
-             /    \
-       4 (0,1)     9 (2,3)
-       /   \       /    \
- 3 (0,0)  1 (1,1)  2 (2,2)  7 (3,3)
-```
-
-Going **down** to find the leaf:
-
-```text
-at node 13, range (0,3), idx = 1  → this is the index we want to update
-    mid = (0 + 3) / 2 = 1
-    mid <= idx   →  go LEFT
-
-we are at (0,1), the left node
-    mid = (0 + 1) / 2 = 0
-    idx > mid    →  go RIGHT
-
-we are at (1,1)          →  update: segTree[i] = val
-```
+![Update dry run](svgs/sg_update.svg)
 
 ### How to update in the Segment Tree array
 
@@ -210,7 +158,6 @@ segTree[i] = segTree[2*i + 1] + segTree[2*i + 2];
 
 * **Approach 1:** take `difference = newValue − currentValue` (e.g. `curr val = 4`, `new val arr[3] = 10`, so `difference = 10 − 4 = 6`) and **add that difference to every node that has a partial or full overlap with the index**.
 * **Approach 2 (the one used here):** go to that node, update it, and **while coming back up the tree, update the value of the parent nodes** from their two children.
-
 
 ```cpp
  void updateTree(int idx,int val,int s,int e,int i){
@@ -255,7 +202,7 @@ void updateTree(int idx, int val, int s, int e, int i) {
 
 Index `0` holds the sum of `[0-5]`, so how do we get the sum of a smaller range like `(2, 3)`? There are **3 cases**.
 
-![The three overlap cases](img-range-query-3-cases.svg)
+![The three overlap cases](svgs/sg_cases.svg)
 
 ### The 3 cases
 
@@ -270,41 +217,13 @@ Said in one line: **if an exact or smaller range shows up, return that value; if
 
 ### Dry run — `arr = [1, 3, 2, 4, 6, 5]`, `getSum(2, 3)`
 
-![Range sum dry run](img-range-query-dryrun.svg)
-
-```text
-need (2-3)
-
-[0-5] vs (2-3)  → partial, so explore both children
-
-    [0-2] vs (2-3)  → partial, so explore both
-        [0-1] vs (2-3)  → NO overlap        → return 0
-        [2-2] vs (2-3)  → the smaller one, FULL overlap → return 2
-
-    [3-5] vs (2-3)  → partial, so explore both
-        [5-5] vs (2-3)  → NO overlap        → return 0
-        [3-4] vs (2-3)  → partial, explore further
-            [3-3] vs (2-3) → FULL overlap   → return 4
-            [4-4] vs (2-3) → NO overlap     → return 0
-```
+![Range sum dry run](svgs/sg_query6.svg)
 
 Rolling back up: `[0-2] = 0 + 2 = 2`, `[3-4] = 4 + 0 = 4`, `[3-5] = 4 + 0 = 4`, and finally the root gives **`2 + 4 = 6`**.
 
 ### A second dry run on 8 elements — `a = [3, 1, 2, 7, 2, 1, 2, 3]`, query `[2, 6]`
 
-![Range sum dry run on 8 elements](img-rangesum-dryrun-8elem.svg)
-
-```text
-The tree:
-                    21 (0,7)
-                  /          \
-          13 (0,3)            8 (4,7)
-          /      \            /      \
-    4 (0,1)  9 (2,3)    3 (4,5)   5 (6,7)
-    /   \     /   \      /   \     /   \
-   3     1   2     7    2     1   2     3
- (0,0)(1,1)(2,2)(3,3)(4,4)(5,5)(6,6)(7,7)
-```
+![Range sum dry run on 8 elements](svgs/sg_query8.svg)
 
 * The root represents `[0,7]` but we need `[2,6]`, so **the root has extra elements** — it says *go explore further*, and so on for both branches.
 * We are at `[0,3]`; again `[0,3]` has extra elements, so it says *go further*.
@@ -329,7 +248,6 @@ if (qs <= s && e <= qe)       → [s,e] is part of [qs,qe]
 else { ... }                  → extra elements are also there
                               → explore left and right
 ```
-
 
 ```cpp
 int getSum(int l,int r,int s,int e,int i){
@@ -386,7 +304,6 @@ Everything else — the build, the update, the three overlap cases — stays exa
 
 ## Why we take 4*n as size of tree??
 
-
 ### What is a Perfect Binary Tree?
 
 A **Perfect Binary Tree** is a specific type of binary tree where:
@@ -414,14 +331,7 @@ For a perfect binary tree of height $h$ (where the root is at $h = 0$):
 | **Complete** | Every level is full except possibly the last, which is filled from left to right. |
 | **Full** | Every node has either 0 or 2 children (no nodes with only 1 child). |
 
-```text
-
-        A        (Level 0)
-      /   \
-     B     C     (Level 1)
-    / \   / \
-   D   E F   G   (Level 2 - All leaves here)
-```
+![Perfect, complete, full](svgs/sg_types.svg)
 
 ### Key Properties
 
@@ -435,15 +345,7 @@ If a Perfect Binary Tree has height $h$ (starting at 0):
 
 ### Visual Example (Height $h=2$)
 
-A tree with height 2 has $2^{2+1} - 1 = 7$ total nodes:
-
-```text
-       (1)          <- Level 0 (Root)
-      /   \
-    (2)   (3)       <- Level 1
-   /  \   /  \
- (4)  (5)(6)  (7)   <- Level 2 (Leaves)
- ```
+A tree with height 2 has $2^{2+1} - 1 = 7$ total nodes: one root, two nodes on level 1 and four leaves on level 2 (see the "perfect" frame of the animation above).
 
  ### Summary of Binary Tree Types
 
@@ -453,14 +355,13 @@ A tree with height 2 has $2^{2+1} - 1 = 7$ total nodes:
 | **Complete**| All levels are full (2 children) **except possibly the last**. | Filled **left-to-right** (depth can differ by 1). |
 | **Full** | Every node has either **0 or 2 children**. | Leaves can be at **any level**. |
 
-
 Now see In segment trees
 
 for n array elements we need n leaves so to accomodate n leaves if not power of 2 we need next power of 2 leaves suppose `2^x` and then for 2^x leaves we need perfect tree so 2^x at leaves `2^(x-1)` at `leaves-1` and till one so it will be gp
 
 so for n=6 we need 8 leaves as in perfect tree !!
 
-Here is the breakdown of your logic, which provides the formal proof for the space complexity of a Segment Tree:
+The formal proof of the space complexity of a Segment Tree:
 
 ### 1. Leaves Layer ($2^x$)
 As you noted, if $N$ is not a power of 2, we must round up to the next power of 2 (let's call it $P = 2^x$) to form the leaves of a **Perfect Binary Tree**. This ensures every segment can be perfectly bisected down to individual elements.
@@ -487,13 +388,12 @@ Since $P$ (the next power of 2) can, in the worst case, be just slightly larger 
 Substituting this into our sum:
 $$TotalNodes \approx 2 \times P < 2 \times (2N) = 4N$$
 
-**The Verdict:** Your logic holds up completely. 
 > **Nodes needed $\approx$ Sum of GP $\approx$ $2 \times$ (Next Power of 2) $\approx$ $4 \times N$.**
 
 ---
 Q-->How p<2n?
 
-This is a great question. It works because of the definition of the **"Next Power of 2."**
+It works because of the definition of the **"Next Power of 2."**
 
 Here is the simple mathematical proof for why $P < 2N$ always holds:
 
@@ -533,37 +433,28 @@ $$64 < 2 \times 33$$
 $$64 < 66$$
 **Yes.**
 
-Even when $N$ is only slightly larger than a power of 2, $P$ is still smaller than $2N$. Therefore, the total nodes in your Segment Tree ($2P$) will always be less than **$4N$**.So we actually do not  need exact 4n size but it is safe 
-
+Even when $N$ is only slightly larger than a power of 2, $P$ is still smaller than $2N$. Therefore, the total nodes in the Segment Tree ($2P$) will always be less than **$4N$**.So we actually do not  need exact 4n size but it is safe 
 
 ### Why 3N Fails (The "Just Over" Case)
 
-The worst case for memory in a Segment Tree happens when $N$ is just slightly larger than a power of 2.
+The proof above is an upper bound: it imagines the tree grown to a perfect tree on $P$ leaves. The recursive code does **not** do that. It splits at `mid = (s + e) / 2`, and only the largest index that is really used decides the size. The table below was checked by running the build:
 
-**Example: $N = 33$**
-* **Input:** $N = 33$.
-* **Tree Logic:** Since 33 is not a power of 2, the Segment Tree expands its base to match the **Next Power of 2**, which is **64**.
-* **Nodes Needed:** A Perfect Binary Tree with 64 leaves requires $2 \times 64 - 1 = \mathbf{127}$ nodes. 
-* This means your array must be able to access indices up to **127**.
+| $N$ | largest index + 1 | $3N$ | $4N$ | Status with $3N$ |
+| :--- | :--- | :--- | :--- | :--- |
+| 33 | 65 | 99 | 132 | fine |
+| 36 | **113** | 108 | 144 | **CRASH** (index out of bounds) |
+| 68 | **225** | 204 | 272 | **CRASH** |
 
----
+> **Correction:** the old example said that $N = 33$ needs 127 slots, so $3N = 99$ crashes. Running the build shows that $N = 33$ uses only 65 slots. The first sizes where $3N$ is too small are $N = 36, 37, 40$. Up to $N = 5000$ the need is never more than about $3.91 N$, so $4N$ is always enough.
 
-### The Comparison: 3N vs 4N
-
-| Multiplier | Calculation | Result | Status |
-| :--- | :--- | :--- | :--- |
-| **3N** | $3 \times 33 = 99$ | Allocated up to Index 99 | **CRASH!** (Need 127) |
-| **4N** | $4 \times 33 = 132$ | Allocated up to Index 132 | **SAFE** (132 > 127) |
-
----
+![Why 4N slots](svgs/sg_size.svg)
 
 ### Conclusion
-The $3N$ allocation is mathematically insufficient whenever $N$ is slightly above a power of 2. Because $P$ (the next power of 2) can be as large as $2N - 2$, the total nodes $2P$ can approach $4N$. 
+The $3N$ allocation is not enough for some sizes, for example $N = 36$. The total can come close to $4N$, but never reaches it.
 
 **Rule of Thumb:** Always use `4 * N` for Segment Tree array sizes to ensure you never hit an `OutOfBounds` error.
 
-Would you like me to show you the **Iterative (Bottom-Up) Segment Tree** implementation, which only requires **2N** space?
-
+An **iterative (bottom-up) segment tree** needs only $2N$ space.
 
 Q--> case when n is power of 2 then also we take 4n?
 
@@ -606,8 +497,6 @@ You are wasting about **50%** of the allocated memory for the segment tree in th
 * **Do we do it anyway?** Yes.
 * **Why?** To prevent bugs. It ensures your Segment Tree works for **any** $N$ without needing conditional initialization or complex offset logic.
 
-
-
 ---
 
 ## Question
@@ -642,6 +531,8 @@ Explanation: In the first query we need sum from 4 to 4 which is 29.
              In the second query we need sum from 2 to 3 which is 30 + 48 = 78.
 ```
 
+![Sum of Query II question](svgs/sq_question.svg)
+
 #### Your Task
 
 You don't need to read input or print anything. Your task is to complete the function **querySum()** which takes `n`, `arr`, `q` and `queries` as input parameters and returns the answer for all the queries.
@@ -653,7 +544,6 @@ You don't need to read input or print anything. Your task is to complete the fun
 
 * `1 <= n, q <= 10^5`
 * `1 <= arr[i] <= 10^3`
-
 
 ```cpp
 // User function Template for C++
@@ -755,6 +645,8 @@ class Solution {
 }
 ```
 
+![Sum of Query II dry run](svgs/sq_dry.svg)
+
 **Complexity — Sum of Query II:**
 
 * **Time — `O(N + Q log N)`.** Building the tree once costs `O(N)` (every one of the ~`2N` nodes is filled exactly once). After that each of the `Q` queries costs `O(log N)`, because at most 2 nodes per level partially overlap. With `N, Q <= 10^5` that is roughly `10^5 + 10^5 × 17 ≈ 1.8 × 10^6` operations — comfortably fast.
@@ -762,26 +654,6 @@ class Solution {
 * **A note on the stated expectation:** the problem asks for `O(n + q)`. Since this version has **no updates at all**, a plain **prefix-sum array** actually hits that bound exactly — `O(N)` to build, `O(1)` per query. The Segment Tree here is `O(log N)` per query, which is slightly worse but still passes, and it is written this way because it is the version that keeps working the moment updates are added to the problem.
 
 **We only need the original array the first time, when building the segment tree.** After that we have no need of the array — only the `segmentTree` array. Note that here the functions have been created **independently**; we can create them **inside a class** too, which you will see in the later notes.
-We only need array only first time when builiding segment tree!! after that we no need of array.
+### Edge cases
 
-
-We only need segmentTree array after that, Now here we have created function independently .
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+![Segment tree edge cases](svgs/sgedge_cases.svg)

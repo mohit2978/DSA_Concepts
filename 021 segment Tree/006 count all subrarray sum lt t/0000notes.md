@@ -1,4 +1,3 @@
-
 ## Q1. Petya and Array
 
 Petya has an array `a` consisting of `n` integers. He has learned partial sums recently, and now he can calculate the sum of elements on any segment of the array really fast. The segment is a non-empty sequence of elements standing one next to another in the array.
@@ -39,9 +38,9 @@ n = 5 , a = [5, -1, 3, 4, -1]
 
 *(So `t = 4` in this example, and the segment indices are 1-based.)*
 
+![Question](svgs/pa_question.svg)
+
 **Note the array can contain negative numbers** (`|ai|` is bounded, not `ai`), which is exactly what rules out the sliding-window approach and forces the prefix-sum + ordered-container idea below.
-
-
 
 ```cpp
 
@@ -120,11 +119,11 @@ class NumArray {
 
 **Why this is wrong.** The nodes of a segment tree only hold **`O(n)` specific ranges** (the ones produced by repeatedly halving `[0, n-1]`). But the question asks about **all `n(n+1)/2` subarrays**, and most of them, such as `[1, 4]` in an 8-element array, are **never a single node** of the tree. Counting nodes whose stored sum is `< t` therefore counts the wrong set entirely, and it also cannot count a subarray twice even when it should appear from different starting points. The tree can only ever be used to *evaluate* a range we name, not to *enumerate* every range.
 
+![Why counting nodes is wrong](svgs/pa_wrong.svg)
 
- Wrong approach as each subarray is not covered by segments, we need to check for each subarray!!
+ This approach is wrong, because not every subarray is a segment of the tree. Every subarray must be checked.
 
-
- sp for each subarray we getting sum so O(n^2.log(n))
+ So we get the sum of each subarray from the tree: $O(n^2 \log n)$.
 
  ```cpp
  #include<bits/stdc++.h>
@@ -254,9 +253,12 @@ class Solution {
 
 * **Time - `O(n^2 log n)`.** There are `n(n+1)/2 = O(n^2)` subarrays, and each one costs an `O(log n)` range query. Building the tree first is only `O(n)`, so it vanishes next to the double loop. With `n = 10^5` that is about `10^10 x 17` operations - astronomically too slow. This approach is written down only to show that **the segment tree is not the bottleneck; enumerating every subarray is**.
 * **Space - `O(4n) = O(n)`** for the tree plus `O(log n)` recursion stack.
+* **Overflow bug:** this version keeps the tree and `getSum` in `int`. With values up to $10^9$, a sum of 3 elements is already larger than $2^{31} - 1$ and becomes negative, so it is wrongly counted. Tested: `a = [10^9, 10^9, 10^9]`, `t = 1.5 · 10^9` gives 4 instead of 3. Use `long long` / `long` for the tree and the return type of `getSum`.
 * **The lesson:** speeding up each individual query from `O(n)` to `O(log n)` does nothing when there are `O(n^2)` queries. The fix has to remove the `O(n^2)` enumeration itself, which is what the prefix-sum reformulation below does.
 
-we can do O(n^2) solution by mutiset and prefix sum array
+We can do it with a multiset and a prefix sum array. (As written it is still $O(n^2)$ in the worst case, see the complexity below.)
+
+![From subarrays to prefix sums](svgs/pa_logic.svg)
 
 ```cpp
 
@@ -323,25 +325,9 @@ class Solution {
 
 **Dry run on the sample**
 
-![Petya and Array dry run](img-petya-multiset-dryrun.svg)
+For `a = [5, -1, 3, 4, -1]` and `t = 4` the prefix array is `p = [0, 5, 4, 7, 11, 10]`. Walk `j` from 1 to 5, each time counting how many earlier prefixes are `> p[j] - t`:
 
-For `a = [5, -1, 3, 4, -1]` and `t = 4`, the prefix array is:
-
-```text
- p[0]   p[1]   p[2]   p[3]   p[4]   p[5]
-   0      5      4      7     11     10
-```
-
-Now walk `j` from 1 to 5, each time counting how many earlier prefixes are `> p[j] - t`:
-
-```text
- j  p[j]  p[j]-t   multiset before      elements > p[j]-t   count  segments found
- 1    5      1     {0}                  none                  0    -
- 2    4      0     {0, 5}               {5}                   1    [2,2]
- 3    7      3     {0, 4, 5}            {4, 5}                3    [2,3] [3,3]
- 4   11      7     {0, 4, 5, 7}         none                  3    -
- 5   10      6     {0, 4, 5, 7, 11}     {7, 11}               5    [4,5] [5,5]
-```
+![Multiset dry run](svgs/pa_dry.svg)
 
 **Total = 5**, exactly the expected answer, and the five segments match the ones listed in the problem.
 
@@ -353,8 +339,7 @@ Each match at column `j` produces a segment ending at `r = j` and starting at `l
 * **Space - `O(n)`** for the prefix array and `O(n)` for the multiset.
 * **How to make it truly `O(n log n)`:** replace the "count how many are greater" step with a structure that answers **order statistics** in `O(log n)` - a Fenwick Tree or Segment Tree over the *coordinate-compressed* prefix values, or a policy-based order-statistic tree. Then each `j` costs `O(log n)` and the whole thing is `O(n log n)`, which is what the `n <= 10^5` constraint actually wants. Note that a Fenwick Tree **is** legal here, because the operation being accumulated is a plain **count (addition)**, which is invertible - unlike the `min`/`OR` cases in the earlier folders.
 
-
-when the array contains only positive numbers, the two pointers / sliding window technique becomes perfectly suitable and efficient.
+When the array contains only positive numbers, the two pointers / sliding window technique becomes suitable and efficient.
 
 ```cpp
 
@@ -418,60 +403,26 @@ class Main {
 }
 ```
 
+> **Wrong comment in the code:** `// Output: 10` should be `// Output: 9`. Running the code gives 9, and 9 is correct: the 5 single elements and the 4 pairs `[1,2]`, `[2,1]`, `[1,2]`, `[2,1]` (sum 3) are below 4, while every triple sums to 4 or 5.
+
+![Sliding window dry run](svgs/pa_window.svg)
+
 **Complexity - sliding window:**
 
 * **Time - `O(n)`.** Each of `r` and `l` only ever moves forward, and each moves at most `n` times in total across the whole run. The inner `while` looks like a nested loop but it is amortised: `l` can never go backwards, so the total work of all `while` iterations combined is `O(n)`, not `O(n)` per step.
 * **Space - `O(1)`.** Only three scalars are kept; no prefix array, no tree, no set.
-* **The catch - this only works for non-negative numbers.** The window logic relies on the invariant that *shrinking the window from the left can only decrease the sum*. With a negative element present, removing it would **increase** the sum, so the `while` loop could stop too early or too late, and `count += (r - l + 1)` would no longer be valid for every start in `[l, r]`. Since Petya and Array explicitly allows negatives, this `O(n)` method does **not** solve that problem - it solves the easier variant where all `ai >= 0`.
+* **The catch - this only works for non-negative numbers.** The window logic relies on the invariant that *shrinking the window from the left can only decrease the sum*. With a negative element present, removing it would **increase** the sum, so the `while` loop could stop too early or too late, and `count += (r - l + 1)` would no longer be valid for every start in `[l, r]`. Since Petya and Array explicitly allows negatives, this `O(n)` method does **not** solve that problem - it solves the easier variant where all `ai >= 0`. On the sample it returns 4 instead of 5.
 
+![Why the window fails](svgs/pa_neg.svg)
 
-### ✅ What r - l + 1 Means
-This counts how many subarrays ending at index r and starting at any index between l and r.
+### What r - l + 1 means
+It counts the subarrays that **end at index r** and start anywhere between l and r. For the window `[2, 3, 4]` (l = 1, r = 3) these are `[2, 3, 4]`, `[3, 4]` and `[4]`: 3 = r − l + 1.
 
-In our case:
+### What n(n+1)/2 means
+With n = r − l + 1 = 3, it counts **all** subarrays inside the window, whether they end at r or not: `[2]`, `[2, 3]`, `[2, 3, 4]`, `[3]`, `[3, 4]`, `[4]`: 3 · 4 / 2 = 6. The sliding window adds r − l + 1 at every r, so every subarray is counted exactly once, at its own end.
 
-Start at l = 1 → [2, 3, 4]
+![r - l + 1 versus n(n+1)/2](svgs/pa_count.svg)
 
-Start at 2 → [3, 4]
+### Edge cases
 
-Start at 3 → [4]
-
-So:
-
-
-Subarrays ending at r=3:
-
-[2, 3, 4]
-
-[3, 4]
-
-[4]
-→ Total = 3 = r - l + 1
-
-
-### 🔢 What n(n+1)/2 Means
-Here, n = r - l + 1 = 3
-
-This counts all subarrays (any start and end) inside the segment [l..r], regardless of whether they end at r.
-
-From the subarray [2, 3, 4]:
-
-All possible subarrays:
-
-[2]
-
-[2, 3]
-
-[2, 3, 4]
-
-[3]
-
-[3, 4]
-
-[4]
-
-→ Total = 3*(3+1)/2 = 6
-
-
-
-
+![Edge cases](svgs/paedge_cases.svg)

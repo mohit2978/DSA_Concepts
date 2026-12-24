@@ -1,5 +1,6 @@
-
 ## Q1. Ashish and Bit Operations
+
+(This is Codeforces 339D, "Xenia and Bit Operations"; the table further down also calls it Xenia's problem.)
 
 Ashish the beginner programmer has a sequence `a`, consisting of `2^n` non-negative integers: `a1, a2, ..., a2^n`. Ashish is currently studying bit operations. To better understand how they work, Ashish decided to calculate some value `v` for `a`.
 
@@ -17,6 +18,8 @@ You are given the initial sequence. But to calculate value `v` for a given seque
 
 Return an array containing the answer for each query respectively.
 
+![Question](svgs/xb_question.svg)
+
 ### Constraints
 
 * `1 <= n <= 17`
@@ -26,34 +29,17 @@ Return an array containing the answer for each query respectively.
 
 *(Here `n` is the exponent - the array itself holds `2^n` elements, which is why the code passes `n` in as `treeLevels`.)*
 
+Here the size is given as n = 2^k, so the tree is perfect and has 2n − 1 nodes.
 
-Here it is given size is n=2^k so we know we will have 2*n nodes
-
-so we can take segment tree size as 2*n or to be on safer side use 4*n.
+So the segment tree size can be 2n; 4n is only a safety margin.
 
 ### Working out which level does which operation
 
-![Alternating OR / XOR by level](img-alternating-levels-dryrun.svg)
-
 `n = 2^k` here, so the **tree will have `k` levels**, and **at each level we need a different operation**.
 
-**Example: `n = 4`, so `k = 2`.**
+**Example: `n = 4`, so `k = 2`:** level 0 (the root) is XOR, level 1 is OR, level 2 holds the single elements. For the sample `a = (1, 2, 3, 4)`: level 1 gives `1|2 = 3` and `3|4 = 7`, then level 0 gives `3 ^ 7 = 4`, so `v = 4`.
 
-```text
-                     o         level 0   ->  XOR
-                   /   \
-                 o       o     level 1   ->  OR
-                / \     / \
-               o   o   o   o   level 2   ->  the single elements
-```
-
-Walking the sample `a = (1, 2, 3, 4)` through that tree:
-
-```text
-leaves         :  1     2     3     4
-level 1 (OR)   :   1|2 = 3      3|4 = 7
-level 0 (XOR)  :        3 ^ 7 = 4        <-  v = 4
-```
+![Which level does which operation](svgs/xb_rule.svg)
 
 **Example: `n = 256`, so `k = 8`.**
 
@@ -105,6 +91,9 @@ if k is ODD:
 
 Both cases exist so that the **bottom-most merge (level `k - 1`) is always OR**, which is what the problem demands, since the very first iteration is an OR. That is exactly what the `if (lvls % 2 == 0)` branch in the code below is doing.
 
+Build for 8 numbers (k = 3):
+
+![Build for 8 numbers](svgs/xb_build.svg)
 
 ```cpp
 
@@ -321,6 +310,10 @@ class Solution {
 }
 ```
 
+Dry run with four queries on the same 8 numbers:
+
+![Dry run of four queries](svgs/xb_dry.svg)
+
 **Complexity - Q1 (Ashish and Bit Operations):**
 
 * **Build - Time `O(N)` where `N = 2^k`, Space `O(2N)`.** Every node of the tree is filled exactly once with a single OR or XOR. Since `N` here is guaranteed to be an exact power of 2, the tree is a **perfect** binary tree with exactly `2N - 1` nodes, which is why `sz = 2 * n` is enough here - the usual `4N` safety margin only exists to cover the case where `N` is *not* a power of 2. With `n <= 17`, `N <= 131072`.
@@ -328,7 +321,9 @@ class Solution {
 * **Overall - `O(N + Q log N)` time, `O(N)` space** (plus `O(log N)` recursion stack and `O(Q)` for the answers).
 * **Why the `level` parameter has to be threaded through.** In every other segment tree the merge is one fixed operation, so the recursion needs no notion of depth. Here the operation depends on **where in the tree you are**, so `level` is passed down and incremented on each descent. Crucially, the **same** level test must appear in `buildTree`, `updateTree` and `getBitOp`, otherwise the tree would be built with one rule and read with another.
 * **A note on the `return 0` for no overlap.** It is the correct identity for both OR and XOR (`x | 0 = x` and `x ^ 0 = x`), so the single line works for both alternating operations. This is only safe because the problem never uses AND, whose identity would be all-ones.
-# Why this problem Strictly Require a Segment Tree
+# Why this problem strictly requires a Segment Tree
+
+![Why not a Fenwick tree](svgs/xb_fenwick.svg)
 
 This problem is a perfect example of why the **Segment Tree** is a more powerful (though more complex) tool than the **Fenwick Tree**. To answer the question directly: **No, you cannot use a Fenwick Tree here.**
 
@@ -379,10 +374,11 @@ When you update a value at the bottom, you only need to "re-play" the matches fo
 ---
 
 ### 💡 Engineering Tip for your Code
-In your constructor, you used `sz = 2 * n`. In a recursive Segment Tree like yours, it is safer to use **`4 * n`**. 
-- **The Physics:** If $N$ is not a perfect power of 2, the recursive tree can branch deeper than $2N$ indices, leading to an **Array Out of Bounds** error. Using $4N$ is the standard "safety factor" for Segment Trees.
+The constructor uses `sz = 2 * n`. In general, a recursive Segment Tree should use **`4 * n`**.
+- If $N$ is not a power of 2, the recursive tree can use indices beyond $2N$, which gives an **Array Out of Bounds** error. Using $4N$ is the standard safety factor.
+- **In this problem $N = 2^k$ is always a power of 2**, so the tree is perfect and `2 * n` is enough (see the complexity section above). The code is correct as it is.
 
-# Why  Problem Fails on Fenwick
+# Why this problem fails on Fenwick
 
 ### 1. Structural Mismatch
 - **Segment Tree:** Maintains a perfect power-of-2 hierarchy where each level can have a custom rule (Alternating `OR` / `XOR`).
@@ -396,25 +392,6 @@ In your constructor, you used `sz = 2 * n`. In a recursive Segment Tree like you
 - Use **Fenwick** for: Single, invertible operations (Sum, XOR, Product).
 - Use **Segment Tree** for: Complex, alternating, or non-invertible operations (Min, Max, OR, Alternating Logic).
 
+### Edge cases
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+![Edge cases](svgs/xbedge_cases.svg)

@@ -2,7 +2,6 @@
 
 Link--> https://leetcode.com/problems/range-sum-query-mutable/
 
-
 Given an integer array `nums`, handle multiple queries of the following types:
 
 1.  **Update** the value of an element in `nums`.
@@ -32,6 +31,8 @@ numArray.sumRange(0, 2); // return 1 + 3 + 5 = 9
 numArray.update(1, 2);   // nums = [1, 2, 5]
 numArray.sumRange(0, 2); // return 1 + 2 + 5 = 8
 ```
+![Range sum query question](svgs/rs_question.svg)
+
 ### Constraints Summary
 
 | Parameter | Constraint |
@@ -183,6 +184,10 @@ class NumArray {
  */
 ```
 
+Dry run on a longer example: build, three sums and two updates on 10 values.
+
+![NumArray dry run](svgs/rs_dry.svg)
+
 **Complexity — Q1 (Range Sum Query - Mutable):**
 
 * **Constructor — Time `O(N)`, Space `O(4N) = O(N)`.** `buildTree` touches every one of the roughly `2N` tree nodes exactly once, doing `O(1)` work each. It is *not* `O(N log N)` — the recurrence is `T(N) = 2T(N/2) + O(1)`, whose leaves dominate. The `4N` allocation is the safe upper bound for heap-style indexing (see the derivation in the intro notes).
@@ -224,70 +229,14 @@ When the algorithm visits a node covering range $[S, E]$, it makes a decision ba
 * **Partial Overlap (The "Split"):** * *Condition:* Neither of the above.
     * *Action:* **Split the search.** Query the left child and the right child, then return their sum.
 
-Here are the visual diagrams for the three cases (qs, qe vs s, e) in a Segment Tree query.
+The three cases, drawn as intervals (qs, qe vs s, e):
 
-1. Total Overlap
-Condition: qs <= s && e <= qe The node's range (s to e) is completely inside the query range (qs to qe). Action: Return the node's value immediately. We take the whole "puzzle piece."
+1. **Total overlap**, `qs <= s && e <= qe`: the node's range lies completely inside the query range. Return the node's value at once: the whole "puzzle piece" is used. The query `[qs, qe]` is needed, and `[s, e]` is a smaller part of it, so return it.
+2. **No overlap**, `qe < s || e < qs`: the node is completely to the right (case A) or completely to the left (case B) of the query. Return 0.
+3. **Partial overlap**, everything else: the node sticks out on the left (case A) or on the right (case B), or the query lies inside the node (case C). Split at `mid` and ask both children.
 
-[qs,qe] chahie uska ek chota part mil gya [s,e] se so voh return kr dia!!!
+![The overlap cases as intervals](svgs/rs_cases.svg)
 
-```text
-
-Query Range [qs, qe]:      qs |-----------------------------------| qe
-                              (I need the sum of all this)
-
-Node Range [s, e]:                   s |----------| e
-                              (I fit completely inside! Take me.)
-```
-2. No Overlap
-Condition: qe < s || e < qs The node's range is completely outside the query range. They do not touch. Action: Return 0. This node contributes nothing.
-
-Case A: Node is too far right
-
-```text
-Query Range [qs, qe]:    qs |-------| qe
-
-Node Range [s, e]:                          s |-------| e
-                                       (Way out here, useless)
-
-```
-Case B: Node is too far left
-```text
-Query Range [qs, qe]:                          qs |-------| qe
-
-Node Range [s, e]:       s |-------| e
-                      (Way out here, useless)
-```
-3. Partial Overlap
-Condition: Everything else (Recursive Step) The node's range partially overlaps with the query range. Action: We cannot simply take the whole node. We must split (mid) and ask the children to check which specific parts are valid.
-
-Case A: Overlap on the right side
-```text
-Query Range [qs, qe]:             qs |----------------------| qe
-
-Node Range [s, e]:       s |----------------| e
-                           (Only this part overlaps)
-
-
-```
-Case B: Overlap on the left side
-```text
-Query Range [qs, qe]:    qs |-----------------------| qe
-
-Node Range [s, e]:                      s |-----------------| e
-                                          (Only this part overlaps)
-
-
-```
-Case C: Query is inside the Node
-```text
-
-Query Range [qs, qe]:             qs |-----| qe
-
-Node Range [s, e]:       s |--------------------------| e
-                           (The query is smaller than me. I must look deeper.)
-
-```
 ---
 
 ### 2. Walkthrough: Querying Range [2, 6]
@@ -305,11 +254,9 @@ Imagine an array of size 8 (indices 0–7). You want the sum from **2 to 6**.
 
 **Final Result:** `Sum(2-3) + Sum(4-5) + Val(6)`. You only had to touch 3 "summary" nodes instead of 5 individual elements.
 
-![Range sum dry run on 8 elements](img-rangesum-dryrun-8elem.svg)
+![Range sum dry run on 8 elements](svgs/rs_query8.svg)
 
 With `a = [3, 1, 2, 7, 2, 1, 2, 3]` the three surviving nodes are `Sum(2-3) = 9`, `Sum(4-5) = 3` and `Val(6) = 2`, so the answer is **14**.
-
-
 
 ---
 
@@ -318,8 +265,7 @@ In a standard array, a range sum could take $O(N)$ time if you have to visit eve
 * The tree height is $\log N$.
 * At each level, you visit at most **4 nodes**.
 * This ensures that even for an array of 1,000,000 elements, you only need to look at about 60–80 nodes to find any range sum.
-Sometimes no need of update so can use this way 
-
+For a question with **no updates** at all, only the build and the query part are needed, as in the "Sum of Query II" code below.
 
 ## How to Remember Segment Tree Query Conditions
 
@@ -332,8 +278,6 @@ The easiest way to remember these is to think of it as a **"Security Checkpoint"
 * **Mnemonic:** *"If my End is before your Start, or my Start is after your End, I'm out."*
 * **Code:** `if (e < l || s > r) return 0;`
 
-
-
 ---
 
 ### 2. The "Perfect Fit" Check (Total Overlap)
@@ -342,16 +286,12 @@ The easiest way to remember these is to think of it as a **"Security Checkpoint"
 * **The Trap:** People often flip this and check if the target is inside the node. **Don't do that.** You want to know if the *Node* $[S, E]$ is small enough to fit inside the *Target* $[L, R]$.
 * **Code:** `if (s >= l && e <= r) return segtree[i];`
 
-
-
 ---
 
 ### 3. The "Split" (Partial Overlap)
 **Logic:** If you didn't pass the first two checks, you are partially in and partially out. You can't give a final answer yet.
 * **Mnemonic:** *"I’m only halfway there; let me ask my kids."*
 * **Code:** Recursive calls to left and right children.
-
-
 
 ---
 
@@ -464,41 +404,6 @@ class Solution {
 * **Time — `O(N + Q log N)`.** One `O(N)` build, then `O(log N)` per query. Since this version never updates, a prefix-sum array would give `O(N + Q)` and beat it — the Segment Tree is written here only because it survives the moment updates enter the problem.
 * **Space — `O(4N) = O(N)`** for the tree, `O(log N)` recursion stack, `O(Q)` for the results.
 
+### Edge cases
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+![Edge cases](svgs/rsedge_cases.svg)

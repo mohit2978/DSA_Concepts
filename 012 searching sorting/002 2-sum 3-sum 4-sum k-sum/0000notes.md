@@ -1,6 +1,4 @@
-
 ## Q1. Two Sum
-
 
 Given an array of integers **nums** and an integer **target**. Return the indices (0 - indexed) of two elements in nums such that they add up to target.
 
@@ -18,12 +16,13 @@ Output: [1, 5]
 Explanation: nums[1] + nums[5] = 3 + (-3) = 0
 
 Input: nums = [-6, 7, 1, -7, 6, 2], target = 3
+Output: [2, 5]
+Explanation: nums[2] + nums[5] = 1 + 2 = 3
 ```
-
 
 ## Bruteforce
 
-For all problems in group we can start with this bruteforce 
+For all problems in this group we can start with this brute force: try every pair, $O(n^2)$.
 
 ```cpp
 class Solution {
@@ -47,6 +46,30 @@ public:
 };
 ```
 
+**Java (added; same logic as the C++ above):**
+
+```java
+class Solution {
+    public int[] twoSum(int[] nums, int target) {
+        int i, j;
+        int[] arr = {-1, -1};
+        for (i = 0; i < nums.length; i++) {
+            for (j = i + 1; j < nums.length; j++) {
+                if (nums[i] + nums[j] == target) {
+                    arr = new int[]{i, j};
+                    break;
+                }
+            }
+
+            if (arr[0] != -1)
+                break;
+        }
+
+        return arr;
+    }
+}
+```
+
 ## Map Approach 
 
 ```java
@@ -68,8 +91,11 @@ class Solution {
 }
 ```
 
-cannot use sorting one as order needs to be maintained as need to return indices!!so we stored indexes in map ,but if there is no index needed can use this below without map and return elements
+![Two Sum with a HashMap](svgs/ts1_map.svg)
 
+> **Order of the answer:** the problem asks for the indices in increasing order, but this code returns `[i, mp.get(val)]`, and `i` is the larger index. For the first example it returns `[1, 0]` instead of `[0, 1]`. Writing `res[0] = mp.get(val); res[1] = i;` fixes it.
+
+We can not simply sort, because the indices must be returned and sorting moves the values. The code below tries to fix that by storing the indices in a map first. If no indices were needed, the sorted two-pointer scan alone would be enough and could return the values.
 
 ```cpp
 
@@ -103,24 +129,55 @@ public:
 
 ```
 
+**Java (added; same logic as the C++ above):**
+
+```java
+class Solution {
+    private void fillMap(Map<Integer, Integer> mp, int[] nums) {
+        for (int i = 0; i < nums.length; i++) {
+            mp.put(nums[i], i);
+        }
+    }
+
+    public int[] twoSum(int[] nums, int t) {
+        int n = nums.length;
+        Map<Integer, Integer> mp = new HashMap<>();
+        fillMap(mp, nums);
+        Arrays.sort(nums);
+        int i = 0, j = n - 1;
+        int[] res = new int[2];
+        while (i < j) {
+            int sum = nums[i] + nums[j];
+            if (sum == t) {
+                res[0] = mp.get(nums[i]);
+                res[1] = mp.get(nums[j]);
+                return res;
+            }
+            if (sum < t) i++;
+            else j--;
+        }
+        return res;
+    }
+}
+```
+
+![Why sorting breaks the index version](svgs/ts1_sort.svg)
 
 **Complexity of the approaches above:**
 
 * **Brute force &#8212; Time `O(N^2)`, Space `O(1)`.** Two nested loops try every pair, and there are `N(N-1)/2` of them. The early `break` only helps on lucky inputs and does not change the bound.
 * **HashMap &#8212; Time `O(N)`, Space `O(N)`.** One pass: for each `nums[i]` we look up `target - nums[i]`, which is `O(1)` on average in a hash map. The map holds at most `N` entries. This is the version to write when **indices** are required.
-* **Sort + two pointers &#8212; Time `O(N log N)`, Space `O(N)` for the index map.** This one is shown above but is the wrong tool here: **sorting destroys the original indices**, and rebuilding them from a map breaks on duplicates. That is exactly the failing case recorded above &#8212; for `nums = [3,3], target = 6` the map keeps only the last index of `3`, so it outputs `[1,1]` instead of `[0,1]`.
+* **Sort + two pointers &#8212; Time `O(N log N)`, Space `O(N)` for the index map.** This one is shown above but is the wrong tool here: **sorting destroys the original indices**, and rebuilding them from a map breaks on duplicates. That is exactly the failing case &#8212; for `nums = [3,3], target = 6` the map keeps only the last index of `3`, so it outputs `[1,1]` instead of `[0,1]`.
 
 **Here we need indexes so we cannot sort.** The sorted two-pointer method only becomes usable once the problem asks for the **values** rather than the positions, which is what the next question does.
 
+### Edge cases
 
-
-Here we need indexes so we cannot sort 
+![Two Sum edge cases](svgs/ts1edge_cases.svg) 
 
 ---
 
 ## Q2. Two Sum II - Input Array Is Sorted (LeetCode 167)
-
-
 
 Given a **1-indexed** array of integers `numbers` that is already **sorted in non-decreasing order**, find two numbers such that they add up to a specific `target` number. Let these two numbers be `numbers[index1]` and `numbers[index2]` where `1 <= index1 < index2 <= numbers.length`.
 
@@ -161,24 +218,13 @@ Note that last line carefully &#8212; **there is exactly one solution**, so the 
 
 ### The dry run
 
-![Two-pointer dry run on a sorted array](img-two-sum-sorted-dryrun.svg)
-
 Take the sorted array `[0, 0, 0, 2, 3, 3, 4, 4, 4, 5, 6]` with `target = 4`. Put `i` at the start and `j` at the end:
 
-```text
-i = 0 (value 0),  j = 10 (value 6)     0 + 6 > 4     the sum is too big, so j--
-i = 0 (value 0),  j =  9 (value 5)     0 + 5 > 4     again j--
-i = 0 (value 0),  j =  8 (value 4)     0 + 4 == 4    so stop, break
-```
+![Two pointers on a sorted array](svgs/ts2_dry.svg)
 
 ### Why moving one pointer is the correct move
 
-```text
-a + b = target
-^       ^
-|       the bigger value
-the smaller value
-```
+In `a + b = target`, `a` is the smaller value (at `i`) and `b` the bigger value (at `j`).
 
 If `a + b > target`, then we need to **decrease** something. Since `b` is the bigger one, decrease `b` &#8212; there is no sense in making the already-small `a` smaller.
 
@@ -186,14 +232,15 @@ Similarly, if `a + b < target`, then we need something bigger, so **increase `a`
 
 This reasoning only holds because the array is **sorted**, which is what makes each pointer move a monotone change to the sum.
 
+![Why the moves are safe](svgs/ts2_why.svg)
+
 ### Approaches and their cost
 
 * **Brute force** &#8212; search every pair &#8212; `O(n^2)`.
 * **Another approach** &#8212; for every `a[i]`, binary-search for `(target - a[i])` &#8594; `O(n log n)`.
 * **The efficient one** &#8212; `O(n)` if the array is already sorted. If we have to sort it ourselves, the total becomes `O(n log n)`.
 
-
-as already sorted so no need to sort but approach is this only
+The array is already sorted, so the sort is not needed, but the approach is this one:
 
 **Java**
 
@@ -223,32 +270,7 @@ class Solution {
 
 The `Arrays.sort` at the top costs `O(n log n)`, and the scan itself is `O(n)`. **If the array is already sorted, the whole thing is `O(n)`.**
 
-**C++** (was missing; same logic as the Java above)
-
-```cpp
-class Solution {
-public:
-    vector<int> twoSum(vector<int>& nums, int target) {
-        sort(nums.begin(), nums.end());
-        vector<int> res(2, 0);
-        int n = nums.size();
-        int i = 0;
-        int j = n - 1;
-        while (i < j) {
-            if (nums[i] + nums[j] == target) {
-                res[0] = i;
-                res[1] = j;
-                break;
-            }
-            else if (nums[i] + nums[j] < target) {
-                i++;
-            }
-            else j--;
-        }
-        return res;
-    }
-};
-```
+> For LeetCode 167 this version returns 0-based indices (`[0, 1]` instead of `[1, 2]`). The cleaner version below adds 1 to both.
 
 ### A cleaner version of the same scan
 
@@ -276,34 +298,11 @@ public int[] twoSum(int[] arr, int target) {
 
 The `+ 1` on both indices is there because the question uses **1-based indexing**.
 
-**C++** (was missing; same logic as the Java above)
-
-```cpp
-// 167
-vector<int> twoSum(vector<int>& arr, int target) {
-
-    int n = arr.size(), si = 0, ei = n - 1;
-
-    while (si < ei) {
-        int sum = arr[si] + arr[ei];
-        if (sum == target)
-            return vector<int>{ si + 1, ei + 1 };
-        else if (sum < target)
-            si++;
-        else
-            ei--;
-    }
-
-    return {-1,-1};
-}
-```
-
 **Complexity &#8212; Q2:**
 
 * **Time `O(n)`.** Each iteration of the `while` moves either `si` forward or `ei` backward, and they can only meet once, so the total number of iterations is bounded by `n`. Nothing is ever revisited.
 * **Space `O(1)`,** which is exactly what the problem demands. Only two indices and a sum are kept; no map and no copy of the array.
 * **Why this beats the HashMap version here.** A map would also be `O(n)` time but `O(n)` space. The sortedness is extra information the problem hands us for free, and the two-pointer scan is the way to spend it.
-
 
 ---
 
@@ -311,19 +310,9 @@ vector<int> twoSum(vector<int>& arr, int target) {
 
 We have a **sorted array**, and now we need to find **all unique combinations that make up the target**.
 
-![All unique pairs](img-two-sum-unique-pairs.svg)
+For the sorted array `[-1,-1,-1,-1,-1, 1,1,1, 2,2,2,2, 3,3,3,3,3, 4,4, 5,5, 6,6,6,6]` with `target = 5` the output is `{ (-1, 6), (1, 4), (2, 3) }`.
 
-For the sorted array
-
-```text
-[-1,-1,-1,-1,-1, 1,1,1, 2,2,2,2, 3,3,3,3,3, 4,4, 5,5, 6,6,6,6]   target = 5
-```
-
-the output is
-
-```text
-{ (-1, 6),  (2, 3) }
-```
+> The old notes listed only `(-1, 6)` and `(2, 3)`. `1 + 4 = 5` is a pair too.
 
 **We need all pairs that make up the target**, each distinct pair reported only once.
 
@@ -370,33 +359,7 @@ Notice the range `[si, ei]` is passed in, which is what lets this same function 
 
 The `si++` and `ei--` are deliberately done **before** the two `while` loops, so that `arr[si - 1]` and `arr[ei + 1]` refer to the element just consumed. The `si < ei` guard inside each `while` is essential &#8212; without it `si++` could run past `ei` and read out of bounds.
 
-### C++ (was missing)
-
-```cpp
-vector<vector<int>> twoSum(vector<int>& arr, int target, int si, int ei) {
-    vector<vector<int>> ans;
-    while (si < ei) {
-        int sum = arr[si] + arr[ei];
-        if (sum == target) {
-            vector<int> smallAns;
-            smallAns.push_back(arr[si]);
-            smallAns.push_back(arr[ei]);
-            ans.push_back(smallAns);
-            si++;
-            ei--;
-            while (si < ei && arr[si] == arr[si - 1])
-                si++;
-            while (si < ei && arr[ei] == arr[ei + 1])
-                ei--;
-        } else if (sum < target)
-            si++;
-        else
-            ei--;
-    }
-
-    return ans;
-}
-```
+![All unique pairs](svgs/ts3_dry.svg)
 
 **Complexity &#8212; Q3:**
 
@@ -441,8 +404,6 @@ Explanation: The only possible triplet sums up to 0.
 * `-10^5 <= nums[i] <= 10^5`
 
 ### The approach
-
-![The k-Sum reduction](img-ksum-reduction.svg)
 
 **Brute force** would be `O(n^3)` &#8212; look at every triplet.
 
@@ -489,40 +450,9 @@ class Solution {
 
 `prepareAns` exists to **add the third element to the answers coming back from Two Sum** &#8212; the inner call only returns pairs, so the fixed element has to be pasted onto the front of each one.
 
-**A subtle detail about where the `i++` goes.** If you put the `i++` in the `for` header, it leads to an **array out of bounds at index 0**, because the duplicate-skip `while` reads `nums[i - 1]`. And if you put it after line 41 without the guard, the `while` at `i == 1` would... the point is that the increment must happen **before** the duplicate-skipping loop and the loop must be guarded, which is why the `for` header has an empty increment slot.
+**A subtle detail about where the `i++` goes.** The duplicate-skip loop reads `nums[i - 1]`, so the increment must happen **before** that loop, inside the body, and the loop needs the `i < nums.length` guard. If the skip ran before any increment, at `i = 0` it would read `nums[-1]`: an array index out of bounds. That is why the `for` header has an empty increment slot.
 
-### C++ 
-
-```cpp
-class Solution {
-public:
-    void prepareAns(vector<vector<int>>& ans,
-            vector<vector<int>>& smallAns, int fixEle) {
-
-        for (vector<int>& arr : smallAns) {
-            vector<int> ar;
-            ar.push_back(fixEle);
-            for (int ele : arr)
-                ar.push_back(ele);
-            ans.push_back(ar);
-        }
-    }
-
-    vector<vector<int>> threeSum(vector<int>& nums) {
-        sort(nums.begin(), nums.end());
-        vector<vector<int>> ans;
-        for (int i = 0; i < (int) nums.size();) {
-            vector<vector<int>> tAns = twoSum(nums, -nums[i], i + 1, (int) nums.size() - 1);
-            prepareAns(ans, tAns, nums[i]);
-            i++;
-            while (i < (int) nums.size() && nums[i] == nums[i - 1])
-                i++;
-        }
-        return ans;
-    }
-};
-```
-
+![3Sum dry run](svgs/ts4_dry.svg)
 
 **Complexity &#8212; Q4 (3Sum):**
 
@@ -530,17 +460,11 @@ public:
 * **Space `O(log n)` to `O(n)` for the sort**, plus the output list. No hash map is needed at all, which is the payoff of sorting first.
 * **How duplicates are avoided at two levels.** The outer loop skips repeated values of the fixed element, and the inner Two Sum skips repeated values of the pair. Both are needed &#8212; skipping at only one level still lets duplicate triplets through.
 
-
-## Full solution 
-
-
-## 3-sum 
+## Full solution: 3-sum in one class
 
 3-sum just `nums[i]+nums[j]+nums[k]=0`
 
 so its just 2-sum of `nums[i]+nums[j]=-nums[k]`
-
-
 
 ```cpp
 
@@ -580,6 +504,47 @@ public:
     }
 };
 
+```
+
+**Java (added; same logic as the C++ above):**
+
+```java
+class Solution {
+    private void getAns(List<List<Integer>> tres, List<List<Integer>> res, int el) {
+        for (List<Integer> temp : tres) {
+            res.add(Arrays.asList(el, temp.get(0), temp.get(1)));
+        }
+    }
+
+    private List<List<Integer>> twoSum(int[] a, int tar, int si, int ei) {
+        List<List<Integer>> ans = new ArrayList<>();
+        while (si < ei) {
+            int sum = a[si] + a[ei];
+            if (sum == tar) {
+                ans.add(Arrays.asList(a[si], a[ei]));
+                si++;
+                ei--;
+                while (si < ei && a[si] == a[si - 1]) si++;
+                while (si < ei && a[ei] == a[ei + 1]) ei--;
+            } else if (sum > tar) ei--;
+            else si++;
+        }
+        return ans;
+    }
+
+    public List<List<Integer>> threeSum(int[] nums) {
+        List<List<Integer>> res = new ArrayList<>();
+        int n = nums.length;
+        Arrays.sort(nums);
+        for (int i = 0; i < n;) {
+            List<List<Integer>> tres = twoSum(nums, -nums[i], i + 1, n - 1);
+            getAns(tres, res, nums[i]);
+            i++;
+            while (i < n && nums[i] == nums[i - 1]) i++;
+        }
+        return res;
+    }
+}
 ```
 
 Time Complexity:O(n log n) for sorting + O(n * n) for nested loops in threeSum and twoSum, resulting in O(n^2) overall.
@@ -693,70 +658,11 @@ public List<List<Integer>> twoSum(int[] arr, long target, int si, int ei) {
 
 **Why the `long` casts.** Suppose `a = [10^9, 10^9, 10^9, 10^9]` and the target is `-10^9`. Then `target - arr[i]` is `-10^9 - 10^9 = -2 x 10^9`, which already **overflows a 32-bit int**, so from here on it has to be a `long`.
 
-### C++ (was missing; same logic as the Java above)
-
-```cpp
-vector<vector<int>> twoSum(vector<int>& arr, long long target, int si, int ei) {
-    vector<vector<int>> ans;
-    while (si < ei) {
-        long long sum = (long long) arr[si] + (long long) arr[ei];
-        if (sum == target) {
-            vector<int> smallAns;
-            smallAns.push_back(arr[si]);
-            smallAns.push_back(arr[ei]);
-            ans.push_back(smallAns);
-            si++;
-            ei--;
-            while (si < ei && arr[si] == arr[si - 1])
-                si++;
-            while (si < ei && arr[ei] == arr[ei + 1])
-                ei--;
-        } else if (sum < target)
-            si++;
-        else
-            ei--;
-    }
-
-    return ans;
-}
-
-vector<vector<int>> threeSum(vector<int>& nums, long long target, int si, int ei) {
-    vector<vector<int>> ans;
-    for (int i = si; i < ei;) {
-        vector<vector<int>> tAns = twoSum(nums, target - (long long) nums[i], i + 1, ei);
-        prepareAns(ans, tAns, nums[i]);
-        i++;
-        while (i < ei && nums[i] == nums[i - 1])
-            i++;
-    }
-    return ans;
-}
-
-vector<vector<int>> fourSumUtil(vector<int>& arr, int target, int si, int ei) {
-    vector<vector<int>> ans;
-    for (int i = si; i < ei;) {
-        vector<vector<int>> smallAns = threeSum(arr, (long long) target - (long long) arr[i], i + 1, ei);
-        prepareAns(ans, smallAns, arr[i]);
-        i++;
-        while (i < ei && arr[i] == arr[i - 1])
-            i++;
-    }
-
-    return ans;
-}
-
-vector<vector<int>> fourSum(vector<int>& nums, int target) {
-    sort(nums.begin(), nums.end());
-
-    return fourSumUtil(nums, target, 0, (int) nums.size() - 1);
-}
-```
-
 **Complexity &#8212; Q5 (4Sum):**
 
 * **Time `O(n^3)`.** One more outer loop on top of 3Sum: `n` choices for the fixed element, each running an `O(n^2)` 3Sum. The `O(n log n)` sort is dominated. With `n <= 200` that is at most `8 x 10^6` operations.
 * **Space `O(log n)` to `O(n)` for the sort**, plus the output. Again no hash map.
-* **The overflow point is worth repeating:** the accumulator must be `long` (Java) / `long long` (C++) from the top of the chain downward, not just at the innermost comparison, because the subtraction that overflows happens on the way **down**.
+* **The overflow point is worth repeating:** the accumulator must be `long` from the top of the chain downward, not just at the innermost comparison, because the subtraction that overflows happens on the way **down**.
 
 ---
 
@@ -769,6 +675,8 @@ kSum  ->  fix arr[i],  then call kSum(k - 1, target - arr[i])
 ```
 
 The recursion bottoms out at `k == 2`, which is the two-pointer scan we already have.
+
+![kSum calls k - 1](svgs/ts6_ksum.svg)
 
 ### Java
 
@@ -800,36 +708,15 @@ public List<List<Integer>> fourSum(int[] arr, int target) {
 Runtime 24 ms   Beats 50.45%      Memory 43.3 MB   Beats 31.1%
 ```
 
-### C++ (was missing; same logic as the Java above)
+### Edge cases
 
-```cpp
-vector<vector<int>> kSum(vector<int>& arr, long long target, int k, int si, int ei) {
-    if (k == 2)
-        return twoSum(arr, target, si, ei);
-
-    vector<vector<int>> ans;
-    for (int i = si; i < ei;) {
-        vector<vector<int>> smallAns = kSum(arr, target - (long long) arr[i], k - 1, i + 1, ei);
-        prepareAns(ans, smallAns, arr[i]);
-        i++;
-        while (i < ei && arr[i] == arr[i - 1])
-            i++;
-    }
-
-    return ans;
-}
-
-vector<vector<int>> fourSum(vector<int>& arr, int target) {
-    int n = arr.size();
-    sort(arr.begin(), arr.end());
-    return kSum(arr, (long long) target, 4, 0, n - 1);
-}
-```
+![3Sum, 4Sum, kSum edge cases](svgs/ts4edge_cases.svg)
 
 **Complexity &#8212; Q6 (kSum):**
 
 * **Time `O(n^(k-1))`.** Each level of the recursion adds one loop over the array, and the recursion has `k - 2` such levels before it reaches the `O(n)` two-pointer base case. So the ladder reads: Two Sum `O(n)`, Three Sum `O(n^2)`, Four Sum `O(n^3)`, k-Sum `O(n^(k-1))`.
 * **Space `O(k)` for the recursion stack** plus `O(n log n)`-worth of sort overhead and the output list. The depth is `k`, not `n`, so the stack is never a concern.
+* **`k` must be at least 2.** For `k == 1` the recursion never reaches the base case correctly; it is not needed for these questions.
 * **Note this really is the same Two Sum underneath.** Only the wrapper changes; the duplicate-skipping and the pointer movement are untouched all the way down.
 
 ---
@@ -872,18 +759,19 @@ Whenever something generic gets a **smaller time and space constraint**, the k-S
 
 Given two arrays `A` and `B`, count the pairs with `A[i] + B[j] == target`. **Can we solve it?**
 
-```text
-A = [1, 3, 6, 7, 0, 5, -1, -2, -4, -7]        target = 4
-B = [3, 7, 8, -2, -3, -6, 0, 1, 5, 11]
-```
+For example `A = [1, 3, 6, 7, 0, 5, -1, -2, -4, -7]`, `B = [3, 7, 8, -2, -3, -6, 0, 1, 5, 11]`, `target = 4`.
 
 **We cannot sort and then merge like the earlier Two Sum**, because a pair must take one element from `A` and one from `B`, so the two arrays cannot be mixed together.
 
-**One solution:** build a **HashMap of A** holding element to count-of-that-element, then for each `B[i]` look up `target - B[i]` and add its count.
+**One solution:** sort `A`, and for every `B[i]` binary-search `target - B[i]` in `A` (counting its copies): $O(n \log n)$.
 
-```text
+**Another solution:** build a **HashMap of A** holding element to count-of-that-element, then for each `B[i]` look up `target - B[i]` and add its count.
+
+`count += hm.get(target - B[i])`
+
+![Count pairs across two arrays](svgs/ts7_two.svg)text
 count += hm.get(target - B[i])
-```
+
 
 ### Java
 
@@ -904,50 +792,13 @@ public int twoSumCount(int[] nums1, int[] nums2, int target) {
 
 `getOrDefault()` in Java returns the value associated with the specified key in the HashMap. If the key does not exist, it returns the specified default value. That is what lets the frequency count be written in a single line.
 
-### C++ (was missing; same logic as the Java above)
-
-```cpp
-int twoSumCount(vector<int>& nums1, vector<int>& nums2, int target) {
-    unordered_map<int, int> mp;
-    for (int ele : nums1)
-        mp[ele] = mp.count(ele) ? mp[ele] + 1 : 1;
-
-    int count = 0;
-    for (int ele : nums2)
-        if (mp.count(target - ele))
-            count += mp[target - ele];
-
-    return count;
-}
-```
-![alt text](<004two  sum ksum _231231_194956(13).jpg>) ![alt text](<004two  sum ksum _231231_194956(14).jpg>) ![alt text](<004two  sum ksum _231231_194956(15).jpg>) ![alt text](<004two  sum ksum _231231_194956(16).jpg>)
-
 ### Now extend it to four arrays
 
-![4Sum II worked example](img-4sum-ii-dryrun.svg)
-
-**Create all combinations of `nums1` and `nums2` in `arr1`, and all combinations of `nums3` and `nums4` in `arr2`.** To get all combinations, use **2 for loops**.
-
-```text
-nums1 = {1, 2}          nums2 = {-2, -1}
-arr1  = { (1-2), (1-1), (2-2), (2-1) }
-      = { -1, 0, 0, 1 }
-
-nums3 = {-1, 2}         nums4 = {0, 2}
-arr2  = { (-1+0), (-1+2), (2+0), (2+2) }
-      = { -1, 1, 2, 4 }
-```
+**Create all combinations of `nums1` and `nums2` in `arr1`, and all combinations of `nums3` and `nums4` in `arr2`.** To get all combinations, use **2 for loops**. For the first example `arr1 = {-1, 0, 0, 1}` and `arr2 = {-1, 1, 2, 4}`.
 
 Now just run `twoSumCount` on `arr1` and `arr2` with target 0:
 
-```text
-frequency map of arr1:  { -1 : 1,  0 : 2,  1 : 1 }
-
-ele = -1   need  1    map has it   count = 1
-ele =  1   need -1    map has it   count = 2
-ele =  2   need -2    not present  count = 2
-ele =  4   need -4    not present  count = 2
-```
+![4Sum II dry run](svgs/ts7_four.svg)
 
 **Answer = 2**, which matches the expected output.
 
@@ -989,44 +840,6 @@ class Solution {
 }
 ```
 
-### C++ (was missing; same logic as the Java above)
-
-```cpp
-class Solution {
-    int twoSumCount(vector<int>& nums1, vector<int>& nums2, int target) {
-        unordered_map<int, int> mp;
-        for (int ele : nums1)
-            mp[ele] = mp.count(ele) ? mp[ele] + 1 : 1;
-
-        int count = 0;
-        for (int ele : nums2)
-            if (mp.count(target - ele))
-                count += mp[target - ele];
-
-        return count;
-    }
-
-public:
-    int fourSumCount(vector<int>& nums1, vector<int>& nums2,
-                     vector<int>& nums3, vector<int>& nums4) {
-
-        int n = nums1.size(), idx = 0;
-        vector<int> A(n * n), B(n * n);
-
-        for (int e1 : nums1)
-            for (int e2 : nums2)
-                A[idx++] = e1 + e2;
-
-        idx = 0;
-        for (int e1 : nums3)
-            for (int e2 : nums4)
-                B[idx++] = e1 + e2;
-
-        return twoSumCount(A, B, 0);
-    }
-};
-```
-
 ### A shorter version that never builds the two arrays
 
 **Java**
@@ -1050,29 +863,12 @@ public int fourSumCount(int[] nums1, int[] nums2, int[] nums3, int[] nums4) {
 
 The first double loop puts every `(e1 + e2)` into the map, returning its current value and increasing it by one. If it is not present, `getOrDefault` hands back the default value of 0. The second double loop then searches the map for `(target - e1 - e2)`.
 
-**C++** (was missing; same logic as the Java above)
-
-```cpp
-int fourSumCount(vector<int>& nums1, vector<int>& nums2,
-                 vector<int>& nums3, vector<int>& nums4) {
-    unordered_map<int, int> mp;
-    for (int e1 : nums1)
-        for (int e2 : nums2)
-            mp[e1 + e2] = mp.count(e1 + e2) ? mp[e1 + e2] + 1 : 1;
-
-    int count = 0, target = 0;
-    for (int e1 : nums3)
-        for (int e2 : nums4)
-            if (mp.count(target - e1 - e2))
-                count += mp[target - e1 - e2];
-
-    return count;
-}
-```
-
 **Complexity &#8212; Q7 (4Sum II):**
 
 * **Time `O(n^2)`.** Building the map is one double loop of `n^2` iterations; counting is another double loop of `n^2` iterations, each with an `O(1)` average hash lookup. Total `O(n^2)`. The brute force of trying every `(i, j, k, l)` would be `O(n^4)`, and with `n = 200` that is `1.6 x 10^9` against `4 x 10^4` here.
 * **Space `O(n^2)`.** The map holds up to `n^2` distinct pair sums. The first version also allocates two arrays of size `n^2`; the shorter version skips those and keeps only the map, which is why it is the one to prefer.
 * **Why the map stores a count rather than an index.** The same pair-sum can be produced by many different `(i, j)` pairs, and **every one of them forms a valid tuple**, so the multiplicity has to be carried. That is the key difference from the index-returning Two Sum in Q1.
 
+### Edge cases
+
+![4Sum II edge cases](svgs/ts7edge_cases.svg)

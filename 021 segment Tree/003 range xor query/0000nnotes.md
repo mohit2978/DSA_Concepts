@@ -1,4 +1,3 @@
-# Notes
 
 ## Q1. Range Xor Queries
 
@@ -34,43 +33,23 @@ queries = [
 
 *(The queries are **1-based**, which is why the code subtracts 1 from each endpoint. Note the sample array actually holds 8 elements even though `n` is printed as 5 — the queries go up to index 8, so treat the array length as the real `n`.)*
 
-Verifying the expected output by hand:
+Checking the expected output by hand:
 
-```text
-[2, 4]  →  2 ^ 4 ^ 5                     = 3
-[5, 6]  →  1 ^ 1                         = 0
-[1, 8]  →  3 ^ 2 ^ 4 ^ 5 ^ 1 ^ 1 ^ 5 ^ 3 = 6
-[3, 3]  →  4                             = 4
-```
+![Range XOR question](svgs/xq_question.svg)
 
 ### Dry run
 
-![Range XOR query dry run](img-xor-segment-tree-dryrun.svg)
+Building the tree for `a = [3, 2, 4, 5, 1, 1, 5, 3]`: the structure is identical to a sum tree, **only the merge changes from `+` to `^`**:
 
-Building the tree for `a = [3, 2, 4, 5, 1, 1, 5, 3]` — the structure is identical to a sum tree, **only the merge changes from `+` to `^`**:
-
-```text
-                        6  (0,7)
-                     /         \
-             0 (0,3)             6 (4,7)
-             /     \             /     \
-      1 (0,1)   1 (2,3)   0 (4,5)   6 (6,7)
-      /   \      /   \     /   \     /   \
-     3     2    4     5   1     1   5     3
-   (0,0)(1,1)(2,2)(3,3)(4,4)(5,5)(6,6)(7,7)
-```
+![Build with XOR](svgs/xq_build.svg)
 
 Query `[2, 4]` in 1-based becomes `(1, 3)` in 0-based:
 
-```text
-(0,7) vs (1,3)  → partial, explore both
-    (0,3) vs (1,3)  → partial, explore both
-        (0,1) vs (1,3)  → partial, explore both
-            (0,0) vs (1,3)  → NO overlap   → return 0
-            (1,1) vs (1,3)  → FULL overlap → return 2
-        (2,3) vs (1,3)  → FULL overlap → return 1
-    (4,7) vs (1,3)  → NO overlap → return 0
-```
+![Query 2 to 4](svgs/xq_dry.svg)
+
+A second query, `[5, 6]`, where the two equal values cancel:
+
+![Query 5 to 6](svgs/xq_dry2.svg)
 
 Combining on the way up: `(0,1) = 0 ^ 2 = 2`, then `(0,3) = 2 ^ 1 = 3`, then the root gives `3 ^ 0 = 3`. **Answer = 3.**
 
@@ -82,8 +61,6 @@ Only **two lines**:
 * the combine in the query: `getXor(left) ^ getXor(right)` instead of `+`.
 
 The "no overlap" return value stays `0`, because **0 is the identity for XOR too** (`x ^ 0 = x`), exactly as it is the identity for addition. That coincidence is why this problem looks like a one-character change — for a Min query you would have to return `INT_MAX` instead.
-
-
 
 ### Code
 
@@ -223,19 +200,8 @@ class Solution {
 
 **Simple, as no updates are here — so no update function is written.**
 
+![Prefix XOR](svgs/xq_prefix.svg)
 
+### Edge cases
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+![Edge cases](svgs/xqedge_cases.svg)

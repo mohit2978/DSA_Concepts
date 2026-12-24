@@ -11,9 +11,11 @@ All values in the right subtree > node.val
 
 This ordering allows search-related operations to discard one entire subtree at every step.
 
+![The BST property](svgs/bf_property.svg)
+
 ### Height terminology
 
-The lecture uses height measured in edges:
+Here height is measured in edges:
 
 ```java
 height(null) = -1
@@ -60,6 +62,8 @@ static int height(TreeNode root) {
 The minimum is the leftmost value.  
 The maximum is the rightmost value.
 
+![Minimum and maximum](svgs/bf_minmax.svg)
+
 ```java
 static int minimum(TreeNode root) {
     if (root == null) {
@@ -105,6 +109,12 @@ At each node:
 - target is larger: go right;
 - target is smaller: go left.
 
+![find(70)](svgs/bf_find.svg)
+
+A value that is not in the tree:
+
+![find(64)](svgs/bf_find_absent.svg)
+
 ```java
 static boolean find(TreeNode root, int target) {
     TreeNode current = root;
@@ -134,6 +144,8 @@ static boolean find(TreeNode root, int target) {
 ## Root-to-Node Path in a BST
 
 Unlike a general binary tree, there is no need to explore both subtrees.
+
+![Root-to-node path](svgs/bf_path.svg)
 
 ```java
 static List<TreeNode> rootToNodePath(
@@ -177,6 +189,8 @@ At the current node:
 - if both targets are smaller, the LCA lies on the left;
 - if both targets are larger, the LCA lies on the right;
 - otherwise, the paths split and the current node is the LCA.
+
+![LCA in a BST](svgs/bf_lca.svg)
 
 ### Iterative solution
 
@@ -245,6 +259,10 @@ LeetCode's standard BST LCA problem normally guarantees that both nodes exist, s
 | Typical time | `O(n)` | `O(h)` |
 | Main idea | Find targets using traversal | Find their split point |
 
+### Edge cases
+
+![Edge cases](svgs/bfedge_cases.svg)
+
 # Q BST Iterator
 
 ### Problem Statement
@@ -298,9 +316,9 @@ bSTIterator.hasNext(); // return True
 - At most $10^4$ calls will be made to `next` and `hasNext`.
 - $0 \leq \text{Node.val} \leq 10^5$
 
-Brute--> get inorder and store in array and now u can move anywhere
+**Brute force:** store the inorder in an array; then `next()` just moves an index forward. This needs $O(N)$ space.
 
-Optimal 
+**Optimal:**
 
 While a previous approach used **O(N)** space complexity, it can be optimized to **O(H)** space complexity, where **H** is the height of the tree, by utilizing the properties of a Binary Search Tree (BST). This method creates an iterator that uses a stack to manage the traversal, resulting in efficient **O(1)** time complexity for the `next()` and `hasNext()` operations. By initially traversing to the leftmost node and maintaining a stack of nodes, the BST can be iterated over efficiently.
 
@@ -368,9 +386,51 @@ class BSTIterator{
  */
  ```
 
- ### Complexity Analysis
+### Java version (added)
+
+The code above existed only in C++. The same logic in Java:
+
+```java
+class BSTIterator {
+    private Stack<TreeNode> stk = new Stack<>();
+
+    public BSTIterator(TreeNode root) {
+        TreeNode curr = root;
+        while (curr != null) {
+            stk.push(curr);
+            curr = curr.left;
+        }
+    }
+
+    public boolean hasNext() {
+        if (!stk.empty()) return true;
+        return false;
+    }
+
+    public int next() {
+        if (stk.empty()) return -1;
+        TreeNode node = stk.pop();
+        TreeNode curr = node.right;
+        while (curr != null) {
+            stk.push(curr);
+            curr = curr.left;
+        }
+        return node.val;
+    }
+}
+```
+
+![BST iterator dry run](svgs/bi_dry.svg)
+
+### Complexity Analysis
 
 * **Time Complexity:** $O(1)$
     * `next()` and `hasNext()` occur in constant time on average. Although pushing elements onto the stack during traversal to the leftmost node and during subsequent traversals can take $O(H)$ in a single call, the amortized time complexity across all calls is $O(1)$ because every node is pushed and popped exactly once.
 * **Space Complexity:** $O(H)$
     * Where $H$ is the height of the tree. This is because, in the worst case, the stack can contain all the nodes from the root to the leftmost leaf node.
+
+![Why next is O(1) on average](svgs/bi_amortized.svg)
+
+### Edge cases
+
+![Iterator edge cases](svgs/biedge_cases.svg)
