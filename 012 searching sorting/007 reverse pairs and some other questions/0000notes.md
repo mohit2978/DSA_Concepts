@@ -339,8 +339,20 @@ Explanation:
 - All values in `hBars` are **distinct**.
 - All values in `vBars` are **distinct**.
 
+![Square hole examples](svgs/hg_question.svg)
 
-![alt text](<Notewise-New note 2026-10-25-1.jpg>) ![alt text](<Notewise-New note 2026-10-25-2.jpg>) ![alt text](<Notewise-New note 2026-10-25-3.jpg>) ![alt text](<Notewise-New note 2026-10-25-4.jpg>) ![alt text](<Notewise-New note 2026-10-25-5.jpg>)
+
+### The idea 
+
+We already have 1 × 1 squares; to make the square bigger, both the width and the height must grow.
+
+- Removing vertical bar 2 merges two cells: the width becomes 2. To make it wider, bar 3 must go next, then 4: only **consecutive** removed bars make one gap.
+- Removing `x` consecutive bars gives a width (or height) of `x + 1`.
+- The same holds for horizontal bars and the height.
+- So sort `vBars` and `hBars` and look for the longest runs of consecutive bars. For example `vBars = [2, 3, 5]`: removing 2 and 3 gives width 3. `hBars = [2, 5, 6]`: removing 5 and 6 gives a better height than 2 alone.
+- The hole must be a square, so the side is `min(width, height)`. With width 3 and height 2 the side is `min(3, 2) = 2` and the area is `2 · 2 = 4`.
+
+![The idea](svgs/hg_logic.svg)
 
 
 ```java
@@ -386,3 +398,9 @@ class Solution {
     }
 }
 ```
+
+![Dry run of the code](svgs/hg_dry.svg)
+
+### Edge cases
+
+![Edge cases](svgs/hgedge_cases.svg)

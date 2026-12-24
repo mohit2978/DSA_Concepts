@@ -6,7 +6,7 @@
 
 ## 🗺️ The Universal Decision Tree
 
-![The Master Interval Decision Tree](interval_mental_model_decision_tree.svg)
+![The 3 diagnostic questions](svgs/im_decision.svg)
 
 
 ---
@@ -15,7 +15,7 @@
 
 Every interval $[start, end]$ has two distinct boundaries. Choosing which boundary to sort by dictates the entire invariant:
 
-![Airport Gate Analogy: Start vs End](start_vs_end_sort_visual.svg)
+
 
 ### 1. Left Edge ($start$) = Arrival Order 🛬
 * **Question asked:** *"Who enters the gate next?"*
@@ -51,25 +51,25 @@ Consider three intervals:
 
 > **Rule of Thumb:** If you want to keep as many items as possible, always pick the one that **gets out of the way earliest**.
 
+![Start or end](svgs/im_start_end.svg)
+
 ---
 
 ## ❓ The 3 Diagnostic Questions (The 10-Second Filter)
 
 When faced with an interval problem in an interview, ask these three questions in order:
 
-```
-Q1: Am I COMBINING intervals OR SELECTING intervals?
-    ├── Combining / Merging overlaps      ──► Sort by START
-    └── Selecting / Maximizing valid ones ──► Sort by END
+1. **Am I COMBINING intervals or SELECTING intervals?**
+   - Combining / merging overlaps → sort by **START**
+   - Selecting / maximizing valid ones → sort by **END**
+2. **Do I need a GLOBAL PEAK COUNT or a FILTERED LIST?**
+   - Simultaneous overlap count → min-heap of end times, or a line sweep (+1 / −1)
+   - Filtered non-overlapping list → greedy single variable (`lastEndTime`)
+3. **Is the input ALREADY SORTED?**
+   - Yes (e.g. Insert Interval) → $O(N)$ 3-phase single pass, no sorting
+   - No → sort first, $O(N \log N)$
 
-Q2: Do I need a GLOBAL PEAK COUNT OR a FILTERED LIST?
-    ├── Simultaneous overlap count        ──► Min-Heap of end times OR Line Sweep (+1 / -1)
-    └── Filtered non-overlapping list     ──► Greedy single variable (lastEndTime)
-
-Q3: Is the input ALREADY SORTED?
-    ├── Yes (e.g., Insert Interval)       ──► O(N) 3-Phase Single Pass (No sorting!)
-    └── No                                ──► O(N log N) Sort first
-```
+The animation at the top walks through these three questions.
 
 ---
 
@@ -87,6 +87,8 @@ Q3: Is the input ALREADY SORTED?
 
 ## 💻 Standard Code Skeletons for All 5 Patterns
 
+The C++ skeletons existed only in C++; each one now has a Java version with the same logic (marked "added"). In Java, sort with `Integer.compare`: a comparator like `a[1] - b[1]` overflows for large coordinates (LC 452 uses values down to $-2^{31}$).
+
 ### Pattern 1: Merge Overlapping (Sort by START)
 ```cpp
 sort(intervals.begin(), intervals.end()); // sorts by start ascending
@@ -103,6 +105,26 @@ for (int i = 1; i < intervals.size(); ++i) {
 return merged;
 ```
 
+**Java (added):**
+
+```java
+List<int[]> merged = new ArrayList<>();
+Arrays.sort(intervals, (a, b) -> Integer.compare(a[0], b[0])); // sort by start ascending
+merged.add(intervals[0]);
+
+for (int i = 1; i < intervals.length; ++i) {
+    int[] last = merged.get(merged.size() - 1);
+    if (intervals[i][0] <= last[1]) {
+        last[1] = Math.max(last[1], intervals[i][1]); // absorb & expand
+    } else {
+        merged.add(intervals[i]); // disjoint gap: lock previous block
+    }
+}
+return merged.toArray(new int[0][]);
+```
+
+![Dry run](svgs/im_merge.svg)
+
 ### Pattern 2: Minimum Rooms / Simultaneous Peak (Sort by START + Min-Heap)
 ```cpp
 sort(intervals.begin(), intervals.end()); // sort by start
@@ -116,6 +138,23 @@ for (const auto& interval : intervals) {
 }
 return minHeap.size(); // peak concurrent rooms
 ```
+
+**Java (added):**
+
+```java
+Arrays.sort(intervals, (a, b) -> Integer.compare(a[0], b[0])); // sort by start
+PriorityQueue<Integer> minHeap = new PriorityQueue<>(); // tracks active end times
+
+for (int[] interval : intervals) {
+    if (!minHeap.isEmpty() && interval[0] >= minHeap.peek()) {
+        minHeap.poll(); // room freed! Reuse it
+    }
+    minHeap.add(interval[1]); // allocate room until interval ends
+}
+return minHeap.size(); // peak concurrent rooms
+```
+
+![Dry run](svgs/im_rooms.svg)
 
 ### Pattern 3: Maximum Non-Overlapping / Min Removals (Sort by END)
 ```cpp
@@ -135,7 +174,26 @@ for (int i = 1; i < intervals.size(); ++i) {
 return intervals.size() - kept; // removals = total - kept
 ```
 
-### Pattern 4: Insert Interval (3-Phase Linear Scan, $O(N)$)
+**Java (added):**
+
+```java
+Arrays.sort(intervals, (a, b) -> Integer.compare(a[1], b[1])); // sort by end ascending
+
+int kept = 1;
+int lastEndTime = intervals[0][1];
+
+for (int i = 1; i < intervals.length; ++i) {
+    if (intervals[i][0] >= lastEndTime) { // non-overlapping
+        kept++;
+        lastEndTime = intervals[i][1];
+    }
+}
+return intervals.length - kept; // removals = total - kept
+```
+
+![Dry run](svgs/im_remove.svg)
+
+### Pattern 5: Insert Interval (3-Phase Linear Scan, $O(N)$)
 ```cpp
 vector<vector<int>> res;
 int i = 0, n = intervals.size();
@@ -159,7 +217,34 @@ while (i < n) {
 return res;
 ```
 
-### Pattern 5: Minimum Arrows to Burst Balloons (Sort by END)
+**Java (added):**
+
+```java
+List<int[]> res = new ArrayList<>();
+int i = 0, n = intervals.length;
+
+// Phase 1: Strictly before newInterval
+while (i < n && intervals[i][1] < newInterval[0]) {
+    res.add(intervals[i++]);
+}
+// Phase 2: Overlap & merge
+while (i < n && intervals[i][0] <= newInterval[1]) {
+    newInterval[0] = Math.min(newInterval[0], intervals[i][0]);
+    newInterval[1] = Math.max(newInterval[1], intervals[i][1]);
+    i++;
+}
+res.add(newInterval);
+
+// Phase 3: Strictly after newInterval
+while (i < n) {
+    res.add(intervals[i++]);
+}
+return res.toArray(new int[0][]);
+```
+
+![Dry run](svgs/im_insert.svg)
+
+### Pattern 4: Minimum Arrows to Burst Balloons (Sort by END)
 ```cpp
 sort(points.begin(), points.end(), [](const auto& a, const auto& b) {
     return a[1] < b[1]; // sort by end ascending
@@ -177,18 +262,39 @@ for (int i = 1; i < points.size(); ++i) {
 return arrows;
 ```
 
+**Java (added):**
+
+```java
+Arrays.sort(points, (a, b) -> Integer.compare(a[1], b[1])); // sort by end ascending
+
+int arrows = 1;
+long arrowPos = points[0][1];
+
+for (int i = 1; i < points.length; ++i) {
+    if (points[i][0] > arrowPos) { // balloon starts after arrow position
+        arrows++;
+        arrowPos = points[i][1]; // shoot new arrow at this balloon's end
+    }
+}
+return arrows;
+```
+
+![Dry run](svgs/im_arrows.svg)
+
 ---
 
 ## ⚡ The 30-Second Interview Pocket Card
 
-```
-┌────────────────────────────────────────────────────────────────────────┐
-│                      INTERVAL PROBLEMS QUICK RECALL                    │
-├────────────────────────────────────────────────────────────────────────┤
-│  • COMBINE / MERGE          ──►  Sort by START  (Expand right: max)    │
-│  • CONCURRENT PEAKS / ROOMS ──►  Sort by START  (Min-Heap of ends)     │
-│  • SELECT MAX / MIN REMOVE  ──►  Sort by END    (Greedy earliest end)  │
-│  • BURST BALLOONS           ──►  Sort by END    (Shoot at earliest end)│
-│  • INSERT INTO SORTED       ──►  NO SORT        (3-Phase: <, merge, >) │
-└────────────────────────────────────────────────────────────────────────┘
-```
+- **Combine / merge** → sort by START (expand right with `max`)
+- **Concurrent peaks / rooms** → sort by START (min-heap of ends)
+- **Select max / min remove** → sort by END (greedy earliest end)
+- **Burst balloons** → sort by END (shoot at the earliest end)
+- **Insert into sorted** → no sort (3 phases: before, merge, after)
+
+![Pocket card](svgs/im_card.svg)
+
+## Edge cases
+
+![Edge cases](svgs/imedge_cases.svg)
+
+The skeletons assume at least one interval (`intervals[0]`) and `start < end`, as in the LeetCode constraints.

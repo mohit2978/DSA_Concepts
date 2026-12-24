@@ -1,6 +1,6 @@
 # Reverse string
 
-## Reverse every word in a string
+## Q1. Reverse every word in a string
 
 
 Given an input string, containing upper-case and lower-case letters, digits, and spaces( ' ' ). A word is defined as a sequence of non-space characters. The words in s are separated by at least one space.
@@ -31,13 +31,17 @@ Output: "skills coding amazing"
 
 Explanation: The input string has leading and trailing spaces, as well as multiple spaces between the words "amazing", "coding", and "skills". After trimming the leading and trailing spaces and reducing the multiple spaces between words to a single space, the words are "amazing", "coding", and "skills". Reversing the order of these words gives "skills", "coding", and "amazing". The output string should not have any leading or trailing spaces and should have exactly one space between each word.
 
-### Constraints:
+### Constraints
 
 * **String Length:** $1 \le \text{s.length} \le 10^4$
 * **Character Set:** `s` contains English letters (upper-case and lower-case), digits, and spaces (`' '`).
 * **Content Guarantee:** There is at least one word in `s`.
 
-### Mycode
+![Reverse words question](svgs/rs_question.svg)
+
+### My code
+
+Collect the words in a list, reverse the list, then join the words with one space.
 
 ```cpp
 class Solution {
@@ -75,8 +79,48 @@ public:
 };
 ```
 
-## Very very imporatnt
-see string methods 
+The comment inside the code means: without `if(str.size()>0)`, the spaces at the end of example 2 produce an empty word; after the reversal it comes first and leaves a leading space.
+
+**Java (added; same logic as the C++ above):**
+
+```java
+class Solution {
+    public String reverseWords(String s) {
+        int n = s.length();
+        int i = 0;
+        List<String> strVec = new ArrayList<>();
+        while (i < n) {
+            while (i < n && s.charAt(i) == ' ') i++;
+            StringBuilder str = new StringBuilder();
+            while (i < n && s.charAt(i) != ' ') {
+                str.append(s.charAt(i++));
+            }
+            if (str.length() > 0) strVec.add(str.toString());
+            // without this check the spaces at the end give an empty word,
+            // which becomes a leading space after the reversal (example 2)
+        }
+        i = 0;
+        int j = strVec.size() - 1;
+        while (i < j) {
+            String t = strVec.get(i);
+            strVec.set(i++, strVec.get(j));
+            strVec.set(j--, t);
+        }
+        StringBuilder res = new StringBuilder();
+        i = 0;
+        while (i < strVec.size()) {
+            res.append(strVec.get(i));
+            if (i != strVec.size() - 1) res.append(" ");
+            i++;
+        }
+        return res.toString();
+    }
+}
+```
+
+![My code dry run](svgs/rs_dry.svg)
+
+## Very important: string methods
 
 | Method | Syntax | Description |
 | :--- | :--- | :--- |
@@ -95,7 +139,9 @@ see string methods
 | **From a starting index ($i$) with a specific length ($k$)** | `s.substr(i, k)` | `s.substring(i, i + k)` | `s.substr(2, 3)` returns "amp" / `s.substring(2, 5)` returns "amp" |
 
 ---
-### Now k is exclusive last index
+### Now k is the exclusive last index
+
+![substr versus substring](svgs/rs_substr.svg)
 
 🔢 Substring with Start and End IndicesThis table assumes:Start Index: $i$ (inclusive)
 
@@ -167,6 +213,33 @@ int main() {
 }
 ```
 
+**Java (added; the same demo):** in Java, `substring` takes the END index, not the length.
+
+```java
+public class Main {
+    public static void main(String[] args) {
+        String s = "Programming";
+
+        // 1. Define the indices
+        int startIndex = 3;  // i (inclusive start)
+        int endIndex = 7;    // k (exclusive end: stops BEFORE index 7)
+
+        // 2. Calculate the length
+        int length = endIndex - startIndex; // 7 - 3 = 4
+
+        // 3. Extract the substring: Java takes the END index, not the length
+        String result = s.substring(startIndex, endIndex);
+
+        System.out.println("Original String: " + s);
+        System.out.println("Start Index (i): " + startIndex);
+        System.out.println("End Index (k, exclusive): " + endIndex);
+        System.out.println("Calculated Length: " + length);
+        System.out.println("Resulting Substring: " + result);
+        // Output: Resulting Substring: gram
+    }
+}
+```
+
 #### Output
 
 ```text
@@ -176,7 +249,7 @@ End Index (k, exclusive): 7
 Calculated Length: 4
 Resulting Substring: gram
 ```
-Now our question code becomes
+With `substr` (start, length), the question code becomes:
 
 ```cpp
 class Solution {
@@ -210,6 +283,41 @@ public:
 };
 ```
 
+**Java (added; same logic as the C++ above):**
+
+```java
+class Solution {
+    public String reverseWords(String s) {
+        int n = s.length();
+        int i = 0;
+        List<String> strVec = new ArrayList<>();
+        while (i < n) {
+            while (i < n && s.charAt(i) == ' ') i++;
+            int k = i;
+            while (i < n && s.charAt(i) != ' ') {
+                i++;
+            }
+            if (i != k) strVec.add(s.substring(k, i)); // end index i is exclusive
+        }
+        i = 0;
+        int j = strVec.size() - 1;
+        while (i < j) {
+            String t = strVec.get(i);
+            strVec.set(i++, strVec.get(j));
+            strVec.set(j--, t);
+        }
+        StringBuilder res = new StringBuilder();
+        i = 0;
+        while (i < strVec.size()) {
+            res.append(strVec.get(i));
+            if (i != strVec.size() - 1) res.append(" ");
+            i++;
+        }
+        return res.toString();
+    }
+}
+```
+
 ### Complexity Analysis:
 - Time Complexity: O(n) (where n is the length of the input string)
 
@@ -221,7 +329,9 @@ Each word is stored in a list and then concatenated in reverse order, which also
 The words list stores each extracted word, requiring O(k) space, where k is the total number of characters in all words (essentially O(n)).
 The result string requires O(n) space as well.
 
-Let us see sc with O(1) solution
+### O(1) extra space solution
+
+Reverse the whole string, then copy each word to the front and reverse it back. In C++ this works inside `s` itself.
 
 ```cpp
 class Solution {
@@ -256,8 +366,52 @@ public:
 };
 ```
 
+**Java (added; same logic as the C++ above):**
 
-# Sort Characters by Frequency
+```java
+class Solution {
+    private void reverseString(char[] s, int start, int end) {
+        while (start < end) {
+            char t = s[start];
+            s[start++] = s[end];
+            s[end--] = t;
+        }
+    }
+
+    public String reverseWords(String str) {
+        char[] s = str.toCharArray(); // Java strings are immutable: work on a copy
+        int n = s.length;
+        reverseString(s, 0, n - 1);
+        int i = 0, j = 0, st = 0, ed = 0;
+        while (i < n) {
+            while (i < n && s[i] == ' ') i++;
+            if (i == n) break;
+            st = j;
+            while (i < n && s[i] != ' ') {
+                s[j++] = s[i++];
+            }
+            ed = j - 1;
+            reverseString(s, st, ed);
+            if (i < n) {
+                s[j++] = ' ';
+            }
+        }
+        if (j > 0 && s[j - 1] == ' ') j--;
+        return new String(s, 0, j);
+    }
+}
+```
+
+In Java a `String` can not be changed, so the code works on a `char[]` copy: that copy is $O(n)$ extra space. The $O(1)$ claim holds only in C++, where `s` itself is changed.
+
+![In-place dry run](svgs/rs_inplace.svg)
+
+### Edge cases
+
+![Reverse words edge cases](svgs/rsedge_cases.svg)
+
+
+# Q2. Sort Characters by Frequency
 
 **Difficulty:** Easy
 
@@ -302,6 +456,8 @@ If two or more characters have the same frequency, then arrange them in alphabet
 * `1 <= s.length <= 10^5`
 * `s` consists of only lowercase English characters.
 
+![Frequency sort question](svgs/fs_question.svg)
+
 
 
 ```cpp
@@ -335,6 +491,37 @@ class Solution {
 
 };
 ```
+
+**Java (added; same logic as the C++ above):**
+
+```java
+class Solution {
+    public char[] frequencySort(String s) {
+        char[] ch = new char[26];
+        int[] cnt = new int[26];
+        Arrays.fill(ch, ' ');
+        for (char c : s.toCharArray()) {
+            int val = c - 'a';
+            if (ch[val] == ' ') ch[val] = c;
+            cnt[val]++;
+        }
+
+        Integer[] idx = new Integer[26];
+        for (int k = 0; k < 26; k++) idx[k] = k;
+        Arrays.sort(idx, (a, b) -> cnt[a] != cnt[b] ? cnt[b] - cnt[a] : ch[a] - ch[b]);
+
+        StringBuilder res = new StringBuilder();
+        int i = 0;
+        while (i < 26 && ch[idx[i]] != ' ') {
+            res.append(ch[idx[i]]);
+            i++;
+        }
+        return res.toString().toCharArray();
+    }
+}
+```
+
+![Frequency sort dry run](svgs/fs_dry.svg)
 ## Time & Space Complexity Analysis
 
 ### Time Complexity — O(n)
@@ -423,3 +610,6 @@ Same reason sort is O(1):
 
 > The trick that makes this O(1) space is using a **fixed-size array indexed by character** instead of a hashmap. A hashmap would be O(k) where k = unique chars — still bounded by 26 here, but the intent is less clear. The fixed array makes the O(1) guarantee explicit and obvious.
 
+### Edge cases
+
+![Frequency sort edge cases](svgs/fsedge_cases.svg)

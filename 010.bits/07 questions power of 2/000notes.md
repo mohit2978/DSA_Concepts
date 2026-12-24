@@ -1,5 +1,3 @@
-
-
 ## Question 1. Power of Two (231)
 
 Given an integer n, return true if n is a power of two, otherwise false. A power of two has the form 2^x for a nonnegative integer x.
@@ -8,19 +6,9 @@ Examples: n=1 -> true (2^0=1); n=16 -> true (2^4=16); n=3 -> false.
 
 Constraint: -2^31 <= n <= 2^31-1. Follow-up: solve without loops or recursion. The notes also ask to avoid division and remainder operators.
 
+![Power of Two: what it asks](svgs/p2_question.svg)
+
 First approach: count the set bits of a positive value. A power of two has exactly one set bit. Reject nonpositive inputs.
-
-
-### C++
-
-```cpp
-bool isPowerOfTwoByCount(int n) {
-    if(n<=0) return false;
-    int count=0;
-    while(n>0) { n-=n&-n; ++count; }
-    return count==1;
-}
-```
 
 ### Java
 
@@ -39,17 +27,13 @@ static boolean isPowerOfTwoByCount(int n) {
 
 2^k is a 1 followed by k zeros. Subtracting 1 gives k low ones instead. Their AND is zero. For a general positive n, n & (n-1) clears exactly the lowest set bit, leaving every higher bit unchanged. Therefore this expression is zero exactly when n has one set bit. The n>0 guard rejects zero and negative values. Powers of positive 2 cannot be negative.
 
-### C++
-
-```cpp
-bool isPowerOfTwo(int n) { return n>0 && (n&(n-1))==0; }
-```
-
 ### Java
 
 ```java
 static boolean isPowerOfTwo(int n) { return n>0 && (n&(n-1))==0; }
 ```
+
+![n > 0 && (n & (n-1)) == 0](svgs/p2_trick.svg)
 
 **Complexity:** O(1) time and space: one subtraction, one AND, and two comparisons, with no loop.
 
@@ -61,22 +45,17 @@ The two's-complement pattern -n instead preserves the lowest set bit and its tra
 
 Let x=n & (n-1), y=n & -n. Their set bits are disjoint and n=x OR y. For n=104, x=1100000 and y=0001000, whose OR is 1101000.
 
-### C++
-
-```cpp
-#include <cstdint>
-bool isPowerOfTwoByMask(std::uint32_t n) { return n!=0 && (n&(0u-n))==n; }
-```
-
 ### Java
 
 ```java
 static boolean isPowerOfTwoByMask(int n) { return n>0 && (n & -n)==n; }
 ```
 
-![Removing versus isolating the lowest set bit](svgs/n-minus-one-versus-negative.svg)
+![n - 1 removes the lowest 1, -n isolates it](svgs/p2_mask.svg)
 
 **Complexity:** O(1) time and space for each fixed-width formula.
+
+![Question 1: edge cases](svgs/p2edge_cases.svg)
 
 ## ASCII reference table
 
@@ -221,23 +200,11 @@ Examples: n=16 -> true; n=5 -> false; n=1 -> true.
 
 Constraint: -2^31 <= n <= 2^31-1. Follow-up: solve without loops or recursion. The notes additionally avoid division and remainder in the final implementation.
 
+![Power of Four: what it asks](svgs/p4_question.svg)
+
 4^0=1 (1), 4^1=4 (100), 4^2=16 (10000), 4^3=64 (1000000), 4^4=256 (100000000). Two conditions are necessary: n must be a positive power of two, and the number of trailing zeros must be even. Equivalently, its lone set bit is at zero-based position 0,2,4,..., which is one-based position 1,3,5,... .
 
-![Powers of four: even zero-based set-bit positions](svgs/power-four.svg)
-
-### C++
-
-```cpp
-bool isPowerOfFourByDivision(int n) {
-    if(n<=0 || (n&(n-1))!=0) return false;
-    int count=0;
-    while(n>0) {
-        if(n%2==0) { ++count; n/=2; }
-        else break;
-    }
-    return count%2==0;
-}
-```
+![Power of four: the 1 must sit at an even bit](svgs/p4_positions.svg)
 
 ### Java
 
@@ -261,17 +228,6 @@ After the power-of-two test, shift until n becomes 1 and count the shifts. Check
 
 In a fixed four-bit illustration, 1101 shifted arithmetically right by one becomes 1110, while 0010 shifted right becomes 0001. Logical shift of 1101 yields 0110. These illustrations use four-bit signed patterns; a Java int actually has 32 bits.
 
-### C++
-
-```cpp
-bool isPowerOfFourByShift(int n) {
-    if(n<=0 || (n&(n-1))!=0) return false;
-    int count=0;
-    while(n!=1) { ++count; n >>= 1; }
-    return (count&1)==0;
-}
-```
-
 ### Java
 
 ```java
@@ -283,19 +239,13 @@ static boolean isPowerOfFourByShift(int n) {
 }
 ```
 
+![Shift version: 64 and 32](svgs/p4_shift.svg)
+
 **Complexity:** O(log n) time and O(1) space; each shift removes one trailing zero.
 
 ### Constant-time alternating-bit mask
 
 0x55555555 is 01010101 repeated across 32 bits. It selects even zero-based positions, exactly the positions allowed for powers of four. Return true when n>0, n has only one set bit, and that bit intersects the mask. Each hexadecimal digit encodes four binary bits; eight hexadecimal digits encode 32 bits.
-
-### C++
-
-```cpp
-bool isPowerOfFour(int n) {
-    return n>0 && (n&(n-1))==0 && (n&0x55555555)!=0;
-}
-```
 
 ### Java
 
@@ -307,26 +257,17 @@ static boolean isPowerOfFour(int n) {
 
 **Complexity:** O(1) time and O(1) space: a fixed number of bit tests.
 
+![Question 2: edge cases](svgs/p4edge_cases.svg)
+
 ## Question 3. XOR of the sums of all ordered pairs
 
 Given an array a, form the sum a[i]+a[j] for every ordered pair (i,j), including i=j, and XOR all those sums. The displayed bounds are 1 <= N <= 10^9 and 1 <= a[i] <= 10^9.
 
 For [a,b,c,d], there are 16 sums. Every off-diagonal pair occurs twice: (a+b) and (b+a), (a+c) and (c+a), and so on. Equal values XOR to zero. Only a+a, b+b, c+c, d+d remain. Thus the result is (2a) XOR (2b) XOR (2c) XOR (2d), which equals (a XOR b XOR c XOR d) shifted left once. This relies on ordered pairs including the diagonal; changing the definition changes the answer.
 
-![All ordered pair sums for [a, b, c, d]](svgs/pair-sums.svg)
+![XOR of all pair sums: only the diagonal survives](svgs/ps_logic.svg)
 
 xorSum=2a^2b^2c^2d
-
-### C++
-
-```cpp
-#include <vector>
-long long xorPairSums(const std::vector<int>& a) {
-    long long ans=0;
-    for(int v:a) ans ^= (static_cast<long long>(v)<<1);
-    return ans;
-}
-```
 
 ### Java
 
@@ -338,11 +279,15 @@ static long xorPairSums(int[] a) {
 }
 ```
 
+![Dry run: [1, 2, 3, 5]](svgs/ps_dry.svg)
+
 **Complexity:** O(n) time for one pass, O(1) auxiliary space. The brute-force enumeration costs O(n^2) time; neither approach needs to store the sums.
+
+![Question 3: edge cases](svgs/psedge_cases.svg)
 
 ## Question 4. Count triplets with equal XOR in adjacent ranges
 
-Choose three boundaries i<j<k so that XOR of a[i..j-1] equals XOR of a[j..k-1]. Count all such triplets. Both ranges are nonempty, and k is an exclusive boundary that may equal the array length. No numeric constraints are shown for this handwritten question.
+Choose three boundaries i<j<k so that XOR of a[i..j-1] equals XOR of a[j..k-1]. Count all such triplets. Both ranges are nonempty, and k is an exclusive boundary that may equal the array length. The notes give no constraints (LeetCode 1442 uses 1 <= arr.length <= 300 and 1 <= arr[i] <= 10^8).
 
 If the two XORs are equal, their combined XOR is zero. Conversely, if XOR of a[i..k-1] is zero, every split boundary j in i+1 through k-1 gives equal XORs. There are k-i-1 such boundaries. The implementation below instead names the last included array index k; for that convention the contribution is k-i. This explains the count += k-i line without an off-by-one error.
 
@@ -350,24 +295,9 @@ With the symbolic array a,b,c,d,e,f,g,h,i,j,k,l,m,..., choose boundaries before 
 
 Use nested loops to scan all possible combined subarrays. Carry forward the running XOR while extending the right endpoint; when it becomes zero, add the number of possible split positions.
 
-![alt text](<003_231018_213631(23).jpg>) ![alt text](<003_231018_213631(24).jpg>) ![alt text](<003_231018_213631(25).jpg>) ![alt text](<003_231018_213631(26).jpg>) ![alt text](<003_231018_213631(27).jpg>) ![alt text](<003_231018_213631(28).jpg>)
+![Count triplets: equal XORs means a zero-XOR segment](svgs/tr_logic.svg)
 
-### C++
-
-```cpp
-#include <vector>
-long long countTriplets(const std::vector<int>& arr) {
-    long long count=0;
-    for(int i=0;i<(int)arr.size();++i) {
-        int xorValue=arr[i];
-        for(int k=i+1;k<(int)arr.size();++k) {
-            xorValue ^= arr[k];
-            if(xorValue==0) count += k-i;
-        }
-    }
-    return count;
-}
-```
+![Counting integers in a range](svgs/tr_count.svg)
 
 ### Java
 
@@ -385,7 +315,11 @@ static long countTriplets(int[] arr) {
 }
 ```
 
+![Dry run: [2, 3, 1, 6, 7]](svgs/tr_dry.svg)
+
 **Complexity:** O(n^2) time for all endpoint pairs with an O(1) XOR update each; O(1) auxiliary space. A wide count avoids overflow when many triplets exist.
+
+![Question 4: edge cases](svgs/tredge_cases.svg)
 
 ## Question 5 Reduce a positive integer to one
 
@@ -397,21 +331,7 @@ The worked inputs include 3,4,5,9,13,15,17,19. Examples: 8 -> 4 -> 2 -> 1 requir
 
 Recursive method: return 0 at 1. For an even value recurse on n/2 and add 1. For an odd value recurse on both n-1 and n+1, take the minimum, and add 1. Repeated states can be cached with memoization. Always subtracting for odd numbers is not optimal, as 15 shows; choosing the numerically nearest power of two is not the full rule either.
 
- ![alt text](<003_231018_213631(29).jpg>) ![alt text](<003_231018_213631(30).jpg>) ![alt text](<003_231018_213631(31).jpg>) ![alt text](<003_231018_213631(32).jpg>) ![alt text](<003_231018_213631(33).jpg>) ![alt text](<003_231018_213631(34).jpg>) ![alt text](<003_231018_213631(35).jpg>) ![alt text](<003_231018_213631(36).jpg>) ![alt text](<003_231018_213631(37).jpg>) ![alt text](<003_231018_213631(38).jpg>) ![alt text](<003_231018_213631(39).jpg>) ![alt text](<003_231018_213631(40).jpg>)
-
-
-![Reduce to one: original worked inputs](svgs/reduce-one-paths.svg)
-
-### C++
-
-```cpp
-#include <algorithm>
-int reduceToOneRecursive(long long n) {
-    if(n==1) return 0;
-    if((n&1)==0) return 1+reduceToOneRecursive(n/2);
-    return 1+std::min(reduceToOneRecursive(n-1),reduceToOneRecursive(n+1));
-}
-```
+![Reduce N to 1: what it asks](svgs/rd_question.svg)
 
 ### Java
 
@@ -433,22 +353,9 @@ Even values (4x and 4x+2) must be divided by two. For odd values:
 - 4x+3 ends in 11. Prefer adding 1, yielding 4x+4, then 2x+2, then x+1. Subtraction yields 4x+2, then 2x+1, then an extra choice toward x or x+1. Clearing the run of trailing ones creates more immediately removable zeros. The branches can tie, as for 19.
 - The exception is n=3: subtract to 2, then 1. Adding to 4 takes an extra operation.
 
+![Greedy rule: the last two bits decide](svgs/rd_rule.svg)
+
 Test the two low bits with n & 3: result 1 means 4x+1, result 3 means 4x+3. The complete table of small worked values is 1:0, 2:1, 3:2, 4:2, 5:3, 6:3, 7:4, 8:3, 9:4, 12:4, 13:5, 14:5, 15:5, 16:4, 17:5, 19:6 (value:minimum steps).
-
-### C++
-
-```cpp
-int reduceToOne(long long n) {
-    int steps=0;
-    while(n>1) {
-        if((n&1)==0) n/=2;
-        else if(n==3 || (n&3)==1) --n;
-        else ++n;
-        ++steps;
-    }
-    return steps;
-}
-```
 
 ### Java
 
@@ -465,47 +372,8 @@ static int reduceToOne(long n) {
 }
 ```
 
+![Dry run: greedy on 15, 13, 19, 9](svgs/rd_dry.svg)
+
 **Complexity:** O(log n) time because at most a constant number of steps is needed before the value is halved; O(1) auxiliary space for the current value and count.
 
-
-
-               
-
-
-
-
-
-                         
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+![Question 5: edge cases](svgs/rdedge_cases.svg)

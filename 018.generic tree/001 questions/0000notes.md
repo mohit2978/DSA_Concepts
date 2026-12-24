@@ -1,4 +1,4 @@
-# Q1 3965. Finish Time of Tasks I
+# Q1. Finish Time of Tasks I (LeetCode 3965)
 ## Problem Description
 
 LC https://leetcode.com/problems/finish-time-of-tasks-i/
@@ -14,7 +14,6 @@ Finish time is computed recursively:
   - finish time = `latest + ownDuration`
 
 Return the finish time of task 0.
-
 
 ## Examples
 
@@ -64,6 +63,8 @@ Explanation:
   - `ownDuration = (latest - earliest) + baseTime[0] = (8 - 3) + 5 = 10`
   - finish time of task 0 = `latest + ownDuration = 8 + 10 = 18`
 
+![Question](svgs/ft_question.svg)
+
 ## Constraints
 
 - `1 <= n <= 10^5`
@@ -75,7 +76,13 @@ Explanation:
 - `baseTime.length == n`
 - `1 <= baseTime[i] <= 10^5`
 
-## Analysis of the Solution
+## Logic
+
+![The formula and the order](svgs/ft_logic.svg)
+
+## My solution (recursive DFS)
+
+The C++ code stays; a Java version with the same logic is added after it.
 
 ```cpp
 class Solution {
@@ -105,6 +112,39 @@ public:
 };
 ```
 
+**Java (added; same logic as the C++ above):**
+
+```java
+class Solution {
+    private long dfs(List<List<Integer>> graph, int[] baseTime, int u) {
+        if (graph.get(u).size() == 0) return baseTime[u];
+        long ear = Long.MAX_VALUE;
+        long latest = Long.MIN_VALUE;
+
+        for (int i = 0; i < graph.get(u).size(); i++) {
+            long tres = dfs(graph, baseTime, graph.get(u).get(i));
+            ear = Math.min(tres, ear);
+            latest = Math.max(latest, tres);
+        }
+        long own = (latest - ear) + baseTime[u];
+        return own + latest;
+    }
+
+    public long finishTime(int n, int[][] edges, int[] baseTime) {
+        List<List<Integer>> graph = new ArrayList<>();
+        for (int i = 0; i < n; i++) graph.add(new ArrayList<>());
+        for (int i = 0; i < edges.length; i++) {
+            int u = edges[i][0];
+            int v = edges[i][1];
+            graph.get(u).add(v);
+        }
+        return dfs(graph, baseTime, 0);
+    }
+}
+```
+
+![Recursive dry run](svgs/ft_dry.svg)
+
 **Logic walkthrough:**
 
 1. **Graph construction**: Since `edges[i] = [ui, vi]` means `ui` is the parent of `vi`, building `graph[u].push_back(v)` directly gives a child adjacency list — no need to worry about direction or build an undirected graph and track parents/visited, since the tree is already rooted and directed correctly. This is correct and a nice simplification.
@@ -121,21 +161,25 @@ public:
    - Example 1 (chain 0→1→2, baseTime=[9,5,3]): leaf 2 → 3; node 1: ear=latest=3, own=5, return 3+5=8; node 0: ear=latest=8, own=9, return 8+9=17. ✅ Matches expected output.
    - Example 3 also checks out following the same logic. ✅
 
-5. **Data types**: Using `long long` for accumulation is safe given constraints (`n` up to 1e5, `baseTime[i]` up to 1e5), though even `int` would likely suffice since values don't compound multiplicatively — but `long long` is a safe choice and avoids any overflow concerns.
+5. **Data types**: `long long` is needed; `int` is **not** enough. The finish time is `2 · latest − earliest + base`, so in a tree where every node has one small leaf child next to a big subtree, the value **doubles** at every level. About 140 such tasks already pass $2^{63}$, so even `long long` only works because the tests keep the answer small; the constraints alone do not guarantee it.
+
+   ![How big can the finish time get](svgs/ft_growth.svg)
+
+   Also: `LONG_MAX` is only $2^{31} - 1$ on Windows compilers (checked here). The safe constant is `LLONG_MAX`.
 
 6. **Complexity**: This is a standard tree DFS, visiting each node exactly once and processing each edge once → **O(n) time, O(n) space** (including recursion stack and graph storage). This is optimal for this problem.
 
-7. **Potential issue — recursion depth**: For `n` up to `10^5`, if the tree is heavily skewed (e.g., a long chain, as in Example 1's pattern), the recursion depth could reach ~10^5. This **could cause a stack overflow** in some environments/judges, since each stack frame holds local variables (`ear`, `latest`, `own`, `tres`, loop index) — though LeetCode's C++ judge typically allows fairly deep recursion (often fine up to 10^5 depth, but it's environment-dependent and a known risk for "size n linear chain" tree problems). An iterative post-order traversal would be a safer alternative if you hit a stack overflow / TLE-by-crash on the judge.
+7. **Potential issue — recursion depth** (tested in Java: a chain of $10^5$ tasks throws `StackOverflowError` with the default stack, the iterative version returns `10000000000`): For `n` up to `10^5`, if the tree is heavily skewed (e.g., a long chain, as in Example 1's pattern), the recursion depth could reach ~10^5. This **could cause a stack overflow** in some environments/judges, since each stack frame holds local variables (`ear`, `latest`, `own`, `tres`, loop index) — though LeetCode's C++ judge typically allows fairly deep recursion (often fine up to 10^5 depth, but it's environment-dependent and a known risk for "size n linear chain" tree problems). An iterative post-order traversal would be a safer alternative if you hit a stack overflow / TLE-by-crash on the judge.
 
-8. **Minor style note**: The class declaration is missing a trailing semicolon (`};`) in your pasted code — but that's likely just a copy-paste artifact, not a logic issue.
+8. **Style note**: the code above does end with `};` (the old note said it was missing).
 
 ## Verdict
 
 The solution is **logically correct** and directly translates the problem's recursive definition into code, with correct tree construction (using directed parent→child edges, avoiding the need for a separate `visited` array). It runs in optimal O(n) time and space. The only real risk is recursion depth on skewed/chain-like trees at `n = 10^5`, which could cause a stack overflow on some judges — worth keeping in mind if you see a runtime error rather than a wrong-answer verdict.
 
-## Someone else solution!!
+## Another solution: iterative DFS
 
-Itartive DFS
+Phase 1 collects the nodes in preorder with a stack; phase 2 walks that list backwards, so every child is finished before its parent.
 
 ```cpp
 class Solution {
@@ -174,17 +218,48 @@ public:
 };
 ```
 
+**Java (added; same logic as the C++ above):**
 
+```java
+class Solution {
+    public long finishTime(int n, int[][] edges, int[] baseTime) {
+        List<List<Integer>> adj = new ArrayList<>();
+        for (int i = 0; i < n; i++) adj.add(new ArrayList<>());
+        for (int i = 0; i < edges.length; i++) {
+            int u = edges[i][0], v = edges[i][1];
+            adj.get(u).add(v);
+        }
+        List<Integer> temp = new ArrayList<>();
+        Deque<Integer> st = new ArrayDeque<>();
+        st.push(0);
+        while (!st.isEmpty()) {
+            int u = st.pop();
+            temp.add(u);
+            for (int v : adj.get(u)) st.push(v);
+        }
+        long[] ft = new long[n];
 
+        for (int idx = temp.size() - 1; idx >= 0; idx--) {
+            int u = temp.get(idx);
+            if (adj.get(u).size() == 0) ft[u] = baseTime[u];
+            else {
+                long mini = Long.MAX_VALUE, maxi = 0;
+                for (int v : adj.get(u)) {
+                    long f = ft[v];
+                    mini = Math.min(mini, f);
+                    maxi = Math.max(maxi, f);
+                }
+                long own = (maxi - mini) + baseTime[u];
+                ft[u] = own + maxi;
+            }
+        }
+        return ft[0];
+    }
+}
+```
 
+![Iterative dry run](svgs/ft_iter.svg)
 
+### Edge cases
 
-
-
-
-
-
-
-
-
-
+![Edge cases](svgs/ftedge_cases.svg)

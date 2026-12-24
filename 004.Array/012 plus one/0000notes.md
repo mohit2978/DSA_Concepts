@@ -1,4 +1,3 @@
-# Notes
 
 # 66. Plus One
 

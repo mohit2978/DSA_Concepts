@@ -1,6 +1,6 @@
-# Q1  Power set 
+# Q1. Power set
 
-This can be acheieved by recusrion but let us see this way too
+This can be done with recursion, but here is the bitmask way.
 
 # Power Set Generation via Bitmasking
 
@@ -15,6 +15,8 @@ Every subset is represented by a binary number between $0$ and $2^n - 1$.
 | **1** | `0 0 1` | 0th bit set | `[10]` |
 | **3** | `0 1 1` | 0th & 1st bits set | `[10, 20]` |
 | **7** | `1 1 1` | All bits set | `[10, 20, 30]` |
+
+![Bits as a checklist](svgs/ps_checklist.svg)
 
 ---
 
@@ -37,7 +39,7 @@ Every subset is represented by a binary number between $0$ and $2^n - 1$.
 ---
 
 ### 3. C++ vs. Java Observation
-In your code, you noted:
+The C++ version of this code (removed below, because the Java version has the same logic) had the comment:
 > `if(val & (1 << i))` // In cpp this works but in java you need to put != 0
 
 **The Physics of the Language:**
@@ -60,88 +62,7 @@ In your code, you noted:
 - **Key Advantage:** It is iterative and avoids the overhead of recursion/backtracking.
 - **Key Disadvantage:** It doesn't handle duplicate elements in the input array as easily as backtracking does.
 
-### Cpp code
-
-```cpp
-#include<bits/stdc++.h>
-using namespace std;
-
-class Solution {
-public:
-
-    vector<vector<int>> powerSet(vector<int>& nums) {
-        
-
-        int n = nums.size();
-    
-        vector<vector<int>> ans;
-
-        int count = (1 << n);
-        
-
-        for(int val = 0; val < count; val++) {
-            
-
-            vector<int> subset;
-            
-            for(int i=0; i < n; i++) {
-                if(val & (1 << i)) {//In cpp this works but in java you need to put !=0
-                    subset.push_back(nums[i]);
-                }
-            }
-
-            ans.push_back(subset);
-        }
-
-        return ans;
-    }
-};
-/*
-In Java, the & operator performs a bitwise AND, but the result is still an int. Java expects a boolean expression inside an if statement, and:
-
-i & (1 << j) returns an int, not a boolean
-
-So this is a compilation error
-
-so use if ((i & (1 << j)) != 0)  in java
-
-In C/C++, it's fine to use just if (i & (1 << j)) because non-zero integers are treated as true, but Java is stricter and requires explicit boolean expressions.
-*/
-
-int main() {
-    vector<int> nums = {1, 2, 3};
-
-    Solution sol; 
-
-    vector<vector<int>> ans = sol.powerSet(nums);
-    
-    sort(ans.begin(), ans.end());
-
-    cout << "The power set for the given array is: " << endl;
-    
-    for(int i=0; i < ans.size(); i++) {
-        for(int j=0; j < ans[i].size(); j++) {
-            cout << ans[i][j] << " ";        
-        }
-        cout << endl;
-    }
-    
-    return 0;
-}
-
-/*
-Output:
-1 
-1 2 
-1 2 3 
-1 3 
-2 
-2 3 
-3 
-*/
-```
-
-### Java
+### Code
 
 ```java
 import java.util.*;
@@ -192,9 +113,9 @@ class PowerSetExample {
 - `1101 & 0100` = `0100` (4)
 - **Result:** True (The 2nd bit is ON).
 
-In context of power set we are checking that from range 0 to 2^n we have a value and in that value if 1 is set than we put that number in set
+![The bit probe](svgs/ps_probe.svg)
 
-Every index is treated as an bit posistion in number
+In the power set we go through every value from 0 to $2^n - 1$; for each value, every bit that is 1 puts its number into the subset. Every index is treated as a bit position of the number.
 
 # The Bit-to-Index Mapping
 
@@ -212,28 +133,11 @@ If `val = 6` (Binary `110`):
 - Bit 2: `1` (Take `nums[2]` / C)
 - **Resulting Subset:** `[B, C]`
 
-### Java code
-
-### C++
-
-```cpp
-#include <vector>
-std::vector<std::vector<int>> powerSet(const std::vector<int>& nums) {
-    std::vector<std::vector<int>> res;
-    int limit=1<<nums.size();
-    for(int i=0;i<limit;++i) {
-        std::vector<int> subset;
-        for(int j=0;j<(int)nums.size();++j) if((i&(1<<j))!=0) subset.push_back(nums[j]);
-        res.push_back(subset);
-    }
-    return res;
-}
-```
+### Second version
 
 ### Java
 
 ```java
-
 import java.util.*;
 class Solution {
     public List<List<Integer>> powerSet(int[] nums) {
@@ -289,22 +193,27 @@ j loop over n bits as for subset of n number we need n bits to represent number 
 if bit is 1 then add that number else not
 */
 ```
+
+> The comment at the end of this code lists `001={3}`, `100={1}`. With this code, bit 0 picks `nums[0]`, so `001` is `{1}` and `100` is `{3}`; the comment reads the bits from the other side. The printed output above the comment is correct.
+
+![Dry run](svgs/ps_dry.svg)
+
+### Edge cases
+
+![Power set edge cases](svgs/psedge_cases.svg)
 ## Question 2. Determine whether a subset reaches the target sum
 
 # Meet in the middle
 
 The Meet-in-the-Middle algorithm is a "Search Space Reduction" technique. It is essentially the "Divide and Conquer" of Brute Force.You use it when your search space is too big for a simple recursion ($O(2^n)$) but doesn't have the structure for Dynamic Programming.
 
-
 ## 1. The Physics: "Split and Merge"
 
 - If you have $N$ elements and you try to find a subset sum, a normal Brute Force check is $O(2^N)$.
 
-- If $N = 40$, $2^{40}$ is roughly 1 trillion operations (Way too slow for an interview).But if you split the array into two halves of $N=20$:$2^{20}$ is only 1 million operations (Very fast).
+- If $N = 40$, $2^{40}$ is roughly 1 trillion operations (way too slow). But if you split the array into two halves of 20: $2^{20}$ is only about 1 million operations (very fast).
 
 - The algorithm generates all possibilities for the first half, all for the second half, and then "meets in the middle" to find a combination that hits the target.
-
-
 
 ## 2. The Step-by-Step Logic
 
@@ -321,12 +230,14 @@ Find: Search for Needed in the stored results of Part A using Binary Search or a
 | Feature | Brute Force ($2^n$) | Meet-in-the-Middle ($2^{n/2}$) |
 | :--- | :--- | :--- |
 | **Operations ($n=40$)** | $\approx 1.1 \times 10^{12}$ | $\approx 2.1 \times 10^6$ |
-| **Time (Approx)** | Years | Milliseconds |
+| **Time (Approx)** | Minutes to hours | Milliseconds |
 | **Time Complexity** | $O(2^n)$ | $O(2^{n/2} \cdot n)$ |
 | **Space Complexity** | $O(1)$ or $O(n)$ | $O(2^{n/2})$ |
 | **Primary Trade-off** | Slow, but memory efficient. | Extremely fast, but high memory usage. |
 
-# Dp vs meet in middle 
+![Why splitting helps](svgs/mm_growth.svg)
+
+# DP vs meet in the middle
 
 for the standard Subset Sum problem, DP is usually the king. However, there is a "Physics" reason why DP isn't always possible, and that’s where Meet-in-the-Middle takes over.
 
@@ -371,78 +282,9 @@ If an interviewer gives you a Subset Sum problem, always ask: **"What is the ran
 - If they say 10,000: Say "I'll use DP."
 - If they say $10^{15}$: Say "DP won't work due to space; I'll use Meet-in-the-Middle."
 
-## Meet in middle for subset sum
-```cpp
-#include <iostream>
-#include <vector>
-#include <algorithm>
+![DP or meet in the middle](svgs/mm_choice.svg)
 
-using namespace std;
-
-typedef long long ll;
-
-// Helper function to generate all possible subset sums for a given half
-void generateSums(const vector<int>& arr, vector<ll>& sums) {
-    int n = arr.size();
-    // There are 2^n possible subsets
-    for (int i = 0; i < (1 << n); i++) {
-        ll currentSum = 0;
-        for (int j = 0; j < n; j++) {
-            // If the j-th bit is set, include arr[j] in the sum
-            if (i & (1 << j)) {
-                currentSum += arr[j];
-            }
-        }
-        sums.push_back(currentSum);
-    }
-}
-
-bool meetInTheMiddle(vector<int>& nums, ll target) {
-    int n = nums.size();
-    
-    // 1. Split the array into two halves
-    vector<int> leftHalf, rightHalf;
-    for (int i = 0; i < n; i++) {
-        if (i < n / 2) leftHalf.push_back(nums[i]);
-        else rightHalf.push_back(nums[i]);
-    }
-
-    // 2. Generate all possible sums for both halves
-    vector<ll> leftSums, rightSums;
-    generateSums(leftHalf, leftSums);
-    generateSums(rightHalf, rightSums);
-
-    // 3. Sort the second half to enable Binary Search
-    sort(rightSums.begin(), rightSums.end());
-
-    // 4. For every sum in the first half, find the "Needed" value in the second
-    for (ll s : leftSums) {
-        ll needed = target - s;
-        // Use binary search (binary_search returns true/false)
-        if (binary_search(rightSums.begin(), rightSums.end(), needed)) {
-            return true; 
-        }
-    }
-
-    return false;
-}
-
-int main() {
-    // Example: N=4 but imagine N=40. Target is huge.
-    vector<int> nums = {10, 20, 30, 40};
-    ll target = 50;
-
-    if (meetInTheMiddle(nums, target)) {
-        cout << "Target " << target << " can be formed!" << endl;
-    } else {
-        cout << "Target cannot be formed." << endl;
-    }
-
-    return 0;
-}
-```
-
-### Java
+## Meet in the middle for subset sum
 
 ```java
 import java.util.*;
@@ -491,42 +333,20 @@ For every sum in List A, Binary Search for `(Target - Sum)` in List B.
 
 ### Final Outcome
 We solved a problem that usually takes $O(2^N)$ in roughly $O(N \cdot 2^{N/2})$. 
-For $N=40$, this is the difference between **centuries** of waiting and **0.5 seconds** of execution.
+For $N=40$, this is the difference between minutes or hours of waiting and well under a second of execution.
 
+![Meet in the middle dry run](svgs/mm_dry.svg)
 
+### Edge cases
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+![Meet in the middle edge cases](svgs/mmedge_cases.svg)
 
 ## Example and complexity clarifications
 
-Power-set generation includes the empty subset. In the printed C++ example it appears as a blank output line before the nonempty subsets. With the code's indexing rule, bit 0 selects nums[0]. Thus [1,2,3] uses mask 001 for [1], 010 for [2], and 100 for [3]. A list written with array-index order left-to-right may display those bits in reverse order; the numerical masks below use the usual most-significant-bit-first display.
-
-![All subsets: nums = [1, 2, 3]](svgs/power-set.svg)
+Power-set generation includes the empty subset. In the printed example (Java `PowerSetExample`) it appears as a blank output line before the nonempty subsets. With the code's indexing rule, bit 0 selects nums[0]. Thus [1,2,3] uses mask 001 for [1], 010 for [2], and 100 for [3]. A list written with array-index order left-to-right may display those bits in reverse order; the numerical masks below use the usual most-significant-bit-first display.
 
 The loops take O(n*2^n) time because each of 2^n masks checks n positions. Storing all subsets takes O(n*2^n) space; the temporary subset uses O(n). Sorting the finished collection for display is additional work beyond generation. The int mask expressions require small input sizes and valid shifts (n<31 for these signed-int loops).
 
 For the meet-in-the-middle example [10,20,30,40] and target 50, split into [10,20] and [30,40]. Their subset sums are [0,10,20,30] and [0,30,40,70]. Searching complements finds 10+40=50 (and also 20+30=50).
 
-![Meet in the middle: target = 50](svgs/meet-middle.svg)
-
-For h=ceil(n/2), the shown bit-by-bit subset-sum generator takes O(h*2^h) time. Sorting and binary searching the sums also fit O(n*2^h). Space is O(2^h) for the two sum lists plus O(n) split arrays. Claims of O(2^h) generation alone require a different incremental subset-sum generator; the current nested loops have an h factor. Runtime examples in the existing prose are illustrative, not timing guarantees. Integer sums must fit in long long / long.
+For h=ceil(n/2), the shown bit-by-bit subset-sum generator takes O(h*2^h) time. Sorting and binary searching the sums also fit O(n*2^h). Space is O(2^h) for the two sum lists plus O(n) split arrays. Claims of O(2^h) generation alone require a different incremental subset-sum generator; the current nested loops have an h factor. Runtime examples in the prose are illustrative, not timing guarantees. Integer sums must fit in `long`.
