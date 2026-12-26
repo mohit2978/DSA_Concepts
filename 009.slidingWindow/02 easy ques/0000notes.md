@@ -1,3 +1,18 @@
+## Question list
+
+| # | Question | Source |
+|---|---|---|
+| 1 | [X of a Kind in a Deck of Cards](#q1-x-of-a-kind-in-a-deck-of-cards-leetcode-914) | LeetCode 914 |
+| 2 | [Can Make Arithmetic Progression From Sequence](#q2-can-make-arithmetic-progression-from-sequence-leetcode-1502) | LeetCode 1502 |
+| 3 | [Rabbits in Forest](#q3-rabbits-in-forest-leetcode-781) | LeetCode 781 |
+| 4 | [Minimum Number of Refueling Stops](#q4-minimum-number-of-refueling-stops-leetcode-871) | LeetCode 871 |
+| 5 | [Tricky Sorting Cost](#q5-tricky-sorting-cost-gfg) | GFG |
+| 6 | [Array of Doubled Pairs](#q6-array-of-doubled-pairs-leetcode-954) | LeetCode 954 |
+| 7 | [Second Highest Occurring Element](#q7-second-highest-occurring-element) |  |
+| 8 | [Group Anagrams](#q8-group-anagrams-leetcode-49) | LeetCode 49 |
+
+---
+
 # Q1. X of a Kind in a Deck of Cards (LeetCode 914)
 
 Link--> https://leetcode.com/problems/x-of-a-kind-in-a-deck-of-cards/
@@ -1081,3 +1096,121 @@ class Solution {
 
 ![7z space](svgs/7z_space.svg)
 
+---
+
+# Q8. Group Anagrams (LeetCode 49)
+
+Link--> https://leetcode.com/problems/group-anagrams/
+
+## Question
+
+Given an array of strings `strs`, group the anagrams together. You can return the answer in any order.
+
+An anagram is a word formed by rearranging the letters of another word, using all the original letters exactly once.
+
+```text
+Input:  strs = ["eat","tea","tan","ate","nat","bat"]
+Output: [["bat"],["nat","tan"],["ate","eat","tea"]]
+Explanation: "eat", "tea", "ate" use the same letters; so do "tan" and "nat"; "bat" is alone.
+
+Input:  strs = [""]
+Output: [[""]]
+
+Input:  strs = ["a"]
+Output: [["a"]]
+```
+
+**Constraints**
+
+- `1 <= strs.length <= 10^4`
+- `0 <= strs[i].length <= 100`
+- `strs[i]` consists of lowercase English letters.
+
+## Explanation
+
+### What does the question ask?
+
+![8a question](svgs/8a_question.svg)
+
+### The key: 26 letter counts
+
+Two strings are anagrams exactly when every letter appears the same number of times in both. So the 26 counts are a key that is the same for all anagrams and different for everything else. The `#` before each count keeps the numbers apart: without it, counts (1, 11) and (11, 1) would both become "111".
+
+![8b key](svgs/8b_key.svg)
+
+## Code: counting key (Java)
+
+```java
+import java.util.*;
+
+public class Solution {
+    public List<List<String>> groupAnagrams(String[] strs) {
+        if (strs == null || strs.length == 0) {
+            return new ArrayList<>();
+        }
+
+        Map<String, List<String>> map = new HashMap<>();
+
+        for (String s : strs) {
+            int[] count = new int[26];
+            for (char c : s.toCharArray()) {
+                count[c - 'a']++;
+            }
+
+            // Build a delimiter-separated key, e.g., "#1#0#0#0#1..."
+            StringBuilder sb = new StringBuilder();
+            for (int i = 0; i < 26; i++) {
+                sb.append('#').append(count[i]);
+            }
+            String key = sb.toString();
+
+            map.computeIfAbsent(key, k -> new ArrayList<>()).add(s);
+        }
+
+        return new ArrayList<>(map.values());
+    }
+}
+```
+
+## Another approach: sorted key (Java, new)
+
+Sort the letters of each string and use the sorted string as the key. It is shorter to write, but sorting costs O(k log k) per string, so the counting key above is the better approach for long strings. No approach beats O(n · k), because every character has to be read at least once.
+
+```java
+import java.util.*;
+
+class SolutionSorted {
+    public List<List<String>> groupAnagrams(String[] strs) {
+        Map<String, List<String>> map = new HashMap<>();
+        for (String s : strs) {
+            char[] chars = s.toCharArray();
+            Arrays.sort(chars);
+            String key = new String(chars);
+            map.computeIfAbsent(key, k -> new ArrayList<>()).add(s);
+        }
+        return new ArrayList<>(map.values());
+    }
+}
+```
+
+## Detailed Dry Runs
+
+### Dry Run 1 (counting key): ["eat","tea","tan","ate","nat","bat"]
+
+![8c dry1](svgs/8c_dry1.svg)
+
+### Dry Run 2 (sorted key): ["listen","silent","enlist","google","gogole","cat","act","tac"]
+
+![8d dry2](svgs/8d_dry2.svg)
+
+## Edge Cases
+
+![8x edge cases](svgs/8xedge_cases.svg)
+
+## Time and Space Complexity
+
+- **Counting key:** time `O(n · (k + 26))` = `O(n · k)`, where n is the number of strings and k the longest length. Each string is counted once (k steps) and its key has 26 numbers.
+- **Sorted key:** time `O(n · k log k)`.
+- **Space (both):** `O(n · k)` for the map: every string is stored once, plus one key per group.
+
+![8y complexity](svgs/8y_complexity.svg)

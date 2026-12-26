@@ -1,241 +1,169 @@
-# Sliding Window: The Undisputed King of Off-By-One Errors (OBOEs)
+# Off-by-one errors: b − a + 1, b − a, b − a − 1
 
-Most candidates panic and start randomly adding `+1` or `-1` to their `left` and `right` pointers until the sample test case passes. But a Senior Engineer relies on strict mathematical definitions.
+Sliding windows, loops and substrings are where off-by-one errors happen most often. Adding `+1` or `-1` until the sample passes is guessing. Instead, decide which ends of the range are counted, then pick the formula.
 
-Here is the ultimate cheat sheet to never mess up a sliding window length calculation again.
+## 1. What each formula counts
 
-### 1. The Golden Formula: Length = `right - left + 1`
-If both `left` and `right` are inclusive (meaning they are pointing at actual elements in your window), the number of elements is always `right - left + 1`.
-* **The Proof:** If `left` is at index 2 and `right` is at index 2, your window has exactly 1 element.
-    * **Wrong Math:** 2 - 2 = 0.
-    * **Right Math:** 2 - 2 + 1 = 1.
-* **The Analogy:** Think of indices as fence posts. If you build a fence from post 5 to post 7, the distance is 2 meters, but you actually touched 3 posts (5, 6, and 7). You are counting posts, not distance.
+For two integers a <= b:
 
-### 2. Scenario A: The Fixed-Size Window (Size K)
-* **Problem:** "Find the max sum of a subarray of size K."
-* **The Trap:** Candidates often write `if (right == K)` to check if the window is full. This is wrong. If K = 3, the first window ends at index 2 (0, 1, 2).
+| Range | Ends counted | Count | Example a = 2, b = 6 |
+|---|---|---|---|
+| `[a, b]` | both | **b − a + 1** | 2, 3, 4, 5, 6 → 5 |
+| `[a, b)` or `(a, b]` | one | **b − a** | 2, 3, 4, 5 → 4 |
+| `(a, b)` | neither | **b − a − 1** | 3, 4, 5 → 3 |
 
-**The Senior Template:**
-Instead of tracking indices, always track the Length Formula.
+**b − a** is also the number of gaps (steps) from a to b. Rule: start from b − a, add 1 if both ends count, subtract 1 if neither does.
+
+![b − a + 1, b − a, b − a − 1: what each one counts](svgs/ob_three.svg)
+
+### Posts vs gaps
+
+A fence from post 5 to post 7 is 2 metres long (gaps: 7 − 5 = 2) but has 3 posts (7 − 5 + 1 = 3). Window indices are posts; pointer moves and distances are gaps. Posts strictly between two markers: 7 − 5 − 1 = 1.
+
+![Posts vs gaps](svgs/ob_fence.svg)
+
+### How many times a loop runs
+
+| Loop | Runs |
+|---|---|
+| `for (i = a; i <= b; i++)` | b − a + 1 |
+| `for (i = a; i < b; i++)` | b − a |
+| `for (i = a + 1; i <= b; i++)` | b − a |
+| `for (i = a + 1; i < b; i++)` | b − a − 1 |
+
+![How many times does a loop run?](svgs/ob_loops.svg)
+
+### Where each formula shows up
+
+- **b − a + 1:** window length with both pointers inclusive, `right − left + 1`. Number of windows of size k: starts 0 … n − k, so (n − k) − 0 + 1 = n − k + 1.
+- **b − a:** half-open ranges. Java `s.substring(start, end)` and C++ iterator ranges have length `end − start`. Also the number of steps between two indices.
+- **b − a − 1:** elements strictly between two indices i and j, for example the elements between two equal characters, or the number of choices for a middle index j with i < j < k.
+- **end = start + len − 1:** the inclusive end index of a block of length len. Start 4, length 3 → indices 4, 5, 6.
+
+![Where each formula shows up](svgs/ob_where.svg)
+
+## 2. Window length: `right − left + 1`
+
+With both `left` and `right` pointing at elements in the window, the length is `right − left + 1`. Check with the smallest case: `left = right = 2` is one element, and 2 − 2 + 1 = 1 (while 2 − 2 = 0 would be wrong).
+
+### Fixed-size window (size k)
+
+Problem: maximum sum of a subarray of size k. Check the length, not `right == k`: with k = 3 the first full window ends at index 2.
 
 ```cpp
 int left = 0, right = 0;
 while (right < N) {
-    // 1. Add current element to your state
     sum += arr[right];
 
-    // 2. Check if window size has hit K
     if (right - left + 1 == K) {
-        ans = max(ans, sum);       // Record answer
-        sum -= arr[left];          // Remove left element from state
-        left++;                    // Slide window forward
+        ans = max(ans, sum);
+        sum -= arr[left];
+        left++;
     }
-    
-    // 3. Expand the window
+
     right++;
 }
 ```
 
-### 3. Scenario B: The Variable-Size Window
-* **Problem:** "Find the longest subarray with a sum <= target."
-* **The Trap:** Calculating the length before making sure the window is valid, or incrementing `right` too early and calculating the length using the wrong `right` index.
+Java (added, same logic):
 
-**The Senior Template:**
-Always follow this exact 4-step order. Do not mix them up.
+```java
+int left = 0, right = 0;
+while (right < n) {
+    sum += arr[right];
+
+    if (right - left + 1 == k) {
+        ans = Math.max(ans, sum);
+        sum -= arr[left];
+        left++;
+    }
+
+    right++;
+}
+```
+
+![Fixed window (k = 3)](svgs/ob_fixed.svg)
+
+### Variable-size window
+
+Problem: longest subarray with sum <= target. Keep this order: add, shrink until valid, then measure, then expand. Measuring before shrinking, or after `right++`, gives the wrong length.
 
 ```cpp
 int left = 0, right = 0, max_len = 0;
 while (right < N) {
-    // Step 1: Add arr[right] to state
     sum += arr[right];
 
-    // Step 2: If state is invalid, shrink from the left UNTIL valid
     while (sum > target && left <= right) {
         sum -= arr[left];
         left++;
     }
 
-    // Step 3: NOW the window is 100% valid. Calculate length safely.
     max_len = max(max_len, right - left + 1);
 
-    // Step 4: Expand window
     right++;
 }
 ```
 
-### 4. The "Length to Index" Reverse Math
-Sometimes a problem asks you to extract a substring using `.substr(start_index, length)`.
+Java (added, same logic):
 
-* If you know your window spans from `left` to `right`, the length is `right - left + 1`.
-    * **Example:** `string ans = s.substr(left, right - left + 1);`
-* If a problem gives you a length and a start index, and you need to find the end index (inclusive):
-    * **Formula:** `end = start + length - 1`.
-    * **Example:** Start at index 4, length is 3. End = 4 + 3 - 1 = 6. (Indices 4, 5, 6).
+```java
+int left = 0, right = 0, maxLen = 0;
+while (right < n) {
+    sum += arr[right];
 
-### Summary of the Rules:
-* Always use `[left, right]` as inclusive boundaries.
-* Window size is always `right - left + 1`.
-* In variable windows, always shrink *before* you calculate the max length.
+    while (sum > target && left <= right) {
+        sum -= arr[left];
+        left++;
+    }
 
+    maxLen = Math.max(maxLen, right - left + 1);
 
-Q--> so what if in interview i get off by 1 ??
-
-# How to Handle Off-By-One Errors (OBOEs) in Interviews
-
-If you find yourself stuck with an **Off-By-One** error in an interview, don't panic. How you handle it actually reveals more about your "Seniority" than getting it right the first time.
-
-Here is the professional way to fix it without looking like you're guessing.
-
-### 1. Own it immediately (Don't hide it)
-If your test case fails with a result of 4 when it should be 5, don't just stare at the code and start adding `+1` everywhere. Say:
-> "It looks like I have a classic Off-By-One error. Let me trace a tiny, 2-element example to see if my boundaries are inclusive or exclusive."
-
-### 2. The "Atomic Example" Technique
-Immediately pick the smallest possible input (usually size 1 or 2).
-* **Example:** "Let's say the window is at `left = 0` and `right = 0`."
-* **The Question:** "Does this window have 0 elements or 1 element?"
-* **The Logic:** "My code says `right - left` which is 0. But index 0 has an element, so it should be 1. Therefore, I need `+1`."
-
-### 3. Check the "Transition" Points
-Off-By-One errors usually hide in the `while` loop condition or the initialization. Ask yourself these three questions out loud:
-* **The Start:** Is `right` starting at 0 or 1?
-* **The End:** Is the loop `while(right < n)` or `while(right <= n)`?
-* **The Comparison:** If the window size is $K$, should I check `if(length == K)` or `if(length > K)`?
-
-### 4. Use the "Fence Post" Analogy
-Explain your logic to the interviewer using this mental model:
-> "I'm treating these indices as **posts**, not the **gaps** between them. Since I want to count the posts from index $i$ to index $j$, I must use the formula $j - i + 1$."
-
-### 5. Never "Double-Adjust"
-A common mistake is adding `+1` to the length AND changing the loop to `<=` at the same time.
-* **Senior Rule:** Change **one** thing, then re-trace your atomic example. If you change two things at once, you’ll likely create a new bug.
-
----
-
-### The "Senior" Recovery Script
-If you're still stuck, use this line:
-> "To be safe and avoid OBOEs, I'll stick to a strict **inclusive boundary** $[left, right]$ policy. This means my length is always $right - left + 1$, and my loop ends at $n-1$. Let me adjust the logic to fit that contract."
-
-This shows the interviewer you have a system for correctness, rather than just relying on luck.
-
-Q-->so everywhere i can use r-l+1 rule to avoid confusion?
-
-# How to Handle Off-By-One Errors (OBOEs) in Interviews
-
-If you find yourself stuck with an **Off-By-One** error in an interview, don't panic. How you handle it actually reveals more about your "Seniority" than getting it right the first time.
-
-Here is the professional way to fix it without looking like you're guessing.
-
-### 1. Own it immediately (Don't hide it)
-If your test case fails with a result of 4 when it should be 5, don't just stare at the code and start adding `+1` everywhere. Say:
-> "It looks like I have a classic Off-By-One error. Let me trace a tiny, 2-element example to see if my boundaries are inclusive or exclusive."
-
-### 2. The "Atomic Example" Technique
-Immediately pick the smallest possible input (usually size 1 or 2).
-* **Example:** "Let's say the window is at `left = 0` and `right = 0`."
-* **The Question:** "Does this window have 0 elements or 1 element?"
-* **The Logic:** "My code says `right - left` which is 0. But index 0 has an element, so it should be 1. Therefore, I need `+1`."
-
-### 3. Check the "Transition" Points
-Off-By-One errors usually hide in the `while` loop condition or the initialization. Ask yourself these three questions out loud:
-* **The Start:** Is `right` starting at 0 or 1?
-* **The End:** Is the loop `while(right < n)` or `while(right <= n)`?
-* **The Comparison:** If the window size is $K$, should I check `if(length == K)` or `if(length > K)`?
-
-### 4. Use the "Fence Post" Analogy
-Explain your logic to the interviewer using this mental model:
-> "I'm treating these indices as **posts**, not the **gaps** between them. Since I want to count the posts from index $i$ to index $j$, I must use the formula $j - i + 1$."
-
-### 5. Never "Double-Adjust"
-A common mistake is adding `+1` to the length AND changing the loop to `<=` at the same time.
-* **Senior Rule:** Change **one** thing, then re-trace your atomic example. If you change two things at once, you’ll likely create a new bug.
-
----
-
-### The "Senior" Recovery Script
-If you're still stuck, use this line:
-> "To be safe and avoid OBOEs, I'll stick to a strict **inclusive boundary** $[left, right]$ policy. This means my length is always $right - left + 1$, and my loop ends at $n-1$. Let me adjust the logic to fit that contract."
-
-This shows the interviewer you have a system for correctness, rather than just relying on luck.
-
-
-# Mastering Window Boundaries: `n - k` vs `n - k + 1`
-
-Whether you use `<` or `<=` depends entirely on whether your loop variable represents the **Starting Index** of the window or the **Total Number of Shifts**.
-
-### 1. The "Starting Index" Logic
-If you are using a loop to find every possible starting position of a window of size `K` in a string/array of size `N`:
-
-* **The Math:** If the string has length `N` and the window has length `K`, the **last valid starting index** is `N - K`.
-* **The Proof:** String "HELLO" (`N=5`), Window size `K=3`.
-    * Index 0: "HEL" (Valid)
-    * Index 1: "ELL" (Valid)
-    * Index 2: "LLO" (Valid, this is `5 - 3 = 2`)
-    * Index 3: "LO?" (Invalid - out of bounds)
-
-**The Correct Code:**
-```cpp
-// Using <= (Inclusive of the last valid index)
-for (int i = 0; i <= (int)s.size() - k; i++) { 
-    // i will go up to exactly N-K
-}
-
-// OR using < (Exclusive of the first invalid index)
-for (int i = 0; i < (int)s.size() - k + 1; i++) {
-    // i will stop at N-K
+    right++;
 }
 ```
 
+![Variable window](svgs/ob_variable.svg)
 
+### Length ↔ index
 
-### 2. The "Total Windows" Formula
-If a problem asks how many possible windows of size `K` exist in a sequence of size `N`:
-* **Formula:** `Total Windows = N - K + 1`
-* **Example:** In "HELLO" (5), there are `5 - 3 + 1 = 3` windows of size 3.
+- Window `[left, right]` as a substring: C++ `s.substr(left, right - left + 1)` (start, length); Java `s.substring(left, right + 1)` (start, exclusive end).
+- From start and length to the inclusive end: `end = start + length − 1`.
 
-### 3. Comparison Table: `<` vs `<=`
+## 3. Windows of size k: `n − k` vs `n − k + 1`
 
-| Approach | Loop Condition | Logic |
-| :--- | :--- | :--- |
-| **Inclusive (`<=`)** | `i <= n - k` | `n - k` is the **last index** that can fit a full window. You must include it. |
-| **Exclusive (`<`)** | `i < n - k + 1` | You want to stop **just before** you hit the first invalid index (`n - k + 1`). |
+- **Last valid start:** `n − k`. For "HELLO" (n = 5) and k = 3: starts 0 ("HEL"), 1 ("ELL"), 2 ("LLO"); start 3 would run past the end.
+- **Number of windows:** `n − k + 1` (starts 0 … n − k, both counted).
+- **Loop:** `i <= n − k`, or equivalently `i < n − k + 1`.
 
-### 4. How to decide in an interview?
-Don't rely on memory; use the **"Same Size" Mental Trace**:
+```cpp
+for (int i = 0; i <= (int)s.size() - k; i++) { }
 
-1.  **Pick a tiny example:** String `"ABC"` (`N=3`), Window size `K=3`.
-2.  **Determine the goal:** There is exactly **one** window, and its starting index is **0**.
-3.  **Test `<=`:** `i <= 3 - 3` $\to$ `i <= 0`. Loop runs for `i=0`. **(Correct)**
-4.  **Test `<`:** `i < 3 - 3` $\to$ `i < 0`. Loop never runs. **(Wrong)**
+for (int i = 0; i < (int)s.size() - k + 1; i++) { }
+```
 
-### Summary Cheat Sheet
-* **Last valid starting index:** `n - k`
-* **Total number of windows:** `n - k + 1`
-* **Loop condition:** `i <= n - k`
+Java (added):
 
-# Q 1461. Check If a String Contains All Binary Codes of Size K
+```java
+for (int i = 0; i <= s.length() - k; i++) { }
+
+for (int i = 0; i < s.length() - k + 1; i++) { }
+```
+
+Quick check with n = k = 3 ("ABC"): there is exactly one window, at start 0. `i <= 0` runs once (correct); `i < 0` never runs (wrong).
+
+![Windows of size k](svgs/ob_windows.svg)
+
+## 4. Q 1461. Check If a String Contains All Binary Codes of Size K
 
 Given a binary string `s` and an integer `k`, return `true` if every binary code of length `k` is a substring of `s`. Otherwise, return `false`.
 
-### Example 1:
+**Example 1:** `s = "00110110", k = 2` → `true`. The codes "00", "01", "10" and "11" are found at indices 0, 1, 3 and 2.
 
-**Input:** `s = "00110110", k = 2`  
-**Output:** `true`  
-**Explanation:** The binary codes of length 2 are "00", "01", "10" and "11". They can be all found as substrings at indices 0, 1, 3 and 2 respectively.
+**Example 2:** `s = "0110", k = 1` → `true`. Both "0" and "1" appear.
 
-### Example 2:
+**Example 3:** `s = "0110", k = 2` → `false`. "00" does not appear.
 
-**Input:** `s = "0110", k = 1`  
-**Output:** `true`  
-**Explanation:** The binary codes of length 1 are "0" and "1", it is clear that both exist as a substring.
-
-### Example 3:
-
-**Input:** `s = "0110", k = 2`  
-**Output:** `false`  
-**Explanation:** The binary code "00" is of length 2 and does not exist in the array.
-
-### Constraints:
+**Constraints:**
 
 * `1 <= s.length <= 5 * 10^5`
 * `s[i]` is either `'0'` or `'1'`.
@@ -254,14 +182,38 @@ public:
     }
 };
 ```
-Here i was using  less than k so code was not getting last string!!
 
+Java (added, same logic):
 
+```java
+class Solution {
+    public boolean hasAllCodes(String s, int k) {
+        if (s.length() < k) return false;
+        Set<String> set = new HashSet<>();
+        for (int i = 0; i <= s.length() - k; i++) {
+            set.add(s.substring(i, i + k));
+        }
+        return set.size() == (1 << k);
+    }
+}
+```
 
-* **Very imp Pro Tip:** Always handle the case where `n < k` before the loop starts to avoid logic errors.
-> **⚠️ The "Unsigned" Trap (C++ Specific):**
-> `s.size()` returns an **unsigned** integer (`size_t`). If `s.size()` is smaller than `k`, `s.size() - k` will not be a negative number; it will **underflow** into a massive positive number (e.g., 4,294,967,295). Your loop will run forever and crash.
-> **Senior Fix:** Always cast to int: `(int)s.size() - k`.
+My first version used `i < s.size() - k`, which skips the last window. For "00110" with k = 2 the last window "10" appears only there, so that version returns false instead of true.
 
+![LC 1461: "00110110", k = 2](svgs/ob_1461.svg)
 
+**Complexity:** O((n − k + 1) · k) time, because each of the n − k + 1 windows builds a substring of length k; O(2^k · k) space for the set.
 
+> **C++ unsigned trap:** `s.size()` is unsigned (`size_t`). If `s.size() < k`, then `s.size() - k` does not become negative; it wraps to a huge number and the loop runs out of bounds. Either check `n < k` first (as the code above does) or cast: `(int)s.size() - k`.
+
+![Edge cases](svgs/obedge_cases.svg)
+
+## 5. When an off-by-one shows up in an interview
+
+1. **Say it.** "This looks like an off-by-one; let me trace a tiny example to check whether my ends are inclusive or exclusive."
+2. **Trace the smallest input.** With `left = right = 0`, does the window have 0 or 1 element? If the code says `right − left` = 0 but index 0 holds an element, you need `+1`.
+3. **Check the transition points.** Does `right` start at 0 or 1? Is the loop `right < n` or `right <= n`? For size k, should the check be `length == k` or `length > k`?
+4. **Use posts and gaps.** Counting indices from i to j (posts) is j − i + 1; the distance (gaps) is j − i.
+5. **Change one thing at a time.** Adding `+1` to the length and also switching `<` to `<=` usually creates a new bug. Change one, then re-trace.
+
+**Can r − l + 1 be used everywhere?** Yes, if you keep one rule: both `left` and `right` always point at elements of the window (`[left, right]` inclusive). Then the length is always `right − left + 1` and the last index is `n − 1`. Use `b − a` only for half-open ranges and distances, and `b − a − 1` only for "strictly between".

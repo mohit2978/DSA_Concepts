@@ -1,48 +1,44 @@
-An **"Infinite Array"** in coding interviews doesn't mean the computer has infinite memory. It is a theoretical concept used to test if you can search without knowing the size ($N$).
+# Searching an infinite (unknown-size) array
 
-### The Constraint
-* You have an array (or data stream), but you are **not allowed** to use `.size()` or `.length`.
+An "infinite array" in interviews does not mean infinite memory. It means you must search **without knowing the size N**.
+
+### The constraint
+* You may not use `.size()` or `.length`.
 * You only have a function `get(index)` that returns the value at that index.
-* If you go out of bounds, it might throw an error or return a sentinel value (like `INT_MAX`).
+* Out of bounds, it either throws an error or returns a sentinel value such as `INT_MAX`.
 
----
+### The problem
+Binary search needs `low` and `high`. `low` is 0, but `high` cannot be `size − 1` because the size is unknown. Guessing a large constant such as 1,000,000 is either too small (target at index 2 million) or too big (array of size 5).
 
-### The Problem
-Standard Binary Search requires a `low` and a `high`.
-* `low` is obviously 0.
-* **But what is `high`?** You can't set `high = arr.size() - 1` because you don't know the size. 
-* If you guess `high = 1,000,000`, it might be too small (if the target is at 2 million) or too big (if the array is size 5 and you crash).
+### The idea: exponential (galloping) search
+Start small and **double** until the target is trapped, then binary search inside that range.
 
----
+1. **Find the range:** start with `low = 0`, `high = 1`. While `get(high) < target`, set `low = high` and `high = high * 2`. When `target <= get(high)`, the target lies between the previous high and the current high.
+2. **Binary search** in `[low, high]`.
 
-### The Solution: "Exponential Search"
-Since we can't start big and shrink down, we start small and **grow exponentially** until we bound the target.
+Never guess a large number for `high`; find it by doubling. The search then costs time proportional to log of the target's position, however long the array is.
 
-#### Step 1: Find the Range (low and high)
-We act like a **"Galloping Horse."** We start with a tiny window and keep doubling it until the target is trapped inside.
-1.  Start with `low = 0`, `high = 1`.
-2.  **Ask:** "Is my target smaller than `arr[high]`?"
-3.  **If No (Target is bigger):** It means the target is further to the right. We need to expand our search.
-    * **Action:** Double the range. `high = high * 2`.
-4.  Repeat until `target <= arr[high]`.
-5.  Once this condition is met, we know the target lies somewhere between the *previous* high and the *current* high.
+## Q. Search in a Sorted Array of Unknown Size (LeetCode 702)
 
-#### Step 2: Standard Binary Search
-Now that we have established a valid `low` and `high`, we just run standard Binary Search within that range.
+This is an interactive problem. You have a sorted array of **unique** elements and an unknown size. You cannot access the array directly; you can only use the `ArrayReader` interface, where `ArrayReader.get(i)`:
 
----
+- returns the value at index i (0-indexed) of the secret array, or
+- returns `2^31 − 1` if i is out of the boundary of the array.
 
-### Complexity Analysis
-* **Time Complexity:** $O(\log T)$, where $T$ is the index of the target. 
-    * Finding the range takes $O(\log T)$ steps because we double the index each time.
-    * The subsequent Binary Search also takes $O(\log T)$.
-* **Space Complexity:** $O(1)$.
+Given an integer `target`, return the index `k` where `secret[k] == target`, or `-1` if it does not exist. Your algorithm must run in O(log n) time.
 
----
+**Example 1:** secret = [-1, 0, 3, 5, 9, 12], target = 9 → **4** (9 is at index 4).
 
-### Summary Rule
-Don't guess a random large number for `high`. **Find it dynamically** by doubling. This ensures your search is always proportional to the position of the target, no matter how "infinite" the array is.
+**Example 2:** secret = [-1, 0, 3, 5, 9, 12], target = 2 → **-1** (2 is not in the array).
 
+**Constraints:**
+- `1 <= secret.length <= 10^4`
+- `-10^4 <= secret[i], target <= 10^4`
+- `secret` is sorted in strictly increasing order.
+
+![LC 702: what it asks](svgs/ia_question.svg)
+
+### Code
 
 ```cpp
 /**
@@ -86,35 +82,70 @@ public:
     }
 };
 ```
-### Why is this efficient?
 
-You might think doubling `high` takes a long time, but because it grows exponentially, it is extremely fast. Consider how quickly the search space expands:
+Java (added, same logic):
 
-* **Iteration 1:** Range [0, 1]
-* **Iteration 2:** Range [0, 2]
-* **Iteration 10:** Range [0, 1,024]
-* **Iteration 20:** Range [0, 1,048,576] (Over 1 Million)
-* **Iteration 30:** Range [0, 1,073,741,824] (Over 1 Billion)
+```java
+class Solution {
+    public int search(ArrayReader reader, int target) {
+        int low = 0;
+        int high = 1;
 
-Even if the target is located at **index 1 Billion**, you only need approximately **30 doubling steps** to bound the range, and then another **30 binary search steps** to pinpoint the exact index.
+        while (reader.get(high) < target) {
+            low = high;
+            high = high * 2;
+        }
 
----
+        while (low <= high) {
+            int mid = low + (high - low) / 2;
+            int val = reader.get(mid);
 
-### Complexity Analysis
+            if (val == target) return mid;
 
-* **Time Complexity: $O(\log T)$**
-    * $T$ is the actual index of the target.
-    * This is significantly faster than a linear scan, which would take $O(T)$ time.
-    * The total time is basically $2 \times \log T$, which simplifies to $O(\log T)$.
+            if (val < target) {
+                low = mid + 1;
+            } else {
+                high = mid - 1;
+            }
+        }
 
-* **Space Complexity: $O(1)$**
-    * We only store a few integer variables (`low`, `high`, `mid`), regardless of how large the index $T$ is.
+        return -1;
+    }
+}
+```
 
----
+No explicit `INT_MAX` check is needed in the doubling loop: once `high` is out of bounds, `get(high)` returns 2^31 − 1, which is never smaller than a valid target, so the loop stops by itself. The binary search then treats those out-of-bounds cells as +∞.
 
-### Summary
-Exponential Search (or "Galloping Search") is the gold standard for searching in unbounded or unknown data streams. It allows us to maintain the logarithmic efficiency of Binary Search even when the "Right" boundary is a mystery.
+### Dry runs
 
-Would you like to see how we handle the `get(index)` function returning an "Out of Bounds" error during the doubling phase?
+![Dry run: target = 9](svgs/ia_dry1.svg)
 
-Would you like me to show you the C++ code for this "Galloping" logic (LeetCode 702)?
+![Dry run: target = 2 (not present)](svgs/ia_dry2.svg)
+
+### Why doubling is fast
+
+| Doublings | high |
+|---:|---:|
+| 1 | 2 |
+| 10 | 1,024 |
+| 20 | 1,048,576 |
+| 30 | 1,073,741,824 |
+
+Even with the target at index 10^9, about 30 doublings bound the range and about 30 binary-search steps find the index.
+
+![Why doubling is fast](svgs/ia_growth.svg)
+
+### Complexity
+
+- **Time:** O(log T), where T is the index of the target. Finding the range takes about log₂ T doublings, and the binary search over a range of size about T takes another log₂ T steps: about 2 · log₂ T in total, compared with O(T) for a linear scan.
+- **Space:** O(1): only `low`, `high` and `mid`.
+
+## Galloping logic (LeetCode 702) on a long array
+
+On a long array the doubling phase is the "gallop": each probe jumps twice as far as the previous one, and `low` follows to the last probe that was still too small. With a[i] = 3i + 1 and target 61 (index 20), the probes are at 1, 2, 4, 8, 16 (all smaller than 61) and then 32 (97 ≥ 61). The target is trapped in [16, 32] after 5 doublings, and binary search finishes inside that range.
+
+![Galloping on a long array, target = 61](svgs/ia_gallop.svg)
+
+![Edge cases](svgs/iaedge_cases.svg)
+
+> For arrays far longer than LC 702 allows, `high * 2` can overflow an `int` once `high` passes 2^30. Use a `long` for `high`, or stop doubling at 2^30.
